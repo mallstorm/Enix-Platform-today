@@ -78,7 +78,9 @@ jobs:
         run: |
           set -euo pipefail
           archive='${{ steps.archive.outputs.archive }}'
-          unzip -oq "$archive" -d .
+          # Workflow files are restored separately via the GitHub connector because
+          # GITHUB_TOKEN cannot modify .github/workflows without workflows permission.
+          unzip -oq "$archive" -x '.github/workflows/*' -d .
 
           # Remove only temporary split-upload fragments. Keep the verified full ZIP as source.
           rm -f cms_clean_20261010_snapshot_policy.zip.part*
