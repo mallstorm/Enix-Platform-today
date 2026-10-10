@@ -1,0 +1,17 @@
+/* Полноценный стандартный шаблон: ember_news. Индивидуальная визуальная подача поверх Template Core. */
+body.standard-template-ember_news {
+    background: #fbf4f0;
+    --std-accent: #b9442f;
+    --std-surface: #ffffff;
+    --std-card-bg: #ffffff;
+    --std-soft: #ffe1d0;
+    --std-text: #302622;
+    --std-title: #302622;
+    --std-muted: #755f56;
+    --std-border: #ead6ca;
+    --std-radius: 20px;
+    --std-card-radius: 20px;
+    --std-shadow: 0 18px 42px rgba(76,43,34,.13);
+    --std-card-shadow: 0 18px 42px rgba(76,43,34,.13);
+}
+.standard-template-ember_news .std-post-card--lead .std-post-title::before{content:"🔥 ";}.standard-template-ember_news .std-kicker{background:linear-gradient(135deg,var(--std-accent),#d78b23);color:#fff}

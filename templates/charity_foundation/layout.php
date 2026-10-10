@@ -1,0 +1,1 @@
+<?php $verticalSlug='charity_foundation';$verticalTitle='Благотворительный фонд';$verticalAccent='#db5f88';require dirname(__DIR__).'/_vertical/layout.php';

@@ -1,0 +1,1 @@
+<?php $verticalSlug='saas_status';require dirname(__DIR__,2).'/_structured_vertical/home.php';

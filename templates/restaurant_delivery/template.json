@@ -1,0 +1,43 @@
+{
+  "id": "restaurant_delivery",
+  "name": "Ресторан и доставка",
+  "type": "profile_vertical",
+  "template_class": "complex_vertical",
+  "version": "2.2.0-vertical-core-stage1-no-demo",
+  "description": "Сложная профильная вертикаль ресторана: меню, блюда, модификаторы, корзина, заказы, доставка, столы и стоп-лист.",
+  "accent": "#d95a52",
+  "builder": false,
+  "footer_builder": false,
+  "vertical_contract": {
+    "target_readiness": 100,
+    "requires": [
+      "database_migrations",
+      "admin_crud",
+      "public_routes",
+      "profile_settings",
+      "dashboard_kpi",
+      "quick_actions",
+      "import_export",
+      "seo",
+      "notifications",
+      "documentation"
+    ],
+    "entities": [
+      "menu_categories",
+      "dishes",
+      "modifier_groups",
+      "modifiers",
+      "delivery_zones",
+      "cart",
+      "orders",
+      "order_items",
+      "tables",
+      "reservations",
+      "stoplist"
+    ],
+    "status": "vertical_core_registered_no_demo",
+    "demo_data_required": false,
+    "seed_demo_included": false
+  },
+  "notes": "Профильная вертикаль развивается как самостоятельный продуктовый модуль. Демо-данные не входят в обязательный контракт и этим релизом не добавляются."
+}

@@ -1,0 +1,11 @@
+# ENIX CMS 2.3.46n16 — admin/views hardening
+# Прямой web-доступ к view-шаблонам админки запрещён.
+Options -Indexes
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

@@ -1,0 +1,1 @@
+<?php $verticalSlug='sports_league';require dirname(__DIR__,2).'/_structured_vertical/home.php';

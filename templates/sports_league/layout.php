@@ -1,0 +1,1 @@
+<?php $verticalSlug='sports_league';$verticalTitle='Спортивная лига';$verticalAccent='#178c61';require dirname(__DIR__).'/_vertical/layout.php';

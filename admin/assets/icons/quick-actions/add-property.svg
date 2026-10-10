@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="add-property">
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <path d="m10 31 16-14 16 14v16H10Z" fill="#fff" stroke="#7c3aed" stroke-width="2.5"/><circle cx="47" cy="45" r="10" fill="#7c3aed"/><path d="M47 40v10m-5-5h10" stroke="#fff" stroke-width="3"/>
+</svg>

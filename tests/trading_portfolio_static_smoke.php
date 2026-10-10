@@ -1,0 +1,9 @@
+<?php
+$root=dirname(__DIR__);$assert=static function(bool $ok,string $m):void{if(!$ok){fwrite(STDERR,"FAIL: $m\n");exit(1);}};
+$migration=(string)file_get_contents($root.'/data/migrations/019_trading_portfolios_comparison.sql');foreach(['trading_portfolio_accounts','trading_portfolio_snapshots','trading_portfolio_analytics','trading_comparison_presets','trading_strategy_rankings','magic_number'] as $needle){$assert(str_contains($migration,$needle),'migration '.$needle);}
+$router=(string)file_get_contents($root.'/core/Core/Router.php');foreach(['trading/portfolio/','trading/compare','trading/rating','portfolioAction','compareAction','ratingAction'] as $needle){$assert(str_contains($router,$needle),'router '.$needle);}
+foreach(['portfolio','compare','rating'] as $tpl){$assert(is_file($root.'/templates/_trading/'.$tpl.'.php'),'template '.$tpl);$assert(is_file($root.'/templates/default/trading/'.$tpl.'.php'),'bridge '.$tpl);}
+$publisher=(string)file_get_contents($root.'/core/Services/Trading/TradingPublisherService.php');$assert(str_contains($publisher,"'magic_number'=>"),'publisher stores magic_number');
+foreach(['agents/mt4/EnixCMSPublisher.mq4'=>'OrderMagicNumber','agents/mt5/EnixCMSPublisher.mq5'=>'POSITION_MAGIC','workers/mt4_bridge/EnixCMS_MT4BridgeSnapshot.mq4'=>'OrderMagicNumber','workers/mt5_python/mt5_driver.py'=>'magic_number'] as $file=>$needle){$assert(str_contains((string)file_get_contents($root.'/'.$file),$needle),$file.' exports magic');}
+$zip=$root.'/workers/mt5_python/EnixCMS_MT5_Python_ReadOnly_Collector.zip';$assert(is_file($zip)&&filesize($zip)>1000,'MT5 2.1.0 package exists');$sha=trim((string)file_get_contents($root.'/workers/mt5_python/EnixCMS_MT5_Python_ReadOnly_Collector.sha256'));$assert(str_contains($sha,'EnixCMS_MT5_Python_ReadOnly_Collector.zip'),'MT5 2.1.0 package checksum');
+echo "TRADING PORTFOLIO 2.1.0 STATIC: PASS\n";

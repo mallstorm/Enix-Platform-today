@@ -1,0 +1,1 @@
+<?php $verticalSlug='restaurant_delivery';$verticalTitle='Ресторан и доставка';$verticalAccent='#d95a52';require dirname(__DIR__).'/_vertical/layout.php';

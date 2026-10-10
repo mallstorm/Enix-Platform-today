@@ -1,0 +1,1 @@
+<?php $verticalSlug='knowledge_base';require dirname(__DIR__,2).'/_structured_vertical/home.php';

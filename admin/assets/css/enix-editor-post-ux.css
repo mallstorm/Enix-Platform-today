@@ -1,0 +1,157 @@
+/* EnixCMS Editor Post UX surgical asset hotfix — 2.1.4 */
+.enix-editor-page-category-hidden,
+.enix-editor-page-taxonomy-hidden,
+.enix-editor-preview-duplicate-hidden,
+[data-enix-hidden-reason="static-page-has-no-taxonomy"],
+[data-enix-hidden-reason="duplicate-preview-action"] {
+    display: none !important;
+}
+/* Аварийная защита от 2.1.3: если старая JS-версия успела завернуть форму в closed details,
+   контент всё равно показывается, а не пропадает целиком. */
+.enix-editor-seo-details:not([open]) > .enix-editor-seo-details__body,
+.enix-editor-seo-details:not([open]) > :not(summary) {
+    display: block !important;
+}
+.enix-editor-seo-details {
+    margin: 18px 0;
+    border: 1px solid rgba(148, 163, 184, .35);
+    border-radius: 14px;
+    background: rgba(248, 250, 252, .9);
+    overflow: visible;
+}
+.enix-editor-seo-details > summary {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 16px;
+    font-weight: 700;
+    color: #0f172a;
+    list-style: none;
+}
+.enix-editor-seo-details > summary::-webkit-details-marker { display: none; }
+.enix-editor-seo-details > summary::after {
+    content: 'Развернуть';
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    padding: 4px 9px;
+    border: 1px solid rgba(148, 163, 184, .45);
+    border-radius: 999px;
+    background: #fff;
+    white-space: nowrap;
+}
+.enix-editor-seo-details[open] > summary::after { content: 'Свернуть'; }
+.enix-editor-seo-details > summary small {
+    display: block;
+    font-weight: 500;
+    color: #64748b;
+    margin-top: 2px;
+}
+.enix-editor-seo-details__body {
+    padding: 2px 16px 16px;
+    border-top: 1px solid rgba(148, 163, 184, .25);
+}
+.enix-editor-image-toolbar {
+    position: absolute;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    max-width: min(92vw, 680px);
+    padding: 8px;
+    border-radius: 12px;
+    border: 1px solid rgba(15, 23, 42, .12);
+    background: rgba(255, 255, 255, .98);
+    box-shadow: 0 16px 36px rgba(15, 23, 42, .18);
+}
+.enix-editor-image-toolbar.is-visible { display: flex; }
+.enix-editor-image-toolbar button {
+    appearance: none;
+    border: 1px solid rgba(148, 163, 184, .55);
+    background: #fff;
+    color: #0f172a;
+    border-radius: 9px;
+    padding: 6px 9px;
+    font-size: 12px;
+    line-height: 1.2;
+    cursor: pointer;
+}
+.enix-editor-image-toolbar button:hover { background: #f8fafc; }
+.enix-editor-image-toolbar button.danger {
+    color: #991b1b;
+    border-color: rgba(248, 113, 113, .55);
+}
+.enix-img-left,
+.editor-content img.enix-img-left,
+.content img.enix-img-left,
+[contenteditable="true"] img.enix-img-left {
+    float: left;
+    max-width: 50%;
+    margin: 6px 18px 12px 0;
+}
+.enix-img-right,
+.editor-content img.enix-img-right,
+.content img.enix-img-right,
+[contenteditable="true"] img.enix-img-right {
+    float: right;
+    max-width: 50%;
+    margin: 6px 0 12px 18px;
+}
+.enix-img-center,
+.editor-content img.enix-img-center,
+.content img.enix-img-center,
+[contenteditable="true"] img.enix-img-center {
+    display: block;
+    float: none;
+    margin: 14px auto;
+    max-width: 100%;
+}
+.enix-token-copy-ready {
+    cursor: copy;
+    box-shadow: inset 0 -1px 0 rgba(37, 99, 235, .35);
+}
+.enix-editor-drop-active {
+    outline: 2px dashed rgba(37, 99, 235, .55) !important;
+    outline-offset: 4px;
+    background-image: linear-gradient(rgba(37, 99, 235, .04), rgba(37, 99, 235, .04));
+}
+.enix-editor-ux-notice {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    z-index: 100000;
+    transform: translate(-50%, 16px);
+    opacity: 0;
+    pointer-events: none;
+    max-width: min(92vw, 620px);
+    padding: 11px 14px;
+    border-radius: 12px;
+    color: #fff;
+    background: rgba(15, 23, 42, .94);
+    box-shadow: 0 16px 34px rgba(15, 23, 42, .22);
+    transition: opacity .18s ease, transform .18s ease;
+    font-size: 13px;
+}
+.enix-editor-ux-notice.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+@media (max-width: 720px) {
+    .enix-editor-image-toolbar {
+        position: fixed;
+        left: 10px !important;
+        right: 10px;
+        top: auto !important;
+        bottom: 12px;
+        flex-wrap: wrap;
+    }
+    .enix-img-left,
+    .enix-img-right {
+        float: none;
+        display: block;
+        max-width: 100%;
+        margin: 12px auto;
+    }
+}

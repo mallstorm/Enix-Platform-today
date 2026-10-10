@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="product-categories">
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <path d="M15 18h27l8 8-21 21-14-14Z" fill="#fff" stroke="#2563eb" stroke-width="2.5"/><circle cx="35" cy="25" r="3" fill="#2563eb"/>
+</svg>

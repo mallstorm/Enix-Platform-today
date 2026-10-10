@@ -1,0 +1,70 @@
+{
+  "name": "Тёплые истории",
+  "slug": "warm_stories",
+  "version": "2.3.46n16",
+  "family": "new_line",
+  "line": "Модерн портал",
+  "type": "Редакционный блог",
+  "description": "Уютный редакционный блог в тёплой бумажной палитре: крупная история, свежие записи, рубрики, подписка и популярные материалы.",
+  "author": "EnixCMS",
+  "accent": "#b85c37",
+  "contexts": [
+    "home",
+    "post",
+    "page",
+    "category",
+    "gallery",
+    "search",
+    "tag",
+    "pages",
+    "login",
+    "register",
+    "user",
+    "404",
+    "forum",
+    "forum_section",
+    "forum_topic",
+    "forum_search",
+    "forum_profile",
+    "forum_compose",
+    "marketplace",
+    "marketplace_product",
+    "marketplace_account",
+    "marketplace_cart",
+    "marketplace_checkout",
+    "marketplace_seller",
+    "marketplace_storefront"
+  ],
+  "features": [
+    "layout_builder",
+    "publication_calendar",
+    "gallery",
+    "search",
+    "profile",
+    "messages",
+    "auth",
+    "forum",
+    "marketplace",
+    "maintenance",
+    "seller_center",
+    "marketplace_storefront",
+    "module_skin"
+  ],
+  "renderer": "templates/_core/layout.php",
+  "preview": "preview.jpg",
+  "contract_status": "Полный стандарт",
+  "contract_score": 100,
+  "contract_note": "Полный шаблон новой ветки Modern Portal без демо-данных, работающий на штатных публикациях, рубриках и медиа ENIX CMS.",
+  "layout_defaults": {
+    "home": [
+      {
+        "id": "main",
+        "title": "Главная область",
+        "width": "3fr",
+        "blocks": [
+          "{content}"
+        ]
+      }
+    ]
+  }
+}

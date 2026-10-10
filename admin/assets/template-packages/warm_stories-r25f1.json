@@ -1,0 +1,6 @@
+{
+  "package": "warm_stories-r25f1",
+  "template": "warm_stories",
+  "title": "Warm Stories auth button right edge alignment",
+  "purpose": "Move the login/profile control to the far right side of the custom header while keeping search immediately to its left."
+}

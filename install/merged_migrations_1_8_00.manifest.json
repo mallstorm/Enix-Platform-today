@@ -1,0 +1,996 @@
+{
+  "baseline": "baseline_1_8_00",
+  "generated_at": "2026-10-09T20:54:00+00:00",
+  "migrations": [
+    {
+      "sequence": 1,
+      "version": "001",
+      "name": "create_footer_sections",
+      "file": "data/migrations/001_create_footer_sections.sql",
+      "type": "sql",
+      "sha256": "fee19bf8ad63ae4de07d4f7053312ad552d7a7e6ecd4d21ccbe9152449ba796a",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 2,
+      "version": "002",
+      "name": "create_redirects",
+      "file": "data/migrations/002_create_redirects.sql",
+      "type": "sql",
+      "sha256": "1bf63f6d9a145a482dc64dc342da6ceaba7cb3d0b40a467421d3941ca610da42",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 3,
+      "version": "003",
+      "name": "create_failover_storage",
+      "file": "data/migrations/003_create_failover_storage.sql",
+      "type": "sql",
+      "sha256": "28fa73a56af31c074637c41523cd8ee316e878e6fe5abf6d7258bf39230f6520",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 4,
+      "version": "004",
+      "name": "repair_utf8_default_pages",
+      "file": "data/migrations/004_repair_utf8_default_pages.php",
+      "type": "php",
+      "sha256": "b81d4d9190bd036b67ccd1466844073db8a4a4021b64c2c02878c725786c1dcd",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 5,
+      "version": "005",
+      "name": "support_center_telegram",
+      "file": "data/migrations/005_support_center_telegram.sql",
+      "type": "sql",
+      "sha256": "0946cfdf9f52bc099dae03c0f4cd2b7eb972ce31ae39b58dcd1d5418db0d5196",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 6,
+      "version": "006",
+      "name": "repair_prefixed_service_tables",
+      "file": "data/migrations/006_repair_prefixed_service_tables.php",
+      "type": "php",
+      "sha256": "a1568aaecb033d98dfcd4008ad7d79bf88214ecefe59e97235399c9561a8f53c",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 7,
+      "version": "007",
+      "name": "support_center_attachments",
+      "file": "data/migrations/007_support_center_attachments.sql",
+      "type": "sql",
+      "sha256": "b686555c67df66ca84c9c3190b2b7434a42440ddf7f8e3db31d579db78e5a488",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 8,
+      "version": "008",
+      "name": "showcase_items",
+      "file": "data/migrations/008_showcase_items.sql",
+      "type": "sql",
+      "sha256": "2ee7d602933b447c72d73db374323e173e6cd19a0c7c46521eb24d6199448128",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 9,
+      "version": "009",
+      "name": "cleanup_specialized_templates",
+      "file": "data/migrations/009_cleanup_specialized_templates.sql",
+      "type": "sql",
+      "sha256": "0a04fc1cca8f07787f00ce34e614c4221a94b659242d91218dad73fbf088d93d",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 10,
+      "version": "010",
+      "name": "marketplace_single_source",
+      "file": "data/migrations/010_marketplace_single_source.sql",
+      "type": "sql",
+      "sha256": "ce165010f2ca21b7c6df71122e966721b29023d167293980fa235d52ad8d3cb2",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 11,
+      "version": "011",
+      "name": "import_hub",
+      "file": "data/migrations/011_import_hub.sql",
+      "type": "sql",
+      "sha256": "519657e25fedf4292c12f11d96ec5908c03f34578f02ad7a4a5b3d6ddfbc1078",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 12,
+      "version": "012",
+      "name": "dle_transfer_hardening",
+      "file": "data/migrations/012_dle_transfer_hardening.sql",
+      "type": "sql",
+      "sha256": "613a48e4cb59e27d1e1d511c47dccbcbd2b8d72d61004eb86a9965ccbdcadd34",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 13,
+      "version": "013",
+      "name": "dle_copy_directories_report",
+      "file": "data/migrations/013_dle_copy_directories_report.sql",
+      "type": "sql",
+      "sha256": "1049c1fd24daa86a1f969b303d284433610bf825f023b2d588aa2ce23cb67fdb",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 14,
+      "version": "014",
+      "name": "algo_portfolio_foundation",
+      "file": "data/migrations/014_algo_portfolio_foundation.sql",
+      "type": "sql",
+      "sha256": "9ede49596a38e66ef895f0e0012441f08008dfeb6a3bc22192e6dd44788f1b0b",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 15,
+      "version": "015",
+      "name": "mt4_mt5_ea_publisher",
+      "file": "data/migrations/015_mt4_mt5_ea_publisher.sql",
+      "type": "sql",
+      "sha256": "810f253a7c59a0f88e8f3861e3366ce4dea438f71c1550dadf47b63ab9ea6d54",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 16,
+      "version": "016",
+      "name": "live_auto_connector_gateway",
+      "file": "data/migrations/016_live_auto_connector_gateway.sql",
+      "type": "sql",
+      "sha256": "05dad2de8828fbd50e7809b52e74500d20a336f2b5b4773de899e763f16f30f0",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 17,
+      "version": "017",
+      "name": "mt5_python_collector",
+      "file": "data/migrations/017_mt5_python_collector.sql",
+      "type": "sql",
+      "sha256": "e58b1f218da3e2cf838809adfdc56398455a535ef59b24903796f1b011414fa1",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 18,
+      "version": "018",
+      "name": "trading_analytics",
+      "file": "data/migrations/018_trading_analytics.sql",
+      "type": "sql",
+      "sha256": "1b9e43c427b24a49c2ac18b8bf1a73e8858eb7c35c1b7c7771aa6e6b576586f5",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 19,
+      "version": "019",
+      "name": "trading_portfolios_comparison",
+      "file": "data/migrations/019_trading_portfolios_comparison.sql",
+      "type": "sql",
+      "sha256": "ab79fed8a1ef96ec789e247d9a211922c21b0863416276d80c5491d74dacdd4a",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 20,
+      "version": "020",
+      "name": "ctrader_oauth_adapter",
+      "file": "data/migrations/020_ctrader_oauth_adapter.sql",
+      "type": "sql",
+      "sha256": "64064f67869e5ddbe05c7201c6a5e6d319cbeca649482e352c576d140facbddf",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 21,
+      "version": "021",
+      "name": "external_read_only_connectors",
+      "file": "data/migrations/021_external_read_only_connectors.sql",
+      "type": "sql",
+      "sha256": "4aa7865b1eef6c249ab99358cbc73794e2d65fb79358c32f7fbed1367b3cbb39",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 22,
+      "version": "022",
+      "name": "trading_signals_catalog",
+      "file": "data/migrations/022_trading_signals_catalog.sql",
+      "type": "sql",
+      "sha256": "70bb51e5be64fff535985053490050dae83a808284566f14a619b55b16311768",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 23,
+      "version": "023",
+      "name": "signal_copy_readiness_gate",
+      "file": "data/migrations/023_signal_copy_readiness_gate.sql",
+      "type": "sql",
+      "sha256": "6da22d76121771048327a1ff211df25636910331be49de3a9d0c3ba15a5e01b4",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 24,
+      "version": "024",
+      "name": "edu_academy_business_logic",
+      "file": "data/migrations/024_edu_academy_business_logic.sql",
+      "type": "sql",
+      "sha256": "67c8035c0e5b336608925be6a519c301f46124759fdf6d25ffdfb1506ea58d69",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 25,
+      "version": "025",
+      "name": "medical_clinic_booking",
+      "file": "data/migrations/025_medical_clinic_booking.sql",
+      "type": "sql",
+      "sha256": "4507a323236f98aeb12abd515dc3888e559a1325473d5af47956aabd9e22f8ed",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 26,
+      "version": "026",
+      "name": "trading_signals_rub_sandbox_gateway",
+      "file": "data/migrations/026_trading_signals_rub_sandbox_gateway.sql",
+      "type": "sql",
+      "sha256": "6680b6487faa8f371dee7bdee0757e50b177376bd864b7348307eb223aa3a2b7",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 27,
+      "version": "027",
+      "name": "trading_signal_sandbox_risk_reconciliation",
+      "file": "data/migrations/027_trading_signal_sandbox_risk_reconciliation.sql",
+      "type": "sql",
+      "sha256": "2211280fb01cfdb0b507783f609a5dc7cc03e43b543f856f4356b6609d42abd0",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 28,
+      "version": "028",
+      "name": "signals_demo_terminal_agents",
+      "file": "data/migrations/028_signals_demo_terminal_agents.sql",
+      "type": "sql",
+      "sha256": "6361e0b81932dc907ec069b86ca1e486c7d98bff55f7184a2180612e6ca222c0",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 29,
+      "version": "029",
+      "name": "signals_demo_terminal_recovery",
+      "file": "data/migrations/029_signals_demo_terminal_recovery.sql",
+      "type": "sql",
+      "sha256": "af8ad7e09a900dc6eb9a3fbd719ebd7199ea4a35e4ae2dfadacfece051e8ddca",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 30,
+      "version": "030",
+      "name": "signals_demo_terminal_certification",
+      "file": "data/migrations/030_signals_demo_terminal_certification.sql",
+      "type": "sql",
+      "sha256": "339cd70b90d75d51b0e0a79697441d0aa19daf1a978979bb5b09c9bdb81a95af",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 31,
+      "version": "031",
+      "name": "signals_rub_subscription_lifecycle",
+      "file": "data/migrations/031_signals_rub_subscription_lifecycle.sql",
+      "type": "sql",
+      "sha256": "fc34040f26f02d6b920accdf92ca90e14e35bb0d7af1e9e3a63754e22a5a6b5e",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 32,
+      "version": "032",
+      "name": "signals_sandbox_health_circuit_breaker",
+      "file": "data/migrations/032_signals_sandbox_health_circuit_breaker.sql",
+      "type": "sql",
+      "sha256": "96cea5a559ed90f5e0839e9f42d6d1b6d31e2f086ecd17d69732dd3852489702",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 33,
+      "version": "033",
+      "name": "signals_provider_relay_certification",
+      "file": "data/migrations/033_signals_provider_relay_certification.sql",
+      "type": "sql",
+      "sha256": "9b3118352c7336cbe78736b3de1363c93b435d5799ddfba776778f9114b66632",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 34,
+      "version": "034",
+      "name": "signals_subscriber_rollout_readiness",
+      "file": "data/migrations/034_signals_subscriber_rollout_readiness.sql",
+      "type": "sql",
+      "sha256": "1eb16141947c66ed8ee3723b78e4a4206a54b3f5fb0bd469c06c325b8fce9836",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 35,
+      "version": "035",
+      "name": "signals_service_split_subscriber_setup",
+      "file": "data/migrations/035_signals_service_split_subscriber_setup.sql",
+      "type": "sql",
+      "sha256": "1c1c0a88b4417e53086fdcd20dda460c9608e405851efb976f607b7b36d428b6",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 36,
+      "version": "036",
+      "name": "signals_real_copy_controlled_beta",
+      "file": "data/migrations/036_signals_real_copy_controlled_beta.sql",
+      "type": "sql",
+      "sha256": "45f1abc595b30f9b1544c122a1fd226ac83e8fba1bc5f09a3fb5d6d88b972eda",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 37,
+      "version": "037",
+      "name": "signals_real_only_contour",
+      "file": "data/migrations/037_signals_real_only_contour.sql",
+      "type": "sql",
+      "sha256": "b95396d779b126084ab4251d29c52153907d2e1ca5b3defeb90110f0797d06f2",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 38,
+      "version": "038",
+      "name": "myfxbook_read_only_account_onboarding",
+      "file": "data/migrations/038_myfxbook_read_only_account_onboarding.sql",
+      "type": "sql",
+      "sha256": "eb10453e51993b1c1f4b163e3d02a29e6452fe4e51c8ffb8e6871160e6758419",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 39,
+      "version": "039",
+      "name": "account_ownership_and_broker_registry_health",
+      "file": "data/migrations/039_account_ownership_and_broker_registry_health.sql",
+      "type": "sql",
+      "sha256": "2d767643b0b5649a18d9479fbe5a2260ad5c3e829b9b21c6dcfa14eaa734551b",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 40,
+      "version": "040",
+      "name": "hotel_residence_business_logic",
+      "file": "data/migrations/040_hotel_residence_business_logic.sql",
+      "type": "sql",
+      "sha256": "4b4b038abb95729de90d87b8e3c837ca547834eb217ab841d4788081c2bc4dcd",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 41,
+      "version": "041",
+      "name": "restaurant_delivery_business_logic",
+      "file": "data/migrations/041_restaurant_delivery_business_logic.sql",
+      "type": "sql",
+      "sha256": "f2ca37f95f17f05f65fd03abd19cf484e5ebead4e663c2c9d38e145922e391f7",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 42,
+      "version": "042",
+      "name": "mt5_read_only_diagnostics",
+      "file": "data/migrations/042_mt5_read_only_diagnostics.sql",
+      "type": "sql",
+      "sha256": "7a024bf25a636717616fdf1489a03ce3d75c68d9231b91d719d81f025879fc0a",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 43,
+      "version": "043",
+      "name": "auto_dealer_business_logic",
+      "file": "data/migrations/043_auto_dealer_business_logic.sql",
+      "type": "sql",
+      "sha256": "d78e8ccb83cbca9afe0aa1b6039a3d7a2677821e36ea6622e1eebb81157fddff",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 44,
+      "version": "044",
+      "name": "job_board_business_logic",
+      "file": "data/migrations/044_job_board_business_logic.sql",
+      "type": "sql",
+      "sha256": "14773276a512def96e312537d2f9b7e2dd017b0856a341407553fde9458e15c3",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 45,
+      "version": "045",
+      "name": "company_directory_business_logic",
+      "file": "data/migrations/045_company_directory_business_logic.sql",
+      "type": "sql",
+      "sha256": "4153b87aa8269ef8b9c8e9fb5ace579fc6ab52b7372a429a76aac11bdbd604c9",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 46,
+      "version": "046",
+      "name": "knowledge_base_business_logic",
+      "file": "data/migrations/046_knowledge_base_business_logic.sql",
+      "type": "sql",
+      "sha256": "5409df109262bed6b72eb2728be9fead036d303defd77054314942056117027d",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 47,
+      "version": "047",
+      "name": "charity_foundation_business_logic",
+      "file": "data/migrations/047_charity_foundation_business_logic.sql",
+      "type": "sql",
+      "sha256": "69f57f92a9e0cf0d6bac483852b4cd1280f0dac36a81fddb692722f2ce2567cc",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 48,
+      "version": "048",
+      "name": "sports_league_business_logic",
+      "file": "data/migrations/048_sports_league_business_logic.sql",
+      "type": "sql",
+      "sha256": "cd48b6c36656d7e7b295e59f902832cb5d8489f7142e861ff92d2925d31349e7",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 49,
+      "version": "049",
+      "name": "crypto_portfolio_read_only",
+      "file": "data/migrations/049_crypto_portfolio_read_only.sql",
+      "type": "sql",
+      "sha256": "1fb2390c18bed243dc7e7a88135216373ba4cd4996efb183bbac877c19728912",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 50,
+      "version": "050",
+      "name": "saas_status_page_business_logic",
+      "file": "data/migrations/050_saas_status_page_business_logic.sql",
+      "type": "sql",
+      "sha256": "54d3e6bfe374489f760916e84cd0f06ba21545ef0d690607f87cb0cf7429e970",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 51,
+      "version": "051",
+      "name": "strip_editor_placeholders_from_post_summaries",
+      "file": "data/migrations/051_strip_editor_placeholders_from_post_summaries.php",
+      "type": "php",
+      "sha256": "cde106253255dd62444eaa7e7ed1b692570121e27cc74cee6b822a790f5b6e5b",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 52,
+      "version": "052",
+      "name": "m3u_portal",
+      "file": "data/migrations/052_m3u_portal.sql",
+      "type": "sql",
+      "sha256": "60e8335c7faf350c13a73d88800c1bfde70210ec8288c3f3d7d2f83371f00d8a",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 53,
+      "version": "053",
+      "name": "m3u_portal_admin_workspace",
+      "file": "data/migrations/053_m3u_portal_admin_workspace.sql",
+      "type": "sql",
+      "sha256": "bc2b272107c9228d2122fbd5156933b932c1af9b68be5592e79b97cde33882af",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 54,
+      "version": "054",
+      "name": "showcase_verticals_business_tables",
+      "file": "data/migrations/054_showcase_verticals_business_tables.sql",
+      "type": "sql",
+      "sha256": "bdf8679e31e6d3f4f87bc7d11bd62ab7aa92a3da85957c72c0365c2064002757",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 55,
+      "version": "055",
+      "name": "business_pack1_operations",
+      "file": "data/migrations/055_business_pack1_operations.sql",
+      "type": "sql",
+      "sha256": "8f8b04cd928fddc79369670729dc5f315940741dd84a3e74c4c1c7bfa7c39454",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 56,
+      "version": "056",
+      "name": "business_pack2_operations",
+      "file": "data/migrations/056_business_pack2_operations.sql",
+      "type": "sql",
+      "sha256": "2d37dd234f8aedb5322741216497e90f11deac21f2db74868a3b01ccfbf3930c",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 57,
+      "version": "057",
+      "name": "business_pack3_operations",
+      "file": "data/migrations/057_business_pack3_operations.sql",
+      "type": "sql",
+      "sha256": "ab4dce975e8e5ea43e561a873e1f53bc075ab5dd15063c462d2bf0e337403aea",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 58,
+      "version": "058",
+      "name": "vertical_notification_dispatcher",
+      "file": "data/migrations/058_vertical_notification_dispatcher.sql",
+      "type": "sql",
+      "sha256": "5ec63298ec1ee835255817c1f386e417d4966b2a8773b52825dd565a64c20cee",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 59,
+      "version": "059",
+      "name": "final_integration_permissions_cron",
+      "file": "data/migrations/059_final_integration_permissions_cron.sql",
+      "type": "sql",
+      "sha256": "03eadf808d392cd9f9448f73ef18216a7d326d7da596651987cd5bef5824f111",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 60,
+      "version": "060",
+      "name": "vertical_pack3_service_extensions",
+      "file": "data/migrations/060_vertical_pack3_service_extensions.sql",
+      "type": "sql",
+      "sha256": "afc6033c7cf75b140ba8029fe49ebf7ea9e9c6c0ff92b87549b7a815a89e27ab",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 61,
+      "version": "061",
+      "name": "editor_post_ux_hard_apply",
+      "file": "data/migrations/061_editor_post_ux_hard_apply.php",
+      "type": "php",
+      "sha256": "e693114ee71ab69f2ea364e1bb2cf1295b9ba22e6ccf5772a776dee4746acf89",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 65,
+      "version": "065",
+      "name": "frontend_restore_from_clean_234",
+      "file": "data/migrations/065_frontend_restore_from_clean_234.php",
+      "type": "php",
+      "sha256": "3ec7fe712504169a9f4a8a26c6488c90702f55ed2e6cfbffc313a25549aa47b7",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 67,
+      "version": "067",
+      "name": "rukopis_manuscript_book_refresh",
+      "file": "data/migrations/067_rukopis_manuscript_book_refresh.php",
+      "type": "php",
+      "sha256": "de6225d06340a7dd6d0f61c6c88ac30f1b2959dc564ec48aaa71b30eb46e3c2a",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 70,
+      "version": "070",
+      "name": "rukopis_restore_237_cleanup",
+      "file": "data/migrations/070_rukopis_restore_237_cleanup.php",
+      "type": "php",
+      "sha256": "c0c9165cc019c428a836ea1fc1e968e7e9da64a142a2bfba78f5aad5038088db",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 71,
+      "version": "071",
+      "name": "self_diagnostics_control_center",
+      "file": "data/migrations/071_self_diagnostics_control_center.php",
+      "type": "php",
+      "sha256": "c0ba521971b7e3ee6bfbf0cf344783554101181b1475cbc556b56df1ba8e8372",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 73,
+      "version": "073",
+      "name": "maintenance_diagnostics_full_admin",
+      "file": "data/migrations/073_maintenance_diagnostics_full_admin.php",
+      "type": "php",
+      "sha256": "7405bc2bf068513f583aea858d9ee181ea3d4fd6f17ff5d790239cffb8785a9c",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 74,
+      "version": "074",
+      "name": "maintenance_diagnostics_ui_report_plan_fix",
+      "file": "data/migrations/074_maintenance_diagnostics_ui_report_plan_fix.php",
+      "type": "php",
+      "sha256": "6ade06afbb09e1e88a1fb5d4e23380fafb7a9dbd3055087d27bc0b6a36ca5e15",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 76,
+      "version": "076",
+      "name": "maintenance_diagnostics_report_retention_delete",
+      "file": "data/migrations/076_maintenance_diagnostics_report_retention_delete.php",
+      "type": "php",
+      "sha256": "8b0c786640495d0db3fe6946c146951c76bec4f5d9cb2e33f3544bf09f7919ba",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 77,
+      "version": "077",
+      "name": "maintenance_diagnostics_safe_clean_controls_lower",
+      "file": "data/migrations/077_maintenance_diagnostics_safe_clean_controls_lower.php",
+      "type": "php",
+      "sha256": "0b3469d8dcd5230c02cdaca92b0e688f5eb3248ef8fa8f980c87ce761a7085ff",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 78,
+      "version": "078",
+      "name": "maintenance_diagnostics_cleanup_plan_spacing_fix",
+      "file": "data/migrations/078_maintenance_diagnostics_cleanup_plan_spacing_fix.php",
+      "type": "php",
+      "sha256": "1d561b81aee25ae86342f5c4e250974135c33ef71465a3188730ad6673e7dec8",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 81,
+      "version": "081",
+      "name": "rukopis_profile_dropdown_stacking_fix",
+      "file": "data/migrations/081_rukopis_profile_dropdown_stacking_fix.php",
+      "type": "php",
+      "sha256": "ad1a4b972d85149ee4e669b755cbf875500d603f4d7a74b43802330e5b3d8259",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 82,
+      "version": "082",
+      "name": "marketplace_seller_center_base",
+      "file": "data/migrations/082_marketplace_seller_center_base.php",
+      "type": "php",
+      "sha256": "d31b31f93af47c73d9a2db8ffacdd8b81b6328d9eebd5b1501e2f5c6f91fa626",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 83,
+      "version": "083",
+      "name": "marketplace_seller_files_versions",
+      "file": "data/migrations/083_marketplace_seller_files_versions.php",
+      "type": "php",
+      "sha256": "a91897ea5606b2a6fec07728843d305a08398d22836a8943e69852c98af325f7",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 84,
+      "version": "084",
+      "name": "marketplace_seller_orders_reviews_pro",
+      "file": "data/migrations/084_marketplace_seller_orders_reviews_pro.php",
+      "type": "php",
+      "sha256": "5ebc63ded3bddc8f78981ab5848bb140dae748d3916a296608cb13b3cab74e43",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 85,
+      "version": "085",
+      "name": "marketplace_seller_finance_payouts",
+      "file": "data/migrations/085_marketplace_seller_finance_payouts.php",
+      "type": "php",
+      "sha256": "c745424346ec6c974807acd9168ed51efc28725fcca24c3b617cdb40e7966ce1",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 86,
+      "version": "086",
+      "name": "marketplace_seller_pro_coupons_bundles_storefront",
+      "file": "data/migrations/086_marketplace_seller_pro_coupons_bundles_storefront.php",
+      "type": "php",
+      "sha256": "bf7e67fbc5c508b3c340cdc3aab2af6697f6f4423c0ca12c13443037e2a2e83e",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 87,
+      "version": "087",
+      "name": "admin_theme_engine_full_release",
+      "file": "data/migrations/087_admin_theme_engine_full_release.php",
+      "type": "php",
+      "sha256": "b882f8dac884ccb753bde766f90adc7d3a799f7fbd34731fd202b5d295255f50",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 88,
+      "version": "088",
+      "name": "admin_sidebar_theme_only_rework",
+      "file": "data/migrations/088_admin_sidebar_theme_only_rework.php",
+      "type": "php",
+      "sha256": "1deb73f61a2ddf037e05dd3048a90ce8962594fd12ff414bf3351f07658bd9b6",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 89,
+      "version": "089",
+      "name": "admin_sidebar_template_palette_sync",
+      "file": "data/migrations/089_admin_sidebar_template_palette_sync.php",
+      "type": "php",
+      "sha256": "f0b9ee250f349fcb43562e9cbff71f7d7b5cb4d9fca0a46254e9f03afcbe3557",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 90,
+      "version": "090",
+      "name": "admin_sidebar_palette_force_hook",
+      "file": "data/migrations/090_admin_sidebar_palette_force_hook.php",
+      "type": "php",
+      "sha256": "460a5ee5b12d5a2f2834c5c726318979d055698992c8ecdd9c415cb0c6dc221d",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 91,
+      "version": "091",
+      "name": "admin_sidebar_no_sticky_active_palette_fix",
+      "file": "data/migrations/091_admin_sidebar_no_sticky_active_palette_fix.php",
+      "type": "php",
+      "sha256": "fc75e10db28c119f188503a3f5a552527621d445caaa65af05d069595022fcf8",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 92,
+      "version": "092",
+      "name": "home_news_layout_variants",
+      "file": "data/migrations/092_home_news_layout_variants.php",
+      "type": "php",
+      "sha256": "14d5f7942189eb355dd1efebf0ecc8e1efde60b0093eefbf156cd49cc842cd2c",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 93,
+      "version": "093",
+      "name": "home_hero_detach_featured_post",
+      "file": "data/migrations/093_home_hero_detach_featured_post.php",
+      "type": "php",
+      "sha256": "74fbe753f7d25383c7462cfef1c389300fff68124d82443e9abd0978b50068a1",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 94,
+      "version": "094",
+      "name": "modern_portal_template_base",
+      "file": "data/migrations/094_modern_portal_template_base.php",
+      "type": "php",
+      "sha256": "b817a8d3129a11f803a8a9d85e6f3f0d6a0990e19d8dc186459cc0920ab1c74d",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 95,
+      "version": "095",
+      "name": "modern_portal_content_pages",
+      "file": "data/migrations/095_modern_portal_content_pages.php",
+      "type": "php",
+      "sha256": "7d881401285e34f43ca057000363caafaa3dd0ab0602574e3019299ba36bb781",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 96,
+      "version": "096",
+      "name": "modern_portal_modules_skin",
+      "file": "data/migrations/096_modern_portal_modules_skin.php",
+      "type": "php",
+      "sha256": "5978083800374c7b3d2dd91600cbf910bbe6bce6dcf80dbd5484e3def3bdc4a4",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 97,
+      "version": "097",
+      "name": "forum_layout_spacing_polish",
+      "file": "data/migrations/097_forum_layout_spacing_polish.php",
+      "type": "php",
+      "sha256": "3c9a283ecd6876bc5abadd31fb570b4fd04205fcdfb3f23729868aef01634e59",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 98,
+      "version": "098",
+      "name": "modern_portal_forum_header_polish",
+      "file": "data/migrations/098_modern_portal_forum_header_polish.php",
+      "type": "php",
+      "sha256": "96d299e44a8fc52f87af0dac3480a448fabb466e9381073eb3ecb28e057f4f71",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 99,
+      "version": "099",
+      "name": "modern_portal_header_rukopis_like_controls",
+      "file": "data/migrations/099_modern_portal_header_rukopis_like_controls.php",
+      "type": "php",
+      "sha256": "9f7bb5c7bb30ba01affd29315a1b5bf6c56373d65379ae2c3f94291cf75cef54",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 100,
+      "version": "100",
+      "name": "modern_portal_full_post_layouts",
+      "file": "data/migrations/100_modern_portal_full_post_layouts.php",
+      "type": "php",
+      "sha256": "c3db097be69a24c1c94cd118317369b144b9947afd2e0a18315023f87e7563ad",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 101,
+      "version": "101",
+      "name": "modern_portal_full_post_builder_aware_blocks",
+      "file": "data/migrations/101_modern_portal_full_post_builder_aware_blocks.php",
+      "type": "php",
+      "sha256": "02bc5d3fbf301ab092a0146b8ab6003e9d49f3dba9152f01807ab659d78e0b49",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 103,
+      "version": "103",
+      "name": "modern_portal_full_post_clean_builder_mode",
+      "file": "data/migrations/103_modern_portal_full_post_clean_builder_mode.php",
+      "type": "php",
+      "sha256": "a77cc12ef03fe4d8fd03be51ba4c4e2f7cba93067688196e437c4b8522865314",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 104,
+      "version": "104",
+      "name": "modern_portal_post_restore_media_cards",
+      "file": "data/migrations/104_modern_portal_post_restore_media_cards.php",
+      "type": "php",
+      "sha256": "e294e98cd02cac039ad0b7ad8ec4031bd7f9c7081cc7cfcb7e339f655fb41396",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 105,
+      "version": "105",
+      "name": "modern_portal_post_constructor_full_width_fix",
+      "file": "data/migrations/105_modern_portal_post_constructor_full_width_fix.php",
+      "type": "php",
+      "sha256": "46473143aa14c8459e711c66d979587c67e5abf66988f336658ec4da0e86326a",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 106,
+      "version": "106",
+      "name": "cinema_catalog_database_foundation",
+      "file": "data/migrations/106_cinema_catalog_database_foundation.sql",
+      "type": "sql",
+      "sha256": "e094eedbd4676a1e32276095d6a9b17c7354f33420145dadfda442e466d69599",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 107,
+      "version": "107",
+      "name": "cinema_catalog_admin_workspace",
+      "file": "data/migrations/107_cinema_catalog_admin_workspace.sql",
+      "type": "sql",
+      "sha256": "1585c153c28f7d7d6bef087ae0a154b6e70d243a99c7b8acf7b359f0e4ee3f2e",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 108,
+      "version": "108",
+      "name": "cinema_catalog_sources_expansion",
+      "file": "data/migrations/108_cinema_catalog_sources_expansion.sql",
+      "type": "sql",
+      "sha256": "82beb3968712b02972fe295446ef5dae25dcea9cd691e0470845efe53c51cb94",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 109,
+      "version": "109",
+      "name": "2347_lts_cumulative_1820_backport",
+      "file": "data/migrations/109_2347_lts_cumulative_1820_backport.php",
+      "type": "php",
+      "sha256": "b07f62039edeb6ff8962c69770e56a2e200239dbd142076a695341f8ea5d4e60",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 110,
+      "version": "110",
+      "name": "product_verticals_product_ready",
+      "file": "data/migrations/110_product_verticals_product_ready.sql",
+      "type": "sql",
+      "sha256": "816e3984cf17f19f6ff77f2ef04c29d44058e98dcd49cc7d93276ec0906cbcff",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 120,
+      "version": "120",
+      "name": "rss_inbound_center",
+      "file": "data/migrations/120_rss_inbound_center.sql",
+      "type": "sql",
+      "sha256": "8ce621f3caa26ed490189d7673fb8d46e3a4b29f2fa54c83dafe278c840db445",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 121,
+      "version": "121",
+      "name": "rss_inbound_source_health",
+      "file": "data/migrations/121_rss_inbound_source_health.sql",
+      "type": "sql",
+      "sha256": "942341abe79e57460136d376f6c3d662f8f7b3815998ce64304b3da934bf595f",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 122,
+      "version": "122",
+      "name": "rss_inbound_notifications_quality_legacy",
+      "file": "data/migrations/122_rss_inbound_notifications_quality_legacy.sql",
+      "type": "sql",
+      "sha256": "ee9ca08244ac3ea9b005472ac756dd0b99a43517a28126ccee09bfdabc0fbd4f",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 123,
+      "version": "123",
+      "name": "rss_inbound_media_queue_polish",
+      "file": "data/migrations/123_rss_inbound_media_queue_polish.sql",
+      "type": "sql",
+      "sha256": "6a3909e2c7f357eac18d8019054b7021b87a1cab0b6f7787b8d284e6971cbf5b",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 124,
+      "version": "124",
+      "name": "rss_inbound_html_crawler_polish",
+      "file": "data/migrations/124_rss_inbound_html_crawler_polish.sql",
+      "type": "sql",
+      "sha256": "ea0d455443ab70932b41562bb169253a759d9266b7ee86e52a215738c6e6a269",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 125,
+      "version": "125",
+      "name": "rss_inbound_rules_workflow",
+      "file": "data/migrations/125_rss_inbound_rules_workflow.sql",
+      "type": "sql",
+      "sha256": "3bc7cefcc31a1c804a7e89fddae969647f2858052b245bd3a33c3260e7d5f73c",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 126,
+      "version": "126",
+      "name": "rss_icrawl_spider_auto",
+      "file": "data/migrations/126_rss_icrawl_spider_auto.sql",
+      "type": "sql",
+      "sha256": "2ae657aa20931e5913bfc56bcebf72a75b02bd35dda855308a4c41746d470505",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 127,
+      "version": "127",
+      "name": "rss_source_taxonomy_clean",
+      "file": "data/migrations/127_rss_source_taxonomy_clean.sql",
+      "type": "sql",
+      "sha256": "2d50d81ef48205e37b1fbf023942a4d51524d1ec0010d342fb8e15d990d44e97",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 128,
+      "version": "128",
+      "name": "host_intermediate_cleanup",
+      "file": "data/migrations/128_host_intermediate_cleanup.php",
+      "type": "php",
+      "sha256": "b269e7b72dee39f6ff6539c3bc71f9810155e1cc60fe3aaf62a99e958833f7fd",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 129,
+      "version": "129",
+      "name": "ai_content_center",
+      "file": "data/migrations/129_ai_content_center.php",
+      "type": "php",
+      "sha256": "e250aeb12d2ac68e8f2f923a56021e3c7dedb74b7bf64091bdccd38f7055a59e",
+      "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 130,
+      "version": "130",
+      "name": "ai_content_pipeline_control",
+      "file": "data/migrations/130_ai_content_pipeline_control.php",
+      "type": "php",
+      "sha256": "0cfb04317799efa4b23397776151a82df0fcf47e6e48774b2b4eb3a554150ca2",
+      "clean_install_policy": "registered_applied_without_execution"
+    }
+  ]
+}

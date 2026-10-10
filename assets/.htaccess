@@ -1,0 +1,11 @@
+# ENIX CMS 2.3.46n16 — assets hardening
+Options -Indexes
+<FilesMatch "\.(php|phtml|phar|php[0-9]?|cgi|pl|py|sh|bash|cmd|bat|exe|com|msi|dll|env|ini|log|sql|bak|backup|old|orig|save|swp|lock|sqlite|db|zip|tar|gz|tgz|7z|rar)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

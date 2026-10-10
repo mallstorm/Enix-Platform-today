@@ -1,0 +1,17 @@
+/* Полноценный стандартный шаблон: default. Индивидуальная визуальная подача поверх Template Core. */
+body.standard-template-default {
+    background: #eef4fb;
+    --std-accent: #174a8b;
+    --std-surface: #ffffff;
+    --std-card-bg: #ffffff;
+    --std-soft: #eaf2fb;
+    --std-text: #172033;
+    --std-title: #172033;
+    --std-muted: #617089;
+    --std-border: #d4e0ee;
+    --std-radius: 22px;
+    --std-card-radius: 22px;
+    --std-shadow: 0 18px 44px rgba(20,48,92,.10);
+    --std-card-shadow: 0 18px 44px rgba(20,48,92,.10);
+}
+

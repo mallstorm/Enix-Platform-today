@@ -1,0 +1,1 @@
+<?php $verticalSlug='knowledge_base';$verticalTitle='База знаний';$verticalAccent='#596579';require dirname(__DIR__).'/_vertical/layout.php';

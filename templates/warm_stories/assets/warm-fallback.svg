@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 760" role="img" aria-labelledby="t d">
+  <title id="t">Тёплый вечер с книгой</title>
+  <desc id="d">Декоративная иллюстрация лампы, книги и чашки в уютной комнате.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5a341f"/><stop offset=".55" stop-color="#2b211b"/><stop offset="1" stop-color="#161412"/></linearGradient>
+    <radialGradient id="glow" cx=".23" cy=".28" r=".46"><stop stop-color="#ffd58b" stop-opacity=".98"/><stop offset=".42" stop-color="#d58a43" stop-opacity=".42"/><stop offset="1" stop-color="#1d1713" stop-opacity="0"/></radialGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f5dfb7"/><stop offset="1" stop-color="#b98b56"/></linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <rect width="1600" height="760" fill="url(#bg)"/>
+  <rect width="1600" height="760" fill="url(#glow)"/>
+  <g opacity=".26" fill="#c6a679">
+    <rect x="970" y="70" width="190" height="250" rx="8"/>
+    <rect x="1190" y="45" width="300" height="330" rx="8"/>
+    <rect x="1030" y="105" width="55" height="165" fill="#1f1814"/>
+    <rect x="1240" y="90" width="60" height="225" fill="#1f1814"/>
+    <rect x="1325" y="120" width="78" height="195" fill="#1f1814"/>
+  </g>
+  <ellipse cx="360" cy="185" rx="220" ry="50" fill="#f2b663" opacity=".35" filter="url(#blur)"/>
+  <path d="M138 130h388l-48 135H186z" fill="#d58a43" stroke="#f2bd70" stroke-width="7"/>
+  <path d="M330 265v270" stroke="#3e2b20" stroke-width="18"/>
+  <path d="M246 540h168" stroke="#3e2b20" stroke-width="28" stroke-linecap="round"/>
+  <rect y="575" width="1600" height="185" fill="#3b2518"/>
+  <path d="M400 610q225-86 420 0v125q-225-66-420 0z" fill="url(#paper)" stroke="#6f472b" stroke-width="7"/>
+  <path d="M820 610q225-86 420 0v125q-225-66-420 0z" fill="url(#paper)" stroke="#6f472b" stroke-width="7"/>
+  <path d="M820 610v125" stroke="#805a36" stroke-width="5"/>
+  <g opacity=".42" stroke="#73502f" stroke-width="4">
+    <path d="M455 630h300M455 650h275M455 670h290M880 630h300M880 650h275M880 670h290"/>
+  </g>
+  <g transform="translate(1260 480)">
+    <ellipse cx="105" cy="172" rx="120" ry="25" fill="#1d130e" opacity=".65"/>
+    <path d="M20 20h170v120q0 55-85 55t-85-55z" fill="#936c4d" stroke="#c39a75" stroke-width="7"/>
+    <path d="M190 55q86 0 75 62t-76 37" fill="none" stroke="#c39a75" stroke-width="18"/>
+    <ellipse cx="105" cy="22" rx="85" ry="18" fill="#2f1e15"/>
+  </g>
+  <rect width="1600" height="760" fill="url(#bg)" opacity=".08"/>
+</svg>

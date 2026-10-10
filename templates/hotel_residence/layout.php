@@ -1,0 +1,1 @@
+<?php $verticalSlug='hotel_residence';$verticalTitle='Отель и апартаменты';$verticalAccent='#c38a42';require dirname(__DIR__).'/_vertical/layout.php';

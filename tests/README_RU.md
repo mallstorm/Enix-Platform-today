@@ -1,0 +1,108 @@
+# Smoke-тесты EnixCMS 2.1.0
+
+Файлы тестов имеют нейтральные имена: внутренние номера промежуточных сборок удалены. Запуск полного набора из корня CMS:
+
+```bash
+for test in tests/*_smoke.php; do php "$test" || exit 1; done
+```
+
+## Текущий набор
+
+- `admin_service_buttons_consistency_static_smoke.php`
+- `admin_tools_split_runtime_smoke.php`
+- `admin_tools_split_static_smoke.php`
+- `algo_portfolio_design_static_smoke.php`
+- `algo_portfolio_smoke.php`
+- `cache_runtime_directories_smoke.php`
+- `conflict_cleanup_static_smoke.php`
+- `dashboard_quick_action_icons_static_smoke.php`
+- `dashboard_template_profile_smoke.php`
+- `dashboard_template_quick_actions_smoke.php`
+- `dle_copy_directories_static_smoke.php`
+- `dle_transfer_smoke.php`
+- `dynamic_template_content_menu_static_smoke.php`
+- `editor_placeholder_sanitization_smoke.php`
+- `edu_academy_smoke.php`
+- `edu_academy_static_smoke.php`
+- `failover_automatic_recovery_service_smoke.php`
+- `failover_automatic_recovery_static_smoke.php`
+- `failover_conflict_resolution_service_smoke.php`
+- `failover_conflict_resolution_smoke.php`
+- `failover_conflict_resolution_static_smoke.php`
+- `failover_emergency_auth_bootstrap_static_smoke.php`
+- `failover_public_post_hotfix_static_smoke.php`
+- `failover_replay_smoke.php`
+- `failover_smoke.php`
+- `hotel_residence_smoke.php`
+- `import_adapters_static_smoke.php`
+- `import_file_adapters_smoke.php`
+- `import_hub_smoke.php`
+- `import_tile_icons_smoke.php`
+- `m3u_portal_admin_workspace_smoke.php`
+- `m3u_portal_parser_smoke.php`
+- `m3u_portal_static_smoke.php`
+- `marketplace_single_source_smoke.php`
+- `medical_clinic_smoke.php`
+- `medical_clinic_static_smoke.php`
+- `migrations_prefix_repair_smoke.php`
+- `mt5_read_only_diagnostics_static_smoke.php`
+- `native_specialized_templates_static_smoke.php`
+- `profile_root_home_static_smoke.php`
+- `public_error_boundaries_static_smoke.php`
+- `rate_limiting_smoke.php`
+- `restaurant_delivery_smoke.php`
+- `showcase_full_integration_static_smoke.php`
+- `showcase_functional_integration_static_smoke.php`
+- `showcase_templates_static_smoke.php`
+- `specialized_template_modules_static_smoke.php`
+- `specialized_templates_russian_cleanup_static_smoke.php`
+- `sql_dump_import_smoke.php`
+- `sql_dump_ui_static_smoke.php`
+- `storage_static_smoke.php`
+- `structured_verticals_smoke.php`
+- `structured_verticals_static_smoke.php`
+- `support_center_admin_live_polling_static_smoke.php`
+- `support_center_admin_mirrored_thread_smoke.php`
+- `support_center_admin_wide_bubbles_static_smoke.php`
+- `support_center_archive_retention_smoke.php`
+- `support_center_attachments_static_smoke.php`
+- `support_center_centered_fullscreen_attachments_static_smoke.php`
+- `support_center_footer_launcher_static_smoke.php`
+- `support_center_fullscreen_attachments_static_smoke.php`
+- `support_center_launcher_status_static_smoke.php`
+- `support_center_outside_click_collapse_static_smoke.php`
+- `support_center_queue_states_smoke.php`
+- `support_center_single_screen_static_smoke.php`
+- `support_center_start_submit_static_smoke.php`
+- `support_center_telegram_smoke.php`
+- `support_center_tiles_only_navigation_static_smoke.php`
+- `support_center_transforming_widget_static_smoke.php`
+- `support_center_unified_online_offline_layout_static_smoke.php`
+- `support_center_viewport_edge_footer_anchor_static_smoke.php`
+- `tag_navigator_runtime_smoke.php`
+- `tag_navigator_static_smoke.php`
+- `trading_account_onboarding_smoke.php`
+- `trading_account_onboarding_static_smoke.php`
+- `trading_account_ownership_smoke.php`
+- `trading_account_ownership_static_smoke.php`
+- `trading_admin_redesign_static_smoke.php`
+- `trading_analytics_connector_agnostic_smoke.php`
+- `trading_analytics_core_smoke.php`
+- `trading_connector_gateway_smoke.php`
+- `trading_connector_lease_smoke.php`
+- `trading_connector_python_collector_smoke.php`
+- `trading_ctrader_oauth_smoke.php`
+- `trading_ctrader_oauth_static_smoke.php`
+- `trading_external_api_smoke.php`
+- `trading_external_api_static_smoke.php`
+- `trading_mt4_bridge_worker_compatibility_static_smoke.php`
+- `trading_mt4_bridge_worker_resilience_static_smoke.php`
+- `trading_mt5_python_worker_static_smoke.php`
+- `trading_portfolio_comparison_smoke.php`
+- `trading_portfolio_static_smoke.php`
+- `trading_publisher_smoke.php`
+- `trading_publisher_static_smoke.php`
+- `trading_signals_real_only_smoke.php`
+- `trading_signals_real_only_static_smoke.php`
+- `upload_directory_policy_smoke.php`
+- `vertical_business_static_smoke.php`

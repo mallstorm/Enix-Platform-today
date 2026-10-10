@@ -1,0 +1,3 @@
+<?php
+namespace Enix\Import\Adapters;
+class HugoArchiveAdapter extends FlatFileArchiveAdapter { public function key(): string{return 'hugo';} public function label(): string{return 'Hugo';} public function group(): string{return 'static';} public function description(): string{return 'ZIP каталога content: Markdown, YAML/TOML frontmatter, публикации и страницы.';} public function icon(): string{return 'H';} protected function formatName(): string{return 'hugo';} protected function isPage(string $name,array $meta): bool{return !str_contains(strtolower($name),'/posts/')&&!str_contains(strtolower($name),'/blog/');} }

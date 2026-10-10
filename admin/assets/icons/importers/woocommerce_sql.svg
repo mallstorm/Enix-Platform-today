@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="woocommerce_sql">
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <path d="M9 18h6l4 18h22l5-13H18" fill="#fff" stroke="#2563eb" stroke-width="2.3"/><circle cx="23" cy="43" r="3" fill="#2563eb"/><circle cx="38" cy="43" r="3" fill="#2563eb"/><ellipse cx="48" cy="43" rx="8" ry="3" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><path d="M40 43v8c0 2 4 3 8 3s8-1 8-3v-8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/><rect x="41" y="8" width="15" height="10" rx="5" fill="#2563eb"/><text x="48.5" y="15.3" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.8" font-weight="700" fill="#fff">WC</text>
+</svg>

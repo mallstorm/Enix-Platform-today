@@ -1,0 +1,10 @@
+# ENIX CMS 2.3.46n16 — extensions hardening
+# Код расширений подключается только серверной runtime-системой ENIX, не напрямую из браузера.
+Options -Indexes
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

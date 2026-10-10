@@ -1,0 +1,1 @@
+<?php $verticalSlug='crypto_portfolio';require dirname(__DIR__,2).'/_structured_vertical/home.php';

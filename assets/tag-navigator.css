@@ -1,0 +1,68 @@
+/* EnixCMS 2.1.0: original tag modes plus the manual wide globe. */
+.tags-cloud { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px; }
+.tags-cloud a { display:inline-flex; align-items:center; gap:5px; text-decoration:none; transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease; }
+.tags-cloud a:hover { transform:translateY(-2px); }
+.tags-cloud small { font-size:.72em; opacity:.72; }
+.tags-cloud--classic a { background:#fff4dd; border:1px solid #dbc29c; border-radius:999px; color:#643817; font-weight:700; padding:5px 10px; }
+.tags-cloud--bubble a { background:#f7f7fb; border:1px solid rgba(99,102,241,.18); border-radius:20px; box-shadow:0 8px 18px rgba(79,70,229,.08); color:#4f46e5; padding:10px 14px; }
+.tags-cloud--badges a { background:#eef2ff; border:1px solid #c7d2fe; border-radius:6px; color:#4338ca; font-weight:700; letter-spacing:.02em; padding:6px 12px; text-transform:uppercase; }
+.tags-cloud--compact { gap:6px; }
+.tags-cloud--compact a { font-size:clamp(11px, .94em, 16px) !important; padding:5px 8px; }
+
+.enix-tag-navigator {
+    --enix-tag-accent: #7c3aed;
+    --enix-tag-accent-soft: rgba(124,58,237,.11);
+    --enix-tag-text: #312e81;
+    --enix-tag-stage-height: 430px;
+    display: grid;
+    gap: 12px;
+}
+.enix-tag-navigator--compact { --enix-tag-stage-height: 310px; gap: 9px; }
+.enix-tag-navigator__toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:9px; }
+.enix-tag-navigator__search { position:relative; flex:1 1 220px; }
+.enix-tag-navigator__search input { width:100%; min-height:38px; border:1px solid #e2e8f0; border-radius:999px; background:rgba(255,255,255,.88); color:#334155; font:inherit; font-size:13px; outline:0; padding:8px 14px 8px 36px; }
+.enix-tag-navigator__search input:focus { border-color:#a78bfa; box-shadow:0 0 0 3px rgba(124,58,237,.10); }
+.enix-tag-navigator__search-icon { position:absolute; top:50%; left:14px; width:12px; height:12px; border:2px solid #64748b; border-radius:50%; transform:translateY(-56%); }
+.enix-tag-navigator__search-icon::after { position:absolute; right:-5px; bottom:-4px; width:6px; height:2px; border-radius:9px; background:#64748b; content:""; transform:rotate(45deg); }
+.enix-tag-navigator__modes { display:inline-flex; gap:3px; border:1px solid #e2e8f0; border-radius:999px; background:rgba(255,255,255,.82); padding:3px; }
+.enix-tag-navigator__mode,.enix-tag-navigator__reset { border:0; border-radius:999px; background:transparent; color:#64748b; cursor:pointer; font:inherit; font-size:12px; font-weight:700; line-height:1; padding:8px 10px; transition:background .18s ease,color .18s ease,box-shadow .18s ease; }
+.enix-tag-navigator__mode.is-active,.enix-tag-navigator__mode:hover,.enix-tag-navigator__reset:hover { background:var(--enix-tag-accent-soft); color:var(--enix-tag-text); }
+.enix-tag-navigator__reset { border:1px solid #e2e8f0; background:rgba(255,255,255,.82); }
+.enix-tag-navigator__stage { position:relative; min-height:var(--enix-tag-stage-height); overflow:hidden; border:1px solid rgba(148,163,184,.24); border-radius:20px; background:radial-gradient(ellipse at center,rgba(124,58,237,.12) 0%,rgba(99,102,241,.055) 40%,rgba(248,250,252,.16) 72%,rgba(248,250,252,.58) 100%),linear-gradient(180deg,rgba(255,255,255,.88),rgba(248,250,252,.80)); box-shadow:inset 0 1px 0 rgba(255,255,255,.78),0 12px 30px rgba(15,23,42,.06); }
+.enix-tag-navigator__globe { position:absolute; inset:0; touch-action:none; user-select:none; cursor:grab; }
+.enix-tag-navigator__globe:active { cursor:grabbing; }
+.enix-tag-navigator__globe::before,.enix-tag-navigator__globe::after { position:absolute; top:50%; left:50%; width:min(86%,880px); height:min(68%,310px); border:1px solid rgba(124,58,237,.11); border-radius:50%; content:""; pointer-events:none; transform:translate(-50%,-50%); }
+.enix-tag-navigator__globe::after { width:min(45%,450px); border-color:rgba(124,58,237,.08); }
+.enix-tag-navigator__equator { position:absolute; top:50%; left:50%; width:min(86%,880px); height:1px; background:linear-gradient(90deg,transparent,rgba(124,58,237,.12),transparent); pointer-events:none; transform:translate(-50%,-50%); }
+.enix-tag-navigator__item { color:var(--enix-tag-text); text-decoration:none; }
+.enix-tag-navigator[data-view="globe"] .enix-tag-navigator__item { position:absolute; top:50%; left:50%; max-width:220px; border:1px solid rgba(124,58,237,.18); border-radius:999px; background:rgba(255,255,255,.82); box-shadow:0 6px 18px rgba(15,23,42,.08); font-size:var(--tag-font-size,14px); font-weight:750; line-height:1.15; padding:7px 11px; white-space:nowrap; will-change:transform,opacity; transition:border-color .16s ease,background .16s ease,box-shadow .16s ease,opacity .16s ease; }
+.enix-tag-navigator[data-view="globe"] .enix-tag-navigator__item:hover,.enix-tag-navigator[data-view="globe"] .enix-tag-navigator__item:focus-visible,.enix-tag-navigator__item.is-match { border-color:var(--enix-tag-accent); background:#fff; box-shadow:0 12px 26px rgba(76,29,149,.18); outline:none; }
+.enix-tag-navigator[data-view="globe"] .enix-tag-navigator__item.is-filtered-out { opacity:.08 !important; pointer-events:none; }
+.enix-tag-navigator__count { margin-left:5px; color:#64748b; font-size:.76em; font-weight:700; }
+.enix-tag-navigator[data-view="grid"] .enix-tag-navigator__stage { min-height:0; overflow:visible; border:0; background:transparent; box-shadow:none; }
+.enix-tag-navigator[data-view="grid"] .enix-tag-navigator__globe { position:relative; inset:auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:9px; touch-action:auto; cursor:default; }
+.enix-tag-navigator[data-view="grid"] .enix-tag-navigator__globe::before,.enix-tag-navigator[data-view="grid"] .enix-tag-navigator__globe::after,.enix-tag-navigator[data-view="grid"] .enix-tag-navigator__equator { display:none; }
+.enix-tag-navigator[data-view="grid"] .enix-tag-navigator__item { position:relative; top:auto; left:auto; display:flex; align-items:center; justify-content:space-between; gap:8px; border:1px solid rgba(148,163,184,.24); border-radius:12px; background:rgba(255,255,255,.84); color:#334155; font-size:clamp(13px,var(--tag-font-size,14px),22px); font-weight:700; line-height:1.3; padding:10px 12px; text-decoration:none; transform:none !important; opacity:1 !important; transition:border-color .16s ease,background .16s ease,box-shadow .16s ease,transform .16s ease; }
+.enix-tag-navigator[data-view="grid"] .enix-tag-navigator__item:hover { border-color:var(--enix-tag-accent); background:#fff; box-shadow:0 8px 18px rgba(15,23,42,.08); transform:translateY(-2px) !important; }
+.enix-tag-navigator[data-view="grid"] .enix-tag-navigator__item.is-filtered-out { display:none; }
+.enix-tag-navigator__hint,.enix-tag-navigator__status { color:#64748b; font-size:12px; }
+.enix-tag-navigator__hint { display:flex; flex-wrap:wrap; gap:6px 12px; justify-content:space-between; }
+.enix-tag-navigator__quick { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
+.enix-tag-navigator__quick-title { color:#475569; font-size:12px; font-weight:800; }
+.enix-tag-navigator__quick a { border:1px solid rgba(124,58,237,.15); border-radius:999px; background:rgba(255,255,255,.72); color:#5b21b6; font-size:12px; font-weight:700; padding:5px 9px; text-decoration:none; }
+.enix-tag-navigator__quick a:hover,.enix-tag-navigator__quick a.is-match { border-color:var(--enix-tag-accent); background:var(--enix-tag-accent-soft); }
+.enix-tag-navigator__empty { position:absolute; inset:0; display:grid; place-items:center; color:#64748b; font-size:14px; font-weight:700; text-align:center; padding:30px; }
+.enix-tag-navigator__empty[hidden] { display:none; }
+.enix-tag-navigator--compact .enix-tag-navigator__mode,.enix-tag-navigator--compact .enix-tag-navigator__reset { padding:7px 8px; font-size:11px; }
+.enix-tag-navigator--compact .enix-tag-navigator__search input { min-height:34px; font-size:12px; }
+.enix-tag-navigator--compact .enix-tag-navigator__hint { font-size:11px; }
+.enix-tag-navigator--compact .enix-tag-navigator__quick { display:none; }
+@media (max-width:680px) {
+    .enix-tag-navigator { --enix-tag-stage-height:390px; }
+    .enix-tag-navigator--compact { --enix-tag-stage-height:270px; }
+    .enix-tag-navigator__toolbar { align-items:stretch; }
+    .enix-tag-navigator__search { flex-basis:100%; }
+    .enix-tag-navigator__modes { flex:1 1 auto; justify-content:center; }
+    .enix-tag-navigator__mode { flex:1 1 auto; }
+    .enix-tag-navigator[data-view="globe"] .enix-tag-navigator__item { padding:6px 9px; }
+}

@@ -1,0 +1,51 @@
+{
+  "type": "enix_extension",
+  "id": "enix_vpn_watch",
+  "title": "ENIX VPN Watch EX",
+  "description": "Мониторинг VPN/Proxy-профилей: строгий импорт только профилей с определённой страной, исключение стран, вертикальные кнопки, TXT bulk import, умная подписка и cron-диагностика.",
+  "version": "1.4.5",
+  "author": "ENIX CMS",
+  "cms_branch": "2.3",
+  "cms_min": "2.3.0",
+  "category": "admin_tool",
+  "entry": "src/EnixVpnWatchExtension.php",
+  "class": "EnixExtension\\EnixVpnWatch\\EnixVpnWatchExtension",
+  "permissions": [
+    "vpn_profiles.manage",
+    "vpn_profiles.import",
+    "vpn_profiles.check",
+    "network.tcp_check",
+    "network.geo_lookup",
+    "cron.cli",
+    "engine.detect",
+    "engine.proxy_check",
+    "subscription.public_link",
+    "proxy_profiles.import",
+    "proxy_profiles.check",
+    "vpn_profiles.bulk_actions",
+    "vpn_profiles.bulk_delete",
+    "subscription.proxy_uri",
+    "cron.web",
+    "cron.diagnostics",
+    "extension_center.safe_update",
+    "vpn_profiles.country_exclude",
+    "vpn_profiles.strict_country_import"
+  ],
+  "hooks": [],
+  "tables": [],
+  "migrations": false,
+  "uninstall": true,
+  "bundled": true,
+  "preserve_data_on_uninstall": true,
+  "data_path": "data/extensions/enix_vpn_watch",
+  "managed_root_files": [
+    {
+      "path": "vpn-watch-cron.php",
+      "marker": "ENIX VPN Watch"
+    },
+    {
+      "path": "vpn-watch-subscription.php",
+      "marker": "ENIX VPN Watch"
+    }
+  ]
+}

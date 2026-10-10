@@ -1,0 +1,40 @@
+{
+  "id": "video_stream",
+  "name": "Видеопортал",
+  "type": "profile_vertical",
+  "template_class": "complex_vertical",
+  "version": "2.2.0-vertical-core-stage1-no-demo",
+  "description": "Сложная профильная вертикаль видео: ролики, категории, плейлисты, каналы, серии, просмотры, избранное и комментарии.",
+  "accent": "#6d5dfc",
+  "builder": false,
+  "footer_builder": false,
+  "vertical_contract": {
+    "target_readiness": 100,
+    "requires": [
+      "database_migrations",
+      "admin_crud",
+      "public_routes",
+      "profile_settings",
+      "dashboard_kpi",
+      "quick_actions",
+      "import_export",
+      "seo",
+      "notifications",
+      "documentation"
+    ],
+    "entities": [
+      "videos",
+      "categories",
+      "playlists",
+      "channels",
+      "series",
+      "views",
+      "favorites",
+      "comments"
+    ],
+    "status": "vertical_core_registered_no_demo",
+    "demo_data_required": false,
+    "seed_demo_included": false
+  },
+  "notes": "Профильная вертикаль развивается как самостоятельный продуктовый модуль. Демо-данные не входят в обязательный контракт и этим релизом не добавляются."
+}

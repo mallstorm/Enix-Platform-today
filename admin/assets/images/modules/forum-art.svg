@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Forum">
+  <defs>
+    <linearGradient id="forum-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#bff4ee"/>
+      <stop offset="52%" stop-color="#74d6c7"/>
+      <stop offset="100%" stop-color="#2f8fa3"/>
+    </linearGradient>
+    <linearGradient id="forum-card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#eafcff"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="6" width="56" height="52" rx="10" fill="url(#forum-bg)"/>
+  <path d="M16 18h30a6 6 0 0 1 6 6v11a6 6 0 0 1-6 6H31l-10 8v-8h-5a6 6 0 0 1-6-6V24a6 6 0 0 1 6-6z" fill="url(#forum-card)" stroke="#17485a" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M20 28h22M20 34h15" stroke="#17485a" stroke-width="2.7" stroke-linecap="round"/>
+  <circle cx="46" cy="20" r="7" fill="#ffcf5c" stroke="#17485a" stroke-width="2"/>
+  <path d="M43 20h6M46 17v6" stroke="#17485a" stroke-width="2" stroke-linecap="round"/>
+  <path d="M13 14l-4-4M55 50l4 4M54 13l4-4" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".78"/>
+</svg>

@@ -1,0 +1,17 @@
+/* Полноценный стандартный шаблон: minimal_line. Индивидуальная визуальная подача поверх Template Core. */
+body.standard-template-minimal_line {
+    background: #f7f8f9;
+    --std-accent: #2f6f9f;
+    --std-surface: #ffffff;
+    --std-card-bg: #ffffff;
+    --std-soft: #f1f4f6;
+    --std-text: #202428;
+    --std-title: #202428;
+    --std-muted: #6e7880;
+    --std-border: #dde3e8;
+    --std-radius: 8px;
+    --std-card-radius: 8px;
+    --std-shadow: none;
+    --std-card-shadow: none;
+}
+.standard-template-minimal_line .std-post-media{display:none}.standard-template-minimal_line .std-post-card,.standard-template-minimal_line .std-home-hero,.standard-template-minimal_line .std-archive-hero{border-left:0;border-right:0;border-radius:0}.standard-template-minimal_line .std-post-card--lead{grid-template-columns:1fr}

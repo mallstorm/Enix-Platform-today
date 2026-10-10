@@ -1,0 +1,13 @@
+{
+  "base_url": "https://cms.example.ru",
+  "token": "sp_REPLACE_ONCE",
+  "secret": "REPLACE_ONCE",
+  "relay_id": "provider-mt4-main",
+  "snapshot_file": "C:/Users/USER/AppData/Roaming/MetaQuotes/Terminal/Common/Files/enix-signals-provider-mt4-snapshot.json",
+  "ledger_file": "data/mt4-provider-relay-ledger.json",
+  "expected_login": 0,
+  "poll_seconds": 3,
+  "timeout_seconds": 20,
+  "snapshot_max_age_seconds": 15,
+  "emit_existing_positions": false
+}

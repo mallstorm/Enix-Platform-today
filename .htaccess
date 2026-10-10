@@ -1,0 +1,106 @@
+# ENIX CMS 2.3.46n16 — Public Root Hardening / compatible mode
+# Режим совместимости: CMS может продолжать работать из корня сайта,
+# но прямой доступ к служебным папкам и опасным файлам закрыт.
+
+Options -Indexes
+DirectoryIndex index.php index.html
+AddDefaultCharset UTF-8
+
+<IfModule mod_autoindex.c>
+    IndexIgnore *
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
+</IfModule>
+
+# Запрет доступа к служебным файлам в корне и подпапках.
+# JSON глобально не блокируем: у шаблонов есть template.json,
+# но служебные JSON закрываются правилами папок data/meta/docs/install/templates.
+<FilesMatch "(^\.|composer\.(json|lock)$|package(-lock)?\.json$|yarn\.lock$|README(\..*)?$|CHANGELOG(\..*)?$|LICENSE(\..*)?$|RELEASE\.json$|enix-release\.json$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<FilesMatch "\.(env|ini|log|sql|bak|backup|old|orig|save|swp|lock|sqlite|sqlite3|db|zip|tar|gz|tgz|7z|rar)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Служебные зоны ENIX CMS не должны открываться напрямую из браузера.
+    RewriteRule ^(data|core|database|docs|meta|cron|tools|workers|agents|tests|cache)(/|$) - [F,L,NC]
+    RewriteRule ^admin/(controllers|services|views)(/|$) - [F,L,NC]
+
+    # Запрет прямого запуска PHP/скриптов из пользовательских и runtime-папок.
+    RewriteRule ^(uploads|assets/uploads|data)/.*\.(php|phtml|phar|php[0-9]?|cgi|pl|py|sh|bash|cmd|bat)$ - [F,L,NC]
+
+    # Не даём скачать корневые архивы/дампы/служебные бэкапы по URL.
+    RewriteRule (^|/).+\.(zip|tar|gz|tgz|7z|rar|sql|bak|backup|old|orig|save|sqlite|sqlite3|db)$ - [F,L,NC]
+
+    # Убираем завершающий slash у файловых URL.
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.+)/$ /$1 [L,R=301]
+
+    # Front controller.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php [L,QSA]
+</IfModule>
+
+# Compress text files
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE application/xhtml+xml
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE application/json
+</IfModule>
+
+# Browser caching
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpg "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/avif "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+    ExpiresByType image/x-icon "access plus 1 year"
+</IfModule>
+
+# PHP settings. На части shared-хостингов mod_php недоступен — блок безопасно пропускается.
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+    php_value upload_max_filesize 32M
+    php_value post_max_size 32M
+    php_value max_execution_time 300
+    php_value memory_limit 256M
+</IfModule>

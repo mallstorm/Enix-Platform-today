@@ -1,0 +1,17 @@
+/* Полноценный стандартный шаблон: news_pulse. Индивидуальная визуальная подача поверх Template Core. */
+body.standard-template-news_pulse {
+    background: #f4f6f8;
+    --std-accent: #c7362f;
+    --std-surface: #ffffff;
+    --std-card-bg: #ffffff;
+    --std-soft: #ffe9e6;
+    --std-text: #20242a;
+    --std-title: #20242a;
+    --std-muted: #697481;
+    --std-border: #e2e8f0;
+    --std-radius: 16px;
+    --std-card-radius: 16px;
+    --std-shadow: 0 14px 32px rgba(46,32,30,.12);
+    --std-card-shadow: 0 14px 32px rgba(46,32,30,.12);
+}
+.standard-template-news_pulse .std-kicker{animation:pulseGlow 1.8s infinite}@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(199,54,47,.22)}50%{box-shadow:0 0 0 8px rgba(199,54,47,0)}}

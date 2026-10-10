@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 480" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="0.55" stop-color="#0e7490"/><stop offset="1" stop-color="#111827"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="20%" r="60%"><stop offset="0" stop-color="#67e8f9" stop-opacity=".55"/><stop offset="1" stop-color="#020617" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="320" height="480" fill="url(#bg)"/>
+  <rect width="320" height="480" fill="url(#glow)"/>
+  <circle cx="160" cy="194" r="68" fill="none" stroke="#bae6fd" stroke-opacity=".55" stroke-width="10"/>
+  <path d="M145 155l67 39-67 39z" fill="#ecfeff" opacity=".92"/>
+  <text x="160" y="350" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#e0f2fe">КиноКаталог</text>
+  <text x="160" y="382" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#99f6e4">постер материала</text>
+</svg>

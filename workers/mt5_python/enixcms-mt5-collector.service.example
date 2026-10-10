@@ -1,0 +1,13 @@
+[Unit]
+Description=EnixCMS MT5 Python read-only collector
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/enixcms-mt5-collector
+ExecStart=/usr/bin/python3 /opt/enixcms-mt5-collector/enix_mt5_collector.py --config /opt/enixcms-mt5-collector/config.json
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

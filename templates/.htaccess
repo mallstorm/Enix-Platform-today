@@ -1,0 +1,13 @@
+# ENIX CMS 2.3.46n16 — templates hardening
+# CSS/JS/картинки шаблонов могут отдаваться публично, PHP/JSON/служебные файлы — нет.
+Options -Indexes
+
+<FilesMatch "\.(php|phtml|phar|inc|tpl|twig|json|md|env|ini|log|sql|bak|backup|old|orig|save|swp|lock|sqlite|db|zip|tar|gz|tgz|7z|rar)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

@@ -1,0 +1,11 @@
+{
+  "base_url": "https://cms.example.ru",
+  "token": "sp_REPLACE_ONCE",
+  "secret": "REPLACE_ONCE",
+  "relay_id": "provider-mt5-main",
+  "ledger_file": "data/mt5-provider-relay-ledger.json",
+  "expected_login": 0,
+  "poll_seconds": 3,
+  "timeout_seconds": 20,
+  "emit_existing_positions": false
+}

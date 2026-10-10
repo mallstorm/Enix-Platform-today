@@ -1,0 +1,17 @@
+/* Полноценный стандартный шаблон: blog_story. Индивидуальная визуальная подача поверх Template Core. */
+body.standard-template-blog_story {
+    background: #f7f1e8;
+    --std-accent: #20745f;
+    --std-surface: #fffaf3;
+    --std-card-bg: #fffaf3;
+    --std-soft: #efe4d6;
+    --std-text: #30281f;
+    --std-title: #30281f;
+    --std-muted: #746658;
+    --std-border: #ddcfbd;
+    --std-radius: 26px;
+    --std-card-radius: 26px;
+    --std-shadow: 0 16px 38px rgba(71,47,28,.12);
+    --std-card-shadow: 0 16px 38px rgba(71,47,28,.12);
+}
+.standard-template-blog_story .std-post-card--regular{grid-template-columns:120px minmax(0,1fr)} .standard-template-blog_story .std-post-card--regular .std-post-media{min-height:100%}@media(max-width:700px){.standard-template-blog_story .std-post-card--regular{grid-template-columns:1fr}}

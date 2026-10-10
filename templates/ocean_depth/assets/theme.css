@@ -1,0 +1,17 @@
+/* Полноценный стандартный шаблон: ocean_depth. Индивидуальная визуальная подача поверх Template Core. */
+body.standard-template-ocean_depth {
+    background: #eef7f8;
+    --std-accent: #127c8a;
+    --std-surface: #f8feff;
+    --std-card-bg: #f8feff;
+    --std-soft: #dff1f3;
+    --std-text: #1d3035;
+    --std-title: #1d3035;
+    --std-muted: #5e757c;
+    --std-border: #cfe1e4;
+    --std-radius: 26px;
+    --std-card-radius: 26px;
+    --std-shadow: 0 18px 44px rgba(22,63,71,.12);
+    --std-card-shadow: 0 18px 44px rgba(22,63,71,.12);
+}
+.standard-template-ocean_depth .std-home-hero{background:linear-gradient(135deg,#f8feff,#e4f7fa)}.standard-template-ocean_depth .std-post-media{background:radial-gradient(circle at 30% 20%,#dff1f3,#127c8a)}

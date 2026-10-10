@@ -1,0 +1,1 @@
+<?php $verticalSlug='crypto_portfolio';$verticalTitle='Крипто-портфель';$verticalAccent='#f59e0b';require dirname(__DIR__).'/_vertical/layout.php';

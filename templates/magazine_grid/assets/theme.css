@@ -1,0 +1,17 @@
+/* Полноценный стандартный шаблон: magazine_grid. Индивидуальная визуальная подача поверх Template Core. */
+body.standard-template-magazine_grid {
+    background: #f5f2fb;
+    --std-accent: #7b3fb6;
+    --std-surface: #ffffff;
+    --std-card-bg: #ffffff;
+    --std-soft: #eee7f8;
+    --std-text: #252332;
+    --std-title: #252332;
+    --std-muted: #70687e;
+    --std-border: #ded3ec;
+    --std-radius: 24px;
+    --std-card-radius: 24px;
+    --std-shadow: 0 18px 42px rgba(75,50,112,.14);
+    --std-card-shadow: 0 18px 42px rgba(75,50,112,.14);
+}
+.standard-template-magazine_grid .std-post-grid{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}.standard-template-magazine_grid .std-post-card:nth-child(4n+1){grid-row:span 2}.standard-template-magazine_grid .std-post-card:nth-child(4n+1) .std-post-media{min-height:280px}

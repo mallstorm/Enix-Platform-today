@@ -1,0 +1,40 @@
+{
+  "id": "aurea_architecture",
+  "name": "Каталог недвижимости",
+  "type": "profile_vertical",
+  "template_class": "complex_vertical",
+  "version": "2.2.0-vertical-core-stage1-no-demo",
+  "description": "Сложная профильная вертикаль недвижимости: объекты, типы, планы, характеристики, локации, заявки и показы.",
+  "accent": "#b99462",
+  "builder": false,
+  "footer_builder": false,
+  "vertical_contract": {
+    "target_readiness": 100,
+    "requires": [
+      "database_migrations",
+      "admin_crud",
+      "public_routes",
+      "profile_settings",
+      "dashboard_kpi",
+      "quick_actions",
+      "import_export",
+      "seo",
+      "notifications",
+      "documentation"
+    ],
+    "entities": [
+      "objects",
+      "types",
+      "features",
+      "floorplans",
+      "locations",
+      "inquiries",
+      "viewings",
+      "mortgage_calculator"
+    ],
+    "status": "vertical_core_registered_no_demo",
+    "demo_data_required": false,
+    "seed_demo_included": false
+  },
+  "notes": "Профильная вертикаль развивается как самостоятельный продуктовый модуль. Демо-данные не входят в обязательный контракт и этим релизом не добавляются."
+}

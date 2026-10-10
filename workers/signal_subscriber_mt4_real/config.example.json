@@ -1,0 +1,11 @@
+{
+  "base_url": "https://cms.example.ru",
+  "token": "sr_COPY_ONCE_FROM_ENIXCMS",
+  "secret": "COPY_ONCE_FROM_ENIXCMS",
+  "command_file": "C:/Users/USER/AppData/Roaming/MetaQuotes/Terminal/TERMINAL_ID/MQL4/Files/enix_signal_real_command.json",
+  "result_file": "C:/Users/USER/AppData/Roaming/MetaQuotes/Terminal/TERMINAL_ID/MQL4/Files/enix_signal_real_result.json",
+  "state_file": "C:/Users/USER/AppData/Roaming/MetaQuotes/Terminal/TERMINAL_ID/MQL4/Files/enix_signal_real_state.json",
+  "poll_seconds": 5,
+  "timeout_seconds": 20,
+  "result_timeout_seconds": 20
+}

@@ -1,0 +1,6 @@
+{
+  "package": "warm_stories-r24f1",
+  "template": "warm_stories",
+  "title": "Warm Stories header auth access fix",
+  "purpose": "Restore visible login/registration access in the custom Warm Stories header while preserving the compact shell style."
+}

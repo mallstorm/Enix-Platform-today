@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENIX Cinema Demo Player</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 0%,rgba(59,130,246,.35),transparent 32%),radial-gradient(circle at 80% 20%,rgba(168,85,247,.35),transparent 32%),linear-gradient(135deg,#020617,#111827 56%,#312e81);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#fff;display:flex;align-items:stretch;justify-content:center}.player{width:100%;min-height:100vh;display:grid;place-items:center;padding:28px}.card{width:min(820px,96vw);border:1px solid rgba(255,255,255,.16);border-radius:28px;background:rgba(15,23,42,.72);box-shadow:0 30px 90px rgba(0,0,0,.38);overflow:hidden}.screen{position:relative;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,rgba(37,99,235,.30),rgba(236,72,153,.16)),#020617}.screen:before{content:"";position:absolute;inset:-20%;background:repeating-linear-gradient(100deg,rgba(255,255,255,.06) 0 2px,transparent 2px 18px);animation:move 16s linear infinite}.play{position:relative;z-index:1;width:92px;height:92px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.16);display:grid;place-items:center;box-shadow:0 18px 50px rgba(0,0,0,.36);cursor:pointer;transition:.18s}.play:hover{transform:scale(1.04);background:rgba(255,255,255,.22)}.play span{margin-left:6px;font-size:42px;line-height:1}.meta{padding:20px 22px 22px;display:grid;gap:14px}.eyebrow{display:flex;gap:8px;flex-wrap:wrap}.badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:rgba(59,130,246,.18);border:1px solid rgba(96,165,250,.25);font-size:12px;font-weight:800;color:#bfdbfe}.badge.green{background:rgba(34,197,94,.16);border-color:rgba(74,222,128,.24);color:#bbf7d0}.title{font-size:clamp(24px,4vw,38px);font-weight:900;letter-spacing:-.04em;line-height:1.06}.sub{color:#cbd5e1;line-height:1.55;max-width:720px}.bar{height:9px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}.bar div{width:38%;height:100%;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#a78bfa,#f472b6);animation:pulse 2.4s ease-in-out infinite}.row{display:flex;justify-content:space-between;gap:12px;color:#94a3b8;font-size:13px}.row strong{color:#e2e8f0}@keyframes move{to{transform:translateX(12%)}}@keyframes pulse{50%{width:68%}}@media(max-width:560px){.player{padding:12px}.card{border-radius:20px}.play{width:70px;height:70px}.play span{font-size:32px}.meta{padding:16px}.row{display:grid}}
+</style>
+</head>
+<body>
+<div class="player">
+  <main class="card" aria-label="Демо-плеер ENIX Cinema">
+    <section class="screen">
+      <button class="play" type="button" aria-label="Запустить демо"><span>▶</span></button>
+    </section>
+    <section class="meta">
+      <div class="eyebrow"><span class="badge" id="kind">Демо-источник</span><span class="badge green" id="quality">Demo HD</span><span class="badge" id="voice">Демо-плеер</span></div>
+      <div class="title" id="title">ENIX Cinema Demo</div>
+      <div class="sub" id="desc">Это безопасный демонстрационный iframe-источник. Он показывает, как будет выглядеть подключённый плеер в карточке фильма, сериала или выпуска.</div>
+      <div class="bar"><div></div></div>
+      <div class="row"><span>Источник: <strong>локальный демо-плеер</strong></span><span>Формат: <strong>iframe / embed</strong></span></div>
+    </section>
+  </main>
+</div>
+<script>
+(function(){
+  var params = new URLSearchParams(location.search);
+  var title = params.get('title') || 'ENIX Cinema Demo';
+  var type = params.get('type') || 'Демо-источник';
+  var quality = params.get('quality') || 'Demo HD';
+  var voice = params.get('voice') || 'Демо-плеер';
+  var episode = params.get('episode') || '';
+  document.getElementById('title').textContent = episode ? title + ' · ' + episode : title;
+  document.getElementById('kind').textContent = type;
+  document.getElementById('quality').textContent = quality;
+  document.getElementById('voice').textContent = voice;
+  document.querySelector('.play').addEventListener('click', function(){
+    this.querySelector('span').textContent = this.querySelector('span').textContent === '▶' ? 'Ⅱ' : '▶';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "base_url": "https://cms.example.ru",
+  "token": "sr_COPY_ONCE_FROM_ENIXCMS",
+  "secret": "COPY_ONCE_FROM_ENIXCMS",
+  "ledger_file": "data/mt5-real-ticket-ledger.json",
+  "expected_login": 12345678,
+  "poll_seconds": 5,
+  "timeout_seconds": 20,
+  "reconcile_seconds": 30,
+  "deviation": 20,
+  "magic": 790079
+}

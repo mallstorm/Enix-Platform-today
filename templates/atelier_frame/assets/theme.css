@@ -1,0 +1,17 @@
+/* Полноценный стандартный шаблон: atelier_frame. Индивидуальная визуальная подача поверх Template Core. */
+body.standard-template-atelier_frame {
+    background: #f3f0ea;
+    --std-accent: #126c6f;
+    --std-surface: #fffdf8;
+    --std-card-bg: #fffdf8;
+    --std-soft: #e7f0ed;
+    --std-text: #252620;
+    --std-title: #252620;
+    --std-muted: #6d6b60;
+    --std-border: #d7d0c3;
+    --std-radius: 6px;
+    --std-card-radius: 6px;
+    --std-shadow: 0 14px 34px rgba(42,43,35,.12);
+    --std-card-shadow: 0 14px 34px rgba(42,43,35,.12);
+}
+.standard-template-atelier_frame .std-post-card,.standard-template-atelier_frame .std-home-hero,.standard-template-atelier_frame .std-archive-hero{outline:1px solid color-mix(in srgb,var(--std-accent) 35%,transparent);outline-offset:-7px;padding:7px}

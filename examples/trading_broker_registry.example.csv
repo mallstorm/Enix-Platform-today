@@ -1,0 +1,4 @@
+broker_name;website;platform;server_name;host;port;environment;source
+RoboForex;https://roboforex.com;mt5;RoboForex-Pro;;0;live;operator_verified_import
+FreshForex;https://freshforex.com;mt5;FreshForex-Live;;0;live;operator_verified_import
+Alpari NZ;;mt5;Alpari-Customers;;0;live;operator_verified_import

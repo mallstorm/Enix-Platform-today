@@ -1,0 +1,1 @@
+<?php $verticalSlug='company_directory';$verticalTitle='Каталог компаний';$verticalAccent='#4d79a8';require dirname(__DIR__).'/_vertical/layout.php';

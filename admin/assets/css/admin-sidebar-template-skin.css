@@ -1,0 +1,4 @@
+/* EnixCMS 2.3.30 — legacy sidebar skin shim.
+   Стили 2.3.27/2.3.28 оставлены как пустой безопасный слой, чтобы старый
+   подключённый файл больше не добавлял sticky active-highlight. Актуальная
+   палитра левого меню применяется через admin-sidebar-live-palette.css. */

@@ -1,0 +1,1 @@
+<?php $verticalSlug='saas_status';$verticalTitle='Страница статуса SaaS';$verticalAccent='#14a3c7';require dirname(__DIR__).'/_vertical/layout.php';

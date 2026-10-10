@@ -1,0 +1,128 @@
+{
+  "id": "cinema_catalog",
+  "title": "КиноКаталог",
+  "version": "2.3.46n",
+  "type": "profile_vertical",
+  "line": "Профильные вертикали",
+  "description": "Плотная профильная вертикаль для кино-порталов, сериалов, подборок и рейтингов. Версия 2.3.46n переносит управление вертикалью в нативную админку: KPI, быстрые действия, профильное меню и справку.",
+  "layout": "templates/cinema_catalog/layout.php",
+  "preview": "templates/cinema_catalog/preview.jpg",
+  "accent": "#06b6d4",
+  "contract_score": 100,
+  "contract": "Контракт шаблона закрыт.",
+  "admin_hub": "admin/index.php?page=cinema_catalog",
+  "data_file": "data/cinema_catalog/content.json",
+  "features": [
+    "footer_polish",
+    "vertical_admin_hub",
+    "movie_cards_editor",
+    "player_sources",
+    "voiceover_switcher",
+    "quality_switcher",
+    "serial_updates",
+    "collections",
+    "json_storage",
+    "native_admin_controller",
+    "dashboard_quick_actions",
+    "admin_kpi_tiles",
+    "vertical_help",
+    "admin_light_ui",
+    "generated_quick_action_icons"
+  ],
+  "admin_route": "cinema_catalog",
+  "admin_profile": {
+    "page": "cinema_catalog",
+    "menu_title": "КиноКаталог",
+    "left_menu": [
+      {
+        "label": "Обзор витрины",
+        "url": "?page=cinema_catalog&section=overview",
+        "icon": "cinema-catalog"
+      },
+      {
+        "label": "Карточки фильмов",
+        "url": "?page=cinema_catalog&section=movies",
+        "icon": "cinema-catalog"
+      },
+      {
+        "label": "Плеер и источники",
+        "url": "?page=cinema_catalog&section=player",
+        "icon": "cinema-player"
+      },
+      {
+        "label": "Обновления сериалов",
+        "url": "?page=cinema_catalog&section=serials",
+        "icon": "cinema-episodes"
+      },
+      {
+        "label": "Подборки",
+        "url": "?page=cinema_catalog&section=collections",
+        "icon": "collections"
+      },
+      {
+        "label": "Футер витрины",
+        "url": "?page=cinema_catalog&section=footer",
+        "icon": "features"
+      },
+      {
+        "label": "Справка",
+        "url": "?page=cinema_catalog&section=help",
+        "icon": "cinema-help"
+      }
+    ],
+    "kpi": [
+      {
+        "key": "movies",
+        "label": "Карточки"
+      },
+      {
+        "key": "player_sources",
+        "label": "Источники"
+      },
+      {
+        "key": "voices",
+        "label": "Озвучки"
+      },
+      {
+        "key": "serial_updates",
+        "label": "Серии"
+      },
+      {
+        "key": "collections",
+        "label": "Подборки"
+      }
+    ],
+    "quick_actions": [
+      {
+        "title": "Добавить фильм",
+        "url": "?page=cinema_catalog&section=movies#add-movie",
+        "icon": "cinema-catalog"
+      },
+      {
+        "title": "Плеер",
+        "url": "?page=cinema_catalog&section=player#player-source",
+        "icon": "cinema-player"
+      },
+      {
+        "title": "Серии",
+        "url": "?page=cinema_catalog&section=serials#serial-update",
+        "icon": "cinema-episodes"
+      },
+      {
+        "title": "Подборки",
+        "url": "?page=cinema_catalog&section=collections#collection-add",
+        "icon": "collections"
+      },
+      {
+        "title": "Футер",
+        "url": "?page=cinema_catalog&section=footer#footer-edit",
+        "icon": "features"
+      },
+      {
+        "title": "Справка",
+        "url": "?page=cinema_catalog&section=help",
+        "icon": "cinema-help"
+      }
+    ]
+  }
+}

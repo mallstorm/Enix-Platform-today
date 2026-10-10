@@ -1,0 +1,23 @@
+# ENIX CMS 2.3.46n16 — install folder hardening
+# install/index.php остаётся доступным для чистой установки, остальные служебные файлы закрыты.
+Options -Indexes
+
+<FilesMatch "^(?!index\.php$).+\.php$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<FilesMatch "\.(json|md|sql|bak|backup|old|orig|save|swp|lock|zip|tar|gz|tgz|7z|rar|ini|env|log)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

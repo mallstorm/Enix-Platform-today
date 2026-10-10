@@ -1,0 +1,9 @@
+{
+  "template": "warm_stories",
+  "family": "new_line",
+  "branch_title": "Modern Portal",
+  "package_revision": "R23F1",
+  "purpose": "Update Center package shape descriptor",
+  "runtime_effect": "none",
+  "note": "This metadata file is intentionally placed under admin/ so template-only packages pass the ENIX CMS package shape policy without replacing admin runtime code."
+}

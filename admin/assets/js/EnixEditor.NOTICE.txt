@@ -1,0 +1,13 @@
+EnixEditor clean-room notice
+============================
+
+This component is an original implementation for EnixCMS.
+No code from WordPress quicktags.js or other third-party editor sources
+is copied into EnixEditor.js.
+
+The implementation uses only generic formatting requirements:
+- bold
+- italic
+- link
+- list
+- code

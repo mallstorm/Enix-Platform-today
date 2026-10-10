@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Импорт данных">
+  <defs>
+    <linearGradient id="im" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e1d8ff"/>
+      <stop offset="100%" stop-color="#b09cff"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="6" width="56" height="52" rx="10" fill="url(#im)"/>
+  <rect x="12" y="16" width="20" height="30" rx="4" fill="#fff" stroke="#4e3f86" stroke-width="2"/>
+  <path d="M20 24v14m0 0-4-4m4 4 4-4" stroke="#4e3f86" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="36" y="22" width="16" height="8" rx="3" fill="#4e3f86"/>
+  <rect x="36" y="34" width="16" height="8" rx="3" fill="#6d5db0"/>
+</svg>

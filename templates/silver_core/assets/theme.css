@@ -1,0 +1,17 @@
+/* Полноценный стандартный шаблон: silver_core. Индивидуальная визуальная подача поверх Template Core. */
+body.standard-template-silver_core {
+    background: #f2f3f5;
+    --std-accent: #717981;
+    --std-surface: #ffffff;
+    --std-card-bg: #ffffff;
+    --std-soft: #e7e9ec;
+    --std-text: #2e3338;
+    --std-title: #2e3338;
+    --std-muted: #6f7780;
+    --std-border: #d5d9de;
+    --std-radius: 18px;
+    --std-card-radius: 18px;
+    --std-shadow: 0 16px 38px rgba(45,50,56,.10);
+    --std-card-shadow: 0 16px 38px rgba(45,50,56,.10);
+}
+.standard-template-silver_core .std-post-media{filter:grayscale(.3)}.standard-template-silver_core .std-kicker{text-transform:none;letter-spacing:.02em}

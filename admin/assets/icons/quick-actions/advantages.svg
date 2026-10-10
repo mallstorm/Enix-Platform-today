@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="advantages">
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+  <path d="m32 12 5 14 15 6-15 6-5 14-5-14-15-6 15-6Z" fill="#fff" stroke="#ea580c" stroke-width="2.5"/>
+</svg>

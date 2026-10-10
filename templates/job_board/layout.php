@@ -1,0 +1,1 @@
+<?php $verticalSlug='job_board';$verticalTitle='Вакансии и резюме';$verticalAccent='#6b7d3c';require dirname(__DIR__).'/_vertical/layout.php';

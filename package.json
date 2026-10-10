@@ -1,0 +1,8 @@
+{
+  "name": "enix-cms-stabilized-assets",
+  "private": true,
+  "version": "2.3.46",
+  "scripts": {
+    "check:js": "node --check admin/assets/js/admin-shell.bundle.js && node --check admin/assets/js/admin-media-picker.js && node --check admin/assets/js/enix-editor-post-ux.js"
+  }
+}

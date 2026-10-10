@@ -1,0 +1,702 @@
+/* EnixCMS Standard Template Visual Core v2.2.0-stage2 */
+.standard-template .std-home,
+.standard-template .std-archive,
+.standard-template .std-search,
+.standard-template .std-static-page,
+.standard-template .std-gallery-page {
+    display: grid;
+    gap: 24px;
+    min-width: 0;
+    width: 100%;
+}
+.standard-template .std-home * ,
+.standard-template .std-archive * ,
+.standard-template .std-search * ,
+.standard-template .std-static-page * ,
+.standard-template .std-gallery-page * { box-sizing: border-box; }
+.standard-template .std-home-hero,
+.standard-template .std-archive-hero,
+.standard-template .std-featured-strip,
+.standard-template .std-feed-section,
+.standard-template .std-category-strip,
+.standard-template .std-gallery-surface,
+.standard-template .std-page-content,
+.standard-template .std-toolbar,
+.standard-template .std-empty-card,
+.standard-template .std-notice,
+.standard-template .std-search-summary {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    border: 1px solid var(--std-border, rgba(148,163,184,.22));
+    background: var(--std-surface, #fff);
+    color: var(--std-text, #1f2937);
+    border-radius: var(--std-radius, 22px);
+    box-shadow: var(--std-shadow, 0 16px 42px rgba(15,23,42,.08));
+}
+.standard-template .std-home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(280px, .95fr);
+    gap: 20px;
+    align-items: stretch;
+    padding: clamp(18px, 3vw, 34px);
+    overflow: hidden;
+    position: relative;
+}
+.standard-template .std-home-hero::before,
+.standard-template .std-archive-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--std-hero-overlay, radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--std-accent, #2563eb) 16%, transparent), transparent 34%));
+}
+.standard-template .std-hero-copy,
+.standard-template .std-hero-feature,
+.standard-template .std-archive-hero > * { position: relative; z-index: 1; }
+.standard-template .std-kicker {
+    display: inline-flex;
+    align-items: center;
+    width: max-content;
+    max-width: 100%;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--std-border, rgba(148,163,184,.22));
+    border-radius: 999px;
+    background: var(--std-soft, #f1f5f9);
+    color: var(--std-accent, #2563eb);
+    font-size: .78rem;
+    font-weight: 900;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+.standard-template .std-home h1,
+.standard-template .std-archive h1,
+.standard-template .std-search h1,
+.standard-template .std-static-page h1,
+.standard-template .std-gallery-page h1 {
+    margin: 12px 0 0;
+    color: var(--std-title, var(--std-text, #111827));
+    line-height: .98;
+    font-size: clamp(2rem, 5vw, 4.5rem);
+    letter-spacing: var(--std-heading-spacing, -.045em);
+}
+.standard-template .std-hero-copy p,
+.standard-template .std-archive-hero p,
+.standard-template .std-section-head p,
+.standard-template .std-empty-card p,
+.standard-template .std-search-item p {
+    color: var(--std-muted, #64748b);
+}
+.standard-template .std-hero-stats,
+.standard-template .std-archive-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+.standard-template .std-hero-stats span,
+.standard-template .std-archive-meta span {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--std-soft, #f1f5f9);
+    color: var(--std-muted, #64748b);
+    font-size: .88rem;
+}
+.standard-template .std-featured-strip,
+.standard-template .std-feed-section,
+.standard-template .std-category-strip { padding: clamp(16px, 2.4vw, 26px); }
+.standard-template .std-section-head {
+    display: grid;
+    gap: 5px;
+    margin-bottom: 16px;
+}
+.standard-template .std-section-head span {
+    color: var(--std-accent, #2563eb);
+    font-size: .78rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+}
+.standard-template .std-section-head h2 {
+    margin: 0;
+    color: var(--std-title, var(--std-text, #111827));
+    font-size: clamp(1.35rem, 2.7vw, 2.25rem);
+    line-height: 1.05;
+}
+.standard-template .std-post-grid,
+.standard-template .std-featured-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 16px;
+    min-width: 0;
+}
+.standard-template .std-post-card {
+    display: grid;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--std-border, rgba(148,163,184,.22));
+    border-radius: var(--std-card-radius, 20px);
+    background: var(--std-card-bg, var(--std-surface, #fff));
+    color: var(--std-text, #1f2937);
+    box-shadow: var(--std-card-shadow, 0 12px 30px rgba(15,23,42,.07));
+}
+.standard-template .std-post-card--lead { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
+.standard-template .std-post-media {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 190px;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--std-soft, #f1f5f9), color-mix(in srgb, var(--std-accent, #2563eb) 22%, var(--std-soft, #f1f5f9)));
+    color: var(--std-accent, #2563eb);
+    font-size: 3rem;
+    font-weight: 900;
+}
+.standard-template .std-post-card--lead .std-post-media { min-height: 260px; }
+.standard-template .std-post-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+.standard-template .std-post-card:hover .std-post-media img { transform: scale(1.035); }
+.standard-template .std-post-pin {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--std-accent, #2563eb) 90%, #000);
+    color: #fff;
+    font-size: .74rem;
+}
+.standard-template .std-post-body { display: grid; gap: 10px; align-content: start; padding: 18px; min-width: 0; }
+.standard-template .std-post-meta,
+.standard-template .std-post-footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    color: var(--std-muted, #64748b);
+    font-size: .86rem;
+}
+.standard-template .std-post-meta a,
+.standard-template .std-post-tags a,
+.standard-template .std-inline-link { color: var(--std-accent, #2563eb); }
+.standard-template .std-post-title { margin: 0; font-size: clamp(1.15rem, 2vw, 1.65rem); line-height: 1.16; }
+.standard-template .std-post-title a,
+.standard-template .std-search-item h2 a { color: var(--std-title, var(--std-text, #111827)); }
+.standard-template .std-post-excerpt { margin: 0; color: var(--std-muted, #64748b); }
+.standard-template .std-post-tags { display: flex; flex-wrap: wrap; gap: 8px; font-size: .82rem; }
+.standard-template .std-post-footer { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--std-border, rgba(148,163,184,.22)); }
+.standard-template .std-post-footer a { margin-left: auto; color: var(--std-accent, #2563eb); font-weight: 800; }
+.standard-template .std-category-strip-grid,
+.standard-template .std-subcategories {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+    gap: 12px;
+}
+.standard-template .std-category-strip-grid a,
+.standard-template .std-subcategories a {
+    display: grid;
+    gap: 4px;
+    padding: 14px;
+    border-radius: 16px;
+    border: 1px solid var(--std-border, rgba(148,163,184,.22));
+    background: var(--std-soft, #f1f5f9);
+    color: var(--std-title, #111827);
+}
+.standard-template .std-category-strip-grid span,
+.standard-template .std-subcategories span { color: var(--std-muted, #64748b); font-size: .86rem; }
+.standard-template .std-archive-hero { position: relative; overflow: hidden; padding: clamp(18px, 3vw, 32px); }
+.standard-template .std-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px; }
+.standard-template .std-toolbar > span { font-weight: 900; color: var(--std-title, #111827); }
+.standard-template .std-toolbar div { display:flex; flex-wrap:wrap; gap:8px; }
+.standard-template .std-toolbar a,
+.standard-template .std-pagination a,
+.standard-template .std-pagination span {
+    display:inline-flex; min-height:34px; align-items:center; justify-content:center; padding:0 12px; border:1px solid var(--std-border, rgba(148,163,184,.22)); border-radius:999px; background:var(--std-soft, #f1f5f9); color:var(--std-text, #1f2937); font-weight:750; font-size:.86rem;
+}
+.standard-template .std-toolbar a.is-active,
+.standard-template .std-pagination a.current,
+.standard-template .std-pagination a:hover,
+.standard-template .std-toolbar a:hover { background: var(--std-accent, #2563eb); border-color: var(--std-accent, #2563eb); color:#fff; }
+.standard-template .std-pagination { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; }
+.standard-template .std-empty-card { display:grid; place-items:center; text-align:center; gap:8px; padding:32px 18px; }
+.standard-template .std-empty-card > div { font-size:3rem; line-height:1; color:var(--std-accent, #2563eb); }
+.standard-template .std-empty-card h3 { margin:0; color:var(--std-title, #111827); }
+.standard-template .std-search-box { display:flex; gap:10px; margin-top:20px; max-width:760px; }
+.standard-template .std-search-box input { flex:1; min-width:0; min-height:48px; padding:0 16px; border-radius:999px; border:1px solid var(--std-border, rgba(148,163,184,.22)); background:var(--std-surface, #fff); color:var(--std-text, #1f2937); }
+.standard-template .std-search-box button { min-height:48px; padding:0 18px; border:0; border-radius:999px; background:var(--std-accent, #2563eb); color:#fff; font-weight:900; cursor:pointer; }
+.standard-template .std-search-list { display:grid; gap:14px; }
+.standard-template .std-search-item { display:grid; grid-template-columns: 180px minmax(0, 1fr); gap:16px; padding:16px; border:1px solid var(--std-border, rgba(148,163,184,.22)); border-radius:18px; background:var(--std-surface, #fff); }
+.standard-template .std-search-thumb { display:grid; place-items:center; min-height:124px; border-radius:14px; overflow:hidden; background:var(--std-soft, #f1f5f9); color:var(--std-accent, #2563eb); font-size:2rem; font-weight:900; }
+.standard-template .std-search-thumb img { width:100%; height:100%; object-fit:cover; }
+.standard-template .std-search-item h2 { margin:6px 0; font-size:1.22rem; line-height:1.2; }
+.standard-template mark { background: color-mix(in srgb, var(--std-accent, #2563eb) 20%, #fff); color: var(--std-title, #111827); border-radius:4px; padding:0 2px; }
+.standard-template .std-page-content { padding: clamp(18px, 3vw, 34px); line-height:1.78; }
+.standard-template .std-page-content :is(h2,h3,h4) { color:var(--std-title, #111827); margin:1.4em 0 .6em; }
+.standard-template .std-page-content p { margin:0 0 1em; }
+.standard-template .std-page-content img { max-width:100%; height:auto; border-radius:16px; }
+.standard-template .std-page-content blockquote { border-left:4px solid var(--std-accent, #2563eb); background:var(--std-soft, #f1f5f9); margin:1.2em 0; padding:14px 18px; border-radius:0 14px 14px 0; }
+.standard-template .std-gallery-surface { padding: clamp(14px, 2vw, 22px); overflow:hidden; }
+.standard-template .std-gallery-surface .site-gallery-grid,
+.standard-template .std-gallery-surface .gallery-grid { max-width:100%; min-width:0; }
+@media (max-width: 780px) {
+    .standard-template .std-home-hero,
+    .standard-template .std-post-card--lead,
+    .standard-template .std-search-item { grid-template-columns:1fr; }
+    .standard-template .std-search-box { flex-direction:column; }
+    .standard-template .std-post-footer a { margin-left:0; width:100%; }
+}
+
+/* EnixCMS 2.3.31 — варианты отображения новостей на главной.
+   Меняет только секцию .std-feed-section/.std-post-grid, не трогает маршруты, БД и карточки других страниц. */
+.standard-template .std-news-layout-one_column .std-post-grid,
+.standard-template .std-news-layout-classic_list .std-post-grid,
+.standard-template .std-news-layout-minimal .std-post-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.standard-template .std-news-layout-two_columns .std-post-grid,
+.standard-template .std-news-layout-magazine .std-post-grid,
+.standard-template .std-news-layout-newspaper .std-post-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.standard-template .std-news-layout-three_compact .std-post-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.standard-template .std-news-layout-mosaic .std-post-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: dense;
+}
+
+/* Общая защита от старой ошибки: lead-карточка не должна быть горизонтальной в тесной сетке. */
+.standard-template :is(.std-news-layout-two_columns,.std-news-layout-three_compact,.std-news-layout-mosaic) .std-post-card--lead {
+    grid-template-columns: 1fr;
+}
+
+/* 1 новость в строке: широкая читаемая карточка. */
+.standard-template .std-news-layout-one_column .std-post-card {
+    grid-template-columns: minmax(180px, 280px) minmax(0, 1fr);
+    align-items: stretch;
+}
+.standard-template .std-news-layout-one_column .std-post-media {
+    min-height: 210px;
+}
+.standard-template .std-news-layout-one_column .std-post-title {
+    font-size: clamp(1.25rem, 2.2vw, 1.95rem);
+}
+
+/* 2 новости в строке: универсальный режим для портала/блога с длинными заголовками. */
+.standard-template .std-news-layout-two_columns .std-post-card {
+    grid-template-columns: 1fr;
+}
+.standard-template .std-news-layout-two_columns .std-post-media {
+    min-height: 210px;
+}
+.standard-template .std-news-layout-two_columns .std-post-title {
+    font-size: clamp(1.18rem, 2vw, 1.72rem);
+}
+
+/* 3 компактные карточки: ровные карточки без lead внутри узкой колонки. */
+.standard-template .std-news-layout-three_compact .std-post-card {
+    grid-template-columns: 1fr;
+    border-radius: calc(var(--std-card-radius, 20px) - 2px);
+}
+.standard-template .std-news-layout-three_compact .std-post-media {
+    min-height: 155px;
+}
+.standard-template .std-news-layout-three_compact .std-post-body {
+    padding: 14px;
+    gap: 8px;
+}
+.standard-template .std-news-layout-three_compact .std-post-title {
+    font-size: clamp(1rem, 1.55vw, 1.28rem);
+}
+.standard-template .std-news-layout-three_compact .std-post-excerpt {
+    font-size: .92rem;
+}
+
+/* Классическая лента: одна строка, маленькая картинка слева, текст справа. */
+.standard-template .std-news-layout-classic_list .std-post-card {
+    grid-template-columns: 170px minmax(0, 1fr);
+    box-shadow: none;
+    border-radius: 16px;
+}
+.standard-template .std-news-layout-classic_list .std-post-media {
+    min-height: 132px;
+    font-size: 2.2rem;
+}
+.standard-template .std-news-layout-classic_list .std-post-body {
+    padding: 14px 16px;
+    gap: 7px;
+}
+.standard-template .std-news-layout-classic_list .std-post-title {
+    font-size: clamp(1.08rem, 1.7vw, 1.45rem);
+}
+.standard-template .std-news-layout-classic_list .std-post-footer {
+    padding-top: 7px;
+}
+
+/* Журнальная витрина: первая карточка крупная, остальные — две колонки. */
+.standard-template .std-news-layout-magazine .std-post-card:first-child {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+}
+.standard-template .std-news-layout-magazine .std-post-card:first-child .std-post-media {
+    min-height: 300px;
+}
+.standard-template .std-news-layout-magazine .std-post-card:first-child .std-post-title {
+    font-size: clamp(1.7rem, 3vw, 2.45rem);
+}
+
+/* Газетная раскладка: первая новость как разворот, ниже плотная редакционная сетка. */
+.standard-template .std-news-layout-newspaper .std-post-card:first-child {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    border-radius: 18px;
+}
+.standard-template .std-news-layout-newspaper .std-post-card:first-child .std-post-media {
+    min-height: 260px;
+}
+.standard-template .std-news-layout-newspaper .std-post-card:not(:first-child) .std-post-media {
+    min-height: 150px;
+}
+.standard-template .std-news-layout-newspaper .std-post-card:not(:first-child) .std-post-body {
+    padding: 14px;
+}
+.standard-template .std-news-layout-newspaper .std-post-card:not(:first-child) .std-post-title {
+    font-size: clamp(1.05rem, 1.7vw, 1.38rem);
+}
+
+/* Мозаика: визуальная витрина с разными размерами карточек. */
+.standard-template .std-news-layout-mosaic .std-post-card {
+    grid-column: span 2;
+}
+.standard-template .std-news-layout-mosaic .std-post-card:nth-child(5n + 1) {
+    grid-row: span 2;
+}
+.standard-template .std-news-layout-mosaic .std-post-card:nth-child(5n + 1) .std-post-media {
+    min-height: 310px;
+}
+.standard-template .std-news-layout-mosaic .std-post-card:nth-child(5n + 1) .std-post-title {
+    font-size: clamp(1.45rem, 2.6vw, 2.15rem);
+}
+.standard-template .std-news-layout-mosaic .std-post-card:not(:nth-child(5n + 1)) .std-post-media {
+    min-height: 170px;
+}
+
+/* Минималистичная лента: максимум текста и скорости, без тяжёлых плиток. */
+.standard-template .std-news-layout-minimal .std-post-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    box-shadow: none;
+    border-radius: 0;
+    border-width: 0 0 1px;
+    background: transparent;
+    overflow: visible;
+}
+.standard-template .std-news-layout-minimal .std-post-card:first-child {
+    border-top: 1px solid var(--std-border, rgba(148,163,184,.22));
+}
+.standard-template .std-news-layout-minimal .std-post-media,
+.standard-template .std-news-layout-minimal .std-post-tags {
+    display: none;
+}
+.standard-template .std-news-layout-minimal .std-post-body {
+    padding: 14px 2px;
+    gap: 6px;
+}
+.standard-template .std-news-layout-minimal .std-post-meta {
+    font-size: .82rem;
+}
+.standard-template .std-news-layout-minimal .std-post-title {
+    font-size: clamp(1.02rem, 1.8vw, 1.45rem);
+}
+.standard-template .std-news-layout-minimal .std-post-excerpt {
+    max-width: 72ch;
+}
+.standard-template .std-news-layout-minimal .std-post-footer {
+    padding-top: 0;
+    border-top: 0;
+}
+
+@media (max-width: 1180px) {
+    .standard-template .std-news-layout-three_compact .std-post-grid,
+    .standard-template .std-news-layout-mosaic .std-post-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .standard-template .std-news-layout-mosaic .std-post-card,
+    .standard-template .std-news-layout-mosaic .std-post-card:nth-child(5n + 1) {
+        grid-column: span 1;
+        grid-row: auto;
+    }
+}
+
+@media (max-width: 780px) {
+    .standard-template .std-news-layout-one_column .std-post-card,
+    .standard-template .std-news-layout-classic_list .std-post-card,
+    .standard-template .std-news-layout-magazine .std-post-card:first-child,
+    .standard-template .std-news-layout-newspaper .std-post-card:first-child {
+        grid-template-columns: 1fr;
+    }
+    .standard-template .std-news-layout-two_columns .std-post-grid,
+    .standard-template .std-news-layout-three_compact .std-post-grid,
+    .standard-template .std-news-layout-magazine .std-post-grid,
+    .standard-template .std-news-layout-newspaper .std-post-grid,
+    .standard-template .std-news-layout-mosaic .std-post-grid {
+        grid-template-columns: 1fr;
+    }
+    .standard-template .std-news-layout-classic_list .std-post-media {
+        min-height: 180px;
+    }
+}
+
+/* EnixCMS 2.3.32 — компактный Hero без вложенной карточки новости.
+   Hero больше не забирает первую публикацию внутрь промо-блока: новости остаются только в ленте ниже. */
+.standard-template .std-home-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, .58fr);
+    gap: clamp(16px, 2.2vw, 26px);
+    align-items: center;
+    padding: clamp(18px, 2.5vw, 30px);
+    min-height: 0;
+}
+.standard-template .std-hero-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+}
+.standard-template .std-home-hero .std-kicker {
+    min-height: 28px;
+    padding: 0 11px;
+    font-size: .74rem;
+}
+.standard-template .std-home-hero h1 {
+    max-width: 12.5em;
+    font-size: clamp(2rem, 3.8vw, 3.35rem);
+    line-height: 1.05;
+    letter-spacing: -.035em;
+}
+.standard-template .std-hero-copy p {
+    max-width: 58ch;
+    margin: 12px 0 0;
+    font-size: clamp(.95rem, 1.15vw, 1.06rem);
+    line-height: 1.65;
+}
+.standard-template .std-home-hero .std-hero-stats {
+    margin-top: 18px;
+}
+.standard-template .std-home-hero .std-hero-stats span {
+    min-height: 32px;
+    font-size: .84rem;
+}
+.standard-template .std-hero-feature--artifact {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+}
+.standard-template .std-hero-artifact {
+    width: min(100%, 360px);
+    min-height: clamp(190px, 24vw, 270px);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--std-accent, #2563eb) 22%, var(--std-border, rgba(148,163,184,.25)));
+    border-radius: calc(var(--std-radius, 22px) - 2px);
+    background:
+        radial-gradient(circle at 78% 18%, color-mix(in srgb, var(--std-accent, #2563eb) 18%, transparent), transparent 30%),
+        linear-gradient(145deg, color-mix(in srgb, var(--std-soft, #f1f5f9) 92%, #fff), color-mix(in srgb, var(--std-accent, #2563eb) 10%, var(--std-soft, #f1f5f9)));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.72), 0 18px 42px rgba(15,23,42,.07);
+}
+.standard-template .std-hero-artifact-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 14px;
+    background: color-mix(in srgb, var(--std-accent, #2563eb) 88%, #0f172a 8%);
+}
+.standard-template .std-hero-artifact-top span {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.72);
+}
+.standard-template .std-hero-artifact-body {
+    display: grid;
+    grid-template-columns: minmax(72px, .55fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 18px;
+    padding: clamp(20px, 3vw, 30px);
+}
+.standard-template .std-hero-artifact-glyph {
+    width: clamp(74px, 9vw, 104px);
+    height: clamp(74px, 9vw, 104px);
+    display: grid;
+    place-items: center;
+    border-radius: 28px;
+    background: rgba(255,255,255,.62);
+    color: var(--std-accent, #2563eb);
+    font-size: clamp(2.15rem, 5vw, 4rem);
+    font-weight: 950;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 14px 30px rgba(15,23,42,.08);
+}
+.standard-template .std-hero-artifact-lines {
+    display: grid;
+    gap: 11px;
+    min-width: 0;
+}
+.standard-template .std-hero-artifact-lines i {
+    display: block;
+    height: 11px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--std-accent, #2563eb) 18%, #fff 82%);
+}
+.standard-template .std-hero-artifact-lines i:nth-child(1) { width: 92%; }
+.standard-template .std-hero-artifact-lines i:nth-child(2) { width: 74%; }
+.standard-template .std-hero-artifact-lines i:nth-child(3) { width: 86%; }
+.standard-template .std-hero-artifact-lines i:nth-child(4) { width: 58%; }
+.standard-template .std-hero-artifact-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 14px 14px;
+}
+.standard-template .std-hero-artifact-footer span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.66);
+    color: var(--std-muted, #64748b);
+    font-size: .8rem;
+    font-weight: 800;
+}
+
+@media (max-width: 980px) {
+    .standard-template .std-home-hero {
+        grid-template-columns: 1fr;
+    }
+    .standard-template .std-hero-feature--artifact {
+        justify-content: flex-start;
+    }
+    .standard-template .std-hero-artifact {
+        width: min(100%, 520px);
+        min-height: 190px;
+    }
+}
+@media (max-width: 560px) {
+    .standard-template .std-hero-feature--artifact {
+        display: none;
+    }
+    .standard-template .std-home-hero h1 {
+        font-size: clamp(1.8rem, 9vw, 2.5rem);
+    }
+}
+
+
+/* ENIX CMS 1.8.20 — standard template anti-layout-shift guard. */
+.standard-template .std-post-media,
+.standard-template .std-search-thumb {
+    aspect-ratio: 16 / 10;
+}
+.standard-template .std-post-card--lead .std-post-media {
+    aspect-ratio: 16 / 9;
+}
+.standard-template :is(.std-home,.std-archive,.std-search,.std-static-page,.std-gallery-page,.std-post-grid,.std-featured-grid,.std-post-card,.std-post-body) {
+    min-width: 0;
+}
+
+/* ENIX 2.3.46n16 — SEO/card parity for all standard templates */
+.standard-template .std-post-footer .std-post-open {
+    margin-left: auto;
+    color: var(--std-accent, #2563eb);
+    font-weight: 800;
+    white-space: nowrap;
+}
+.standard-template .std-post-footer > a:not(.std-post-open) {
+    margin-left: 0;
+}
+.standard-template .std-post-media {
+    text-decoration: none;
+    min-width: 0;
+}
+.standard-template .std-post-media img {
+    aspect-ratio: 16/10;
+    min-height: 100%;
+}
+.standard-template .std-post-card,
+.standard-template .std-post-body,
+.standard-template .std-post-grid,
+.standard-template .std-featured-grid {
+    min-width: 0;
+}
+@media (max-width: 780px) {
+    .standard-template .std-post-footer .std-post-open {
+        margin-left: 0;
+        width: 100%;
+    }
+    .standard-template .std-post-card--lead .std-post-media,
+    .standard-template .std-news-layout-classic_list .std-post-media,
+    .standard-template .std-news-layout-newspaper .std-post-card:first-child .std-post-media {
+        min-height: 190px;
+    }
+}
+
+/* ENIX 2.3.46n16 — standard template media/card hardfix v2.
+   Убирает декоративную заглушку, когда реальной картинки нет, и разводит зоны картинки/текста. */
+.standard-template .std-post-card--no-image {
+    grid-template-columns: 1fr !important;
+}
+.standard-template .std-post-card--no-image .std-post-body {
+    grid-column: 1 / -1;
+}
+.standard-template .std-post-card--has-image.std-post-card--classic,
+.standard-template .std-news-layout-classic_list .std-post-card--has-image {
+    grid-template-columns: minmax(150px, 180px) minmax(0, 1fr) !important;
+    align-items: stretch;
+}
+.standard-template .std-post-card--has-image .std-post-media {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    align-self: stretch;
+    z-index: 1;
+}
+.standard-template .std-post-card--has-image .std-post-body {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--std-card-bg, var(--std-surface, #fff));
+}
+.standard-template .std-post-card--has-image .std-post-media img {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    object-fit: cover;
+}
+.standard-template .std-post-pin--inline {
+    position: static;
+    display: inline-flex;
+    width: max-content;
+    margin: 0 0 6px;
+}
+@media (max-width: 980px) {
+    .standard-template .std-news-layout-classic_list .std-post-card--has-image,
+    .standard-template .std-post-card--has-image.std-post-card--classic {
+        grid-template-columns: 1fr !important;
+    }
+    .standard-template .std-news-layout-classic_list .std-post-card--has-image .std-post-media,
+    .standard-template .std-post-card--has-image.std-post-card--classic .std-post-media {
+        min-height: 190px;
+        aspect-ratio: 16 / 9;
+    }
+}

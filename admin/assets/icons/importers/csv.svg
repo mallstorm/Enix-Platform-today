@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="csv">
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <path d="M16 11h27l6 6v36H16Z" fill="#fff" stroke="#7c3aed" stroke-width="2.3"/><path d="M43 11v7h6M22 27h21M22 35h21M22 43h21M29 25v20M37 25v20" fill="none" stroke="#7c3aed" stroke-width="2"/><rect x="41" y="8" width="15" height="10" rx="5" fill="#7c3aed"/><text x="48.5" y="15.3" text-anchor="middle" font-family="Arial,sans-serif" font-size="5.8" font-weight="700" fill="#fff">CSV</text>
+</svg>

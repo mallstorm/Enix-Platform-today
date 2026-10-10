@@ -1,0 +1,17 @@
+/* Полноценный стандартный шаблон: bytrade. Индивидуальная визуальная подача поверх Template Core. */
+body.standard-template-bytrade {
+    background: #06111f;
+    --std-accent: #2e7bd9;
+    --std-surface: #07111f;
+    --std-card-bg: #07111f;
+    --std-soft: #0e2036;
+    --std-text: #e7f0ff;
+    --std-title: #e7f0ff;
+    --std-muted: #91a6c4;
+    --std-border: rgba(104,137,184,.32);
+    --std-radius: 18px;
+    --std-card-radius: 18px;
+    --std-shadow: 0 18px 42px rgba(2,8,20,.28);
+    --std-card-shadow: 0 18px 42px rgba(2,8,20,.28);
+}
+.standard-template-bytrade .std-post-card{background:linear-gradient(180deg,#0a1729,#08101d)} .standard-template-bytrade .std-post-media{background:linear-gradient(135deg,#0e2036,#1b61a6)}

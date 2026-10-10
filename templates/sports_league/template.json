@@ -1,0 +1,41 @@
+{
+  "id": "sports_league",
+  "name": "Спортивная лига",
+  "type": "profile_vertical",
+  "template_class": "complex_vertical",
+  "version": "2.2.0-vertical-core-stage1-no-demo",
+  "description": "Сложная профильная вертикаль лиги: сезоны, команды, игроки, матчи, таблицы, события и статистика.",
+  "accent": "#178c61",
+  "builder": false,
+  "footer_builder": false,
+  "vertical_contract": {
+    "target_readiness": 100,
+    "requires": [
+      "database_migrations",
+      "admin_crud",
+      "public_routes",
+      "profile_settings",
+      "dashboard_kpi",
+      "quick_actions",
+      "import_export",
+      "seo",
+      "notifications",
+      "documentation"
+    ],
+    "entities": [
+      "seasons",
+      "teams",
+      "players",
+      "matches",
+      "match_events",
+      "standings",
+      "player_stats",
+      "venues",
+      "calendar"
+    ],
+    "status": "vertical_core_registered_no_demo",
+    "demo_data_required": false,
+    "seed_demo_included": false
+  },
+  "notes": "Профильная вертикаль развивается как самостоятельный продуктовый модуль. Демо-данные не входят в обязательный контракт и этим релизом не добавляются."
+}

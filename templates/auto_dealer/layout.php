@@ -1,0 +1,1 @@
+<?php $verticalSlug='auto_dealer';$verticalTitle='Автосалон';$verticalAccent='#2d6dcc';require dirname(__DIR__).'/_vertical/layout.php';

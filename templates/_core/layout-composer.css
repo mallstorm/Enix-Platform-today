@@ -1,0 +1,157 @@
+/* ENIX CMS Layout Composition Engine: geometry only, template visual language stays intact. */
+body.enix-layout-composer{--enix-composer-main-gap:24px;--enix-composer-max-width:1240px;--enix-composer-main-padding-y:24px;--enix-composer-header-min-height:72px;--enix-composer-header-padding-y:12px;--enix-composer-footer-min-height:0px;--enix-composer-footer-gap:24px;--enix-composer-footer-padding-y:28px}
+body.enix-layout-composer .header.enix-shell-header-composer .header-top>.container{min-height:var(--enix-composer-header-min-height)!important;padding-top:var(--enix-composer-header-padding-y)!important;padding-bottom:var(--enix-composer-header-padding-y)!important}
+body.enix-layout-composer .header.enix-shell-header-compact .header-top>.container{min-height:52px!important}
+body.enix-layout-composer .header.enix-shell-header-high .header-top>.container{min-height:max(128px,var(--enix-composer-header-min-height))!important}
+body.enix-layout-composer .header.enix-shell-header-sticky{position:sticky!important;top:0!important;z-index:70!important}
+body.enix-layout-composer .header.enix-shell-width-wide .header-top>.container,body.enix-layout-composer .footer.enix-shell-width-wide>.container{max-width:min(94vw,1600px)!important}
+body.enix-layout-composer.enix-composer-main-width-wide .enix-composer-section--boxed>.enix-composer-container,body.enix-layout-composer .enix-composer-section--wide>.enix-composer-container{max-width:min(94vw,var(--enix-composer-max-width))!important}
+body.enix-layout-composer .header.enix-shell-width-full .header-top>.container,body.enix-layout-composer .footer.enix-shell-width-full>.container,body.enix-layout-composer.enix-composer-main-width-full .enix-composer-section--boxed>.enix-composer-container,body.enix-layout-composer .enix-composer-section--full>.enix-composer-container{width:100%!important;max-width:none!important;padding-left:clamp(12px,2vw,32px)!important;padding-right:clamp(12px,2vw,32px)!important}
+body.enix-main-composer .main{padding-top:var(--enix-composer-main-padding-y);padding-bottom:var(--enix-composer-main-padding-y)}
+.enix-composer-main{display:grid;gap:var(--enix-composer-main-gap)}
+.enix-composer-section{width:100%;padding-top:var(--enix-section-padding-y,16px);padding-bottom:var(--enix-section-padding-y,16px);min-height:var(--enix-section-min-height,0)}
+.enix-composer-container{width:100%;max-width:var(--enix-composer-max-width);margin-left:auto;margin-right:auto;padding-left:15px;padding-right:15px}
+.enix-composer-row{display:grid;grid-template-columns:var(--enix-row-template-desktop,minmax(0,1fr));gap:var(--enix-row-gap,20px);align-items:var(--enix-row-align,stretch);min-width:0}
+.enix-composer-column{grid-column:auto;min-width:0;min-height:var(--enix-column-min-height,0);align-self:var(--enix-column-align,stretch);container-type:inline-size}
+.enix-composer-free-space{min-width:0;pointer-events:none}
+.layout-grid>.layout-column{container-type:inline-size}
+.enix-composer-column.layout-column-main,.enix-composer-column.layout-column{width:auto;max-width:none}
+.enix-composer-column>.widget+.widget,.enix-composer-column>.widget+.post-card,.enix-composer-column>.post-card+.widget{margin-top:16px}
+body.enix-layout-composer .footer.enix-shell-footer-composer{min-height:var(--enix-composer-footer-min-height)!important;padding-top:var(--enix-composer-footer-padding-y)!important;padding-bottom:var(--enix-composer-footer-padding-y)!important}
+body.enix-layout-composer .footer.enix-shell-footer-compact{padding-top:12px!important;padding-bottom:12px!important}
+body.enix-layout-composer .footer.enix-shell-footer-high{padding-top:max(56px,var(--enix-composer-footer-padding-y))!important;padding-bottom:max(56px,var(--enix-composer-footer-padding-y))!important}
+body.theme-warm_stories.enix-layout-composer .footer.enix-shell-footer-composer .warm-footer-shell{display:none!important}
+body.theme-warm_stories.enix-layout-composer .footer.enix-shell-footer-composer .footer-main{display:grid!important;padding-top:var(--enix-composer-footer-padding-y)!important;padding-bottom:var(--enix-composer-footer-padding-y)!important}
+body.theme-warm_stories.enix-layout-composer .footer.enix-shell-footer-composer .footer-bottom{display:block!important;padding:18px 0 22px!important;border-top:1px solid rgba(111,86,62,.15)!important}
+body.theme-warm_stories.enix-layout-composer .footer.enix-shell-footer-composer .footer-bottom-inner{display:flex!important}
+body.enix-layout-composer .footer.enix-shell-footer-composer .footer-grid{display:grid;direction:rtl;justify-content:stretch;align-items:start;gap:var(--enix-composer-footer-gap);width:100%;margin-top:32px;margin-bottom:16px}
+body.enix-layout-composer .footer.enix-shell-footer-composer .footer-section{direction:ltr;width:auto;min-width:0;max-width:none;flex:none}
+body.enix-layout-composer .footer[data-enix-footer-columns="auto"] .footer-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,154px),1fr))}
+body.enix-layout-composer .footer[data-enix-footer-columns="1"] .footer-grid{grid-template-columns:1fr}
+body.enix-layout-composer .footer[data-enix-footer-columns="2"] .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.enix-layout-composer .footer[data-enix-footer-columns="3"] .footer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.enix-layout-composer .footer[data-enix-footer-columns="4"] .footer-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.enix-layout-composer .footer[data-enix-footer-columns="5"] .footer-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+body.enix-layout-composer .footer[data-enix-footer-columns="6"] .footer-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+body.enix-layout-composer .footer[data-enix-footer-columns="8"] .footer-grid{grid-template-columns:repeat(8,minmax(0,1fr))}
+.enix-composer-preview-ribbon{position:fixed;right:14px;bottom:14px;z-index:120;background:#0f766e;color:#fff;padding:8px 12px;border-radius:999px;font:700 12px/1.2 system-ui;box-shadow:0 10px 30px rgba(15,23,42,.25)}
+@media(max-width:980px){.enix-composer-row{grid-template-columns:repeat(12,minmax(0,1fr))}.enix-composer-free-space{display:none}.enix-composer-column{grid-column:span var(--enix-span-tablet,12)}body.enix-layout-composer .footer[data-enix-footer-columns] .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.enix-composer-row{grid-template-columns:repeat(12,minmax(0,1fr));gap:min(var(--enix-row-gap,20px),14px)}.enix-composer-column{grid-column:span var(--enix-span-mobile,12)}body.enix-layout-composer .footer[data-enix-footer-columns] .footer-grid{grid-template-columns:1fr}.enix-composer-container{padding-left:10px;padding-right:10px}}
+
+
+/* R50: homepage settings and advanced semantic fragments share one rendering contract. */
+.enix-home-fragment{display:grid;gap:20px;min-width:0;width:100%}
+.standard-template .std-quick-topics,
+body.theme-modern_portal .modern-quick-topics,
+body.theme-modern_portal .modern-home-categories{width:100%;min-width:0;padding:clamp(16px,2.4vw,26px);border:1px solid var(--std-border,rgba(148,163,184,.22));border-radius:var(--std-radius,22px);background:var(--std-surface,#fff);box-shadow:var(--std-shadow,0 16px 42px rgba(15,23,42,.08))}
+.standard-template .std-quick-topics-list,
+body.theme-modern_portal .modern-quick-topics__list{display:flex;flex-wrap:wrap;gap:9px}
+.standard-template .std-quick-topics-list a,
+body.theme-modern_portal .modern-quick-topics__list a{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 13px;border:1px solid var(--std-border,rgba(148,163,184,.22));border-radius:999px;background:var(--std-soft,#f1f5f9);color:var(--std-accent,#2563eb);font-weight:800;text-decoration:none}
+.standard-template .std-quick-topics-list small,
+body.theme-modern_portal .modern-quick-topics__list small{opacity:.72}
+body.theme-modern_portal .modern-quick-topics,
+body.theme-modern_portal .modern-home-categories{border-color:var(--mp-border);background:rgba(255,255,255,.9);box-shadow:var(--mp-shadow)}
+body.theme-modern_portal .modern-home-categories__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
+body.theme-modern_portal .modern-home-categories__grid>a{display:grid;gap:5px;padding:16px;border:1px solid var(--mp-border);border-radius:14px;background:#fff;color:var(--mp-blue-2);text-decoration:none}
+body.theme-modern_portal .modern-home-categories__grid>a span{color:var(--mp-muted);font-size:.86rem}
+
+/* Card count follows the real Builder column width, not only the browser width. */
+@container (max-width:720px){
+  .std-news-layout-two_columns .std-post-grid,.std-news-layout-three_compact .std-post-grid,.std-news-layout-magazine .std-post-grid,.std-news-layout-newspaper .std-post-grid,.std-news-layout-mosaic .std-post-grid,
+  .modern-post-grid--two_columns,.modern-post-grid--three_compact,.modern-post-grid--magazine,.modern-post-grid--newspaper,.modern-post-grid--mosaic{grid-template-columns:minmax(0,1fr)!important}
+  .std-news-layout-classic_list .std-post-card--has-image,.std-post-card--has-image.std-post-card--classic,.std-post-card--lead{grid-template-columns:minmax(0,1fr)!important}
+  .standard-template .std-home-hero,body.theme-modern_portal .modern-hero{grid-template-columns:minmax(0,1fr)!important}
+  body.theme-modern_portal .modern-hero__visual{display:none!important}
+}
+@container (min-width:721px) and (max-width:1050px){
+  .std-news-layout-three_compact .std-post-grid,.std-news-layout-magazine .std-post-grid,.std-news-layout-newspaper .std-post-grid,.std-news-layout-mosaic .std-post-grid,
+  .modern-post-grid--three_compact,.modern-post-grid--magazine,.modern-post-grid--newspaper,.modern-post-grid--mosaic{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+
+/* Homepage corner profile: structural surfaces change, pills and controls stay readable. */
+body.enix-home-corners-soft{--std-radius:10px;--std-card-radius:8px}
+body.enix-home-corners-soft.theme-modern_portal .modern-hero,
+body.enix-home-corners-soft.theme-modern_portal .modern-feed,
+body.enix-home-corners-soft.theme-modern_portal .modern-pinned,
+body.enix-home-corners-soft.theme-modern_portal .modern-quick-topics,
+body.enix-home-corners-soft.theme-modern_portal .modern-home-categories{border-radius:10px!important}
+body.enix-home-corners-strict{--std-radius:0px;--std-card-radius:0px}
+body.enix-home-corners-strict .category-tile,
+body.enix-home-corners-strict .widget,
+body.enix-home-corners-strict .breadcrumbs,
+body.enix-home-corners-strict .std-home-hero,
+body.enix-home-corners-strict .std-featured-strip,
+body.enix-home-corners-strict .std-feed-section,
+body.enix-home-corners-strict .std-category-strip,
+body.enix-home-corners-strict .std-quick-topics,
+body.enix-home-corners-strict .std-post-card,
+body.enix-home-corners-strict .publication-calendar,
+body.enix-home-corners-strict.theme-modern_portal .modern-hero,
+body.enix-home-corners-strict.theme-modern_portal .modern-feed,
+body.enix-home-corners-strict.theme-modern_portal .modern-pinned,
+body.enix-home-corners-strict.theme-modern_portal .modern-quick-topics,
+body.enix-home-corners-strict.theme-modern_portal .modern-home-categories,
+body.enix-home-corners-strict.theme-modern_portal .modern-stats span,
+body.enix-home-corners-strict.theme-modern_portal .modern-device,
+body.enix-home-corners-strict.theme-modern_portal .modern-home-categories__grid>a{border-radius:0!important}
+
+/* R51: exact context slots and container-aware homepage feed density. */
+.enix-context-content{width:100%;min-width:0}
+.enix-context-content>*{min-width:0;max-width:100%}
+.enix-home-fragment--news{min-width:0}
+
+/* An 8/12 Builder column is not a full page. The feed becomes a compact
+   horizontal editorial list according to the real column width. */
+@container (max-width:920px){
+  .enix-home-fragment--news .std-feed-section,
+  body.theme-modern_portal .enix-home-fragment--news .modern-feed{padding:clamp(12px,2.4cqi,18px)!important}
+  .enix-home-fragment--news .std-section-head,
+  body.theme-modern_portal .enix-home-fragment--news .modern-section-head{margin-bottom:12px!important;gap:5px!important}
+  .enix-home-fragment--news .std-section-head h2,
+  body.theme-modern_portal .enix-home-fragment--news .modern-section-head h2{font-size:clamp(1.15rem,3.4cqi,1.55rem)!important;line-height:1.12!important}
+  .enix-home-fragment--news .std-section-head p,
+  body.theme-modern_portal .enix-home-fragment--news .modern-feed__head>p{display:none!important}
+  .enix-home-fragment--news .std-post-grid,
+  .enix-home-fragment--news .modern-post-grid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+  .enix-home-fragment--news .std-post-card,
+  .enix-home-fragment--news :is(.std-post-card--lead,.std-post-card--regular,.std-post-card--compact,.std-post-card--classic,.std-post-card--wide,.std-post-card--featured){
+    grid-column:auto!important;
+    grid-row:auto!important;
+    grid-template-columns:minmax(118px,28%) minmax(0,1fr)!important;
+    align-items:stretch!important;
+    min-height:138px!important;
+    border-radius:min(var(--std-card-radius,20px),12px)!important;
+  }
+  .enix-home-fragment--news .std-post-card--no-image{grid-template-columns:minmax(0,1fr)!important;min-height:0!important}
+  .enix-home-fragment--news .std-post-media,
+  .enix-home-fragment--news :is(.std-post-card--lead,.std-post-card--regular,.std-post-card--compact,.std-post-card--classic,.std-post-card--wide,.std-post-card--featured) .std-post-media{
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    aspect-ratio:auto!important;
+  }
+  .enix-home-fragment--news .std-post-body{padding:12px 14px!important;gap:7px!important;align-content:start!important;overflow:hidden!important}
+  .enix-home-fragment--news .std-post-meta{gap:5px 9px!important;font-size:.76rem!important;white-space:nowrap!important;overflow:hidden!important}
+  .enix-home-fragment--news .std-post-title{font-size:clamp(1rem,2.7cqi,1.24rem)!important;line-height:1.18!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important}
+  .enix-home-fragment--news .std-post-excerpt{font-size:.88rem!important;line-height:1.42!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important}
+  .enix-home-fragment--news .std-post-tags{display:none!important}
+  .enix-home-fragment--news .std-post-footer{margin-top:auto!important;padding-top:6px!important;gap:5px 9px!important;font-size:.74rem!important;white-space:nowrap!important}
+  .enix-home-fragment--news .std-post-footer .std-post-open{margin-left:auto!important}
+  .enix-home-fragment--news .std-pagination{margin-top:14px!important}
+}
+
+@container (max-width:560px){
+  .enix-home-fragment--news .std-post-card,
+  .enix-home-fragment--news :is(.std-post-card--lead,.std-post-card--regular,.std-post-card--compact,.std-post-card--classic,.std-post-card--wide,.std-post-card--featured){grid-template-columns:92px minmax(0,1fr)!important;min-height:112px!important}
+  .enix-home-fragment--news .std-post-body{padding:10px!important;gap:5px!important}
+  .enix-home-fragment--news .std-post-title{font-size:.98rem!important}
+  .enix-home-fragment--news .std-post-excerpt{display:none!important}
+  .enix-home-fragment--news .std-post-footer{padding-top:4px!important}
+  .enix-home-fragment--news .std-post-footer span:nth-child(n+3){display:none!important}
+  .enix-home-fragment--news .std-post-footer .std-post-open{display:inline-flex!important}
+}
+
+/* R56: the public main shell consumes the published or previewed shell, never a stale global draft. */
+body.enix-layout-composer.enix-composer-main-width-full .enix-composer-main{width:100%;max-width:none;margin-left:0;margin-right:0}
+body.enix-layout-composer.enix-composer-main-width-full .enix-composer-section{max-width:none}
