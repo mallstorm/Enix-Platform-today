@@ -1,33 +1,37 @@
 # Enix Platform Today
 
-EnixCMS 2.3.46n16 — audited clean release, adaptive Update Center rollback policy.
+EnixCMS 2.3.46n16 — проверенная чистая релизная сборка с адаптивной политикой точек восстановления Центра обновлений.
 
-## Adaptive backup / snapshot policy
+## Адаптивная политика резервного копирования и снапшотов
 
-Update Center no longer creates a full CMS + DB backup for every small fix.
+Центр обновлений больше не создаёт полную резервную копию CMS и базы данных перед каждым небольшим исправлением.
 
-- `FILE SNAPSHOT` — ordinary files-only fixes. Only the old versions of files that will be changed/deleted are saved and SHA-256 verified before the first mutation.
-- `FILE + DB SNAPSHOT` — migrations/SQL changes. A file snapshot plus a database snapshot is required; in SQLite/recovery failover mode an operational failover snapshot is used.
-- `FULL CHECKPOINT` — core/major/platform upgrades, release-branch changes, explicit manifest requirement, or a periodic checkpoint.
-- Periodic checkpoint cadence: every 10 successful updates or after 7 days, whichever comes first.
-- Retention: 10 active rollback points. When an old rollback expires, heavy snapshot/DB artifacts are deleted but lightweight history is retained up to 100 events.
-- Rollback lineage records `sequence`, `parent_rollback_id`, and `checkpoint_id`.
+- **Файловый снапшот** (`FILE SNAPSHOT`) — обычные исправления, затрагивающие только файлы. До первого изменения сохраняются только предыдущие версии файлов, которые будут изменены или удалены. Созданный снапшот обязательно проверяется по SHA-256.
+- **Файловый снапшот + снапшот базы данных** (`FILE + DB SNAPSHOT`) — обновления с миграциями или изменениями SQL. Перед применением обязательно создаются файловый снапшот и снапшот базы данных. Если аварийное переключение работает в режиме SQLite или восстановления, используется операционный снапшот механизма аварийного переключения.
+- **Полная контрольная точка** (`FULL CHECKPOINT`) — обновления ядра, крупные обновления платформы, смена ветки релиза, прямое требование манифеста пакета или плановая контрольная точка.
+- Плановая полная контрольная точка создаётся после каждых 10 успешно применённых обновлений либо через 7 дней после предыдущей — в зависимости от того, что наступит раньше.
+- Хранятся 10 активных точек отката. После истечения срока старой точки отката объёмные файловые и БД-снапшоты удаляются, а облегчённая история сохраняется максимум до 100 событий.
+- Цепочка отката хранит поля `sequence`, `parent_rollback_id` и `checkpoint_id`, позволяющие определить последовательность обновлений и связь с контрольной точкой.
 
-## Verification
+Перед изменением файлов обновление блокируется, если необходимая для его уровня риска точка восстановления не была успешно создана и проверена.
 
-The implementation was verified locally before this commit:
+## Проверка сборки
 
-- `tests/*.php`: 200/200 PASS
-- PHP lint: 1530/1530 PASS
-- JavaScript syntax: 14/14 PASS
-- stabilization suite: PASS
-- release validator: PASS
-- final integration audit: OK
-- failover replay/conflict/recovery tests: PASS
+Перед фиксацией этой версии реализация была проверена локально:
 
-The exact changed-source bundle is stored in `artifacts/enix_adaptive_backup_changed_sources.tar.gz`.
+- тесты `tests/*.php`: 200 из 200 — успешно;
+- проверка синтаксиса PHP: 1530 из 1530 файлов — успешно;
+- проверка синтаксиса JavaScript: 14 из 14 файлов — успешно;
+- набор стабилизационных тестов — успешно;
+- проверка релизной сборки — успешно;
+- финальный интеграционный аудит — успешно;
+- тесты воспроизведения очереди аварийного переключения, конфликтов и восстановления — успешно.
 
-Full clean source release generated on 2026-10-10:
+Точный набор изменённых исходных файлов сохранён в:
+
+`artifacts/enix_adaptive_backup_changed_sources.tar.gz`
+
+Полная чистая исходная релизная сборка сформирована 10 октября 2026 года:
 
 `cms_clean_20261010_snapshot_policy.zip`
 
