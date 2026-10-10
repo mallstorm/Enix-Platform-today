@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.3.46n16 — SEO-политики, noindex/nofollow, чистка canonical и robots policy. */
+/** Enix Platform 2.3.46n16 — SEO-политики, noindex/nofollow, чистка canonical и robots policy. */
 require_once __DIR__ . '/AdminToolBaseService.php';
 
 class NofollowAdminService extends AdminToolBaseService

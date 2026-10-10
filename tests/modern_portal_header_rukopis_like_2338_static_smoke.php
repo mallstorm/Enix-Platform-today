@@ -13,7 +13,7 @@ foreach ($files as $file) {
 }
 $theme = file_get_contents($root . '/templates/modern_portal/assets/theme.css');
 $checks = [
-    'EnixCMS 2.3.38',
+    'Enix Platform 2.3.38',
     'body.theme-modern_portal .search-form',
     'body.standard-template-modern_portal .search-form',
     'content: \'?\'',

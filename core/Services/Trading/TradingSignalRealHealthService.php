@@ -49,6 +49,6 @@ final class TradingSignalRealHealthService
     private function pause(string $scope,int $ref,string $reason):void{$latest=$this->safeFindAll('trading_signal_real_switches',['scope'=>$scope,'scope_ref_id'=>$ref],['order'=>'id DESC','limit'=>1]);if($latest&&($latest[0]['state']??'')==='paused'&&($latest[0]['reason']??'')===$reason){return;}$this->db->insert('trading_signal_real_switches',['scope'=>$scope,'scope_ref_id'=>$ref,'state'=>'paused','reason'=>$reason,'changed_by'=>'signals-health-2.1.0','created_at'=>$this->now()]);}
     private function enum(string $v,array $allowed,string $fallback):string{return in_array($v,$allowed,true)?$v:$fallback;}
     private function now():string{return date('Y-m-d H:i:s');}
-    private function safeFindAll(string $table,array $where=[],array $options=[]):array{try{return $this->db->findAll($table,$where,$options);}catch(Throwable $e){error_log('EnixCMS real health read failed: '.$e->getMessage());return [];}}
-    private function safeFindOne(string $table,array $where=[]):?array{try{return $this->db->findOne($table,$where);}catch(Throwable $e){error_log('EnixCMS real health read failed: '.$e->getMessage());return null;}}
+    private function safeFindAll(string $table,array $where=[],array $options=[]):array{try{return $this->db->findAll($table,$where,$options);}catch(Throwable $e){error_log('Enix Platform real health read failed: '.$e->getMessage());return [];}}
+    private function safeFindOne(string $table,array $where=[]):?array{try{return $this->db->findOne($table,$where);}catch(Throwable $e){error_log('Enix Platform real health read failed: '.$e->getMessage());return null;}}
 }

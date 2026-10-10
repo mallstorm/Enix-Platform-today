@@ -22,7 +22,7 @@ $flash=is_array($flash??null)?$flash:[];
       <label>Торговый сервер<select name="broker_server_id" id="server-select" required disabled><option value="">Сначала выберите брокера</option></select></label>
       <label>Номер торгового счёта<input name="account_login" required maxlength="191" inputmode="numeric" placeholder="Номер, выданный брокером"></label>
       <label>Инвестиционный пароль<input type="password" name="investor_password" required maxlength="512" autocomplete="new-password" placeholder="Investor password"></label>
-      <div class="algo-readonly-note"><strong>Граница безопасности</strong><p>Master password вводить нельзя. EnixCMS ставит задачу на серверный read-only collector и после подключения отдельно проверяет отсутствие торговых прав.</p></div>
+      <div class="algo-readonly-note"><strong>Граница безопасности</strong><p>Master password вводить нельзя. Enix Platform ставит задачу на серверный read-only collector и после подключения отдельно проверяет отсутствие торговых прав.</p></div>
       <button class="algo-btn" type="submit">Подключить счёт</button>
     </form>
     <aside class="algo-panel algo-connect-aside">

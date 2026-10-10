@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS — token-protected Cloud Sync scheduler entrypoint.
+ * ENIX PLATFORM — token-protected Cloud Sync scheduler entrypoint.
  *
  * CLI:  php cloud-backup-cron.php <cron_key>
  * HTTP: /cloud-backup-cron.php?key=<cron_key>

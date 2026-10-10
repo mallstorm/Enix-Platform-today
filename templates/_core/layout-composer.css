@@ -1,4 +1,4 @@
-/* ENIX CMS Layout Composition Engine: geometry only, template visual language stays intact. */
+/* ENIX PLATFORM Layout Composition Engine: geometry only, template visual language stays intact. */
 body.enix-layout-composer{--enix-composer-main-gap:24px;--enix-composer-max-width:1240px;--enix-composer-main-padding-y:24px;--enix-composer-header-min-height:72px;--enix-composer-header-padding-y:12px;--enix-composer-footer-min-height:0px;--enix-composer-footer-gap:24px;--enix-composer-footer-padding-y:28px}
 body.enix-layout-composer .header.enix-shell-header-composer .header-top>.container{min-height:var(--enix-composer-header-min-height)!important;padding-top:var(--enix-composer-header-padding-y)!important;padding-bottom:var(--enix-composer-header-padding-y)!important}
 body.enix-layout-composer .header.enix-shell-header-compact .header-top>.container{min-height:52px!important}

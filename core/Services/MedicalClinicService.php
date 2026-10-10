@@ -5,7 +5,7 @@ use Enix\Database\DatabaseInterface;
 use RuntimeException;
 use Throwable;
 
-/** EnixCMS 2.1.0 privacy-minimized clinic scheduling and booking service. */
+/** Enix Platform 2.1.0 privacy-minimized clinic scheduling and booking service. */
 final class MedicalClinicService
 {
     private DatabaseInterface $db;

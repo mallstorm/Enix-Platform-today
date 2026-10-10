@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS public mobile display bootstrap.
+ * ENIX PLATFORM public mobile display bootstrap.
  *
  * One post-render integration point for every public layout. It restores the
  * three smartphone display modes without copying viewport, body-class and CSS

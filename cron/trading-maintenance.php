@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS 2.1.0 Algo Portfolio + Signals real-only maintenance.
+ * Enix Platform 2.1.0 Algo Portfolio + Signals real-only maintenance.
  * Recommended cron: every 5 minutes.
  */
 if (PHP_SAPI !== 'cli') { http_response_code(403); exit("CLI only\n"); }

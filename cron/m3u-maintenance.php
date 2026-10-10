@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.1.0 CLI maintenance for lawful M3U sources. */
+/** Enix Platform 2.1.0 CLI maintenance for lawful M3U sources. */
 if (PHP_SAPI !== 'cli') { http_response_code(403); exit('CLI only'); }
 define('ROOT_DIR', dirname(__DIR__)); define('CORE_DIR', ROOT_DIR.'/core'); define('DATA_DIR', ROOT_DIR.'/data');
 

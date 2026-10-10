@@ -6,7 +6,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * EnixCMS 2.1.0 real-only explicit RUB subscription lifecycle.
+ * Enix Platform 2.1.0 real-only explicit RUB subscription lifecycle.
  *
  * There is no hidden recurring debit. Expired subscriptions cannot open or modify copied positions, while close
  * events remain eligible to reduce exposure safely.
@@ -73,11 +73,11 @@ final class TradingSignalSubscriptionLifecycleService
     private function transition(array $row,string $to,string $event,array $details=[]):void{$from=(string)($row['status']??'');$this->db->update('trading_signal_subscriptions',['status'=>$to,'updated_at'=>$this->now()],['id'=>(int)$row['id']]);$this->record((int)$row['id'],0,$event,$from,$to,$details);}
     private function record(int $subscriptionId,int $orderId,string $event,string $from,string $to,array $details):void{$this->db->insert('trading_signal_subscription_lifecycle_events',['subscription_id'=>$subscriptionId,'order_id'=>$orderId,'event_type'=>$event,'from_status'=>$from,'to_status'=>$to,'details_json'=>json_encode($details,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES),'created_at'=>$this->now()]);}
     private function refreshMetrics(int $productId):void{if($productId>0){(new TradingSignalsCatalogService($this->db,$this->rootDir))->refreshProductMetrics($productId);}}
-    private function pause(int $subscriptionId,string $reason):void{$now=$this->now();try{$this->db->insert('trading_signal_real_switches',['scope'=>'subscription','scope_ref_id'=>$subscriptionId,'state'=>'paused','reason'=>$reason,'changed_by'=>'subscription-lifecycle','created_at'=>$now]);}catch(Throwable $e){error_log('EnixCMS lifecycle pause failed: '.$e->getMessage());}}
-    private function queueSafeClose(int $subscriptionId,string $reason):void{try{(new TradingSignalRealCopyService($this->db,$this->rootDir))->enqueueCloseOnUnsubscribe($subscriptionId,$reason);}catch(Throwable $e){error_log('EnixCMS close_on_unsubscribe queue failed: '.$e->getMessage());}}
+    private function pause(int $subscriptionId,string $reason):void{$now=$this->now();try{$this->db->insert('trading_signal_real_switches',['scope'=>'subscription','scope_ref_id'=>$subscriptionId,'state'=>'paused','reason'=>$reason,'changed_by'=>'subscription-lifecycle','created_at'=>$now]);}catch(Throwable $e){error_log('Enix Platform lifecycle pause failed: '.$e->getMessage());}}
+    private function queueSafeClose(int $subscriptionId,string $reason):void{try{(new TradingSignalRealCopyService($this->db,$this->rootDir))->enqueueCloseOnUnsubscribe($subscriptionId,$reason);}catch(Throwable $e){error_log('Enix Platform close_on_unsubscribe queue failed: '.$e->getMessage());}}
     private function hasPaidOrder(int $subscriptionId):bool{return $this->safeFindOne('trading_signal_subscription_orders',['catalog_subscription_id'=>$subscriptionId,'status'=>'paid'])!==null;}
     private function requireSubscription(int $id):array{if($id<=0){throw new RuntimeException('Не выбрана подписка Signals.');}$row=$this->safeFindOne('trading_signal_subscriptions',['id'=>$id]);if(!$row){throw new RuntimeException('Подписка Signals не найдена.');}return $row;}
     private function now():string{return date('Y-m-d H:i:s');}
-    private function safeFindAll(string $table,array $conditions=[],array $options=[]):array{try{return $this->db->findAll($table,$conditions,$options);}catch(Throwable $e){error_log('EnixCMS lifecycle read failed: '.$e->getMessage());return [];}}
-    private function safeFindOne(string $table,array $conditions=[]):?array{try{return $this->db->findOne($table,$conditions);}catch(Throwable $e){error_log('EnixCMS lifecycle read failed: '.$e->getMessage());return null;}}
+    private function safeFindAll(string $table,array $conditions=[],array $options=[]):array{try{return $this->db->findAll($table,$conditions,$options);}catch(Throwable $e){error_log('Enix Platform lifecycle read failed: '.$e->getMessage());return [];}}
+    private function safeFindOne(string $table,array $conditions=[]):?array{try{return $this->db->findOne($table,$conditions);}catch(Throwable $e){error_log('Enix Platform lifecycle read failed: '.$e->getMessage());return null;}}
 }

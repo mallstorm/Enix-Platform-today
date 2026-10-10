@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.1.0 runtime smoke: normalization and four-mode fragment rendering. */
+/** Enix Platform 2.1.0 runtime smoke: normalization and four-mode fragment rendering. */
 $root = dirname(__DIR__);
 if (!defined('CORE_DIR')) { define('CORE_DIR', $root . '/core'); }
 require_once $root . '/core/Autoloader.php';

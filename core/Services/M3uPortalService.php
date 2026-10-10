@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS 2.1.0 - M3U Portal.
+ * Enix Platform 2.1.0 - M3U Portal.
  *
  * Lawful playlist catalogue, parser, automatic availability checker and
  * public custom-playlist builder. The service never proxies or rebroadcasts
@@ -939,7 +939,7 @@ final class M3uPortalService
         $run = function (bool $head) use ($url, $maxBytes, $timeout): array {
             $body = ''; $headers = []; $ch = curl_init($url);
             if ($ch === false) { throw new RuntimeException('Не удалось инициализировать cURL.'); }
-            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => false, CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => $timeout, CURLOPT_TIMEOUT => $timeout, CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; EnixCMS-M3U-Checker/2.1.0; +https://enixcms.local)', CURLOPT_NOBODY => $head, CURLOPT_HEADER => false, CURLOPT_ENCODING => '', CURLOPT_HTTPHEADER => ['Accept: application/x-mpegURL, application/vnd.apple.mpegurl, text/plain, */*;q=0.8', 'Accept-Language: ru-RU,ru;q=0.9,en;q=0.8', 'Cache-Control: no-cache']]);
+            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => false, CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => $timeout, CURLOPT_TIMEOUT => $timeout, CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; EnixPlatform-M3U-Checker/2.1.0; +https://enix-platform.local)', CURLOPT_NOBODY => $head, CURLOPT_HEADER => false, CURLOPT_ENCODING => '', CURLOPT_HTTPHEADER => ['Accept: application/x-mpegURL, application/vnd.apple.mpegurl, text/plain, */*;q=0.8', 'Accept-Language: ru-RU,ru;q=0.9,en;q=0.8', 'Cache-Control: no-cache']]);
             if (!$head) { curl_setopt($ch, CURLOPT_RANGE, '0-' . max(0, $maxBytes - 1)); }
             curl_setopt($ch, CURLOPT_HEADERFUNCTION, static function ($ch, string $line) use (&$headers): int { $trim = trim($line); if (str_contains($trim, ':')) { [$k, $v] = explode(':', $trim, 2); $headers[strtolower(trim($k))] = trim($v); } return strlen($line); });
             curl_setopt($ch, CURLOPT_WRITEFUNCTION, static function ($ch, string $chunk) use (&$body, $maxBytes): int { $remaining = $maxBytes - strlen($body); if ($remaining <= 0) { return strlen($chunk); } $body .= substr($chunk, 0, $remaining); return strlen($chunk); });
@@ -955,7 +955,7 @@ final class M3uPortalService
     /** @return array{body:string,http_status:int,location:string} */
     private function streamFetch(string $url, int $maxBytes, int $timeout, bool $headFirst): array
     {
-        $method = $headFirst ? 'HEAD' : 'GET'; $headers = "User-Agent: Mozilla/5.0 (compatible; EnixCMS-M3U-Checker/2.1.0; +https://enixcms.local)\r\nAccept: application/x-mpegURL, application/vnd.apple.mpegurl, text/plain, */*;q=0.8\r\nAccept-Language: ru-RU,ru;q=0.9,en;q=0.8\r\nAccept-Encoding: identity\r\nCache-Control: no-cache\r\n" . ($headFirst ? '' : 'Range: bytes=0-' . max(0, $maxBytes - 1) . "\r\n");
+        $method = $headFirst ? 'HEAD' : 'GET'; $headers = "User-Agent: Mozilla/5.0 (compatible; EnixPlatform-M3U-Checker/2.1.0; +https://enix-platform.local)\r\nAccept: application/x-mpegURL, application/vnd.apple.mpegurl, text/plain, */*;q=0.8\r\nAccept-Language: ru-RU,ru;q=0.9,en;q=0.8\r\nAccept-Encoding: identity\r\nCache-Control: no-cache\r\n" . ($headFirst ? '' : 'Range: bytes=0-' . max(0, $maxBytes - 1) . "\r\n");
         $context = stream_context_create(['http' => ['method' => $method, 'timeout' => $timeout, 'ignore_errors' => true, 'follow_location' => 0, 'header' => $headers]]);
         $handle = @fopen($url, 'rb', false, $context); $metaHeaders = (array)($http_response_header ?? []); $status = 0; $location = '';
         foreach ($metaHeaders as $header) { if (preg_match('#^HTTP/\S+\s+(\d+)#i', (string)$header, $m)) { $status = (int)$m[1]; } elseif (stripos((string)$header, 'Location:') === 0) { $location = trim(substr((string)$header, 9)); } }

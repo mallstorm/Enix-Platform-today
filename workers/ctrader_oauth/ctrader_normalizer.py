@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pure read-only cTrader Open API response normalizer for EnixCMS."""
+"""Pure read-only cTrader Open API response normalizer for Enix Platform."""
 from __future__ import annotations
 
 from datetime import datetime, timezone

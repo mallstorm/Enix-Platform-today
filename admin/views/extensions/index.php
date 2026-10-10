@@ -1,5 +1,5 @@
 <?php
-/** ENIX CMS 2.3.46n16 — Центр расширений: компактная красивая строка навигации. */
+/** ENIX PLATFORM 2.3.46n16 — Центр расширений: компактная красивая строка навигации. */
 $section = $section ?? 'overview';
 $tabs = $tabs ?? [];
 $overview = $overview ?? [];
@@ -338,7 +338,7 @@ $renderPackageSummary = static function (array $package, string $csrfToken = '',
     <?php if (!empty($bootErrors)): ?><div class="alert alert-warning">Runtime расширений загрузился с предупреждениями. Откройте вкладку «Проверка» для деталей.</div><?php endif; ?>
 
     <div class="ec-page-lead">
-        <span>Установка, управление и мониторинг дополнительных пакетов ENIX CMS.</span>
+        <span>Установка, управление и мониторинг дополнительных пакетов ENIX PLATFORM.</span>
     </div>
 
     <?php $renderTabs(); ?>

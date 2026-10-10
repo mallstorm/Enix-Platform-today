@@ -61,7 +61,7 @@ class MarketplaceStorageService
                 cover_image VARCHAR(600) NULL,
                 download_url VARCHAR(700) NULL,
                 version VARCHAR(50) NOT NULL DEFAULT '2.1.0',
-                compatibility VARCHAR(160) NOT NULL DEFAULT 'EnixCMS',
+                compatibility VARCHAR(160) NOT NULL DEFAULT 'Enix Platform',
                 license VARCHAR(120) NOT NULL DEFAULT 'Standard',
                 author_id INT UNSIGNED NOT NULL DEFAULT 0,
                 author_name VARCHAR(160) NOT NULL DEFAULT 'Enix Market',
@@ -606,7 +606,7 @@ class MarketplaceStorageService
             'cover_image' => trim((string)($data['cover_image'] ?? $data['image'] ?? '')),
             'download_url' => trim((string)($data['download_url'] ?? '')),
             'version' => trim((string)($data['version'] ?? '2.1.0')) ?: '2.1.0',
-            'compatibility' => trim((string)($data['compatibility'] ?? 'EnixCMS')) ?: 'EnixCMS',
+            'compatibility' => trim((string)($data['compatibility'] ?? 'Enix Platform')) ?: 'Enix Platform',
             'license' => trim((string)($data['license'] ?? 'Standard')) ?: 'Standard',
             'author_id' => max(0, (int)($data['author_id'] ?? 0)),
             'author_name' => trim((string)($data['author_name'] ?? 'Enix Market')) ?: 'Enix Market',
@@ -1287,7 +1287,7 @@ class MarketplaceStorageService
         $row['short_description'] = trim((string)($row['short_description'] ?? ''));
         $row['description'] = trim((string)($row['description'] ?? ''));
         $row['version'] = trim((string)($row['version'] ?? '2.1.0')) ?: '2.1.0';
-        $row['compatibility'] = trim((string)($row['compatibility'] ?? 'EnixCMS')) ?: 'EnixCMS';
+        $row['compatibility'] = trim((string)($row['compatibility'] ?? 'Enix Platform')) ?: 'Enix Platform';
         $row['license'] = trim((string)($row['license'] ?? 'Standard')) ?: 'Standard';
         $row['author_id'] = (int)($row['author_id'] ?? 0);
         $row['author_name'] = trim((string)($row['author_name'] ?? 'Enix Market')) ?: 'Enix Market';

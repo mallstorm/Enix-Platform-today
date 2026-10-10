@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Posts Controller
+ * Enix Platform - Posts Controller
  */
 
 class PostsController {
@@ -1795,9 +1795,9 @@ class PostsController {
             return;
         }
 
-        $label = trim((string)($this->config['site_short_title'] ?? $this->config['site_title'] ?? 'EnixCMS'));
+        $label = trim((string)($this->config['site_short_title'] ?? $this->config['site_title'] ?? 'Enix Platform'));
         if ($label === '') {
-            $label = 'EnixCMS';
+            $label = 'Enix Platform';
         }
 
         $font = 5;

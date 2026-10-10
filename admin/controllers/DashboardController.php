@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - dashboard controller.
+ * Enix Platform - dashboard controller.
  */
 
 use Enix\Database\DatabaseFactory;
@@ -1676,7 +1676,7 @@ class DashboardController
 
             if ($provider === 'yandex') {
                 $token = trim((string)($module['yandex_token'] ?? ''));
-                $folder = trim((string)($module['yandex_folder'] ?? '/EnixCMSBackups'));
+                $folder = trim((string)($module['yandex_folder'] ?? '/EnixPlatformBackups'));
                 if ($token === '') {
                     return ['state' => 'error', 'value' => 'Yandex Disk', 'message' => 'Не задан OAuth token Yandex Disk.'];
                 }
@@ -2132,7 +2132,7 @@ class DashboardController
                 CURLOPT_FOLLOWLOCATION => true,
                 CURLOPT_SSL_VERIFYPEER => true,
                 CURLOPT_SSL_VERIFYHOST => 2,
-                CURLOPT_USERAGENT => 'EnixCMS-DashboardHealth/2.1.0',
+                CURLOPT_USERAGENT => 'EnixPlatform-DashboardHealth/2.1.0',
                 CURLOPT_HEADER => false,
             ]);
 
@@ -2236,7 +2236,7 @@ class DashboardController
         $dbRuntimeLabel = $this->getDbRuntimeLabel();
         $dbDiagnostics = $this->getDbDiagnostics();
         return [
-            'cms_name' => 'EnixCMS',
+            'cms_name' => 'Enix Platform',
             'cms_version' => $this->detectCmsVersion(),
             'php_version' => PHP_VERSION,
             'db_driver' => $this->getConfiguredDbLabel(),

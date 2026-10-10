@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS Failover Storage protocol 3 - encrypted append-only JSONL outbox.
+ * Enix Platform Failover Storage protocol 3 - encrypted append-only JSONL outbox.
  */
 namespace Enix\Database;
 

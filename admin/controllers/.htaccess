@@ -1,4 +1,4 @@
-# ENIX CMS 2.3.46n16 — admin/controllers hardening
+# ENIX PLATFORM 2.3.46n16 — admin/controllers hardening
 # Прямой web-доступ к контроллерам админки запрещён.
 Options -Indexes
 

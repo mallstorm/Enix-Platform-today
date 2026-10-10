@@ -4,7 +4,7 @@ namespace Enix\Import\Adapters;
 class WooCommerceSqlAdapter extends AbstractDbImportAdapter
 {
     public function key():string{return'woocommerce_sql';} public function label():string{return'WooCommerce SQL-бэкап';} public function group():string{return'marketplace';}
-    public function description():string{return'SQL-бэкап WordPress + WooCommerce: товары и категории направляются прямо в Marketplace EnixCMS.';} public function icon():string{return'Woo SQL';} public function defaultPrefix():string{return'wp_';}
+    public function description():string{return'SQL-бэкап WordPress + WooCommerce: товары и категории направляются прямо в Marketplace Enix Platform.';} public function icon():string{return'Woo SQL';} public function defaultPrefix():string{return'wp_';}
     public function extract(array$source,array$options=[]):array
     {
         $db=$this->db($source);$lim=$this->limit($options);$p=$this->package(['format'=>'woocommerce-sql']);

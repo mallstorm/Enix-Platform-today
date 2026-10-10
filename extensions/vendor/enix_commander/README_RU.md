@@ -1,6 +1,6 @@
 # ENIX Commander 1.4.0 — Single Panel Strict Action Menu
 
-Чистый ZIP расширения для установки через Центр расширений ENIX CMS.
+Чистый ZIP расширения для установки через Центр расширений ENIX PLATFORM.
 
 Изменения:
 - версия Commander не изменялась: 1.4.0;

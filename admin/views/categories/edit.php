@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Category Edit View
+ * Enix Platform - Category Edit View
  * Reuse create/edit form template.
  */
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - Profile View
+ * Enix Platform - Profile View
  */
 
 $profile = $profile ?? [];

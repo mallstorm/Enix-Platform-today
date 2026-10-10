@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 2.3.46n16 — runtime-загрузка включённых расширений.
+ * ENIX PLATFORM 2.3.46n16 — runtime-загрузка включённых расширений.
  */
 namespace Enix\Extensions;
 
@@ -170,7 +170,7 @@ final class ExtensionRuntime
         if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
             return;
         }
-        $content = "<?php\n/** ENIX CMS — состояние внешних расширений. */\nreturn " . var_export($state, true) . ";\n";
+        $content = "<?php\n/** ENIX PLATFORM — состояние внешних расширений. */\nreturn " . var_export($state, true) . ";\n";
         $tmp = $stateFile . '.tmp.' . getmypid() . '.' . substr(sha1((string)microtime(true)), 0, 8);
         if (@file_put_contents($tmp, $content, LOCK_EX) === false) { return; }
         @chmod($tmp, 0640);

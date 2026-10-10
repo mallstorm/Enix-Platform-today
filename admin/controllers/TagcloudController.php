@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - tag cloud admin controller.
+ * Enix Platform - tag cloud admin controller.
  */
 
 class TagcloudController

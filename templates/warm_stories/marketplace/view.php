@@ -95,7 +95,7 @@ $priceLabel = $price <= 0 ? 'Бесплатно' : number_format($price, 2, '.',
 
             <dl class="market-specs">
                 <div><dt>Версия</dt><dd><?= htmlspecialchars((string)($product['version'] ?? '2.1.0')) ?></dd></div>
-                <div><dt>Совместимость</dt><dd><?= htmlspecialchars((string)($product['compatibility'] ?? 'EnixCMS')) ?></dd></div>
+                <div><dt>Совместимость</dt><dd><?= htmlspecialchars((string)($product['compatibility'] ?? 'Enix Platform')) ?></dd></div>
                 <div><dt>Лицензия</dt><dd><?= htmlspecialchars((string)($product['license'] ?? 'Standard')) ?></dd></div>
                 <div><dt>Автор</dt><dd><?= htmlspecialchars((string)($product['author_name'] ?? 'Enix Market')) ?></dd></div>
                 <div><dt>Продажи</dt><dd><?= (int)($product['sales_count'] ?? 0) ?></dd></div>

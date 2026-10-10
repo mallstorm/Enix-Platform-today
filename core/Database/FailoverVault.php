@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS FailoverVault.
+ * Enix Platform FailoverVault.
  *
  * Encrypts failover runtime files at rest without requiring SQLCipher.
  * SQLite is decrypted only for the active PHP request and sealed again on close/shutdown.

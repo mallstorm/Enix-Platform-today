@@ -1,5 +1,5 @@
 <?php
-/** ENIX CMS 2.3.46n16 — Cinema source link checker with typed source validation. */
+/** ENIX PLATFORM 2.3.46n16 — Cinema source link checker with typed source validation. */
 
 use Enix\Core\ConfigVault;
 use Enix\Database\DatabaseFactory;
@@ -164,7 +164,7 @@ final class CinemaCatalogSourceCheckService
             'follow_location' => 0,
             'max_redirects' => 0,
             'header' => $headers,
-            'user_agent' => 'EnixCMS CinemaSourceCheck/2.3.46n16',
+            'user_agent' => 'Enix Platform CinemaSourceCheck/2.3.46n16',
         ]]);
         $body = '';
         if ($method === 'GET') {

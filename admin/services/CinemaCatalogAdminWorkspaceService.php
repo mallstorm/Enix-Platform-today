@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 2.3.46n15 — Cinema Catalog admin workspace helper.
+ * ENIX PLATFORM 2.3.46n15 — Cinema Catalog admin workspace helper.
  * Собирает данные для новой нативной админки КиноКаталога и выполняет
  * безопасные служебные операции, которые не должны жить во view.
  */

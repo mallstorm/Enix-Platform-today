@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.1.0 SQL dump smoke: dump-first extraction, auto-detection, gzip/zip and CMS adapters. */
+/** Enix Platform 2.1.0 SQL dump smoke: dump-first extraction, auto-detection, gzip/zip and CMS adapters. */
 define('ROOT_DIR', dirname(__DIR__)); define('CORE_DIR', ROOT_DIR . '/core'); define('DATA_DIR', ROOT_DIR . '/data');
 require CORE_DIR . '/Autoloader.php'; \Enix\Core\Autoloader::register();
 $dir = sys_get_temp_dir() . '/enix_sql_dump_regression_' . bin2hex(random_bytes(4)); mkdir($dir, 0755, true);

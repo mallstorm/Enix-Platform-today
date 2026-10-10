@@ -1,6 +1,6 @@
 <?php
 /**
- * Диагностика Admin Theme Engine для EnixCMS 2.3.26.
+ * Диагностика Admin Theme Engine для Enix Platform 2.3.26.
  */
 $root = dirname(__DIR__);
 define('ROOT_DIR', $root);

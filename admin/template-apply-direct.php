@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS 2.3.46e — direct template apply endpoint for admin catalog.
+ * Enix Platform 2.3.46e — direct template apply endpoint for admin catalog.
  *
  * Нужен только для восстановления кнопки «Применить шаблон» после отката на 2.3.46,
  * когда старый роут контроллера принимает POST, но возвращает прежний активный шаблон.

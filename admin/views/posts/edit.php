@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - Post Edit View
+ * Enix Platform - Post Edit View
  * Использует тот же шаблон, что и create.php, передавая параметр $isNew = false
  */
 $isNew = false;

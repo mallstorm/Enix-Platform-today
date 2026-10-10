@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - anti-spam questions admin controller.
+ * Enix Platform - anti-spam questions admin controller.
  */
 
 class AntispamController

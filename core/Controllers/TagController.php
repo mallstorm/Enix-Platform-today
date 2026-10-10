@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Контроллер тегов
+ * Enix Platform - Контроллер тегов
  */
 
 namespace Enix\Controllers;

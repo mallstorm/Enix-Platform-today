@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HMAC client for the EnixCMS Live/Auto connector gateway."""
+"""HMAC client for the Enix Platform Live/Auto connector gateway."""
 from __future__ import annotations
 
 import hashlib
@@ -21,7 +21,7 @@ class GatewayConfig:
     worker_secret: str
     timeout_seconds: int = 30
     allow_insecure_http: bool = False
-    user_agent: str = "EnixCMS-MT4-Bridge-Collector/2.1.0"
+    user_agent: str = "Enix Platform-MT4-Bridge-Collector/2.1.0"
 
 
 class GatewayError(RuntimeError):

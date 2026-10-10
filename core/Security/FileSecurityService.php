@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * EnixCMS - Служба безопасности файлов
+ * Enix Platform - Служба безопасности файлов
  * Единая валидация и защита для всех загрузок
  */
 
@@ -315,7 +315,7 @@ final class FileSecurityService
             : '';
 
         $htaccessContent = <<<HTACCESS
-# EnixCMS managed upload protection
+# Enix Platform managed upload protection
 Options -Indexes
 
 <IfModule mod_rewrite.c>

@@ -3,7 +3,7 @@
 use Enix\Update\SafeArchiveExtractor;
 use Enix\Update\UpdateManifestVerifier;
 /**
- * EnixCMS - безопасный центр обновлений.
+ * Enix Platform - безопасный центр обновлений.
  *
  * Загружает архив релиза, распаковывает в staging, анализирует изменения,
  * защищает runtime-файлы и применяет только безопасные файлы CMS.
@@ -1139,7 +1139,7 @@ class AdminUpdateCenterService
         }
 
         return [
-            'name' => 'EnixCMS release package',
+            'name' => 'Enix Platform release package',
             'version' => 'unknown',
             'summary' => 'Архив без обязательного enix-release.json. Изменения можно просмотреть, но применение будет заблокировано.',
             'changes' => $notes,
@@ -1179,12 +1179,12 @@ class AdminUpdateCenterService
 
         $packageType = strtolower(trim((string)($manifest['package_type'] ?? $manifest['kind'] ?? '')));
         if ($packageType === 'full_clean_release' || !empty($manifest['clean_release'])) {
-            $errors[] = 'Пакет full_clean_release нельзя применять поверх рабочей CMS. Установите clean-релиз в отдельную копию и перенесите данные штатными средствами.';
+            $errors[] = 'Пакет full_clean_release нельзя применять поверх рабочей Enix Platform. Установите clean-релиз в отдельную копию и перенесите данные штатными средствами.';
         }
 
         $hasCmsShape = is_dir($sourceRoot . '/admin') || is_dir($sourceRoot . '/core') || is_dir($sourceRoot . '/templates') || is_file($sourceRoot . '/index.php');
         if (!$hasCmsShape) {
-            $errors[] = 'Архив не похож на пакет ENIX CMS: нет admin/, core/, templates/ или index.php.';
+            $errors[] = 'Архив не похож на пакет ENIX PLATFORM: нет admin/, core/, templates/ или index.php.';
         }
 
         $signature = is_array($verification['signature'] ?? null) ? (array)$verification['signature'] : [];
@@ -1801,7 +1801,7 @@ class AdminUpdateCenterService
             if (!$mysqli->query('START TRANSACTION WITH CONSISTENT SNAPSHOT')) {
                 throw new RuntimeException('Не удалось открыть consistent snapshot MySQL.');
             }
-            $write($handle, '-- EnixCMS update-center streaming database snapshot');
+            $write($handle, '-- Enix Platform update-center streaming database snapshot');
             $write($handle, '-- Created at: ' . date('c'));
             $write($handle, '-- Prefix: ' . $prefix);
             $write($handle, '-- Tables: ' . count($tables));
@@ -2499,7 +2499,7 @@ class AdminUpdateCenterService
             'is_active_rollback' => true,
             'status' => 'applied',
             'applied_at' => (string)($result['applied_at'] ?? date('c')),
-            'release_title' => (string)($manifest['title'] ?? $manifest['name'] ?? 'EnixCMS release'),
+            'release_title' => (string)($manifest['title'] ?? $manifest['name'] ?? 'Enix Platform release'),
             'release_version' => (string)($manifest['version'] ?? $manifest['release_version'] ?? 'unknown'),
             'release_summary' => (string)($manifest['summary'] ?? $manifest['description'] ?? ''),
             'package_name' => (string)($state['package_name'] ?? ''),

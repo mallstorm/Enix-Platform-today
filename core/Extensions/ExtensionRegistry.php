@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 1.8.x — безопасный runtime registry для внешних расширений.
+ * ENIX PLATFORM 1.8.x — безопасный runtime registry для внешних расширений.
  */
 namespace Enix\Extensions;
 

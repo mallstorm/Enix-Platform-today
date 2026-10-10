@@ -1,6 +1,6 @@
 <?php
 /**
- * Диагностика подключения EnixCMS Editor Post UX.
+ * Диагностика подключения Enix Platform Editor Post UX.
  *
  * Запускать из корня CMS:
  * php tools/diagnose_editor_post_ux_overlay.php

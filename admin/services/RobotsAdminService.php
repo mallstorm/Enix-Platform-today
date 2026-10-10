@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.3.46n16 — robots.txt, SEO-политика, Yandex Clean-param, аудит и история версий. */
+/** Enix Platform 2.3.46n16 — robots.txt, SEO-политика, Yandex Clean-param, аудит и история версий. */
 require_once __DIR__ . '/AdminToolBaseService.php';
 
 class RobotsAdminService extends AdminToolBaseService
@@ -193,7 +193,7 @@ class RobotsAdminService extends AdminToolBaseService
         }
 
         $lines = [
-            '# ENIX CMS 2.3.46n16 — robots.txt',
+            '# ENIX PLATFORM 2.3.46n16 — robots.txt',
             '# Сгенерировано Robots-модулем. Файл управляет обходом, а не безопасностью приватных данных.',
             '# Для удаления HTML-страниц из индекса используйте meta noindex / X-Robots-Tag в SEO-политике.',
             '',

@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS SQLite row-store.
+ * Enix Platform SQLite row-store.
  *
  * Modes:
  * - standalone: recommended embedded database for small installations;

@@ -93,7 +93,7 @@ class Router
         }
 
         if ($path === '') {
-            // EnixCMS 2.1.0: корень домена обслуживается стандартным HomeController,
+            // Enix Platform 2.1.0: корень домена обслуживается стандартным HomeController,
             // как и у классических тем. Активная тема подменяет templates/<theme>/home/index.php
             // и формирует собственную главную без redirect и без дублирования данных.
             $this->run(HomeController::class, 'indexAction');
@@ -134,7 +134,7 @@ class Router
 
 
 
-        // EnixCMS 2.1.0: typed public verticals. Each route works with dedicated tables and services.
+        // Enix Platform 2.1.0: typed public verticals. Each route works with dedicated tables and services.
         if ($path === 'cars') { $this->run(AutoDealerController::class, 'indexAction'); return; }
         if ($method === 'POST' && preg_match('#^cars/(\d+)/(lead|test-drive)$#i', $path, $m)) { $this->run(AutoDealerController::class, 'submitAction', ['id'=>(int)$m[1], 'workflow'=>$m[2]==='test-drive'?'test_drive':'lead']); return; }
         if (preg_match('#^cars/request/([a-f0-9]{64})$#i', $path, $m)) { $this->run(AutoDealerController::class, 'tokenAction', ['token'=>strtolower($m[1])]); return; }
@@ -170,7 +170,7 @@ class Router
         if (preg_match('#^status/([a-z0-9а-яё_-]+)$#iu', $path, $m)) { $this->run(SaasStatusController::class, 'detailAction', ['slug'=>strtolower($m[1])]); return; }
 
 
-        // EnixCMS 2.3.1: public storefronts for former showcase verticals. No demo-data.
+        // Enix Platform 2.3.1: public storefronts for former showcase verticals. No demo-data.
         if ($path === 'photo') { $this->run(ShowcaseBusinessVerticalController::class, 'indexAction', ['vertical'=>'photo_motion']); return; }
         if ($method === 'POST' && preg_match('#^photo/package/(\d+)/book$#i', $path, $m)) { $this->run(ShowcaseBusinessVerticalController::class, 'submitAction', ['vertical'=>'photo_motion','id'=>(int)$m[1],'workflow'=>'photo_booking']); return; }
         if ($method === 'POST' && preg_match('#^photo/session/(\d+)/book$#i', $path, $m)) { $this->run(ShowcaseBusinessVerticalController::class, 'submitAction', ['vertical'=>'photo_motion','id'=>(int)$m[1],'workflow'=>'photo_session_booking']); return; }
@@ -195,7 +195,7 @@ class Router
 
         if ($path === 'eco') { $this->run(MarketplaceController::class, 'indexAction'); return; }
 
-        // EnixCMS 2.1.0: lawful M3U portal. CMS serves catalogues and playlist files only; streams are played directly by the browser.
+        // Enix Platform 2.1.0: lawful M3U portal. CMS serves catalogues and playlist files only; streams are played directly by the browser.
         if ($path === 'iptv') { $this->run(M3uPortalController::class, 'indexAction'); return; }
         if ($path === 'iptv/builder') { $this->run(M3uPortalController::class, 'builderAction'); return; }
         if (preg_match('#^iptv/p/([a-z0-9_-]{3,32})$#i', $path, $m)) { $this->run(M3uPortalController::class, 'shortAction', ['code'=>strtolower($m[1])]); return; }
@@ -856,7 +856,7 @@ class Router
         http_response_code(404);
         header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet', true);
         header('Content-Type: text/html; charset=utf-8');
-        echo '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Раздел недоступен</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f7fb;color:#17233d;font-family:Arial,sans-serif"><main style="max-width:680px;margin:24px;padding:28px;background:#fff;border:1px solid #dbe4f0;border-radius:18px;box-shadow:0 14px 38px rgba(15,23,42,.08)"><h1 style="margin-top:0">Раздел не относится к активному режиму сайта</h1><p>В ENIX CMS одновременно работает только один стандартный шаблон или одна профильная вертикаль.</p><p><a href="/">Вернуться на главную</a></p></main></body></html>';
+        echo '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Раздел недоступен</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f7fb;color:#17233d;font-family:Arial,sans-serif"><main style="max-width:680px;margin:24px;padding:28px;background:#fff;border:1px solid #dbe4f0;border-radius:18px;box-shadow:0 14px 38px rgba(15,23,42,.08)"><h1 style="margin-top:0">Раздел не относится к активному режиму сайта</h1><p>В ENIX PLATFORM одновременно работает только один стандартный шаблон или одна профильная вертикаль.</p><p><a href="/">Вернуться на главную</a></p></main></body></html>';
     }
 
     private function resolveRedirect(string $path): ?array

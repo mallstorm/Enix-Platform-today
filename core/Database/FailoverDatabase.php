@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS asynchronous active-passive database failover.
+ * ENIX PLATFORM asynchronous active-passive database failover.
  *
  * Normal mode:
  *   durable local intent -> MySQL commit -> bounded worker -> SQLite.

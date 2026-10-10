@@ -6,7 +6,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * EnixCMS 2.1.0: separate cTrader Open API read-only OAuth gateway.
+ * Enix Platform 2.1.0: separate cTrader Open API read-only OAuth gateway.
  * The OAuth scope is intentionally hard-coded to "accounts". This service
  * never asks for trading permission and never contains execution commands.
  */
@@ -44,7 +44,7 @@ final class TradingCTraderOAuthService
             'ctrader_submit_endpoint'=>self::submitPath(),
             'ctrader_fail_endpoint'=>self::failPath(),
             'ctrader_worker_downloads'=>[
-                ['title'=>'Скачать cTrader OAuth Collector','file'=>'../workers/ctrader_oauth/EnixCMS_cTrader_OAuth_Collector.zip'],
+                ['title'=>'Скачать cTrader OAuth Collector','file'=>'../workers/ctrader_oauth/EnixPlatform_cTrader_OAuth_Collector.zip'],
                 ['title'=>'Инструкция cTrader OAuth Collector','file'=>'../workers/ctrader_oauth/README_RU.md'],
                 ['title'=>'Пример конфигурации worker-а','file'=>'../workers/ctrader_oauth/config.example.json'],
             ],
@@ -107,7 +107,7 @@ final class TradingCTraderOAuthService
     {
         if($connectionId<=0){return;}$now=date('Y-m-d H:i:s');$this->db->update('trading_ctrader_connections',['status'=>'revoked','updated_at'=>$now],['id'=>$connectionId]);
         foreach($this->safeFindAll('trading_ctrader_jobs',['connection_id'=>$connectionId]) as $job){if(in_array((string)($job['status']??''),['pending','processing'],true)){$this->db->update('trading_ctrader_jobs',['status'=>'cancelled','updated_at'=>$now],['id'=>(int)$job['id']]);}}
-        $this->event(0,$connectionId,'revoked','OAuth-подключение cTrader отозвано в EnixCMS.');
+        $this->event(0,$connectionId,'revoked','OAuth-подключение cTrader отозвано в Enix Platform.');
     }
 
     /** Token and HMAC secret are shown only once. */
@@ -163,7 +163,7 @@ final class TradingCTraderOAuthService
         $worker=$this->verifyWorkerRequest($rawBody,$headers,'submit');$payload=json_decode($rawBody,true);if(!is_array($payload)){throw new RuntimeException('Пакет cTrader collector должен быть JSON.');}$jobId=(int)($payload['job_id']??0);$job=$this->safeFindOne('trading_ctrader_jobs',['id'=>$jobId]);if(!$job||(string)($job['status']??'')!=='processing'){throw new RuntimeException('Задание cTrader не найдено или не находится в обработке.');}$data=(array)($payload['payload']??[]);$action=(string)($job['action']??'');
         try{
             if($action==='discover_accounts'){$accepted=$this->storeDiscoveredAccounts((int)$job['connection_id'],(array)($data['accounts']??[]));}
-            elseif($action==='sync_account'){$row=$this->safeFindOne('trading_ctrader_accounts',['id'=>(int)$job['ctrader_account_id']]);$linked=(int)($row['linked_trading_account_id']??0);if(!$row||$linked<=0){throw new RuntimeException('cTrader-счёт не привязан к торговому счёту EnixCMS.');}$data['platform']='ctrader';$accepted=(new TradingPublisherService($this->db,$this->rootDir))->storeReadOnlyAdapterPayload($linked,$data,'ctrader_oauth',$ip);$this->db->update('trading_ctrader_accounts',['status'=>'active','last_sync_at'=>date('Y-m-d H:i:s'),'updated_at'=>date('Y-m-d H:i:s')],['id'=>(int)$row['id']]);}
+            elseif($action==='sync_account'){$row=$this->safeFindOne('trading_ctrader_accounts',['id'=>(int)$job['ctrader_account_id']]);$linked=(int)($row['linked_trading_account_id']??0);if(!$row||$linked<=0){throw new RuntimeException('cTrader-счёт не привязан к торговому счёту Enix Platform.');}$data['platform']='ctrader';$accepted=(new TradingPublisherService($this->db,$this->rootDir))->storeReadOnlyAdapterPayload($linked,$data,'ctrader_oauth',$ip);$this->db->update('trading_ctrader_accounts',['status'=>'active','last_sync_at'=>date('Y-m-d H:i:s'),'updated_at'=>date('Y-m-d H:i:s')],['id'=>(int)$row['id']]);}
             else{throw new RuntimeException('Неизвестное действие cTrader worker-а.');}
             $now=date('Y-m-d H:i:s');$this->db->update('trading_ctrader_jobs',['status'=>'success','lease_until'=>null,'last_error'=>'','updated_at'=>$now],['id'=>$jobId]);$this->db->update('trading_ctrader_connections',['last_sync_at'=>$now,'last_error'=>'','updated_at'=>$now],['id'=>(int)$job['connection_id']]);$this->db->update('trading_ctrader_worker_tokens',['last_used_at'=>$now],['id'=>(int)$worker['id']]);$this->event($jobId,(int)$job['connection_id'],'success','Результат cTrader worker-а принят.',['accepted'=>$accepted]);return ['ok'=>true,'job_id'=>$jobId,'accepted'=>$accepted];
         }catch(Throwable $e){$this->failJob($jobId,$e->getMessage());throw $e;}

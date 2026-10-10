@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.1.0 — интеграция Cloudflare CDN. */
+/** Enix Platform 2.1.0 — интеграция Cloudflare CDN. */
 require_once __DIR__ . '/AdminToolBaseService.php';
 
 class CloudflareAdminService extends AdminToolBaseService
@@ -653,7 +653,7 @@ class CloudflareAdminService extends AdminToolBaseService
         $failed = [];
         $statuses = [];
         foreach ($urls as $url) {
-            $response = $this->httpRequest($url, 'GET', ['User-Agent: EnixCMS-CDN-Security-Warmup/2.3.46n16'], null, 12);
+            $response = $this->httpRequest($url, 'GET', ['User-Agent: Enix Platform-CDN-Security-Warmup/2.3.46n16'], null, 12);
             $status = (int)($response['status'] ?? 0);
             if ($status > 0) {
                 $statuses[(string)$status] = (int)($statuses[(string)$status] ?? 0) + 1;

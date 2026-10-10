@@ -6,7 +6,7 @@
   "line": "Модерн портал",
   "type": "Редакционный блог",
   "description": "Уютный редакционный блог в тёплой бумажной палитре: крупная история, свежие записи, рубрики, подписка и популярные материалы.",
-  "author": "EnixCMS",
+  "author": "Enix Platform",
   "accent": "#b85c37",
   "contexts": [
     "home",
@@ -54,7 +54,7 @@
   "preview": "preview.jpg",
   "contract_status": "Полный стандарт",
   "contract_score": 100,
-  "contract_note": "Полный шаблон новой ветки Modern Portal без демо-данных, работающий на штатных публикациях, рубриках и медиа ENIX CMS.",
+  "contract_note": "Полный шаблон новой ветки Modern Portal без демо-данных, работающий на штатных публикациях, рубриках и медиа ENIX PLATFORM.",
   "layout_defaults": {
     "home": [
       {

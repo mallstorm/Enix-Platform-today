@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Update Center Controller
+ * Enix Platform - Update Center Controller
  */
 
 require_once dirname(__DIR__) . '/services/AdminUpdateCenterService.php';

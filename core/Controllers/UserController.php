@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - контроллер профиля пользователя.
+ * Enix Platform - контроллер профиля пользователя.
  */
 
 namespace Enix\Controllers;

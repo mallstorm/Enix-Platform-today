@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Posts List View
+ * Enix Platform - Posts List View
  */
 
 $posts = $posts ?? [];

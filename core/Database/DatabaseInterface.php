@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Интерфейс для работы с базой данных
+ * Enix Platform - Интерфейс для работы с базой данных
  */
 
 namespace Enix\Database;

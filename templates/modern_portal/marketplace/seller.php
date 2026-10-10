@@ -182,7 +182,7 @@ $nav = [
                 <label>Цена<input type="number" step="0.01" min="0" name="price" value="<?= htmlspecialchars((string)($p['price'] ?? '0')) ?>"></label>
                 <label>Скидка, %<input type="number" step="1" min="0" max="99" name="discount_percent" value="<?= (int)($p['discount_percent'] ?? 0) ?>"></label>
                 <label>Версия<input name="version" value="<?= htmlspecialchars((string)($p['version'] ?? '1.0.0')) ?>"></label>
-                <label>Совместимость<input name="compatibility" value="<?= htmlspecialchars((string)($p['compatibility'] ?? 'EnixCMS')) ?>"></label>
+                <label>Совместимость<input name="compatibility" value="<?= htmlspecialchars((string)($p['compatibility'] ?? 'Enix Platform')) ?>"></label>
                 <label>Лицензия<input name="license" value="<?= htmlspecialchars((string)($p['license'] ?? 'Standard')) ?>"></label>
                 <label>Обложка / URL изображения<input name="cover_image" value="<?= htmlspecialchars((string)($p['cover_image'] ?? $p['image'] ?? '')) ?>" placeholder="/uploads/marketplace/cover.jpg"></label>
             </div>

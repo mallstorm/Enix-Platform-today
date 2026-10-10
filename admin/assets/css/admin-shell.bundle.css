@@ -1,4 +1,4 @@
-/* Enix CMS - Admin Panel Styles */
+/* Enix Platform - Admin Panel Styles */
 
 * {
     margin: 0;
@@ -1429,7 +1429,7 @@ body {
 }
 
 
-/* EnixCMS 2.1.0 dashboard polish: compact KPI cards and stable quick-action icons. */
+/* Enix Platform 2.1.0 dashboard polish: compact KPI cards and stable quick-action icons. */
 .stats-grid .stat-card { padding: 14px; gap: 12px; }
 .stats-grid .stat-icon { width: 46px; height: 46px; border-radius: 11px; flex: 0 0 46px; }
 .stats-grid .stat-icon svg,
@@ -1439,7 +1439,7 @@ body {
 .quick-actions .quick-action .icon img { display: block; width: 26px; height: 26px; }
 
 
-/* EnixCMS 2.1.0 mobile refinement: real off-canvas sidebar and denser dashboard. */
+/* Enix Platform 2.1.0 mobile refinement: real off-canvas sidebar and denser dashboard. */
 .sidebar-overlay {
     display: none;
 }
@@ -1594,7 +1594,7 @@ body {
     .ec-trash-toolbar .btn { width: 100%; }
 }
 
-/* ENIX CMS Stage 5 — zoom-free compact shell. */
+/* ENIX PLATFORM Stage 5 — zoom-free compact shell. */
 body {
     font-size: 14px;
     line-height: 1.5;
@@ -1649,7 +1649,7 @@ img:not([width]):not([height]) { contain-intrinsic-size: 320px 180px; }
     }
 }
 
-/* ENIX CMS 2.3.46n16 — Admin smartphone display modes v1.
+/* ENIX PLATFORM 2.3.46n16 — Admin smartphone display modes v1.
    One smartphone mode now drives both the public face and the admin panel.
    The sidebar remains an off-canvas hamburger drawer; the content area keeps
    desktop-like topology inside the phone viewport when a PC-style mode is selected. */
@@ -1904,7 +1904,7 @@ img:not([width]):not([height]) { contain-intrinsic-size: 320px 180px; }
     }
 }
 
-/* ENIX CMS 2.3.46n16 — Admin desktop topology on smartphones v2.
+/* ENIX PLATFORM 2.3.46n16 — Admin desktop topology on smartphones v2.
    In PC-like smartphone modes the dashboard keeps the desktop composition:
    KPI cards in one row, Quick actions + System side by side, Publications + Comments side by side. */
 @media (max-width: 992px) {
@@ -2154,10 +2154,10 @@ img:not([width]):not([height]) { contain-intrinsic-size: 320px 180px; }
     }
 }
 
-/* EnixCMS 2.3.30 — legacy sidebar skin shim.
+/* Enix Platform 2.3.30 — legacy sidebar skin shim.
    Стили 2.3.27/2.3.28 оставлены как пустой безопасный слой, чтобы старый
    подключённый файл больше не добавлял sticky active-highlight. Актуальная
-   палитра левого меню применяется через admin-sidebar-live-palette.css. *//* EnixCMS 2.3.30 — live palette for admin left sidebar background only.
+   палитра левого меню применяется через admin-sidebar-live-palette.css. *//* Enix Platform 2.3.30 — live palette for admin left sidebar background only.
    Меняется фон/палитра самой левой панели. Состояние выбранного пункта меню
    специально НЕ стилизуется, чтобы не было залипания выделения раздела. */
 .sidebar.admin-sidebar-live-palette {

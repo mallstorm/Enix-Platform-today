@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EnixCMS MT5 Python Collector: secure read-only Live/Auto worker."""
+"""Enix Platform MT5 Python Collector: secure read-only Live/Auto worker."""
 from __future__ import annotations
 
 import argparse
@@ -71,7 +71,7 @@ def run_once(config: Dict[str, Any]) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="EnixCMS MT5 Python Collector")
+    parser = argparse.ArgumentParser(description="Enix Platform MT5 Python Collector")
     parser.add_argument("--config", default="config.json", help="Путь к config.json")
     parser.add_argument("--once", action="store_true", help="Выполнить один цикл и завершиться")
     args = parser.parse_args()

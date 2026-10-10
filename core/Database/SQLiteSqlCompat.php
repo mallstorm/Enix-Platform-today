@@ -5,7 +5,7 @@ use RuntimeException;
 
 /**
  * Conservative MySQL-to-row-store compatibility layer.
- * It intentionally supports the SQL shapes used by ENIX CMS controllers and
+ * It intentionally supports the SQL shapes used by ENIX PLATFORM controllers and
  * refuses unknown statements instead of silently corrupting emergency data.
  */
 final class SQLiteSqlCompat

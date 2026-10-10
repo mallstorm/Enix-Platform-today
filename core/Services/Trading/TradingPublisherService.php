@@ -31,8 +31,8 @@ final class TradingPublisherService
             'connector_jobs' => $this->safeFindAll('trading_connector_jobs', [], ['order'=>'id DESC','limit'=>30]),
             'publisher_endpoint' => self::apiPath(),
             'publisher_agents' => [
-                ['platform'=>'MT4','file'=>'../agents/mt4/EnixCMSPublisher.mq4'],
-                ['platform'=>'MT5','file'=>'../agents/mt5/EnixCMSPublisher.mq5'],
+                ['platform'=>'MT4','file'=>'../agents/mt4/EnixPlatformPublisher.mq4'],
+                ['platform'=>'MT5','file'=>'../agents/mt5/EnixPlatformPublisher.mq5'],
             ],
         ];
     }

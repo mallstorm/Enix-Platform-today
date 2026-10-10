@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - anti-spam questions service.
+ * Enix Platform - anti-spam questions service.
  */
 
 namespace Enix\Services;

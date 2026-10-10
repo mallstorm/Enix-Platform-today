@@ -2,7 +2,7 @@
 namespace Enix\Modules;
 
 /**
- * EnixCMS 2.1.0: typed domain catalog for business verticals.
+ * Enix Platform 2.1.0: typed domain catalog for business verticals.
  * Generic showcase_items is intentionally not used for these modules.
  */
 final class StructuredVerticalCatalog

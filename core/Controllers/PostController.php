@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - Контроллер постов/статей
+ * Enix Platform - Контроллер постов/статей
  */
 
 namespace Enix\Controllers;

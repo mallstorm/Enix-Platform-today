@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.1.0 admin controller for restaurant menu, orders and tables. */
+/** Enix Platform 2.1.0 admin controller for restaurant menu, orders and tables. */
 final class RestaurantDeliveryController
 {
     private \Enix\Services\RestaurantDeliveryService $service;

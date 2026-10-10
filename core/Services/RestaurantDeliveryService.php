@@ -5,7 +5,7 @@ use Enix\Database\DatabaseInterface;
 use RuntimeException;
 use Throwable;
 
-/** EnixCMS 2.1.0: restaurant menu, delivery orders and table booking domain. */
+/** Enix Platform 2.1.0: restaurant menu, delivery orders and table booking domain. */
 final class RestaurantDeliveryService
 {
     private DatabaseInterface $db;

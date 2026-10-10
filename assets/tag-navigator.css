@@ -1,4 +1,4 @@
-/* EnixCMS 2.1.0: original tag modes plus the manual wide globe. */
+/* Enix Platform 2.1.0: original tag modes plus the manual wide globe. */
 .tags-cloud { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px; }
 .tags-cloud a { display:inline-flex; align-items:center; gap:5px; text-decoration:none; transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease; }
 .tags-cloud a:hover { transform:translateY(-2px); }

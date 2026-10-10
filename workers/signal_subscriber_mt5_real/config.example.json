@@ -1,7 +1,7 @@
 {
   "base_url": "https://cms.example.ru",
-  "token": "sr_COPY_ONCE_FROM_ENIXCMS",
-  "secret": "COPY_ONCE_FROM_ENIXCMS",
+  "token": "sr_COPY_ONCE_FROM_ENIX_PLATFORM",
+  "secret": "COPY_ONCE_FROM_ENIX_PLATFORM",
   "ledger_file": "data/mt5-real-ticket-ledger.json",
   "expected_login": 12345678,
   "poll_seconds": 5,

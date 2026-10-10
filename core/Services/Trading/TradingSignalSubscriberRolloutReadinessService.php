@@ -6,7 +6,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * EnixCMS 2.1.0 real-only subscriber rollout dossier.
+ * Enix Platform 2.1.0 real-only subscriber rollout dossier.
  *
  * The dossier remains an operator review artifact. Actual execution is controlled
  * independently by global, product, subscription and agent kill-switches.
@@ -89,6 +89,6 @@ final class TradingSignalSubscriberRolloutReadinessService
     private function future(string $value):bool{return $value!==''&&(strtotime($value)?:0)>time();}
     private function now():string{return date('Y-m-d H:i:s');}
     /** @param array<int,array<string,mixed>> $rows @return array<int,array<string,mixed>> */ private function decorateProfiles(array $rows):array{foreach($rows as &$row){$json=json_decode((string)($row['checks_json']??''),true);$row['checks']=is_array($json)?$json:[];unset($row['checks_json']);}unset($row);return $rows;}
-    private function safeFindAll(string $table,array $conditions=[],array $options=[]):array{try{return $this->db->findAll($table,$conditions,$options);}catch(Throwable $e){error_log('EnixCMS rollout read failed: '.$e->getMessage());return [];}}
-    private function safeFindOne(string $table,array $conditions=[]):?array{try{return $this->db->findOne($table,$conditions);}catch(Throwable $e){error_log('EnixCMS rollout read failed: '.$e->getMessage());return null;}}
+    private function safeFindAll(string $table,array $conditions=[],array $options=[]):array{try{return $this->db->findAll($table,$conditions,$options);}catch(Throwable $e){error_log('Enix Platform rollout read failed: '.$e->getMessage());return [];}}
+    private function safeFindOne(string $table,array $conditions=[]):?array{try{return $this->db->findOne($table,$conditions);}catch(Throwable $e){error_log('Enix Platform rollout read failed: '.$e->getMessage());return null;}}
 }

@@ -52,7 +52,7 @@ class ForumController extends BaseController
 
         $this->addBreadcrumb('Главная', forum_url());
         $this->setMeta($this->buildSeoMeta('page', [
-            'title' => 'Форум | ' . (string)$this->app->getConfig('site_title', 'EnixCMS'),
+            'title' => 'Форум | ' . (string)$this->app->getConfig('site_title', 'Enix Platform'),
             'description' => 'Форум сообщества, разделы, темы и обсуждения.',
             'canonical' => forum_url(),
             'og_type' => 'website',

@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - controlled schema migrations from admin panel.
+ * Enix Platform - controlled schema migrations from admin panel.
  */
 
 class MigrationsController

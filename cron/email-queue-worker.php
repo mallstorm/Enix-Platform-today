@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS — worker системной email-очереди.
+ * ENIX PLATFORM — worker системной email-очереди.
  *
  * Запуск из cron:
  *   cd /path/to/site && /usr/bin/php cron/email-queue-worker.php 20

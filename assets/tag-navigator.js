@@ -1,4 +1,4 @@
-/* EnixCMS 2.1.0: manual wide tag globe with a grid submode. */
+/* Enix Platform 2.1.0: manual wide tag globe with a grid submode. */
 (function () {
     'use strict';
 

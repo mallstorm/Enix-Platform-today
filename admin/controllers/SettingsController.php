@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - контроллер настроек системы.
+ * Enix Platform - контроллер настроек системы.
  */
 
 use Enix\Core\ConfigVault;
@@ -225,8 +225,8 @@ class SettingsController
         $mail = new \Enix\Services\MailService($mailConfig);
         $result = $mail->send([
             'to' => $recipient,
-            'subject' => 'EnixCMS test mail',
-            'body' => "Это тестовое письмо EnixCMS.\n\nСайт: " . (string)($mailConfig['site_title'] ?? 'EnixCMS') . "\nДата: " . date('Y-m-d H:i:s'),
+            'subject' => 'Enix Platform test mail',
+            'body' => "Это тестовое письмо Enix Platform.\n\nСайт: " . (string)($mailConfig['site_title'] ?? 'Enix Platform') . "\nДата: " . date('Y-m-d H:i:s'),
             'is_html' => false,
         ]);
 
@@ -686,7 +686,7 @@ class SettingsController
     {
         return [
             'general' => [
-                'site_title' => (string)($this->config['site_title'] ?? $this->config['site_name'] ?? 'EnixCMS'),
+                'site_title' => (string)($this->config['site_title'] ?? $this->config['site_name'] ?? 'Enix Platform'),
                 'site_short_title' => (string)($this->config['site_short_title'] ?? ''),
                 'site_url' => (string)($this->config['site_url'] ?? ''),
                 'home_content_mode' => (string)($this->config['home_content_mode'] ?? 'posts'),

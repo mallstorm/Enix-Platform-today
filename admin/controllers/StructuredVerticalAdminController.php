@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.1.0 shared admin controller for typed vertical modules. */
+/** Enix Platform 2.1.0 shared admin controller for typed vertical modules. */
 abstract class StructuredVerticalAdminController
 {
     protected \Enix\Services\StructuredVerticalService $service;

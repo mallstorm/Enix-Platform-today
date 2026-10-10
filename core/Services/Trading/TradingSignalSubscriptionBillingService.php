@@ -6,7 +6,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * EnixCMS 2.1.0 RUB billing lifecycle for the proprietary EnixCMS Signals catalogue.
+ * Enix Platform 2.1.0 RUB billing lifecycle for the proprietary Enix Platform Signals catalogue.
  *
  * Boundaries:
  * - accepts only RUB tariffs;
@@ -113,7 +113,7 @@ final class TradingSignalSubscriptionBillingService
         $plan = $this->safeFindOne('trading_signal_plans', ['id'=>$planId,'product_id'=>$productId]);
         if (!$plan || (string)($plan['status'] ?? '') !== 'active') { throw new RuntimeException('Тариф стратегии не найден или выключен.'); }
         $currency = strtoupper(trim((string)($plan['currency'] ?? '')));
-        if ($currency !== self::CURRENCY) { throw new RuntimeException('Для EnixCMS Signals принимаются только тарифы в RUB.'); }
+        if ($currency !== self::CURRENCY) { throw new RuntimeException('Для Enix Platform Signals принимаются только тарифы в RUB.'); }
         $amount = round(max(0, (float)($plan['price'] ?? 0)), 2);
         $gateway = $amount <= 0 ? 'free' : $this->enum(strtolower(trim($gateway)), [self::DEFAULT_GATEWAY], self::DEFAULT_GATEWAY);
         $orderCode = 'sigord_' . $this->base64Url(random_bytes(18));
@@ -164,7 +164,7 @@ final class TradingSignalSubscriptionBillingService
             'amount'=>['value'=>number_format((float)$order['amount'], 2, '.', ''),'currency'=>self::CURRENCY],
             'capture'=>true,
             'confirmation'=>['type'=>'redirect','return_url'=>$this->safeHttpUrl($returnUrl)],
-            'description'=>'Подписка EnixCMS Signals: заказ ' . (string)$order['order_code'],
+            'description'=>'Подписка Enix Platform Signals: заказ ' . (string)$order['order_code'],
             'metadata'=>[
                 'enix_order_code'=>(string)$order['order_code'],
                 'enix_order_id'=>(string)$order['id'],
@@ -211,7 +211,7 @@ final class TradingSignalSubscriptionBillingService
         if ($existingEvent) { return ['ok'=>true,'duplicate'=>true,'event_id'=>(int)$existingEvent['id']]; }
         $providerPayment = $this->requestYooKassa('GET', '/v3/payments/' . rawurlencode($providerPaymentId));
         $orderCode = trim((string)($providerPayment['metadata']['enix_order_code'] ?? ''));
-        if ($orderCode === '') { throw new RuntimeException('ЮKassa-платёж не связан с заказом EnixCMS Signals.'); }
+        if ($orderCode === '') { throw new RuntimeException('ЮKassa-платёж не связан с заказом Enix Platform Signals.'); }
         $order = $this->requireOrderByCode($orderCode);
         if ((string)($order['provider_payment_id'] ?? '') !== '' && !hash_equals((string)$order['provider_payment_id'], $providerPaymentId)) {
             throw new RuntimeException('Идентификатор платежа не совпадает с заказом.');

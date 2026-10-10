@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - контроллер рекламных баннеров
+ * Enix Platform - контроллер рекламных баннеров
  */
 
 class BannersController

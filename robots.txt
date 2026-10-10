@@ -1,4 +1,4 @@
-# ENIX CMS 2.3.46n16 — robots.txt
+# ENIX PLATFORM 2.3.46n16 — robots.txt
 # Сгенерировано Robots-модулем. Файл управляет обходом, а не безопасностью приватных данных.
 # Для удаления HTML-страниц из индекса используйте meta noindex / X-Robots-Tag в SEO-политике.
 

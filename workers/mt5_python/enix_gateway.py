@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HMAC client for EnixCMS Live/Auto connector gateway."""
+"""HMAC client for Enix Platform Live/Auto connector gateway."""
 from __future__ import annotations
 
 import hashlib
@@ -70,7 +70,7 @@ class EnixGatewayClient:
                 "X-Enix-Connector-Timestamp": timestamp,
                 "X-Enix-Connector-Nonce": nonce,
                 "X-Enix-Connector-Signature": signature,
-                "User-Agent": "EnixCMS-MT5-Python-Collector/2.1.0",
+                "User-Agent": "Enix Platform-MT5-Python-Collector/2.1.0",
             },
         )
         try:

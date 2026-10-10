@@ -5,7 +5,7 @@ use Enix\Database\DatabaseInterface;
 use RuntimeException;
 use Throwable;
 
-/** EnixCMS 2.1.0: hotel and apartments booking domain. */
+/** Enix Platform 2.1.0: hotel and apartments booking domain. */
 final class HotelResidenceService
 {
     private DatabaseInterface $db;

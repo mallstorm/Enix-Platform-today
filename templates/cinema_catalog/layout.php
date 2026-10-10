@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 2.3.46l — Cinema Catalog cumulative final polish.
+ * ENIX PLATFORM 2.3.46l — Cinema Catalog cumulative final polish.
  *
  * Плотный тёмный кино-каталог: верхняя сервисная шапка, навигация,
  * компактный hero, промо-карточки, правый сайдбар, постерная сетка,
@@ -701,7 +701,7 @@ $ckRenderAuthFallback = static function (bool $isRegister = false) use ($ckEsc):
             <span class="ck-kicker">Премьера</span>
             <h1><?= $ckEsc($ckHero['title']) ?></h1>
             <p class="ck-hero-meta"><?= $ckEsc($ckHero['category']) ?> · <?= $ckEsc($ckHero['year']) ?><?= $ckHero['duration'] ? ' · ' . $ckEsc($ckHero['duration']) : '' ?><?= $ckHero['age'] ? ' · ' . $ckEsc($ckHero['age']) : '' ?></p>
-            <p><?= $ckEsc($ckHero['description'] !== '' ? $ckHero['description'] : 'Главная премьера недели в плотной кино-вертикали ENIX CMS.') ?></p>
+            <p><?= $ckEsc($ckHero['description'] !== '' ? $ckHero['description'] : 'Главная премьера недели в плотной кино-вертикали ENIX PLATFORM.') ?></p>
             <div class="ck-hero-actions"><a href="<?= $ckEsc($ckHero['url']) ?>">▶ Смотреть</a><a href="<?= $ckEsc($ckHero['url']) ?>">Подробнее</a><span>★ <?= $ckEsc($ckHero['rating']) ?></span></div>
             <div class="ck-dots"><i></i><i></i><i></i><i></i></div>
         </div>
@@ -738,7 +738,7 @@ $ckRenderAuthFallback = static function (bool $isRegister = false) use ($ckEsc):
 
 <footer class="ck-footer">
     <div class="ck-container ck-footer-grid">
-        <div><a class="ck-logo ck-footer-logo" href="/"><img src="<?= $ckEsc($ckLogoMark) ?>" alt=""><span><strong><?= $ckEsc($ckSiteName) ?></strong><small>медиа-каталог ENIX CMS</small></span></a><p><?= $ckEsc($ckFooterAbout) ?></p></div>
+        <div><a class="ck-logo ck-footer-logo" href="/"><img src="<?= $ckEsc($ckLogoMark) ?>" alt=""><span><strong><?= $ckEsc($ckSiteName) ?></strong><small>медиа-каталог ENIX PLATFORM</small></span></a><p><?= $ckEsc($ckFooterAbout) ?></p></div>
         <?php foreach (array_slice($ckFooterColumns, 0, 4) as $ckFooterColumn): ?>
             <div class="ck-footer-panel"><h3><?= $ckEsc($ckFooterColumn['title'] ?? 'Раздел') ?></h3><?php foreach ((array)($ckFooterColumn['links'] ?? []) as $ckFooterLink): ?><a href="<?= $ckEsc($ckFooterLink['url'] ?? '#') ?>"><?= $ckEsc($ckFooterLink['label'] ?? 'Ссылка') ?></a><?php endforeach; ?></div>
         <?php endforeach; ?>

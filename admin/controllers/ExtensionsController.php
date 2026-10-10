@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 2.3.46n16 — Центр расширений.
+ * ENIX PLATFORM 2.3.46n16 — Центр расширений.
  */
 
 use Enix\Services\ExtensionManagerService;

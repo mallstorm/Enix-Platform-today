@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.1.0 static smoke: persistent DLE folder-copy instructions. */
+/** Enix Platform 2.1.0 static smoke: persistent DLE folder-copy instructions. */
 define('ROOT_DIR', dirname(__DIR__));
 $adapter = file_get_contents(ROOT_DIR . '/core/Import/Adapters/DleDbAdapter.php');
 $writer = file_get_contents(ROOT_DIR . '/core/Import/ImportWriter.php');

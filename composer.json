@@ -1,6 +1,6 @@
 {
   "name": "enix/cms-stabilized",
-  "description": "ENIX CMS 2.3.46n16 root-layout stabilization test entrypoint",
+  "description": "ENIX PLATFORM 2.3.46n16 root-layout stabilization test entrypoint",
   "type": "project",
   "require": {
     "php": ">=8.1"

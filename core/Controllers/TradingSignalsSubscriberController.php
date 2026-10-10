@@ -3,7 +3,7 @@ namespace Enix\Controllers;
 
 use Enix\Services\Trading\TradingSignalRealCopyService;
 
-/** EnixCMS 2.1.0: public subscriber setup contains only the real trading contour. */
+/** Enix Platform 2.1.0: public subscriber setup contains only the real trading contour. */
 final class TradingSignalsSubscriberController extends BaseController
 {
     private function realService():TradingSignalRealCopyService{return new TradingSignalRealCopyService($this->db,ROOT_DIR);}

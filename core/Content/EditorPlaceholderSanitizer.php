@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS editor placeholder sanitizer.
+ * Enix Platform editor placeholder sanitizer.
  *
  * Uploaded post images are referenced inside the editor by technical tokens.
  * Current releases generate tokens such as [imgA1B2C3]. Media Center inserts

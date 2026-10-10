@@ -15,7 +15,7 @@ $fmtBool = static fn($v): string => !empty($v) ? 'Да' : 'Нет';
 <div class="card restore-hero">
     <div class="card-header"><h3>Restore Center</h3></div>
     <div class="card-body">
-        <p>Центр восстановления завершает стабильную цепочку ядра: <strong>Backup → Verify → Snapshot → Update → Restore</strong>. Перед восстановлением CMS проверяет ZIP, manifest, дамп базы, запрещённые пути и архивы из корня сайта.</p>
+        <p>Центр восстановления завершает стабильную цепочку ядра: <strong>Backup → Verify → Snapshot → Update → Restore</strong>. Перед восстановлением Enix Platform проверяет ZIP, manifest, дамп базы, запрещённые пути и архивы из корня сайта.</p>
         <div class="restore-chain"><span>1. Выбрать backup</span><span>2. Проверить</span><span>3. Dry-run</span><span>4. Snapshot текущего состояния</span><span>5. Восстановить</span></div>
     </div>
 </div>
@@ -87,12 +87,12 @@ $fmtBool = static fn($v): string => !empty($v) ? 'Да' : 'Нет';
 <div class="card danger-card" style="margin-top:16px;">
     <div class="card-header"><h3>Применить восстановление</h3></div>
     <div class="card-body">
-        <p>Используйте только после проверки и dry-run. CMS создаст snapshot текущего состояния, затем восстановит файлы и/или базу из выбранного архива.</p>
+        <p>Используйте только после проверки и dry-run. Enix Platform создаст snapshot текущего состояния, затем восстановит файлы и/или базу из выбранного архива.</p>
         <form method="post" class="restore-apply-form">
             <input type="hidden" name="csrf_token" value="<?= $h($csrf_token ?? '') ?>">
             <div class="form-group"><label>Token архива</label><input class="form-control" name="token" value="<?= $h($selectedToken) ?>" placeholder="Выберите архив кнопкой Проверить"></div>
             <label class="restore-check"><input type="checkbox" name="snapshot_current" value="1" checked> создать snapshot текущего состояния перед восстановлением</label>
-            <label class="restore-check"><input type="checkbox" name="restore_files" value="1" checked> восстановить файлы CMS</label>
+            <label class="restore-check"><input type="checkbox" name="restore_files" value="1" checked> восстановить файлы Enix Platform</label>
             <label class="restore-check"><input type="checkbox" name="restore_database" value="1" checked> восстановить базу данных из дампа</label>
             <div class="form-group"><label>Контрольная фраза</label><input class="form-control" name="confirmation" placeholder="ВОССТАНОВИТЬ"></div>
             <button class="btn btn-danger" name="restore_action" value="apply" onclick="return confirm('Восстановление перезапишет рабочие файлы/базу. Продолжить?');">Восстановить из архива</button>

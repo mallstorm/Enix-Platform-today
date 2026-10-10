@@ -73,7 +73,7 @@ $challengeLabel = static function (string $value): string {
         <div><span class="algo-eyebrow">Ownership verification</span><h2>Подтверждение владения счётом</h2></div>
         <span class="algo-status algo-status--neutral" id="ownership-badge"><?=$h(!empty($status['ownership_verified']) ? 'Подтверждено' : 'Не подтверждено')?></span>
       </div>
-      <p class="algo-muted">Подтверждение выполняется отдельно от обычной синхронизации. EnixCMS создаёт временный challenge. Установите его на короткое время как <strong>инвестиционный пароль</strong> у брокера, запустите проверку и после подтверждения верните постоянный investor password. Master password не используется.</p>
+      <p class="algo-muted">Подтверждение выполняется отдельно от обычной синхронизации. Enix Platform создаёт временный challenge. Установите его на короткое время как <strong>инвестиционный пароль</strong> у брокера, запустите проверку и после подтверждения верните постоянный investor password. Master password не используется.</p>
 
       <?php if ($challengeSecret !== ''): ?>
         <div class="algo-challenge-secret">

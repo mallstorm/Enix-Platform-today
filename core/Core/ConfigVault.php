@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - Encrypted configuration vault.
+ * Enix Platform - Encrypted configuration vault.
  */
 
 namespace Enix\Core;
@@ -361,7 +361,7 @@ class ConfigVault
         return <<<'PHP'
 <?php
 /**
- * EnixCMS - bootstrap config loader
+ * Enix Platform - bootstrap config loader
  * Sensitive settings stored in data/config.enc
  */
 

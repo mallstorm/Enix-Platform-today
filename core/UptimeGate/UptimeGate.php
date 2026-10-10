@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS — Uptime Gate core runtime guard.
+ * ENIX PLATFORM — Uptime Gate core runtime guard.
  *
  * This is a kernel-level guard used by admin dispatcher, public router,
  * ExtensionRuntime and cron entrypoints. It never deletes data. It only prevents
@@ -168,7 +168,7 @@ final class UptimeGate
                 $state = require $extensionsState;
                 if (is_array($state) && isset($state['installed']['enix_uptime_monitor'])) {
                     unset($state['installed']['enix_uptime_monitor']);
-                    @file_put_contents($extensionsState, "<?php\n/** ENIX CMS — состояние внешних расширений. */\nreturn " . var_export($state, true) . ";\n", LOCK_EX);
+                    @file_put_contents($extensionsState, "<?php\n/** ENIX PLATFORM — состояние внешних расширений. */\nreturn " . var_export($state, true) . ";\n", LOCK_EX);
                     $report['removed'][] = 'data/extensions/extensions.php:installed.enix_uptime_monitor';
                 }
             } catch (\Throwable $e) {

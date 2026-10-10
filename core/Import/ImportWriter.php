@@ -487,7 +487,7 @@ class ImportWriter
     private function fallbackUserId(): int
     {
         $row = $this->db->findOne('users', ['username' => 'import-bot']); if ($row) return (int)$row['id'];
-        return $this->db->insert('users', ['name' => 'Импорт EnixCMS', 'email' => 'import-bot@local.invalid', 'username' => $this->uniqueUsername('import-bot'), 'password' => password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT), 'group_id' => 4, 'status' => 'active', 'avatar' => '', 'bio' => '', 'website' => '', 'registered_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
+        return $this->db->insert('users', ['name' => 'Импорт Enix Platform', 'email' => 'import-bot@local.invalid', 'username' => $this->uniqueUsername('import-bot'), 'password' => password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT), 'group_id' => 4, 'status' => 'active', 'avatar' => '', 'bio' => '', 'website' => '', 'registered_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
     }
 
     private function sourceId(array $row): string { return (string)($row['source_id'] ?? $row['id'] ?? hash('sha256', json_encode($row, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: uniqid('', true))); }

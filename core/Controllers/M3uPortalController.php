@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.3.46n16 public M3U-портал controller. */
+/** Enix Platform 2.3.46n16 public M3U-портал controller. */
 namespace Enix\Controllers;
 
 use Enix\Services\M3uPortalService;

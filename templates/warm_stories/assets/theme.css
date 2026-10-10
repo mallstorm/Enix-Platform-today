@@ -1,4 +1,4 @@
-/* EnixCMS Warm Stories — new template line v2.3.33 */
+/* Enix Platform Warm Stories — new template line v2.3.33 */
 body.theme-warm_stories {
     --mp-bg: #eef5fc;
     --mp-panel: #ffffff;
@@ -325,7 +325,7 @@ body.theme-warm_stories .footer-brand-title { color:#fff; }
     body.theme-warm_stories .modern-section-head--inline { align-items:flex-start; flex-direction:column; }
 }
 
-/* EnixCMS 2.3.34 — Warm Stories content pages */
+/* Enix Platform 2.3.34 — Warm Stories content pages */
 body.theme-warm_stories .std-archive,
 body.theme-warm_stories .std-search,
 body.theme-warm_stories .std-static-page,
@@ -715,7 +715,7 @@ body.theme-warm_stories .modern-error-page__links a { color:var(--mp-blue-2); ba
     body.theme-warm_stories .std-search-thumb { min-height:180px; }
 }
 
-/* EnixCMS 2.3.37 — Warm Stories header search/profile polish
+/* Enix Platform 2.3.37 — Warm Stories header search/profile polish
    Цель: как у Рукописи по поведению, но в сине-белой палитре Warm Stories. */
 body.theme-warm_stories .header {
     overflow: visible !important;
@@ -885,7 +885,7 @@ body.theme-warm_stories .user-dropdown-menu a:hover {
 }
 
 /*
- * EnixCMS 2.3.38 — Warm Stories header: Rukopis-like search/profile controls.
+ * Enix Platform 2.3.38 — Warm Stories header: Rukopis-like search/profile controls.
  * Только шапка шаблона warm_stories. Поведение как у Рукописи: маленькая круглая кнопка поиска
  * раскрывается в длинное поле; профиль — отдельная pill-кнопка с выпадающим меню.
  */
@@ -1190,7 +1190,7 @@ body.standard-template-warm_stories .category-tiles-row {
     }
 }
 
-/* EnixCMS 2.3.39 — Warm Stories full post layouts */
+/* Enix Platform 2.3.39 — Warm Stories full post layouts */
 body.theme-warm_stories .story-page {
     gap: 22px !important;
 }
@@ -1740,7 +1740,7 @@ body.theme-warm_stories .widget-body:empty::after {
 @supports not (overflow: clip) { body.theme-warm_stories { overflow-x:hidden; } }
 
 /* ========================================================================== */
-/* ENIX CMS Warm Stories 2.3.46n16: точная тёплая редакционная композиция.   */
+/* ENIX PLATFORM Warm Stories 2.3.46n16: точная тёплая редакционная композиция.   */
 /* ========================================================================== */
 body.theme-warm_stories {
     --warm-bg: #f6f0e6;
@@ -2290,7 +2290,7 @@ body.theme-warm_stories .footer-bottom { border-color: rgba(111,86,62,.13); }
     body.theme-warm_stories .footer-brand-logo { top: 0; }
 }
 
-/* Режимы смартфона ENIX CMS: сохраняем desktop topology без ломки сетки. */
+/* Режимы смартфона ENIX PLATFORM: сохраняем desktop topology без ломки сетки. */
 body.theme-warm_stories.mobile-layout-desktop-parity .warm-shell,
 body.theme-warm_stories.mobile-layout-compact-desktop .warm-shell { grid-template-columns: minmax(0,2.82fr) minmax(300px,1fr); }
 body.theme-warm_stories.mobile-layout-desktop-parity .warm-post-grid,

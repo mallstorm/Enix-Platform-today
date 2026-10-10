@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 1.8.x — строгий release validator.
+ * ENIX PLATFORM 1.8.x — строгий release validator.
  *
  * Запуск:
  *   php tools/core_release_validator.php
@@ -29,7 +29,7 @@ if (in_array('--json', $argv ?? [], true)) {
 
 $version = (string)($report['version'] ?? 'unknown');
 $summary = (array)($report['summary'] ?? []);
-echo "ENIX CMS {$version} release-validator\n";
+echo "ENIX PLATFORM {$version} release-validator\n";
 echo "Root: " . (string)($report['root'] ?? $root) . "\n";
 echo "Итог: " . (!empty($report['ok']) ? 'OK' : 'ЕСТЬ ПРОБЛЕМЫ') . "\n";
 echo "Находок: " . (int)($summary['total'] ?? 0) . " | critical " . (int)($summary['critical'] ?? 0) . " | high " . (int)($summary['high'] ?? 0) . " | medium " . (int)($summary['medium'] ?? 0) . " | low " . (int)($summary['low'] ?? 0) . " | info " . (int)($summary['info'] ?? 0) . "\n";

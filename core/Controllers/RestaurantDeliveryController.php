@@ -5,7 +5,7 @@ use Enix\Services\RestaurantDeliveryService;
 use RuntimeException;
 use Throwable;
 
-/** EnixCMS 2.1.0 public restaurant menu, order and table booking flow. */
+/** Enix Platform 2.1.0 public restaurant menu, order and table booking flow. */
 final class RestaurantDeliveryController extends BaseController
 {
     private function service(): RestaurantDeliveryService{return new RestaurantDeliveryService($this->db);}

@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS 2.1.0 - reusable tag cloud / globe fragment.
+ * Enix Platform 2.1.0 - reusable tag cloud / globe fragment.
  * Expected variables: $tagNavigatorTags, $tagNavigatorOptions.
  */
 $tagNavigatorTags = is_array($tagNavigatorTags ?? null) ? $tagNavigatorTags : [];

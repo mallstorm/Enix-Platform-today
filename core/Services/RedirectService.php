@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - redirects service.
+ * Enix Platform - redirects service.
  */
 
 namespace Enix\Services;

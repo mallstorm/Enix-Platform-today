@@ -80,13 +80,13 @@ class TradingPortfolioController
                 elseif($action==='revoke_ctrader_worker'){$this->ctrader->revokeWorkerToken((int)($_POST['worker_token_id']??0));$message='Токен cTrader worker-а отозван.';}
                 elseif($action==='queue_ctrader_discovery'){$this->ctrader->queueDiscoverAccounts((int)($_POST['connection_id']??0));$message='Обнаружение cTrader-счетов поставлено в очередь.';}
                 elseif($action==='queue_ctrader_sync'){$message='Задания синхронизации cTrader поставлены в очередь: '.$this->ctrader->queueSyncAccounts((int)($_POST['connection_id']??0)).'.';}
-                elseif($action==='link_ctrader_account'){$this->ctrader->linkDiscoveredAccount((int)($_POST['ctrader_account_id']??0),(string)($_POST['visibility']??'private'));$message='cTrader-счёт привязан к EnixCMS и поставлен в очередь на синхронизацию.';}
-                elseif($action==='revoke_ctrader_connection'){$this->ctrader->revokeConnection((int)($_POST['connection_id']??0));$message='Подключение cTrader отозвано в EnixCMS.';}
+                elseif($action==='link_ctrader_account'){$this->ctrader->linkDiscoveredAccount((int)($_POST['ctrader_account_id']??0),(string)($_POST['visibility']??'private'));$message='cTrader-счёт привязан к Enix Platform и поставлен в очередь на синхронизацию.';}
+                elseif($action==='revoke_ctrader_connection'){$this->ctrader->revokeConnection((int)($_POST['connection_id']??0));$message='Подключение cTrader отозвано в Enix Platform.';}
                 elseif($action==='save_external_connection'){$this->external->registerConnection($_POST);$message='Внешнее read-only API-подключение создано и поставлено в очередь.';}
                 elseif($action==='issue_external_worker'){$externalCredentials=$this->external->issueWorkerToken((string)($_POST['label']??'External Read-Only Collector'));$message='Токен внешнего API worker-а создан. Скопируйте token и secret сейчас: повторно секрет не показывается.';}
                 elseif($action==='revoke_external_worker'){$this->external->revokeWorkerToken((int)($_POST['worker_token_id']??0));$message='Токен внешнего API worker-а отозван.';}
                 elseif($action==='queue_external_sync'){$message='Задания внешних API поставлены в очередь: '.$this->external->queueSync((int)($_POST['connection_id']??0)).'.';}
-                elseif($action==='revoke_external_connection'){$this->external->revokeConnection((int)($_POST['connection_id']??0));$message='Внешнее API-подключение отозвано в EnixCMS.';}
+                elseif($action==='revoke_external_connection'){$this->external->revokeConnection((int)($_POST['connection_id']??0));$message='Внешнее API-подключение отозвано в Enix Platform.';}
                 elseif($action==='save_signal_provider'){$this->signals->createProvider($_POST);$message='Поставщик Trading Signals сохранён.';}
                 elseif($action==='save_signal_product'){$this->signals->createProduct($_POST);$message='Карточка торговой стратегии сохранена.';}
                 elseif($action==='save_signal_plan'){$this->signals->createPlan($_POST);$message='Тариф стратегии сохранён.';}

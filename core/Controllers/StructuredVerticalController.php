@@ -5,7 +5,7 @@ use Enix\Services\StructuredVerticalService;
 use RuntimeException;
 use Throwable;
 
-/** EnixCMS 2.1.0 public controller shared by typed business modules. */
+/** Enix Platform 2.1.0 public controller shared by typed business modules. */
 abstract class StructuredVerticalController extends BaseController
 {
     abstract protected function moduleSlug(): string;

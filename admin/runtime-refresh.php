@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS authenticated runtime cache refresh.
+ * ENIX PLATFORM authenticated runtime cache refresh.
  * Added by dashboard R20 to activate newly replaced PHP files on hosts where
  * OPcache timestamp validation is delayed or disabled.
  */

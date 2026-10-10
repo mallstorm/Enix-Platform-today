@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EnixCMS cTrader OAuth Collector: separate secure read-only worker."""
+"""Enix Platform cTrader OAuth Collector: separate secure read-only worker."""
 from __future__ import annotations
 
 import argparse
@@ -33,7 +33,7 @@ def metadata(config: Dict[str, Any]) -> Dict[str, Any]:
 def collect_with_subprocess(job: Dict[str, Any], config: Dict[str, Any]) -> Dict[str, Any]:
     script = Path(__file__).with_name("ctrader_open_api_session.py")
     timeout = max(20, min(900, int(config.get("session_timeout_seconds") or 240)))
-    with tempfile.TemporaryDirectory(prefix="enixcms-ctrader-") as folder:
+    with tempfile.TemporaryDirectory(prefix="enix-platform-ctrader-") as folder:
         job_file = Path(folder) / "job.json"
         out_file = Path(folder) / "snapshot.json"
         job_file.write_text(json.dumps(job, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -67,7 +67,7 @@ def run_once(config: Dict[str, Any]) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="EnixCMS cTrader OAuth Collector")
+    parser = argparse.ArgumentParser(description="Enix Platform cTrader OAuth Collector")
     parser.add_argument("--config", default="config.json")
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args()

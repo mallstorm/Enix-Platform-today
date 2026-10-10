@@ -121,7 +121,7 @@ def collect(job: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="One-shot EnixCMS cTrader Open API read-only session")
+    parser = argparse.ArgumentParser(description="One-shot Enix Platform cTrader Open API read-only session")
     parser.add_argument("--job", required=True)
     parser.add_argument("--output", required=True)
     args = parser.parse_args()

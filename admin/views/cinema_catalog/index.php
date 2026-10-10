@@ -1,5 +1,5 @@
 <?php
-/** ENIX CMS 2.3.46n15 — Cinema Catalog admin workspace. */
+/** ENIX PLATFORM 2.3.46n15 — Cinema Catalog admin workspace. */
 $h = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $section = (string)($section ?? 'overview');
 $message = (string)($message ?? '');

@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - 500 Error Template
+ * Enix Platform - 500 Error Template
  */
 ?>
 <div class="error-page" style="text-align:center; padding:80px 20px;">

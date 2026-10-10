@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - 404 Error Template
+ * Enix Platform - 404 Error Template
  */
 ?>
 

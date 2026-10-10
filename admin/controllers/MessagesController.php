@@ -1,6 +1,6 @@
 ﻿<?php
 /**
- * EnixCMS - personal messages admin controller.
+ * Enix Platform - personal messages admin controller.
  */
 
 class MessagesController

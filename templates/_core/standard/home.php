@@ -16,7 +16,7 @@ $normalPosts = array_values(array_filter($posts, static fn($p) => is_array($p) &
 $leadPost = $normalPosts[0] ?? $fixedPosts[0] ?? $recentPosts[0] ?? null;
 $secondaryPosts = $leadPost ? array_slice(array_values(array_filter($normalPosts, static fn($p) => ($p['id'] ?? null) !== ($leadPost['id'] ?? null))), 0, 6) : array_slice($normalPosts, 0, 6);
 $allListPosts = !empty($normalPosts) ? $normalPosts : $recentPosts;
-$siteTitle = (string)($profile['site_title'] ?? $config['site_title'] ?? 'EnixCMS');
+$siteTitle = (string)($profile['site_title'] ?? $config['site_title'] ?? 'Enix Platform');
 $tagUrlFor = static function (array $tag): string {
     $slug = trim((string)($tag['slug'] ?? $tag['name'] ?? ''));
     if (function_exists('tag_url')) {

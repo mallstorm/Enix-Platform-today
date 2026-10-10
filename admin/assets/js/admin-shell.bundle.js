@@ -1,4 +1,4 @@
-/* ENIX CMS Stage 5 — stable admin shell + bounded heartbeat. */
+/* ENIX PLATFORM Stage 5 — stable admin shell + bounded heartbeat. */
 (function () {
     'use strict';
 

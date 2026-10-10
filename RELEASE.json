@@ -1,9 +1,9 @@
 {
-  "product": "EnixCMS",
+  "product": "Enix Platform",
   "version": "2.3.46n16",
-  "revision": "adaptive-backup-policy-20261010",
-  "build": "production-clean-adaptive-backup-20261010",
-  "package": "cms_clean_20261010_snapshot_policy.zip",
+  "revision": "enix-platform-rebrand-20261010",
+  "build": "production-enix-platform-20261010",
+  "package": "enix-platform-2.3.46n16-clean-20261010.zip",
   "package_type": "full_clean_release",
   "type": "clean_release",
   "target_branch": "2.3",
@@ -19,5 +19,5 @@
   "clean_release": true,
   "document_root": "/",
   "public_subdirectory": false,
-  "summary": "Clean source release after audit with adaptive Update Center rollback policy: verified file snapshots for fixes, DB snapshots for migrations and periodic/major full checkpoints."
+  "summary": "Чистый релиз Enix Platform с адаптивными проверенными точками отката."
 }

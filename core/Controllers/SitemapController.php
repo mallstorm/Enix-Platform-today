@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Sitemap контроллер
+ * Enix Platform - Sitemap контроллер
  */
 
 namespace Enix\Controllers;

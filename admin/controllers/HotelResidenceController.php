@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.1.0 admin controller for hotel and apartments. */
+/** Enix Platform 2.1.0 admin controller for hotel and apartments. */
 final class HotelResidenceController
 {
     private \Enix\Services\HotelResidenceService $service;

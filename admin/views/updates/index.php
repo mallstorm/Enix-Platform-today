@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Update Center View
+ * Enix Platform - Update Center View
  */
 $error = $error ?? '';
 $success = $success ?? '';
@@ -90,7 +90,7 @@ $statusClass = static function (string $status): string {
 };
 
 $packageName = (string)($state['package_name'] ?? '');
-$releaseTitle = (string)($manifest['title'] ?? $manifest['name'] ?? 'Архив релиза EnixCMS');
+$releaseTitle = (string)($manifest['title'] ?? $manifest['name'] ?? 'Архив релиза Enix Platform');
 $releaseVersion = (string)($manifest['version'] ?? $manifest['release_version'] ?? 'не указана');
 $releaseSummary = (string)($manifest['summary'] ?? $manifest['description'] ?? 'После загрузки CMS анализирует архив и показывает изменения перед применением.');
 $changes = $manifest['changes'] ?? $manifest['release_notes'] ?? [];
@@ -111,8 +111,8 @@ $changes = is_array($changes) ? $changes : [];
 <div class="update-center">
     <div class="update-hero card">
         <div>
-            <span class="update-eyebrow">EnixCMS Update Center</span>
-            <h2>Центр обновлений CMS</h2>
+            <span class="update-eyebrow">Enix Platform Update Center</span>
+            <h2>Центр обновлений Enix Platform</h2>
             <p>Загрузите архив релиза, проверьте список изменений и примените обновление без ручной замены файлов через файловый менеджер.</p>
         </div>
         <div class="update-env-grid">
@@ -134,7 +134,7 @@ $changes = is_array($changes) ? $changes : [];
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token ?? '') ?>">
                     <input type="hidden" name="update_action" value="upload">
                     <div class="form-group">
-                        <label>Архив релиза CMS</label>
+                        <label>Архив релиза Enix Platform</label>
                         <input type="file" name="release_archive" class="form-control" accept=".zip,.tar,.gz,.tgz,.tar.gz" required>
                     </div>
                     <div class="update-progress" hidden>
@@ -270,7 +270,7 @@ $changes = is_array($changes) ? $changes : [];
                 <input type="hidden" name="update_action" value="apply">
                 <label class="custom-checkbox">
                     <input type="checkbox" name="confirm_apply" value="1" required>
-                    <span>Я понимаю выбранную политику страховки: <strong><?= htmlspecialchars($backupLabel) ?></strong>. CMS сначала создаст и проверит достаточный rollback point, не тронет <code>data/config*</code>, ключи, failover, backups и runtime-данные, и только затем начнёт изменять файлы релиза.</span>
+                    <span>Я понимаю выбранную политику страховки: <strong><?= htmlspecialchars($backupLabel) ?></strong>. Enix Platform сначала создаст и проверит достаточный rollback point, не тронет <code>data/config*</code>, ключи, failover, backups и runtime-данные, и только затем начнёт изменять файлы релиза.</span>
                 </label>
                 <?php if (!empty($policy['requires_local_owner_confirmation'])): ?>
                 <label class="custom-checkbox update-local-owner-confirmation">
@@ -278,7 +278,7 @@ $changes = is_array($changes) ? $changes : [];
                     <span>Я являюсь владельцем сайта и отдельно доверяю этому локальному <strong>files-only</strong> пакету. Понимаю, что <code>local-owner</code> не является цифровой подписью издателя.</span>
                 </label>
                 <?php endif; ?>
-                <button type="submit" class="btn btn-primary" <?= !empty($policy['block_apply']) ? 'disabled title="Пакет заблокирован политикой Update Center"' : '' ?> onclick="return confirm('Применить обновление CMS сейчас? Перед первой мутацией будет создан и проверен rollback point согласно выбранной политике страховки.');">Применить обновление</button>
+                <button type="submit" class="btn btn-primary" <?= !empty($policy['block_apply']) ? 'disabled title="Пакет заблокирован политикой Update Center"' : '' ?> onclick="return confirm('Применить обновление Enix Platform сейчас? Перед первой мутацией будет создан и проверен rollback point согласно выбранной политике страховки.');">Применить обновление</button>
                 <a href="?page=migrations" class="btn btn-secondary">Проверить миграции</a>
             </form>
         </div>
@@ -343,7 +343,7 @@ $changes = is_array($changes) ? $changes : [];
                             <span class="update-status is-protected">Версия файлов #<?= (int)$index + 1 ?></span>
                             <span class="update-status <?= $statusBadgeClass($status) ?>"><?= htmlspecialchars($statusTitle($status)) ?></span>
                         </div>
-                        <h4><?= htmlspecialchars((string)($version['release_title'] ?? 'Релиз EnixCMS')) ?></h4>
+                        <h4><?= htmlspecialchars((string)($version['release_title'] ?? 'Релиз Enix Platform')) ?></h4>
                         <div class="update-package-meta">
                             <span>Версия релиза: <strong><?= htmlspecialchars((string)($version['release_version'] ?? 'unknown')) ?></strong></span>
                             <span>Дата применения: <?= htmlspecialchars((string)($version['applied_at'] ?? '')) ?></span>
@@ -365,7 +365,7 @@ $changes = is_array($changes) ? $changes : [];
                                 <input type="checkbox" name="restore_database" value="1" <?= !empty($versionDbSnap['ok']) ? 'checked' : 'disabled' ?>>
                                 <span>Восстановить базу данных из snapshot этого релиза. Рекомендуется, если релиз добавлял таблицы или миграции.</span>
                             </label>
-                            <button type="submit" class="btn btn-danger" <?= ($rollbackId === '' || $status !== 'applied') ? 'disabled' : '' ?> onclick="return confirm('Откатить CMS к выбранной версии? Если включён checkbox базы, сначала будет восстановлена БД, затем файлы.');">Откатить эту версию</button>
+                            <button type="submit" class="btn btn-danger" <?= ($rollbackId === '' || $status !== 'applied') ? 'disabled' : '' ?> onclick="return confirm('Откатить Enix Platform к выбранной версии? Если включён checkbox базы, сначала будет восстановлена БД, затем файлы.');">Откатить эту версию</button>
                         </form>
                     </article>
                     <?php endforeach; ?>

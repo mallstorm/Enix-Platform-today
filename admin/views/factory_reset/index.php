@@ -11,24 +11,24 @@ $h = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBS
 
 <div class="fr-hero">
     <div>
-        <h2>Фабричный сброс CMS</h2>
+        <h2>Фабричный сброс Enix Platform</h2>
         <p>Раздел возвращает систему к дефолтовому состоянию как «сброс Windows к заводским настройкам». Действие необратимое: пользовательский контент, таблицы и файлы очищаются согласно выбранному режиму.</p>
     </div>
-    <div class="fr-badge">ENIX CMS 2.3 LTS Core</div>
+    <div class="fr-badge">ENIX PLATFORM 2.3 LTS Core</div>
 </div>
 
 <div class="fr-grid">
     <section class="card fr-card">
         <div class="card-header"><h3>1. Вернуть дефолтовое состояние</h3></div>
         <div class="card-body">
-            <p class="fr-muted">CMS пересоберёт базу по базовой схеме, очистит пользовательские файлы и вернёт внешний вид к дефолтному шаблону. Профиль администратора, логин, email и пароль будут сохранены.</p>
+            <p class="fr-muted">Enix Platform пересоберёт базу по базовой схеме, очистит пользовательские файлы и вернёт внешний вид к дефолтному шаблону. Профиль администратора, логин, email и пароль будут сохранены.</p>
             <ul class="fr-list">
                 <li>Сохраняются администраторы.</li>
                 <li>Очищаются публикации, страницы, комментарии, форум, маркетплейс, кино-каталог, рассылки и runtime-таблицы.</li>
                 <li>Очищаются uploads/cache/logs/backups/update staging.</li>
                 <li>Шаблон и лицо сайта возвращаются к <strong>Синий стандарт / default</strong>.</li>
             </ul>
-            <form method="post" class="fr-form" onsubmit="return confirm('Точно вернуть CMS в дефолтовое состояние с сохранением администратора?');">
+            <form method="post" class="fr-form" onsubmit="return confirm('Точно вернуть Enix Platform в дефолтовое состояние с сохранением администратора?');">
                 <input type="hidden" name="csrf_token" value="<?= $h($csrf_token ?? '') ?>">
                 <input type="hidden" name="reset_mode" value="default_keep_admin">
                 <label>Контрольная фраза</label>
@@ -41,7 +41,7 @@ $h = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBS
     <section class="card fr-card fr-danger-card">
         <div class="card-header"><h3>2. Полностью перейти в чистый install</h3></div>
         <div class="card-body">
-            <p class="fr-muted">CMS удалит таблицы, пользовательские файлы, runtime-данные и конфигурацию. После обновления браузера сайт откроет установщик заново.</p>
+            <p class="fr-muted">Enix Platform удалит таблицы, пользовательские файлы, runtime-данные и конфигурацию. После обновления браузера сайт откроет установщик заново.</p>
             <ul class="fr-list">
                 <li>Администратор <strong>не сохраняется</strong>.</li>
                 <li>Удаляются все таблицы с текущим префиксом.</li>

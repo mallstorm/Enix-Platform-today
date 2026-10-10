@@ -9,7 +9,7 @@ if (!class_exists(LayoutContentSlotRegistry::class, false)) {
 }
 
 /**
- * ENIX CMS dynamic layout composition layer.
+ * ENIX PLATFORM dynamic layout composition layer.
  *
  * The engine deliberately does not replace templates. It stores a reversible
  * geometry state next to the legacy column builder and resolves classic vs
@@ -792,7 +792,7 @@ final class LayoutCompositionEngine
         if (!is_dir($dir) && !@mkdir($dir, 0750, true) && !is_dir($dir)) {
             throw new RuntimeException('Не удалось создать каталог данных конструктора.');
         }
-        $payload = "<?php\n/** ENIX CMS — Layout Composition Engine. */\nreturn " . var_export($data, true) . ";\n";
+        $payload = "<?php\n/** ENIX PLATFORM — Layout Composition Engine. */\nreturn " . var_export($data, true) . ";\n";
         $tmp = $this->file . '.tmp.' . bin2hex(random_bytes(4));
         if (@file_put_contents($tmp, $payload, LOCK_EX) === false) {
             throw new RuntimeException('Не удалось записать временный файл конструктора.');

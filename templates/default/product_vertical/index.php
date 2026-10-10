@@ -20,7 +20,7 @@ $flashMessages = is_array($flash_messages ?? null) ? $flash_messages : [];
   <?php endforeach; ?>
   <section class="pv-hero">
     <div class="pv-panel">
-      <div class="pv-kicker">Профильная вертикаль ENIX CMS</div>
+      <div class="pv-kicker">Профильная вертикаль ENIX PLATFORM</div>
       <h1 itemprop="name"><?= $h($title) ?></h1>
       <p itemprop="description">Полноценный публичный фронт: список, карточки, фильтры, форма действия, единый центр заявок, SEO и мобильная адаптация без горизонтального скролла.</p>
       <?php if ($filters): ?><div class="pv-filters"><?php foreach ($filters as $filter): ?><span class="pv-chip"><?= $h($filter) ?></span><?php endforeach; ?></div><?php endif; ?>

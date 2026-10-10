@@ -1,5 +1,5 @@
 <?php
-/** ENIX CMS 2.3.46n15 — full admin workspace controller for DB-native Cinema Catalog vertical. */
+/** ENIX PLATFORM 2.3.46n15 — full admin workspace controller for DB-native Cinema Catalog vertical. */
 
 use Enix\Modules\CinemaCatalogAdminProfile;
 use Enix\Services\CinemaCatalogContentService;

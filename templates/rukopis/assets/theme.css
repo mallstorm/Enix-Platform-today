@@ -1,5 +1,5 @@
 /*
- * EnixCMS Rukopis v2.3.7 — древняя книга / manuscript book skin.
+ * Enix Platform Rukopis v2.3.7 — древняя книга / manuscript book skin.
  * Важно: font-файлы не поставляются в архиве. Подключение идёт через внешний CSS Google Fonts,
  * при недоступности сети включается безопасный fallback Georgia / Times New Roman.
  */
@@ -704,7 +704,7 @@ body.theme-rukopis .footer h4 {
 
 
 /*
- * EnixCMS Rukopis v2.3.10 — cleanup after full-refactor rollback.
+ * Enix Platform Rukopis v2.3.10 — cleanup after full-refactor rollback.
  * Основа: удачный manuscript refresh 2.3.7.
  * Цель: убрать техническую окантовку/сетку/лишний верхний орнамент и приглушить старые блоки,
  * не возвращаясь к полному кастомному renderer из 2.3.8/2.3.9.
@@ -966,7 +966,7 @@ body.theme-rukopis .footer-brand-text::after {
 }
 
 body.theme-rukopis .footer-copy::after {
-    content: '© Блог инклюзивности. Сайт оформлен в книжном стиле EnixCMS.';
+    content: '© Блог инклюзивности. Сайт оформлен в книжном стиле Enix Platform.';
     font-size: .86rem;
     line-height: 1.5;
     color: rgba(255, 240, 199, .66);
@@ -993,7 +993,7 @@ body.theme-rukopis .metric-rect-btn {
 
 
 /*
- * EnixCMS Rukopis v2.3.18 — auth/register/profile visual unification + font stability.
+ * Enix Platform Rukopis v2.3.18 — auth/register/profile visual unification + font stability.
  * Цель: формы входа/регистрации/Telegram OAuth больше не выглядят как синяя дефолтовая тема.
  * Шрифты грузятся в режиме display=block, чтобы не было заметной замены обычного шрифта на профильный.
  */
@@ -1337,7 +1337,7 @@ body.theme-rukopis .forum-profile-avatar {
 }
 
 /*
- * EnixCMS Rukopis v2.3.19 — profile/search borderless header polish.
+ * Enix Platform Rukopis v2.3.19 — profile/search borderless header polish.
  * Задача: убрать лишнюю окантовку у профиля и поиска, сохранив книжный фон.
  */
 body.theme-rukopis .header-actions,
@@ -1417,7 +1417,7 @@ body.theme-rukopis .site-back-home {
 }
 
 /*
- * EnixCMS Rukopis v2.3.20 — mobile profile dropdown stacking fix.
+ * Enix Platform Rukopis v2.3.20 — mobile profile dropdown stacking fix.
  * Задача: меню профиля и раскрытый поиск должны быть выше строки плиток,
  * без просвечивания/перекрытия и без правки _core/layout.php.
  */

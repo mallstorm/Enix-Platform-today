@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 1.8.x — фабричный сброс CMS.
+ * ENIX PLATFORM 1.8.x — фабричный сброс CMS.
  */
 
 use Enix\Services\FactoryResetService;

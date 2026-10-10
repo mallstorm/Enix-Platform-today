@@ -5,7 +5,7 @@ use Enix\Database\DatabaseInterface;
 use RuntimeException;
 use Throwable;
 
-/** EnixCMS 2.1.0 online-school domain service. */
+/** Enix Platform 2.1.0 online-school domain service. */
 final class EduAcademyService
 {
     private DatabaseInterface $db;

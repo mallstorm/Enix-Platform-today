@@ -1,4 +1,4 @@
-/* EnixCMS Standard Template Visual Core v2.2.0-stage2 */
+/* Enix Platform Standard Template Visual Core v2.2.0-stage2 */
 .standard-template .std-home,
 .standard-template .std-archive,
 .standard-template .std-search,
@@ -250,7 +250,7 @@
     .standard-template .std-post-footer a { margin-left:0; width:100%; }
 }
 
-/* EnixCMS 2.3.31 — варианты отображения новостей на главной.
+/* Enix Platform 2.3.31 — варианты отображения новостей на главной.
    Меняет только секцию .std-feed-section/.std-post-grid, не трогает маршруты, БД и карточки других страниц. */
 .standard-template .std-news-layout-one_column .std-post-grid,
 .standard-template .std-news-layout-classic_list .std-post-grid,
@@ -456,7 +456,7 @@
     }
 }
 
-/* EnixCMS 2.3.32 — компактный Hero без вложенной карточки новости.
+/* Enix Platform 2.3.32 — компактный Hero без вложенной карточки новости.
    Hero больше не забирает первую публикацию внутрь промо-блока: новости остаются только в ленте ниже. */
 .standard-template .std-home-hero {
     grid-template-columns: minmax(0, 1fr) minmax(240px, .58fr);
@@ -602,7 +602,7 @@
 }
 
 
-/* ENIX CMS 1.8.20 — standard template anti-layout-shift guard. */
+/* ENIX PLATFORM 1.8.20 — standard template anti-layout-shift guard. */
 .standard-template .std-post-media,
 .standard-template .std-search-thumb {
     aspect-ratio: 16 / 10;

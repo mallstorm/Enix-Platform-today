@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * EnixCMS - сервис валидации и сохранения загруженных изображений.
+ * Enix Platform - сервис валидации и сохранения загруженных изображений.
  */
 
 namespace Enix\Security;

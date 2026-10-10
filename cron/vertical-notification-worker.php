@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS vertical notification queue worker.
+ * Enix Platform vertical notification queue worker.
  * Recommended cron: every 5-10 minutes.
  */
 if (PHP_SAPI !== 'cli') { http_response_code(403); exit("CLI only\n"); }

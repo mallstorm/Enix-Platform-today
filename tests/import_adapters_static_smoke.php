@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.1.0 static smoke: catalog coverage and hardening markers. */
+/** Enix Platform 2.1.0 static smoke: catalog coverage and hardening markers. */
 define('ROOT_DIR', dirname(__DIR__)); define('DATA_DIR', ROOT_DIR.'/data'); define('CORE_DIR', ROOT_DIR.'/core');
 require CORE_DIR.'/Autoloader.php'; \Enix\Core\Autoloader::register();
 $adapters=\Enix\Import\ImportCatalog::adapters();

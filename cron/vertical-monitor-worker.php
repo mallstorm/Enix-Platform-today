@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS cron worker: единый мониторинг профильных вертикалей.
+ * Enix Platform cron worker: единый мониторинг профильных вертикалей.
  *
  * Примеры:
  * php cron/vertical-monitor-worker.php all

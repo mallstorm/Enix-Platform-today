@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * EnixCMS release metadata builder.
+ * Enix Platform release metadata builder.
  * Rebuilds schema_current.manifest.json first, then filelist.txt and antivirus baseline.
  */
 $root = dirname(__DIR__);
@@ -25,7 +25,7 @@ foreach (glob($root . '/data/migrations/*') ?: [] as $path) {
 }
 usort($migrations, static fn(array $a, array $b): int => $a['sequence'] <=> $b['sequence']);
 $schemaManifest = [
-    'product' => 'EnixCMS',
+    'product' => 'Enix Platform',
     'release_version' => $version,
     'generated_at' => date('Y-m-d H:i:s'),
     'install_strategy' => 'install/schema_1_8_00.sql + bundled migration ledger baseline',

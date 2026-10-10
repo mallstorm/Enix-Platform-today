@@ -195,7 +195,7 @@ foreach ($marketplaceProducts as $productRow) {
                 </div>
                 <div class="form-row">
                     <div class="form-group"><label>Версия</label><input type="text" name="version" class="form-control" value="2.1.0"></div>
-                    <div class="form-group"><label>Совместимость</label><input type="text" name="compatibility" class="form-control" value="EnixCMS"></div>
+                    <div class="form-group"><label>Совместимость</label><input type="text" name="compatibility" class="form-control" value="Enix Platform"></div>
                     <div class="form-group"><label>Лицензия</label><input type="text" name="license" class="form-control" value="Standard"></div>
                 </div>
                 <div class="form-row">
@@ -336,7 +336,7 @@ foreach ($marketplaceProducts as $productRow) {
                     <div class="form-group"><label>Описание</label><textarea name="description" class="form-control" rows="4"><?= htmlspecialchars((string)($product['description'] ?? '')) ?></textarea></div>
                     <div class="form-row">
                         <div class="form-group"><label>Версия</label><input type="text" name="version" class="form-control" value="<?= htmlspecialchars((string)($product['version'] ?? '2.1.0')) ?>"></div>
-                        <div class="form-group"><label>Совместимость</label><input type="text" name="compatibility" class="form-control" value="<?= htmlspecialchars((string)($product['compatibility'] ?? 'EnixCMS')) ?>"></div>
+                        <div class="form-group"><label>Совместимость</label><input type="text" name="compatibility" class="form-control" value="<?= htmlspecialchars((string)($product['compatibility'] ?? 'Enix Platform')) ?>"></div>
                         <div class="form-group"><label>Лицензия</label><input type="text" name="license" class="form-control" value="<?= htmlspecialchars((string)($product['license'] ?? 'Standard')) ?>"></div>
                     </div>
                     <div class="form-row">

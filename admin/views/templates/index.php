@@ -96,7 +96,7 @@ if (isset($templateMap[$activeTemplate]['name'])) {
         <?php if ($isNewLineTemplate && !$newLineSeparatorShown): $newLineSeparatorShown = true; ?>
         <div class="template-family-separator template-family-separator--new-line">
             <strong>Современный портал · Новая линейка шаблонов</strong>
-            <span>Современные портальные и редакционные темы, работающие на обычных публикациях, рубриках и медиа ENIX CMS.</span>
+            <span>Современные портальные и редакционные темы, работающие на обычных публикациях, рубриках и медиа ENIX PLATFORM.</span>
         </div>
         <?php endif; ?>
         <?php if ($isProfileVertical && !$profileSeparatorShown): $profileSeparatorShown = true; ?>

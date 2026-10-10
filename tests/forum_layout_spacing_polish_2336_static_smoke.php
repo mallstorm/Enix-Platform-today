@@ -9,7 +9,7 @@ $required = [
     'templates/rukopis/forum/_compose_assets.php' => 'forum-compose-layout-polish-2336',
     'templates/modern_portal/forum/section.php' => 'forum-section-layout-polish-2336',
     'templates/modern_portal/forum/_compose_assets.php' => 'forum-compose-layout-polish-2336',
-    'templates/modern_portal/_module_skin.php' => 'EnixCMS 2.3.36',
+    'templates/modern_portal/_module_skin.php' => 'Enix Platform 2.3.36',
     'data/migrations/097_forum_layout_spacing_polish.php' => 'return true;',
 ];
 foreach ($required as $file => $needle) {

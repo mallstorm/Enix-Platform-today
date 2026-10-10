@@ -1,4 +1,4 @@
-# ENIX CMS 2.3.46n16 — templates hardening
+# ENIX PLATFORM 2.3.46n16 — templates hardening
 # CSS/JS/картинки шаблонов могут отдаваться публично, PHP/JSON/служебные файлы — нет.
 Options -Indexes
 

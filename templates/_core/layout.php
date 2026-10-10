@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS Template Core renderer.
+ * Enix Platform Template Core renderer.
  * Общий рендер стандартных шаблонов: builder, виджеты, профиль, auth, календарь и служебные страницы.
  * Конкретный шаблон задаёт template.json, файлы views и assets/theme.css.
  */
@@ -1174,7 +1174,7 @@ $renderLayoutToken = static function (string $token, array $ctx = []) use ($site
     $enixViewport = ($enixHeadIsMobile && $enixHeadMobileMode === 'desktop_parity') ? 'width=1200' : 'width=device-width, initial-scale=1.0';
     ?>
     <meta name="viewport" content="<?= htmlspecialchars($enixViewport, ENT_QUOTES, 'UTF-8') ?>">
-<title><?= htmlspecialchars($meta_title ?? $config['site_title'] ?? 'EnixCMS', ENT_QUOTES, 'UTF-8') ?></title>
+<title><?= htmlspecialchars($meta_title ?? $config['site_title'] ?? 'Enix Platform', ENT_QUOTES, 'UTF-8') ?></title>
     <meta name="description" content="<?= htmlspecialchars($meta_description ?? $config['site_description'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
     <meta name="keywords" content="<?= htmlspecialchars($meta_keywords ?? $config['default_meta_keywords'] ?? '') ?>">
     <meta name="robots" content="<?= htmlspecialchars($meta_robots ?? 'index,follow') ?>">
@@ -1227,12 +1227,12 @@ $renderLayoutToken = static function (string $token, array $ctx = []) use ($site
     <meta property="og:description" content="<?= htmlspecialchars($meta_description ?? '') ?>">
     <meta property="og:type" content="<?= $og_type ?? 'website' ?>">
     <meta property="og:url" content="<?= $canonical ?? '' ?>">
-    <meta property="og:site_name" content="<?= htmlspecialchars($config['site_title'] ?? 'EnixCMS') ?>">
+    <meta property="og:site_name" content="<?= htmlspecialchars($config['site_title'] ?? 'Enix Platform') ?>">
     <?php if (!empty($og_image)): ?>
     <meta property="og:image" content="<?= htmlspecialchars($og_image) ?>">
     <?php endif; ?>
     <meta name="twitter:card" content="<?= htmlspecialchars($twitter_card ?? 'summary') ?>">
-    <meta name="twitter:title" content="<?= htmlspecialchars($twitter_title ?? ($meta_title ?? $config['site_title'] ?? 'EnixCMS')) ?>">
+    <meta name="twitter:title" content="<?= htmlspecialchars($twitter_title ?? ($meta_title ?? $config['site_title'] ?? 'Enix Platform')) ?>">
     <meta name="twitter:description" content="<?= htmlspecialchars($twitter_description ?? ($meta_description ?? '')) ?>">
     <?php if (!empty($twitter_image)): ?>
     <meta name="twitter:image" content="<?= htmlspecialchars($twitter_image) ?>">
@@ -3321,7 +3321,7 @@ $renderLayoutToken = static function (string $token, array $ctx = []) use ($site
 
         <?= $enixTemplateCss ?>
 
-        /* ENIX CMS 2.3.46n16 — public first-paint stability guard. */
+        /* ENIX PLATFORM 2.3.46n16 — public first-paint stability guard. */
         html { scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         body.standard-template { overflow-x: clip; }
         .standard-template .container,
@@ -3438,8 +3438,8 @@ if (($composerHeader['mode'] ?? 'classic') === 'composer') {
         <div class="header-top">
             <div class="container">
                 <a href="<?= htmlspecialchars($siteUrlFor('')) ?>" class="logo">
-                    <img src="<?= htmlspecialchars($brandLogo) ?>" alt="EnixCMS" class="logo-mark">
-                    <span><?= htmlspecialchars($config['site_title'] ?? 'EnixCMS') ?></span>
+                    <img src="<?= htmlspecialchars($brandLogo) ?>" alt="Enix Platform" class="logo-mark">
+                    <span><?= htmlspecialchars($config['site_title'] ?? 'Enix Platform') ?></span>
                 </a>
 
                 <form class="search-form" action="<?= htmlspecialchars($siteUrlFor('search')) ?>" method="get">
@@ -3739,7 +3739,7 @@ if (($composerHeader['mode'] ?? 'classic') === 'composer') {
         </div>
         <?php endif; ?>
     </main>
-    <!-- EnixCMS shared generator footer: content stays in Footer Generator, geometry comes from Layout Composition Engine. -->
+    <!-- Enix Platform shared generator footer: content stays in Footer Generator, geometry comes from Layout Composition Engine. -->
     <?php
     $footerShellClasses = [];
     if (($composerFooter['mode'] ?? 'classic') === 'composer') {
@@ -3758,7 +3758,7 @@ if (($composerHeader['mode'] ?? 'classic') === 'composer') {
                     <div class="footer-brand-logo" aria-hidden="true"></div>
                     <strong class="footer-brand-title">ENIX<span>CMS</span></strong>
                     <p class="footer-brand-kicker">Строгий редакционный шаблон</p>
-                    <p class="footer-brand-text">Универсальная синяя тема для публикаций, страниц, категорий и модулей EnixCMS.</p>
+                    <p class="footer-brand-text">Универсальная синяя тема для публикаций, страниц, категорий и модулей Enix Platform.</p>
                     <div class="footer-socials" aria-label="Социальные ссылки">
                         <a href="<?= htmlspecialchars($siteUrlFor('/page/contacts'), ENT_QUOTES, 'UTF-8') ?>" aria-label="Telegram">✈</a>
                         <a href="<?= htmlspecialchars($siteUrlFor('/forum'), ENT_QUOTES, 'UTF-8') ?>" aria-label="Сообщество">●</a>
@@ -3953,7 +3953,7 @@ if (($composerHeader['mode'] ?? 'classic') === 'composer') {
                 </div>
                 <?php endif; ?>
                 <div class="footer-bottom-inner">
-                    <p class="footer-copy">&copy; <?= date('Y') ?> <?= htmlspecialchars($config['site_title'] ?? 'EnixCMS') ?>. Работает на <a href="#">EnixCMS</a></p>
+                    <p class="footer-copy">&copy; <?= date('Y') ?> <?= htmlspecialchars($config['site_title'] ?? 'Enix Platform') ?>. Работает на <a href="#">Enix Platform</a></p>
                     <?php if (!empty($footerMetricSlots) || !empty($metricButtons)): ?>
                     <div class="footer-metrics" aria-label="Метрики сайта">
                         <?php foreach ($footerMetricSlots as $metricSlot): ?>

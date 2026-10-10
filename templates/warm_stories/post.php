@@ -1190,7 +1190,7 @@ $renderComment = function (array $comment, int $depth = 1) use (&$renderComment,
 
 
 <style>
-/* EnixCMS 2.3.44 — Warm Stories: full post must obey layout-builder width.
+/* Enix Platform 2.3.44 — Warm Stories: full post must obey layout-builder width.
    Если в контексте post у конструктора одна колонка {content}, статья занимает всю ширину этой колонки.
    Если конструктор добавит вторую колонку, статья сжимается естественно шириной своей колонки. */
 body.theme-warm_stories .layout-column-main .story-page,
@@ -2294,7 +2294,7 @@ document.querySelectorAll('[data-story-copy-url]').forEach(function (button) {
 
 
 <style>
-/* EnixCMS 2.3.42 — Warm Stories: constructor-aware full post cleanup */
+/* Enix Platform 2.3.42 — Warm Stories: constructor-aware full post cleanup */
 .story-page,
 .story-page * {
     box-sizing: border-box;
@@ -2622,7 +2622,7 @@ document.querySelectorAll('[data-story-copy-url]').forEach(function (button) {
 </style>
 
 <style>
-/* EnixCMS 2.3.43 — финальная нормализация медиа-карточек быстрой правки warm_stories. */
+/* Enix Platform 2.3.43 — финальная нормализация медиа-карточек быстрой правки warm_stories. */
 .story-quick-edit-media {
     margin-top: 12px !important;
     padding: 14px !important;

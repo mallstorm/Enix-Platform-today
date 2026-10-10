@@ -1,6 +1,6 @@
 <?php
 /**
- * Полноценный стандартный шаблон EnixCMS.
+ * Полноценный стандартный шаблон Enix Platform.
  * Общий функционал подключается из templates/_core/layout.php,
  * визуальная индивидуальность — из template.json и assets/theme.css.
  */

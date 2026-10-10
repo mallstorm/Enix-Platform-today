@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - anti-spam questions list.
+ * Enix Platform - anti-spam questions list.
  */
 
 $questions = $questions ?? [];

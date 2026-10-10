@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 1.8.20 — быстрый smoke-check чистого релизного дерева.
+ * ENIX PLATFORM 1.8.20 — быстрый smoke-check чистого релизного дерева.
  *
  * Это короткая обёртка над строгим CoreReleaseValidatorService.
  * Запуск:
@@ -17,7 +17,7 @@ $report = $service->validate([
 ]);
 $summary = (array)($report['summary'] ?? []);
 
-echo "ENIX CMS 1.8.20 smoke-check\n";
+echo "ENIX PLATFORM 1.8.20 smoke-check\n";
 echo "Находок: " . (int)($summary['total'] ?? 0)
     . " | critical " . (int)($summary['critical'] ?? 0)
     . " | high " . (int)($summary['high'] ?? 0)

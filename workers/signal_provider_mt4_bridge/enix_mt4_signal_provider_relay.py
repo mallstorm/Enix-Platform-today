@@ -46,7 +46,7 @@ def run_once(config: Config) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description='EnixCMS Signals MT4 read-only provider bridge. It observes positions and never sends broker orders.')
+    parser = argparse.ArgumentParser(description='Enix Platform Signals MT4 read-only provider bridge. It observes positions and never sends broker orders.')
     parser.add_argument('--config', default='config.json')
     parser.add_argument('--once', action='store_true')
     args = parser.parse_args()

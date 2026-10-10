@@ -1,4 +1,4 @@
-# Примеры для EnixCMS
+# Примеры для Enix Platform
 
 - `enix-import-example.json` — пример универсального пакета для раздела **Импорт данных → JSON Enix Import**.
 

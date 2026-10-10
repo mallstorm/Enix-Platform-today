@@ -5,5 +5,5 @@
   "package_revision": "R23F1",
   "purpose": "Update Center package shape descriptor",
   "runtime_effect": "none",
-  "note": "This metadata file is intentionally placed under admin/ so template-only packages pass the ENIX CMS package shape policy without replacing admin runtime code."
+  "note": "This metadata file is intentionally placed under admin/ so template-only packages pass the ENIX PLATFORM package shape policy without replacing admin runtime code."
 }

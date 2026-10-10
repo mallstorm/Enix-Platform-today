@@ -1,5 +1,5 @@
 {
-  "enixcms_url": "https://example.org",
+  "enix_platform_url": "https://example.org",
   "worker_token": "exw_COPY_ONCE_FROM_ADMIN",
   "worker_secret": "COPY_ONCE_FROM_ADMIN",
   "poll_seconds": 30

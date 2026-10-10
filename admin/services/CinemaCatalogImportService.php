@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 2.3.46n15 — Cinema Catalog import/master service.
+ * ENIX PLATFORM 2.3.46n15 — Cinema Catalog import/master service.
  * Добавляет фильмы по ссылке и импортирует M3U/M3U8 в DB-вертикаль.
  */
 
@@ -274,7 +274,7 @@ final class CinemaCatalogImportService
 
     private function downloadText(string $url, int $maxBytes): string
     {
-        $ctx = stream_context_create(['http' => ['timeout' => 8, 'user_agent' => 'EnixCMS CinemaCatalog/2.3.46n15']]);
+        $ctx = stream_context_create(['http' => ['timeout' => 8, 'user_agent' => 'Enix Platform CinemaCatalog/2.3.46n15']]);
         $data = @file_get_contents($url, false, $ctx, 0, $maxBytes + 1);
         if ($data === false || $data === '') { throw new RuntimeException('Не удалось загрузить данные по ссылке.'); }
         if (strlen($data) > $maxBytes) { throw new RuntimeException('Ответ по ссылке слишком большой.'); }

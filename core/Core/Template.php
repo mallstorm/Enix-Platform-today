@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Система шаблонов
+ * Enix Platform - Система шаблонов
  */
 
 namespace Enix\Core;

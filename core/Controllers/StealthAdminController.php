@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS - скрытый gateway входа администратора.
+ * ENIX PLATFORM - скрытый gateway входа администратора.
  */
 
 namespace Enix\Controllers;

@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Основной класс приложения
+ * Enix Platform - Основной класс приложения
  */
 
 namespace Enix\Core;
@@ -205,7 +205,7 @@ class Application
             if ($last === '') { @file_put_contents($file, $mode); return; }
             if ($last === $mode) { return; }
             $labels = ['mysql' => 'MySQL восстановлена', 'sqlite' => 'Активирован аварийный SQLite-режим', 'recovery' => 'Начато восстановление SQLite → MySQL', 'degraded' => 'База данных в деградированном режиме'];
-            $service->enqueue('database.runtime_mode.changed', (string)($labels[$mode] ?? 'Изменился режим базы данных'), 'Новый режим EnixCMS: ' . $mode, ['previous_mode' => $last, 'mode' => $mode]);
+            $service->enqueue('database.runtime_mode.changed', (string)($labels[$mode] ?? 'Изменился режим базы данных'), 'Новый режим Enix Platform: ' . $mode, ['previous_mode' => $last, 'mode' => $mode]);
             if (!empty(($this->config['telegram_notifications'] ?? [])['auto_flush'])) { $service->flush(3); }
             @file_put_contents($file, $mode);
         } catch (\Throwable $e) { error_log('Telegram runtime notification failed: ' . $e->getMessage()); }

@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.3.46n16 — карта сайта с SEO-политикой, аудитом и удобной админкой. */
+/** Enix Platform 2.3.46n16 — карта сайта с SEO-политикой, аудитом и удобной админкой. */
 require_once __DIR__ . '/AdminToolBaseService.php';
 
 class SitemapAdminService extends AdminToolBaseService
@@ -757,7 +757,7 @@ class SitemapAdminService extends AdminToolBaseService
         $engines = [];
         $allOk = true;
         foreach ($targets as $name => $url) {
-            $http = $this->httpRequest($url, 'GET', ['User-Agent: EnixCMS-SitemapNotifier/2.3.46n16'], null, 15);
+            $http = $this->httpRequest($url, 'GET', ['User-Agent: Enix Platform-SitemapNotifier/2.3.46n16'], null, 15);
             $ok = !empty($http['success']) && (int)($http['status'] ?? 0) >= 200 && (int)($http['status'] ?? 0) < 400;
             if (!$ok) {
                 $allOk = false;

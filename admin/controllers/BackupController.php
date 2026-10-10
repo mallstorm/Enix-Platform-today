@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Backup Controller
+ * Enix Platform - Backup Controller
  */
 
 class BackupController {
@@ -134,7 +134,7 @@ class BackupController {
         }
 
         $sql = [];
-        $sql[] = '-- Enix CMS backup';
+        $sql[] = '-- Enix Platform backup';
         $sql[] = '-- Date: ' . date('Y-m-d H:i:s');
         $sql[] = 'SET NAMES utf8mb4;';
         $sql[] = 'SET FOREIGN_KEY_CHECKS=0;';
@@ -643,7 +643,7 @@ class BackupController {
         }
 
         $sql = [];
-        $sql[] = '-- EnixCMS table export';
+        $sql[] = '-- Enix Platform table export';
         $sql[] = '-- Date: ' . date('Y-m-d H:i:s');
         $sql[] = 'SET NAMES utf8mb4;';
         $sql[] = 'SET FOREIGN_KEY_CHECKS=0;';

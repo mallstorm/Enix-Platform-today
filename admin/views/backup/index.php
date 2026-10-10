@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Backup View
+ * Enix Platform - Backup View
  */
 
 $error = $error ?? '';
@@ -62,7 +62,7 @@ $dbType = $dbType ?? 'mysql';
         </div>
         <div class="card-body">
             <p style="margin-bottom: 14px; color: #6b7280;">
-                Импорт WordPress, DLE, SQL, CSV и RSS больше не смешивается с резервными копиями EnixCMS.
+                Импорт WordPress, DLE, SQL, CSV и RSS больше не смешивается с резервными копиями Enix Platform.
                 Для переноса данных используйте единый центр импорта.
             </p>
             <a href="?page=import" class="btn btn-primary">Открыть импорт данных</a>
@@ -71,11 +71,11 @@ $dbType = $dbType ?? 'mysql';
 
     <div class="card" style="border: 1px solid #dbeafe; background: #f8fbff;">
         <div class="card-header">
-            <h3>Центр обновлений CMS</h3>
+            <h3>Центр обновлений Enix Platform</h3>
         </div>
         <div class="card-body">
             <p style="margin-bottom: 14px; color: #475467;">
-                Загрузите ZIP/TAR.GZ релиз CMS, посмотрите список новых и изменённых файлов, затем примените обновление с автоматическим snapshot перед заменой.
+                Загрузите ZIP/TAR.GZ релиз Enix Platform, посмотрите список новых и изменённых файлов, затем примените обновление с автоматическим snapshot перед заменой.
             </p>
             <a href="?page=updates" class="btn btn-primary">Открыть центр обновлений</a>
         </div>

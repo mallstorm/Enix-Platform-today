@@ -24,7 +24,7 @@ class GatewayError(RuntimeError):
 
 
 class EnixSignalRealGateway:
-    """HMAC client for EnixCMS Signals controlled real-copy endpoints."""
+    """HMAC client for Enix Platform Signals controlled real-copy endpoints."""
 
     def __init__(self, config: GatewayConfig):
         self.config = config
@@ -71,6 +71,6 @@ class EnixSignalRealGateway:
             raise GatewayError(f'Gateway connection failed: {exc.reason}') from exc
         decoded = json.loads(raw)
         if not isinstance(decoded, dict) or not decoded.get('ok'):
-            raise GatewayError(str(decoded.get('error', 'Invalid EnixCMS response')) if isinstance(decoded, dict) else 'Invalid EnixCMS response')
+            raise GatewayError(str(decoded.get('error', 'Invalid Enix Platform response')) if isinstance(decoded, dict) else 'Invalid Enix Platform response')
         data = decoded.get('data', {})
         return data if isinstance(data, dict) else {}

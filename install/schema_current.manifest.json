@@ -1,7 +1,7 @@
 {
-    "product": "EnixCMS",
+    "product": "Enix Platform",
     "release_version": "2.3.46n16",
-    "generated_at": "2026-10-09 22:07:28",
+    "generated_at": "2026-10-10 07:41:47",
     "install_strategy": "install/schema_1_8_00.sql + bundled migration ledger baseline",
     "mysql_base_schemas": [
         "install/schema_1_8_00.sql"

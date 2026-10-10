@@ -1,7 +1,7 @@
 {
   "base_url": "https://example.com",
-  "worker_token": "tc_COPY_FROM_ENIXCMS",
-  "worker_secret": "COPY_FROM_ENIXCMS",
+  "worker_token": "tc_COPY_FROM_ENIX_PLATFORM",
+  "worker_secret": "COPY_FROM_ENIX_PLATFORM",
   "terminal_path": "C:\\Program Files\\MetaTrader 5\\terminal64.exe",
   "poll_seconds": 15,
   "history_days": 365,

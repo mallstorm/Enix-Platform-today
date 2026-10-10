@@ -148,7 +148,7 @@ $historyResult = static function (string $event, array $context): array {
 <?php endif; ?>
 
 <div class="failover-page-head failover-page-head-compact">
-    <p>Контроль состояния, автоматической синхронизации и безопасного аварийного режима CMS.</p>
+    <p>Контроль состояния, автоматической синхронизации и безопасного аварийного режима Enix Platform.</p>
     <span class="failover-head-badge failover-head-badge-<?= $statusClass ?>"><?= htmlspecialchars($label) ?></span>
 </div>
 
@@ -156,7 +156,7 @@ $historyResult = static function (string $event, array $context): array {
     <div class="failover-section-head">
         <div class="failover-section-title">
             <span class="failover-title-icon failover-icon-blue">◉</span>
-            <div><h3>Текущее состояние</h3><p>Все показатели аварийного зеркала и готовности CMS.</p></div>
+            <div><h3>Текущее состояние</h3><p>Все показатели аварийного зеркала и готовности Enix Platform.</p></div>
         </div>
     </div>
     <div class="card-body">
@@ -165,7 +165,7 @@ $historyResult = static function (string $event, array $context): array {
             <div>
                 <strong><?= htmlspecialchars($label) ?></strong>
                 <span>
-                    <?php if ($mode === 'mysql'): ?>MySQL обслуживает запросы. SQLite получает события короткими автоматическими проходами и поддерживает горячее зеркало CMS.<?php endif; ?>
+                    <?php if ($mode === 'mysql'): ?>MySQL обслуживает запросы. SQLite получает события короткими автоматическими проходами и поддерживает горячее зеркало Enix Platform.<?php endif; ?>
                     <?php if ($mode === 'sqlite'): ?>MySQL недоступна. Новые записи сохраняются в SQLite и outbox до контролируемого replay.<?php endif; ?>
                     <?php if ($mode === 'recovery'): ?>MySQL снова доступна. Выполняется обратная репликация SQLite → MySQL.<?php endif; ?>
                     <?php if ($mode === 'degraded'): ?>MySQL и SQLite failover недоступны. Требуется вмешательство администратора.<?php endif; ?>
@@ -228,7 +228,7 @@ $historyResult = static function (string $event, array $context): array {
                 <div><span>Профиль зеркала</span><strong><?= in_array((string)($diagnostics['sync_profile'] ?? ''), ['full_schema', 'async_full_schema_events'], true) ? 'Полная operational-схема' : 'Требует первичной синхронизации' ?></strong></div>
                 <div><span>Таблиц в зеркале</span><strong><?= (int)($diagnostics['sync_tables_count'] ?? count((array)($diagnostics['sync_tables'] ?? []))) ?></strong></div>
                 <div><span>Строк в зеркале</span><strong><?= (int)($diagnostics['mirror_total_rows'] ?? 0) ?></strong></div>
-                <div><span>Готовность всей CMS</span><strong><?= !empty($diagnostics['mirror_public_ready']) ? 'Готово' : 'Требует синхронизации' ?></strong></div>
+                <div><span>Готовность всей платформы</span><strong><?= !empty($diagnostics['mirror_public_ready']) ? 'Готово' : 'Требует синхронизации' ?></strong></div>
                 <div><span>Write-through зеркала</span><strong><?= (($diagnostics['write_through_scope'] ?? '') === 'all_tables') ? 'Все таблицы' : 'Требует настройки' ?></strong></div>
                 <div><span>Авторизация в SQLite</span><strong><?= !empty($diagnostics['emergency_auth_ready']) ? 'Готова' : 'Не готова' ?></strong></div>
             </div>

@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - media players admin controller.
+ * Enix Platform - media players admin controller.
  */
 
 class PlayersController

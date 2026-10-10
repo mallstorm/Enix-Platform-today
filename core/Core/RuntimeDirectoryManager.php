@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - самовосстановление обязательных runtime-директорий.
+ * Enix Platform - самовосстановление обязательных runtime-директорий.
  *
  * Директории кэша находятся внутри web-root по историческим причинам,
  * поэтому вместе с созданием каталогов устанавливаются защитные файлы.
@@ -130,8 +130,8 @@ final class RuntimeDirectoryManager
             $cacheRoot . '/.htaccess' => "Options -Indexes\n<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n    Order allow,deny\n    Deny from all\n</IfModule>\n",
             $cacheRoot . '/index.html' => "<!doctype html><meta charset=\"utf-8\"><title>403</title>\n",
             $cacheRoot . '/web.config' => "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration>\n  <system.webServer>\n    <security>\n      <authorization>\n        <remove users=\"*\" roles=\"\" verbs=\"\" />\n        <add accessType=\"Deny\" users=\"*\" />\n      </authorization>\n    </security>\n  </system.webServer>\n</configuration>\n",
-            $cacheRoot . '/templates/.keep' => "EnixCMS runtime directory placeholder.\n",
-            $cacheRoot . '/data/.keep' => "EnixCMS runtime directory placeholder.\n",
+            $cacheRoot . '/templates/.keep' => "Enix Platform runtime directory placeholder.\n",
+            $cacheRoot . '/data/.keep' => "Enix Platform runtime directory placeholder.\n",
         ];
 
         $result = [];

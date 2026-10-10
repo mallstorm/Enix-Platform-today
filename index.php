@@ -1,7 +1,7 @@
 <?php
 /**
- * Enix CMS public front controller.
- * @package EnixCMS
+ * Enix Platform public front controller.
+ * @package Enix Platform
  * @license MIT
  */
 
@@ -36,7 +36,7 @@ function enix_bootstrap_fail(string $message, int $status = 500): void
     @file_put_contents($logDir . '/bootstrap_errors.log', '[' . date('c') . '] [' . $eventId . '] ' . $message . "\n", FILE_APPEND | LOCK_EX);
     http_response_code($status);
     header('Content-Type: text/plain; charset=utf-8');
-    exit("EnixCMS: ошибка запуска. Код события: " . $eventId . "\n");
+    exit("Enix Platform: ошибка запуска. Код события: " . $eventId . "\n");
 }
 
 if (version_compare(PHP_VERSION, '8.1.0', '<')) {
@@ -97,7 +97,7 @@ date_default_timezone_set($config['timezone'] ?? 'Europe/Moscow');
 if (!function_exists('mb_internal_encoding')) {
     http_response_code(500);
     header('Content-Type: text/plain; charset=utf-8');
-    exit('EnixCMS: требуется PHP-расширение mbstring. Установите его и перезапустите PHP.');
+    exit('Enix Platform: требуется PHP-расширение mbstring. Установите его и перезапустите PHP.');
 }
 mb_internal_encoding('UTF-8');
 header('Content-Type: text/html; charset=utf-8');
@@ -148,7 +148,7 @@ try {
     http_response_code(503);
     header('Content-Type: text/plain; charset=utf-8');
     error_log('[public:boot] ' . get_class($bootError) . ': ' . $bootError->getMessage());
-    exit("EnixCMS: база данных временно недоступна. Подробности зарегистрированы в серверном журнале.\n");
+    exit("Enix Platform: база данных временно недоступна. Подробности зарегистрированы в серверном журнале.\n");
 }
 
 // Запускаем роутер
@@ -185,7 +185,7 @@ try {
         $pageTitle = $isNotFound ? 'Страница не найдена' : 'Внутренняя ошибка сайта';
         $pageDescription = $isNotFound
             ? 'Запрашиваемая страница не найдена'
-            : 'Страница временно недоступна. Ошибка зарегистрирована в журнале CMS.';
+            : 'Страница временно недоступна. Ошибка зарегистрирована в журнале Enix Platform.';
 
         try {
             $template = new Enix\Core\Template($app);

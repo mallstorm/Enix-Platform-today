@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - stable tag cloud service with legacy visual modes and manual globe.
+ * Enix Platform - stable tag cloud service with legacy visual modes and manual globe.
  */
 
 namespace Enix\Services;

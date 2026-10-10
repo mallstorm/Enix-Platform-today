@@ -61,7 +61,7 @@ def run_once(config: Config) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description='EnixCMS Signals MT4 controlled real-copy bridge. Use only on your own account and VPS.')
+    parser = argparse.ArgumentParser(description='Enix Platform Signals MT4 controlled real-copy bridge. Use only on your own account and VPS.')
     parser.add_argument('--config', default='config.json')
     parser.add_argument('--once', action='store_true')
     args = parser.parse_args()

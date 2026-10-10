@@ -1,7 +1,7 @@
 {
   "base_url": "https://example.org",
-  "worker_token": "ctw_COPY_ONCE_FROM_ENIXCMS",
-  "worker_secret": "COPY_ONCE_FROM_ENIXCMS",
+  "worker_token": "ctw_COPY_ONCE_FROM_ENIX_PLATFORM",
+  "worker_secret": "COPY_ONCE_FROM_ENIX_PLATFORM",
   "poll_seconds": 15,
   "request_timeout_seconds": 30,
   "session_timeout_seconds": 240,

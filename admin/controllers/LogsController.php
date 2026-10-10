@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - logs and audit admin controller.
+ * Enix Platform - logs and audit admin controller.
  */
 
 class LogsController

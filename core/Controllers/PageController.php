@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Контроллер статических страниц
+ * Enix Platform - Контроллер статических страниц
  */
 
 namespace Enix\Controllers;

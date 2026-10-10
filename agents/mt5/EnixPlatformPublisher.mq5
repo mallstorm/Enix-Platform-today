@@ -1,6 +1,6 @@
 // MetaTrader 5
 
-// EnixCMS EA Publisher 2.1.0. Read-only monitoring agent. No trade commands.
+// Enix Platform EA Publisher 2.1.0. Read-only monitoring agent. No trade commands.
 #property strict
 input string Endpoint="https://example.com/api/trading/publisher/v1/snapshot";
 input string PublisherToken="";
@@ -15,7 +15,7 @@ string HmacSha256(string secret,string text){uchar key[],msg[],block[],ipad[],op
 string Escape(string s){StringReplace(s,"\\","\\\\");StringReplace(s,"\"","\\\"");StringReplace(s,"\r","\\r");StringReplace(s,"\n","\\n");return s;}
 string Nonce(){return IntegerToString((int)TimeLocal())+"-"+IntegerToString((int)GetTickCount())+"-"+IntegerToString(MathRand());}
 string SnapshotJson();
-void Publish(){if(PublisherToken==""||PublisherSecret==""){Print("EnixCMS: specify PublisherToken and PublisherSecret");return;}string body=SnapshotJson();uchar raw[],hash[];Utf8(body,raw);HashSha256(raw,hash);string timestamp=IntegerToString((int)TimeGMT());string nonce=Nonce();string canonical=timestamp+"\n"+nonce+"\n"+Hex(hash);string signature=HmacSha256(PublisherSecret,canonical);string headers="Content-Type: application/json\r\nX-Enix-Publisher-Token: "+PublisherToken+"\r\nX-Enix-Publisher-Timestamp: "+timestamp+"\r\nX-Enix-Publisher-Nonce: "+nonce+"\r\nX-Enix-Publisher-Signature: "+signature+"\r\n";char data[],result[];string resultHeaders;StringToCharArray(body,data,0,WHOLE_ARRAY,CP_UTF8);if(ArraySize(data)>0)ArrayResize(data,ArraySize(data)-1);ResetLastError();int code=WebRequest("POST",Endpoint,headers,10000,data,result,resultHeaders);Print("EnixCMS Publisher HTTP=",code," error=",GetLastError());}
+void Publish(){if(PublisherToken==""||PublisherSecret==""){Print("Enix Platform: specify PublisherToken and PublisherSecret");return;}string body=SnapshotJson();uchar raw[],hash[];Utf8(body,raw);HashSha256(raw,hash);string timestamp=IntegerToString((int)TimeGMT());string nonce=Nonce();string canonical=timestamp+"\n"+nonce+"\n"+Hex(hash);string signature=HmacSha256(PublisherSecret,canonical);string headers="Content-Type: application/json\r\nX-Enix-Publisher-Token: "+PublisherToken+"\r\nX-Enix-Publisher-Timestamp: "+timestamp+"\r\nX-Enix-Publisher-Nonce: "+nonce+"\r\nX-Enix-Publisher-Signature: "+signature+"\r\n";char data[],result[];string resultHeaders;StringToCharArray(body,data,0,WHOLE_ARRAY,CP_UTF8);if(ArraySize(data)>0)ArrayResize(data,ArraySize(data)-1);ResetLastError();int code=WebRequest("POST",Endpoint,headers,10000,data,result,resultHeaders);Print("Enix Platform Publisher HTTP=",code," error=",GetLastError());}
 int OnInit(){MathSrand((int)TimeLocal());int minutes=MathMax(5,MathMin(60,RefreshMinutes));EventSetTimer(minutes*60);Publish();return INIT_SUCCEEDED;}
 void OnTimer(){Publish();}
 void OnDeinit(const int reason){EventKillTimer();}

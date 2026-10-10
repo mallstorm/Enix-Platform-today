@@ -16,7 +16,7 @@ $badge = static function (int $score): string {
 <div class="final-audit-page">
     <section class="card final-audit-hero">
         <div>
-            <span class="final-eyebrow">ENIX CMS 2.3.0</span>
+            <span class="final-eyebrow">ENIX PLATFORM 2.3.0</span>
             <h2>Финальный Аудит</h2>
             <p>Один прямой экран проверки CMS и активной профильной вертикали: шаблон, публичный фронт, бизнес-сценарии, Media Center, расписание, миграции, безопасность и технические контракты. Вертикаль включается выбором шаблона; отдельный раздел «Вертикали продукта» не используется.</p>
         </div>

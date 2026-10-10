@@ -905,7 +905,7 @@ class MarketplaceController extends BaseController
             'price' => (float)str_replace(',', '.', (string)($_POST['price'] ?? 0)),
             'currency' => (string)($settings['currency'] ?? 'RUB'),
             'version' => trim((string)($_POST['version'] ?? '')) ?: '1.0.0',
-            'compatibility' => trim((string)($_POST['compatibility'] ?? '')) ?: 'EnixCMS',
+            'compatibility' => trim((string)($_POST['compatibility'] ?? '')) ?: 'Enix Platform',
             'license' => trim((string)($_POST['license'] ?? '')) ?: 'Standard',
             'image' => trim((string)($_POST['image'] ?? $_POST['cover_image'] ?? '')),
             'cover_image' => trim((string)($_POST['cover_image'] ?? $_POST['image'] ?? '')),
@@ -2409,7 +2409,7 @@ class MarketplaceController extends BaseController
             $row['currency'] = (string)($row['currency'] ?? $settings['currency'] ?? 'RUB');
             $row['short_description'] = trim((string)($row['short_description'] ?? generate_description((string)($row['description'] ?? ''), 140)));
             $row['version'] = trim((string)($row['version'] ?? '2.1.0'));
-            $row['compatibility'] = trim((string)($row['compatibility'] ?? 'EnixCMS'));
+            $row['compatibility'] = trim((string)($row['compatibility'] ?? 'Enix Platform'));
             $row['license'] = trim((string)($row['license'] ?? 'Standard'));
             $row['author_name'] = trim((string)($row['author_name'] ?? 'Enix Market'));
             $row['author_id'] = (int)($row['author_id'] ?? 0);

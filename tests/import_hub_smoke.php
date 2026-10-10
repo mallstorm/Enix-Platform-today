@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.1.0 functional smoke: writer, dedupe, rollback and re-import. */
+/** Enix Platform 2.1.0 functional smoke: writer, dedupe, rollback and re-import. */
 define('ROOT_DIR', dirname(__DIR__));
 define('DATA_DIR', ROOT_DIR . '/data');
 define('CORE_DIR', ROOT_DIR . '/core');

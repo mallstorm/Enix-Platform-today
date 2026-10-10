@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HMAC client for the separate EnixCMS cTrader OAuth read-only gateway."""
+"""HMAC client for the separate Enix Platform cTrader OAuth read-only gateway."""
 from __future__ import annotations
 
 import hashlib
@@ -69,7 +69,7 @@ class EnixCTraderGatewayClient:
                 "X-Enix-CTrader-Timestamp": timestamp,
                 "X-Enix-CTrader-Nonce": nonce,
                 "X-Enix-CTrader-Signature": signature,
-                "User-Agent": "EnixCMS-cTrader-OAuth-Collector/2.1.0",
+                "User-Agent": "Enix Platform-cTrader-OAuth-Collector/2.1.0",
             },
         )
         try:

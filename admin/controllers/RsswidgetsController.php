@@ -1,6 +1,6 @@
 ﻿<?php
 /**
- * EnixCMS - RSS widgets admin controller.
+ * Enix Platform - RSS widgets admin controller.
  */
 
 class RsswidgetsController

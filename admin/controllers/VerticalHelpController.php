@@ -1,5 +1,5 @@
 <?php
-/** ENIX CMS 2.3.46n — universal vertical help controller. */
+/** ENIX PLATFORM 2.3.46n — universal vertical help controller. */
 final class VerticalHelpController
 {
     public function __construct($db = null) {}

@@ -1,6 +1,6 @@
 ﻿<?php
 /**
- * EnixCMS - Antivirus view
+ * Enix Platform - Antivirus view
  */
 
 $error = $error ?? '';

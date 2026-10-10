@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.1.0 admin controller for edu_academy. */
+/** Enix Platform 2.1.0 admin controller for edu_academy. */
 final class EduAcademyController
 {
     private \Enix\Services\EduAcademyService $service;

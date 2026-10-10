@@ -1,6 +1,6 @@
-# EnixCMS Signals MT5 Provider Relay
+# Enix Platform Signals MT5 Provider Relay
 
-Read-only relay поставщика собственной системы EnixCMS Signals. Интеграции с MQL5 Signals нет.
+Read-only relay поставщика собственной системы Enix Platform Signals. Интеграции с MQL5 Signals нет.
 
 Relay подключается к уже открытому локальному MT5 Terminal, читает `account_info`, `terminal_info` и `positions_get`, строит последовательные события `open / modify / close`, сохраняет durable outbox и отправляет HMAC heartbeat в real-only gateway 2.1.0. В пакете отсутствуют торговые вызовы и хранение пароля.
 
@@ -21,4 +21,4 @@ pip install -r requirements.txt
 run-worker.bat
 ```
 
-Токен поставщика выпускается один раз в админке EnixCMS. Локальный ledger содержит только нормализованные позиции, sequence и outbox; реквизитов брокера в нём нет.
+Токен поставщика выпускается один раз в админке Enix Platform. Локальный ledger содержит только нормализованные позиции, sequence и outbox; реквизитов брокера в нём нет.

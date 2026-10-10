@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.1.0 DLE smoke: real field names, CP1251, multicategories, xfields, media manifest and rollback. */
+/** Enix Platform 2.1.0 DLE smoke: real field names, CP1251, multicategories, xfields, media manifest and rollback. */
 define('ROOT_DIR', dirname(__DIR__)); define('CORE_DIR', ROOT_DIR . '/core'); define('DATA_DIR', ROOT_DIR . '/data');
 require CORE_DIR . '/Autoloader.php'; \Enix\Core\Autoloader::register();
 $tmp = sys_get_temp_dir() . '/enix_dle_regression_' . bin2hex(random_bytes(4)); mkdir($tmp, 0755, true);

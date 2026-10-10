@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS manual database migration runner.
+ * Enix Platform manual database migration runner.
  * Public requests never invoke schema migrations automatically.
  */
 

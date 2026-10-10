@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS Failover Storage protocol 3 - persistent encrypted state store.
+ * Enix Platform Failover Storage protocol 3 - persistent encrypted state store.
  */
 namespace Enix\Database;
 

@@ -9,7 +9,7 @@ $migration=(string)file_get_contents($root.'/data/migrations/017_mt5_python_coll
 $worker=(string)file_get_contents($root.'/workers/mt5_python/enix_mt5_collector.py');
 $driver=(string)file_get_contents($root.'/workers/mt5_python/mt5_driver.py');
 $gateway=(string)file_get_contents($root.'/workers/mt5_python/enix_gateway.py');
-foreach(['README_RU.md','requirements.txt','config.example.json','enix_mt5_collector.py','enix_gateway.py','mt5_driver.py','run-worker.bat','EnixCMS_MT5_Python_ReadOnly_Collector.zip','EnixCMS_MT5_Python_ReadOnly_Collector.sha256'] as $file){$assert(is_file($root.'/workers/mt5_python/'.$file),'worker file '.$file);}
+foreach(['README_RU.md','requirements.txt','config.example.json','enix_mt5_collector.py','enix_gateway.py','mt5_driver.py','run-worker.bat','EnixPlatform_MT5_Python_ReadOnly_Collector.zip','EnixPlatform_MT5_Python_ReadOnly_Collector.sha256'] as $file){$assert(is_file($root.'/workers/mt5_python/'.$file),'worker file '.$file);}
 $assert(str_contains($router,'api/trading/connector/v1/jobs/fail')&&str_contains($controller,'failAction'),'worker fail endpoint');
 $assert(str_contains($service,'reportJobFailure')&&str_contains($service,'updateWorkerHeartbeat')&&str_contains($service,'connector_fail_endpoint'),'gateway diagnostics and heartbeat');
 $assert(str_contains($migration,'driver_name')&&str_contains($migration,'collector_version')&&str_contains($migration,'last_seen_at'),'2.1.0 metadata migration');

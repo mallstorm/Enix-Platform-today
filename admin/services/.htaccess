@@ -1,4 +1,4 @@
-# ENIX CMS 2.3.46n16 — admin/services hardening
+# ENIX PLATFORM 2.3.46n16 — admin/services hardening
 # Прямой web-доступ к служебным сервисам админки запрещён.
 Options -Indexes
 

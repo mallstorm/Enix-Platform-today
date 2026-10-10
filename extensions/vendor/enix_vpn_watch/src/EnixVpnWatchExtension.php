@@ -89,7 +89,7 @@ final class EnixVpnWatchExtension implements EnixExtensionInterface
 
             <section class="vpnw-hero">
                 <div>
-                    <span class="vpnw-kicker">Расширение · EX · ENIX CMS 2.3</span>
+                    <span class="vpnw-kicker">Расширение · EX · ENIX PLATFORM 2.3</span>
                     <h2>ENIX VPN Watch</h2>
                     <p>Проверка списков и отдельных VPN/Proxy-профилей: VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC, SOCKS4/5, HTTP/HTTPS, WireGuard и OpenVPN. Таблица живучести строится по истории проверок.</p>
                 </div>

@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS — Maintenance Diagnostics Controller.
+ * Enix Platform — Maintenance Diagnostics Controller.
  */
 
 use Enix\Diagnostics\CmsDiagnosticsService;

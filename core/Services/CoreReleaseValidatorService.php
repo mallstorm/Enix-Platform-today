@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 1.8.x — строгий валидатор clean-релиза.
+ * ENIX PLATFORM 1.8.x — строгий валидатор clean-релиза.
  *
  * Используется CLI-инструментом tools/core_release_validator.php,
  * smoke-check и диагностикой ядра. Валидатор не изменяет файлы и базу,
@@ -154,7 +154,7 @@ final class CoreReleaseValidatorService
         ];
         foreach ($required as $rel) {
             if (!is_file($this->root . '/' . $rel)) {
-                $this->finding('required_files', 'critical', 'Нет обязательного файла', 'Файл нужен стабильному ядру ENIX CMS LTS.', $rel, 'Восстановить файл из clean-релиза.');
+                $this->finding('required_files', 'critical', 'Нет обязательного файла', 'Файл нужен стабильному ядру ENIX PLATFORM LTS.', $rel, 'Восстановить файл из clean-релиза.');
             }
         }
     }
@@ -313,7 +313,7 @@ final class CoreReleaseValidatorService
                 $this->finding('update_center', 'high', 'Update Center не содержит обязательную политику пакетов/rollback', 'Не найден маркер ' . $needle . '.', 'admin/services/AdminUpdateCenterService.php', 'Восстановить строгую package policy и адаптивную rollback policy.');
             }
         }
-        if (!str_contains($body, 'Пакет full_clean_release нельзя применять поверх рабочей CMS')) {
+        if (!str_contains($body, 'Пакет full_clean_release нельзя применять поверх рабочей Enix Platform')) {
             $this->finding('update_center', 'medium', 'Нет понятного запрета full_clean_release', 'Администратор должен видеть, что полный clean-релиз ставится отдельной копией.', 'admin/services/AdminUpdateCenterService.php', 'Добавить русское сообщение блокировки.');
         }
         if (!str_contains($body, 'Snapshot rollback point создан и проверен до первой мутации файлов.')) {

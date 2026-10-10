@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS SQLite Storage CLI utility.
+ * Enix Platform SQLite Storage CLI utility.
  * Usage:
  *   php admin/failover.php status
  *   php admin/failover.php mirror

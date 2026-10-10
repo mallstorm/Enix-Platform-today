@@ -15,7 +15,7 @@ final class ShowcaseBusinessVerticalController extends BaseController
         $service = $this->service();
         $spec = $service->spec();
         $snapshot = $service->snapshot();
-        $this->setMeta(['title'=>(string)($spec['title'] ?? 'Вертикаль'), 'description'=>'Профильная бизнес-вертикаль ENIX CMS']);
+        $this->setMeta(['title'=>(string)($spec['title'] ?? 'Вертикаль'), 'description'=>'Профильная бизнес-вертикаль ENIX PLATFORM']);
         $this->render('showcase_business/index', ['showcase_business_spec'=>$spec, 'showcase_business_snapshot'=>$snapshot, 'flash'=>$this->getFlash(), 'current_page'=>$this->vertical(), 'layout_context'=>$this->vertical(), 'hide_sidebar'=>true]);
     }
 

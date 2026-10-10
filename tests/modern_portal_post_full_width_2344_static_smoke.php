@@ -17,7 +17,7 @@ foreach ([$post, $migration] as $file) {
 }
 $source = file_get_contents($post);
 $needles = [
-    'EnixCMS 2.3.44',
+    'Enix Platform 2.3.44',
     'layout-column-main .story-page',
     'story-surface.story-head',
     'story-main-image--placeholder',

@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 2.3.46n16 — демонстрационное заполнение КиноКаталога.
+ * ENIX PLATFORM 2.3.46n16 — демонстрационное заполнение КиноКаталога.
  *
  * Назначение: быстро создать понятный набор карточек, жанров, подборок,
  * источников плеера и серий, чтобы владелец сайта видел живой пример заполнения.
@@ -611,7 +611,7 @@ final class CinemaCatalogDemoSeeder
             'site_subtitle' => 'фильмы, сериалы и источники плеера',
             'hero_title' => 'Демо-витрина фильмов и сериалов',
             'hero_subtitle' => 'Здесь уже заполнены карточки, жанры, подборки, серии и источники плеера. Используйте их как пример структуры для своего каталога.',
-            'footer_about' => 'Демонстрационный каталог ENIX CMS: пример карточек, описаний, источников, подборок и меню.',
+            'footer_about' => 'Демонстрационный каталог ENIX PLATFORM: пример карточек, описаний, источников, подборок и меню.',
             'footer_newsletter' => 'Демо-данные можно удалить и заменить реальными материалами в админке КиноКаталога.',
         ];
         $count = 0;
@@ -872,7 +872,7 @@ final class CinemaCatalogDemoSeeder
     /** @return array<string,array<string,mixed>> */
     private function movies(): array
     {
-        $d = 'Демо-карточка ENIX CMS. Описание написано специально для демонстрационного заполнения: оно показывает, как можно оформлять карточку, SEO, жанры, источник плеера и витринные подборки.';
+        $d = 'Демо-карточка ENIX PLATFORM. Описание написано специально для демонстрационного заполнения: оно показывает, как можно оформлять карточку, SEO, жанры, источник плеера и витринные подборки.';
         return [
             'big-buck-bunny' => ['title' => 'Big Buck Bunny', 'original_title' => 'Big Buck Bunny', 'type' => 'cartoon', 'status' => 'published', 'year' => 2008, 'country' => 'Нидерланды', 'age_rating' => '0+', 'rating_imdb' => 8.2, 'rating_kp' => 8.1, 'rating_internal' => 8.6, 'duration_minutes' => 10, 'short_description' => 'Короткометражная комедийная анимация о большом добром кролике и маленьких нарушителях спокойствия.', 'description' => $d . "\n\nПример: мультфильм, постер, backdrop, жанры, основной iframe-источник и попадание в подборки.", 'trailer_url' => '', 'published_at' => $this->now, 'show_on_home' => 1, 'show_in_top' => 1, 'position' => 10, 'seo_title' => 'Big Buck Bunny смотреть — демо ENIX', 'seo_description' => 'Пример карточки мультфильма Big Buck Bunny в КиноКаталоге ENIX.', 'seo_keywords' => 'big buck bunny, мультфильм, demo, enix', 'created_at' => $this->now, 'categories' => ['demo-filmy', 'demo-multfilmy', 'demo-komediya', 'demo-open-movie']],
             'sintel' => ['title' => 'Sintel', 'original_title' => 'Sintel', 'type' => 'movie', 'status' => 'published', 'year' => 2010, 'country' => 'Нидерланды', 'age_rating' => '6+', 'rating_imdb' => 8.0, 'rating_kp' => 8.0, 'rating_internal' => 8.4, 'duration_minutes' => 15, 'short_description' => 'Фэнтезийная история о поиске дракона, дружбе и цене времени.', 'description' => $d . "\n\nПример: фэнтези-карточка с высоким рейтингом, SEO-описанием и источником плеера.", 'trailer_url' => '', 'published_at' => $this->now, 'show_on_home' => 1, 'show_in_top' => 1, 'position' => 20, 'seo_title' => 'Sintel смотреть — демо ENIX', 'seo_description' => 'Пример карточки фэнтези-фильма Sintel.', 'seo_keywords' => 'sintel, фэнтези, дракон, demo', 'created_at' => $this->now, 'categories' => ['demo-filmy', 'demo-fentezi', 'demo-open-movie']],

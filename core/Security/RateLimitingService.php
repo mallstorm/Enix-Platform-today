@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * EnixCMS - portable rate limiting service.
+ * Enix Platform - portable rate limiting service.
  *
  * The CMS has two database access styles:
  * - DatabaseInterface / AdminDb wrappers used by the current runtime;

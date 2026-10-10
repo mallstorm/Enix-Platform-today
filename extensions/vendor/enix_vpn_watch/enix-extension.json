@@ -4,7 +4,7 @@
   "title": "ENIX VPN Watch EX",
   "description": "Мониторинг VPN/Proxy-профилей: строгий импорт только профилей с определённой страной, исключение стран, вертикальные кнопки, TXT bulk import, умная подписка и cron-диагностика.",
   "version": "1.4.5",
-  "author": "ENIX CMS",
+  "author": "ENIX PLATFORM",
   "cms_branch": "2.3",
   "cms_min": "2.3.0",
   "category": "admin_tool",

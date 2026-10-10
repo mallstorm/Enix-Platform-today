@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - контроллер категорий в админке
+ * Enix Platform - контроллер категорий в админке
  */
 
 class CategoriesController

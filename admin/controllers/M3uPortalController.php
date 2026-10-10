@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.1.0 admin controller for M3U-портал workspace. */
+/** Enix Platform 2.1.0 admin controller for M3U-портал workspace. */
 final class M3uPortalController
 {
     private \Enix\Services\M3uPortalService $service;

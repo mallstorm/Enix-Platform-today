@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS — Облачное Резервирование.
+ * ENIX PLATFORM — Облачное Резервирование.
  *
  * Создает полный архив CMS, добавляет дамп/снимок базы, проверяет целостность,
  * хранит локальные копии, отправляет архив в Яндекс.Диск или Google Drive,
@@ -507,7 +507,7 @@ class CloudBackupSyncService
         $keepLatest = max(0, $keepLatest);
         $keptRows = $keepLatest > 0 ? array_slice($rows, 0, $keepLatest) : [];
         $deleted = max(0, count($rows) - count($keptRows));
-        $this->writePhpArrayFile($this->historyFile, $keptRows, 'ENIX CMS Cloud Sync History');
+        $this->writePhpArrayFile($this->historyFile, $keptRows, 'ENIX PLATFORM Cloud Sync History');
         return [
             'success' => true,
             'message' => $keepLatest > 0
@@ -547,7 +547,7 @@ class CloudBackupSyncService
             $response = $this->httpRequest('GET', 'https://cloud-api.yandex.net/v1/disk/', ['Authorization: OAuth ' . $token], null, 25);
             if (($response['status'] ?? 0) >= 200 && ($response['status'] ?? 0) < 300) {
                 if (!empty($settings['yandex_auto_create_folder'])) {
-                    $folder = $this->ensureYandexFolder($token, (string)($settings['yandex_folder'] ?? '/EnixCMSBackups'));
+                    $folder = $this->ensureYandexFolder($token, (string)($settings['yandex_folder'] ?? '/EnixPlatformBackups'));
                     if (empty($folder['success'])) { return ['success' => false, 'message' => (string)$folder['message']]; }
                 }
                 return ['success' => true, 'message' => 'Подключение к Яндекс.Диску успешно.'];
@@ -605,7 +605,7 @@ class CloudBackupSyncService
 
         $meta = [
             'generated_at' => date('c'),
-            'cms' => 'EnixCMS',
+            'cms' => 'Enix Platform',
             'php_version' => PHP_VERSION,
             'db_mode' => (string)($dbDump['db_mode'] ?? 'unknown'),
             'site_url' => (string)($this->config['site_url'] ?? ''),
@@ -793,7 +793,7 @@ class CloudBackupSyncService
         try {
             $db->query('SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ');
             if (!$db->query('START TRANSACTION WITH CONSISTENT SNAPSHOT')) throw new RuntimeException('Consistent snapshot недоступен.');
-            $write($handle, '-- EnixCMS full backup streaming SQL');
+            $write($handle, '-- Enix Platform full backup streaming SQL');
             $write($handle, '-- Created at: ' . date('c'));
             $write($handle, 'SET NAMES utf8mb4;');
             $write($handle, 'SET FOREIGN_KEY_CHECKS=0;');
@@ -1054,7 +1054,7 @@ class CloudBackupSyncService
     {
         $token = trim((string)($settings['yandex_token'] ?? ''));
         if ($token === '') { return ['success' => false, 'message' => 'Не указан OAuth-токен Яндекс.Диска.', 'remote_id' => '', 'remote_url' => '']; }
-        $folder = $this->normalizeRemoteFolder((string)($settings['yandex_folder'] ?? '/EnixCMSBackups'));
+        $folder = $this->normalizeRemoteFolder((string)($settings['yandex_folder'] ?? '/EnixPlatformBackups'));
         if (!empty($settings['yandex_auto_create_folder'])) {
             $ensure = $this->ensureYandexFolder($token, $folder);
             if (empty($ensure['success'])) { return ['success' => false, 'message' => (string)$ensure['message'], 'remote_id' => '', 'remote_url' => '']; }
@@ -1493,7 +1493,7 @@ class CloudBackupSyncService
     private function appendHistory(array $row): void
     {
         $rows = $this->loadHistory(); array_unshift($rows, $row); if (count($rows) > 5) { $rows = array_slice($rows, 0, 5); }
-        $this->writePhpArrayFile($this->historyFile, $rows, 'EnixCMS: история облачного резервирования');
+        $this->writePhpArrayFile($this->historyFile, $rows, 'Enix Platform: история облачного резервирования');
     }
 
     private function cleanupOldArchives(int $keepCount): int
@@ -1537,7 +1537,7 @@ class CloudBackupSyncService
 
     private function markScheduledRun(array $row): void
     {
-        $this->writePhpArrayFile($this->scheduleFile, ['last_run_at' => date('Y-m-d H:i:s'), 'last_status' => (string)($row['status'] ?? ''), 'last_archive' => (string)($row['archive'] ?? '')], 'EnixCMS: состояние расписания облачного резервирования');
+        $this->writePhpArrayFile($this->scheduleFile, ['last_run_at' => date('Y-m-d H:i:s'), 'last_status' => (string)($row['status'] ?? ''), 'last_archive' => (string)($row['archive'] ?? '')], 'Enix Platform: состояние расписания облачного резервирования');
     }
 
     private function findArchiveByToken(string $token): string
@@ -1547,7 +1547,7 @@ class CloudBackupSyncService
     }
 
     private function archiveToken(string $file): string { return hash('sha256', $file . '|' . (string)filemtime($file) . '|' . (string)filesize($file)); }
-    private function normalizeRemoteFolder(string $folder): string { $folder = trim($folder); if ($folder === '') { $folder = '/EnixCMSBackups'; } return str_starts_with($folder, '/') ? $folder : '/' . $folder; }
+    private function normalizeRemoteFolder(string $folder): string { $folder = trim($folder); if ($folder === '') { $folder = '/EnixPlatformBackups'; } return str_starts_with($folder, '/') ? $folder : '/' . $folder; }
     private function isSafeArchiveName(string $name): bool { $n = str_replace('\\', '/', $name); return $n !== '' && !str_starts_with($n, '/') && !str_contains($n, '../') && !preg_match('~^[A-Za-z]:/~', $n); }
     private function relative(string $path): string { $path = str_replace('\\', '/', $path); $root = str_replace('\\', '/', $this->rootDir) . '/'; return str_starts_with($path, $root) ? substr($path, strlen($root)) : $path; }
     private function absolutePath(string $path): string { $path = str_replace('\\', '/', $path); return str_starts_with($path, '/') ? $path : $this->rootDir . '/' . ltrim($path, '/'); }

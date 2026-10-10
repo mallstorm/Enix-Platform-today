@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS installer.
+ * Enix Platform installer.
  * 6-шаговый процесс чистой установки.
  */
 
@@ -78,7 +78,7 @@ function installationConfigExists(): bool {
     return file_exists(DATA_DIR . '/config.php') || file_exists(DATA_DIR . '/config.enc');
 }
 
-// Повторный запуск установщика после инициализации CMS запрещен.
+// Повторный запуск установщика после инициализации Enix Platform запрещён.
 if (installationConfigExists()) {
     header('Location: ../');
     exit;
@@ -501,7 +501,7 @@ function processFinish() {
             throw new Exception('Ошибка создания администратора: ' . $e->getMessage());
         }
 
-        // ENIX CMS 1.8.17: если пользователь оставил режим MySQL + SQLite failover,
+        // ENIX PLATFORM 1.8.17: если пользователь оставил режим MySQL + SQLite failover,
         // зеркало создаётся сразу после чистой установки. В 2.3.46 failover можно было
         // включить на установке, но зеркало часто инициализировалось уже после входа в
         // админку, из-за чего clean-релиз 1.8.x показывал красное предупреждение.
@@ -538,7 +538,7 @@ function processFinish() {
         return true;
     } catch (Exception $e) {
         installLogError('Завершение установки', $e);
-        return 'Ошибка установки CMS. Подробности зарегистрированы в журнале установки.';
+        return 'Ошибка установки Enix Platform. Подробности зарегистрированы в журнале установки.';
     }
 }
 
@@ -851,7 +851,7 @@ function initializeFailoverMirrorAfterInstall(array $dbConfig): void {
 function createTables(array $dbConfig): void {
     if ($dbConfig['type'] === 'mysql') {
         createMySQLTables($dbConfig);
-        // ENIX CMS 1.8.x: исторические миграции уже слиты в install/schema_1_8_00.sql.
+        // ENIX PLATFORM 1.8.x: исторические миграции уже слиты в install/schema_1_8_00.sql.
         // Чистая установка больше не прогоняет 100+ старых миграций.
         return;
     }
@@ -909,7 +909,7 @@ function createMySQLTables(array $config): void {
     };
 
     try {
-        // ENIX CMS 1.8.00: единая базовая схема уже содержит результат исторических миграций.
+        // ENIX PLATFORM 1.8.00: единая базовая схема уже содержит результат исторических миграций.
         // Старые schema.sql/schema_forum.sql оставлены как справочные файлы совместимости.
         $schemaFile = is_file(INSTALL_DIR . '/schema_1_8_00.sql') ? 'schema_1_8_00.sql' : 'schema.sql';
         $executeSqlFile($schemaFile, 'SQL Error');
@@ -1249,8 +1249,8 @@ function createDirectories(): void {
         CACHE_DIR . '/.htaccess' => "Options -Indexes\n<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n    Order allow,deny\n    Deny from all\n</IfModule>\n",
         CACHE_DIR . '/index.html' => "<!doctype html><meta charset=\"utf-8\"><title>403</title>\n",
         CACHE_DIR . '/web.config' => "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration>\n  <system.webServer>\n    <security>\n      <authorization>\n        <remove users=\"*\" roles=\"\" verbs=\"\" />\n        <add accessType=\"Deny\" users=\"*\" />\n      </authorization>\n    </security>\n  </system.webServer>\n</configuration>\n",
-        CACHE_DIR . '/templates/.keep' => "EnixCMS runtime directory placeholder.\n",
-        CACHE_DIR . '/data/.keep' => "EnixCMS runtime directory placeholder.\n",
+        CACHE_DIR . '/templates/.keep' => "Enix Platform runtime directory placeholder.\n",
+        CACHE_DIR . '/data/.keep' => "Enix Platform runtime directory placeholder.\n",
     ];
     foreach ($cacheProtectionFiles as $path => $content) {
         if (!is_file($path)) {
@@ -1306,7 +1306,7 @@ function cleanInstallationFiles(): void {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Установка Enix CMS - <?= getStepName($step) ?></title>
+    <title>Установка Enix Platform - <?= getStepName($step) ?></title>
     <link rel="icon" type="image/png" sizes="512x512" href="../assets/branding/enix-favicon.png">
     <link rel="apple-touch-icon" href="../assets/branding/apple-touch-icon.png">
     <style>
@@ -1744,7 +1744,7 @@ function cleanInstallationFiles(): void {
 <body>
     <div class="installer">
         <div class="header">
-            <h1>EnixCMS</h1>
+            <h1>Enix Platform</h1>
             <p>Установка системы управления контентом</p>
         </div>
         
@@ -1787,13 +1787,13 @@ function cleanInstallationFiles(): void {
                 <?php elseif ($step === 2): ?>
                 <!-- Шаг 2: Лицензия -->
                 <div class="license-text">
-                    <h3>Лицензионное соглашение Enix CMS</h3>
+                    <h3>Лицензионное соглашение Enix Platform</h3>
                     <br>
-                    <p>Enix CMS распространяется под лицензией MIT.</p>
+                    <p>Enix Platform распространяется под лицензией MIT.</p>
                     <br>
                     <p><strong>MIT License</strong></p>
                     <br>
-                    <p>Copyright (c) 2026 EnixCMS</p>
+                    <p>Copyright (c) 2026 Enix Platform</p>
                     <br>
                     <p>Данная лицензия разрешает лицам, получившим копию данного программного обеспечения и сопутствующей документации (далее — «Программное обеспечение»), безвозмездно использовать Программное обеспечение без ограничений, включая право на использование, копирование, изменение, объединение, публикацию, распространение, сублицензирование и/или продажу копий Программного обеспечения, а также разрешать это другим лицам при соблюдении следующих условий:</p>
                     <br>
@@ -1914,7 +1914,7 @@ function cleanInstallationFiles(): void {
                     <label style="display:flex;gap:10px;align-items:flex-start;">
                         <input type="checkbox" name="enable_sqlite_failover" value="1" checked style="margin-top:4px;">
                         <span><strong>Включить аварийный SQLite failover</strong><br>
-                        <small>MySQL остаётся основной базой, а полная CMS и вся административная панель автоматически продолжают работу через локальную SQLite при резком обрыве соединения. В штатном режиме события небольшими фоновыми пакетами обновляют SQLite без синхронизации из SELECT/GET. После возврата MySQL система остаётся на SQLite до полного replay, сверки и безопасного автоматического переключения. Требуется PHP-расширение <code>pdo_sqlite</code>.</small></span>
+                        <small>MySQL остаётся основной базой, а вся Enix Platform и административная панель автоматически продолжают работу через локальную SQLite при резком обрыве соединения. В штатном режиме события небольшими фоновыми пакетами обновляют SQLite без синхронизации из SELECT/GET. После возврата MySQL система остаётся на SQLite до полного replay, сверки и безопасного автоматического переключения. Требуется PHP-расширение <code>pdo_sqlite</code>.</small></span>
                     </label>
                 </div>
                 
@@ -1939,7 +1939,7 @@ function cleanInstallationFiles(): void {
                 <?php elseif ($dbType === 'sqlite'): ?>
                 <div class="alert alert-info">
                     <strong>📦 SQLite — автономная файловая база</strong><br>
-                    База будет создана в <code>data/sqlite/enixcms.sqlite</code>.<br>
+                    База будет создана в локальном каталоге <code>data/sqlite/</code>.<br>
                     Отдельный сервер MySQL не требуется. Используются транзакции и WAL-журнал. Требуется расширение <code>pdo_sqlite</code>.
                 </div>
                 <div class="form-group">
@@ -2022,7 +2022,7 @@ function cleanInstallationFiles(): void {
                 <div class="finish-box">
                     <div class="icon">✓</div>
                     <h2>Установка успешно завершена!</h2>
-                    <p>Enix CMS была успешно установлена на ваш сервер. Теперь вы можете перейти на сайт или в панель управления.</p>
+                    <p>Enix Platform была успешно установлена на ваш сервер. Теперь вы можете перейти на сайт или в панель управления.</p>
                     
                     <div class="alert alert-info" style="text-align: left; margin-bottom: 30px;">
                         <strong>Важно:</strong> Для безопасности рекомендуется удалить папку <code>install/</code> с сервера.

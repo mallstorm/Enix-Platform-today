@@ -6,7 +6,7 @@
   "line": "Новая линейка шаблонов",
   "type": "Портальный шаблон",
   "description": "Современный портал: главная, контентные страницы, авторизация, профиль, форум, Marketplace и Seller Center в едином светлом портальном стиле.",
-  "author": "EnixCMS",
+  "author": "Enix Platform",
   "accent": "#2563eb",
   "contexts": [
     "home",

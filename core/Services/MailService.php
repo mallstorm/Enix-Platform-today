@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - service for transactional mail delivery.
+ * Enix Platform - service for transactional mail delivery.
  */
 
 namespace Enix\Services;
@@ -24,7 +24,7 @@ class MailService
             'mail_from_name' => '',
             'mail_reply_to' => '',
             'mail_admin_bcc' => '',
-            'site_title' => 'EnixCMS',
+            'site_title' => 'Enix Platform',
             'site_url' => '',
         ], $config);
     }
@@ -170,7 +170,7 @@ class MailService
     private function buildHeaders(string $to, bool $isHtml, array $message, bool $includeSubject = false): array
     {
         $fromEmail = $this->resolveFromEmail();
-        $fromName = trim((string)($this->config['mail_from_name'] ?? $this->config['site_title'] ?? 'EnixCMS'));
+        $fromName = trim((string)($this->config['mail_from_name'] ?? $this->config['site_title'] ?? 'Enix Platform'));
         $replyTo = $this->normalizeAddress($message['reply_to'] ?? ($this->config['mail_reply_to'] ?? ''));
         $bcc = $this->normalizeAddress($message['bcc'] ?? ($this->config['mail_admin_bcc'] ?? ''));
         $headers = [

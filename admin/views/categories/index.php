@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - список категорий
+ * Enix Platform - список категорий
  */
 
 $categories = $categories ?? [];

@@ -1,11 +1,11 @@
-// EnixCMS MT4 Bridge Snapshot 2.1.0
+// Enix Platform MT4 Bridge Snapshot 2.1.0
 // Read-only MQL4 bridge: writes an atomic account snapshot to MQL4/Files.
 // No OrderSend, no OrderClose, no OrderModify.
 #property strict
 
 input int TimerSeconds = 15;
-input string SnapshotFile = "enixcms-mt4-snapshot.json";
-input string TempFile = "enixcms-mt4-snapshot.tmp";
+input string SnapshotFile = "enix-platform-mt4-snapshot.json";
+input string TempFile = "enix-platform-mt4-snapshot.tmp";
 
 int OnInit()
 {

@@ -6,7 +6,7 @@ class EnixJsonAdapter extends AbstractImportAdapter
     public function key(): string { return 'enix_json'; }
     public function label(): string { return 'JSON Enix Import'; }
     public function group(): string { return 'universal'; }
-    public function description(): string { return 'Универсальный JSON-манифест EnixCMS: публикации, страницы, товары и форумные сущности.'; }
+    public function description(): string { return 'Универсальный JSON-манифест Enix Platform: публикации, страницы, товары и форумные сущности.'; }
     public function icon(): string { return 'JSON'; }
     public function sourceKind(): string { return 'file'; }
     public function acceptedExtensions(): array { return ['json']; }

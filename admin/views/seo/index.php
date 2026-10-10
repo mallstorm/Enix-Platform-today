@@ -1,5 +1,5 @@
 <?php $seoTools = $seoTools ?? []; ?>
-<div class="alert alert-info">SEO-инструменты являются системными настройками EnixCMS. Они вынесены из старого блока модулей, чтобы не смешивать ядро CMS с внешними интеграциями.</div>
+<div class="alert alert-info">SEO-инструменты являются системными настройками Enix Platform. Они вынесены из старого блока модулей, чтобы не смешивать ядро CMS с внешними интеграциями.</div>
 <div class="seo-grid compact-cards">
 <?php foreach ($seoTools as $tool): ?>
 <section class="seo-card">

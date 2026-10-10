@@ -2,7 +2,7 @@
 namespace Enix\Services;
 
 /**
- * ENIX CMS 2.3.46n16 — public player resolver for Cinema Catalog.
+ * ENIX PLATFORM 2.3.46n16 — public player resolver for Cinema Catalog.
  * Приводит разные источники КиноКаталога к единой структуре для шаблона.
  */
 final class CinemaCatalogPlayerResolver

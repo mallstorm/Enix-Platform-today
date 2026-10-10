@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - контроллер комментариев в админке
+ * Enix Platform - контроллер комментариев в админке
  */
 
 class CommentsController

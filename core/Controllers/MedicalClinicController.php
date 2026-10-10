@@ -5,7 +5,7 @@ use Enix\Services\MedicalClinicService;
 use RuntimeException;
 use Throwable;
 
-/** EnixCMS 2.1.0 public clinic catalog and privacy-minimized booking routes. */
+/** Enix Platform 2.1.0 public clinic catalog and privacy-minimized booking routes. */
 final class MedicalClinicController extends BaseController
 {
     private function service(): MedicalClinicService { return new MedicalClinicService($this->db); }

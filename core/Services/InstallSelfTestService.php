@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 1.8.x — install self-test and schema audit.
+ * ENIX PLATFORM 1.8.x — install self-test and schema audit.
  *
  * Сервис проверяет готовность clean-релиза к новой установке без изменения
  * рабочей базы: базовую SQL-схему, baseline marker, слитые миграции,

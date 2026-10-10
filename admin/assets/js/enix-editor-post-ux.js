@@ -1,5 +1,5 @@
 /*
- * EnixCMS Editor Post UX surgical asset hotfix
+ * Enix Platform Editor Post UX surgical asset hotfix
  * Версия: 2.1.4-editor-post-ux-surgical-no-migration
  * Назначение: исправляет чрезмерное сворачивание формы, скрывает taxonomy-поля
  * при типе "Статическая страница" и убирает дубль кнопки предпросмотра.
@@ -624,6 +624,6 @@
     window.addEventListener('enix:editor-ready', function () { boot(true); });
 
     try {
-        console.info('EnixCMS Editor Post UX loaded:', VERSION);
+        console.info('Enix Platform Editor Post UX loaded:', VERSION);
     } catch (e) {}
 }());

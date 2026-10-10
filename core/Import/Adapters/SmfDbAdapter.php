@@ -6,7 +6,7 @@ class SmfDbAdapter extends AbstractDbImportAdapter
     public function key(): string { return 'smf'; }
     public function label(): string { return 'Simple Machines Forum (SMF)'; }
     public function group(): string { return 'forum'; }
-    public function description(): string { return 'База SMF 2.x: пользователи, категории, разделы, темы и сообщения в форум EnixCMS.'; }
+    public function description(): string { return 'База SMF 2.x: пользователи, категории, разделы, темы и сообщения в форум Enix Platform.'; }
     public function icon(): string { return 'SMF'; }
     public function defaultPrefix(): string { return 'smf_'; }
 

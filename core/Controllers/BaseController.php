@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Базовый контроллер
+ * Enix Platform - Базовый контроллер
  */
 
 namespace Enix\Controllers;
@@ -309,8 +309,8 @@ abstract class BaseController
         }
 
         $placeholders = array_merge([
-            'site_title' => (string)($config['site_title'] ?? 'EnixCMS'),
-            'site_name' => (string)($config['site_title'] ?? 'EnixCMS'),
+            'site_title' => (string)($config['site_title'] ?? 'Enix Platform'),
+            'site_name' => (string)($config['site_title'] ?? 'Enix Platform'),
             'site_meta_title' => (string)($config['site_meta_title'] ?? $config['default_meta_title'] ?? ''),
             'site_meta_description' => (string)($config['site_meta_description'] ?? $config['default_meta_description'] ?? ''),
             'site_description' => (string)($config['site_description'] ?? $config['site_meta_description'] ?? $config['default_meta_description'] ?? ''),
@@ -347,9 +347,9 @@ abstract class BaseController
         $requestPath = trim((string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/'), '/');
         $isHomeRequest = $requestPath === '' || $requestPath === 'index.php';
 
-        $metaTitle = trim((string)($meta['title'] ?? $data['meta_title'] ?? $config['default_meta_title'] ?? $config['site_title'] ?? 'EnixCMS'));
+        $metaTitle = trim((string)($meta['title'] ?? $data['meta_title'] ?? $config['default_meta_title'] ?? $config['site_title'] ?? 'Enix Platform'));
         if ($metaTitle === '') {
-            $metaTitle = trim((string)($config['site_title'] ?? 'EnixCMS'));
+            $metaTitle = trim((string)($config['site_title'] ?? 'Enix Platform'));
         }
 
         // Глобальный Description теперь считается описанием главной/резервным полем,

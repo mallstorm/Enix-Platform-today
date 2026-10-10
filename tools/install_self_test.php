@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 1.8.x — install self-test.
+ * ENIX PLATFORM 1.8.x — install self-test.
  *
  * Запуск:
  *   php tools/install_self_test.php
@@ -21,7 +21,7 @@ $summary = (array)($report['summary'] ?? []);
 $schema = (array)($report['schema'] ?? []);
 $installer = (array)($report['installer'] ?? []);
 
-echo "ENIX CMS install self-test\n";
+echo "ENIX PLATFORM install self-test\n";
 echo "Версия: " . (string)($report['version'] ?? '') . "\n";
 echo "Итог: " . (!empty($report['ok']) ? 'OK' : 'ЕСТЬ ПРОБЛЕМЫ') . "\n";
 echo "Таблиц в schema_1_8_00.sql: " . (int)($schema['table_count'] ?? 0) . "\n";

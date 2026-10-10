@@ -7,7 +7,7 @@ $fieldValue=static function(array $field,array $row=[]){$name=(string)($field['n
 <div class="business-admin">
 <?php if(!empty($message)):?><div class="alert alert-success"><?=$h($message)?></div><?php endif;?>
 <?php if(!empty($error)):?><div class="alert alert-error"><?=$h($error)?></div><?php endif;?>
-<section class="business-hero" style="background:linear-gradient(135deg,#172033,<?=$h((string)($module['accent']??'#596579'))?>)"><div><small>Structured Business Vertical · EnixCMS 2.1.0</small><h2><?=$h((string)($module['title']??'Профильный модуль'))?></h2><p><?=$h((string)($module['description']??''))?></p></div><a href="../" target="_blank" rel="noopener">Открыть сайт</a></section>
+<section class="business-hero" style="background:linear-gradient(135deg,#172033,<?=$h((string)($module['accent']??'#596579'))?>)"><div><small>Structured Business Vertical · Enix Platform 2.1.0</small><h2><?=$h((string)($module['title']??'Профильный модуль'))?></h2><p><?=$h((string)($module['description']??''))?></p></div><a href="../" target="_blank" rel="noopener">Открыть сайт</a></section>
 <nav class="business-tabs"><a class="<?=$section==='overview'?'is-active':''?>" href="?page=<?=$h($page)?>">Обзор</a><?php foreach($entities as $key=>$entity):?><a class="<?=$section===(string)$key?'is-active':''?>" href="?page=<?=$h($page)?>&section=<?=$h($key)?>"><?=$h((string)($entity['title']??$key))?></a><?php endforeach;?></nav>
 <div class="business-kpis"><?php $shown=0;foreach($entities as $key=>$entity):if($shown>=6)break;$shown++;?><article><strong><?=(int)($counts[$key]??0)?></strong><span><?=$h((string)($entity['title']??$key))?></span></article><?php endforeach;?></div>
 <?php if($section==='overview'):?>

@@ -1,4 +1,4 @@
-# ENIX CMS 2.3.46n16 — extensions hardening
+# ENIX PLATFORM 2.3.46n16 — extensions hardening
 # Код расширений подключается только серверной runtime-системой ENIX, не напрямую из браузера.
 Options -Indexes
 <IfModule mod_authz_core.c>

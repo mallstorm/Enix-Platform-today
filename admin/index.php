@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - admin front controller.
+ * Enix Platform - admin front controller.
  */
 
 define('ENIX_ADMIN', true);
@@ -20,7 +20,7 @@ function enix_admin_bootstrap_fail(string $message, int $status = 500): void
     @file_put_contents($logDir . '/bootstrap_errors.log', '[' . date('c') . '] [admin] error_id=' . $errorId . ' ' . $message . "\n", FILE_APPEND | LOCK_EX);
     http_response_code($status);
     header('Content-Type: text/plain; charset=utf-8');
-    exit("EnixCMS: административная панель временно недоступна.\nКод события: " . $errorId . "\n");
+    exit("Enix Platform: административная панель временно недоступна.\nКод события: " . $errorId . "\n");
 }
 
 if (version_compare(PHP_VERSION, '8.1.0', '<')) {
@@ -248,7 +248,7 @@ try {
     // Нативная JSON-установка по-прежнему создаётся фабрикой напрямую.
     http_response_code(503);
     header('Content-Type: text/html; charset=UTF-8');
-    echo '<!doctype html><html lang="ru" class="enix-admin-boot"><meta charset="utf-8"><title>EnixCMS: база данных недоступна</title>';
+    echo '<!doctype html><html lang="ru" class="enix-admin-boot"><meta charset="utf-8"><title>Enix Platform: база данных недоступна</title>';
     echo '<body style="font-family:Arial,sans-serif;max-width:900px;margin:48px auto;padding:0 20px">';
     echo '<h1>База данных временно недоступна</h1>';
     echo '<p>Не удалось запустить выбранный драйвер базы данных. Проверьте MySQL при его использовании, права записи в <code>data/</code> и наличие расширения <code>pdo_sqlite</code> для SQLite-режимов.</p>';
@@ -309,7 +309,7 @@ function admin_touch_current_user_last_seen(AdminDb $db, array $config): void
         $_SESSION['admin_user']['last_seen_at'] = $now;
     } catch (Throwable $e) {
         // Не блокируем работу админки из-за необязательного обновления статуса присутствия.
-        error_log('EnixCMS admin last_seen touch failed: ' . $e->getMessage());
+        error_log('Enix Platform admin last_seen touch failed: ' . $e->getMessage());
     }
 }
 
@@ -709,7 +709,7 @@ function showLoginForm(string $error = ''): void
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex,noodp,noydir">
-    <title>Вход в панель управления - EnixCMS</title>
+    <title>Вход в панель управления - Enix Platform</title>
     <link rel="icon" type="image/png" sizes="512x512" href="../assets/branding/enix-favicon.png">
     <link rel="apple-touch-icon" href="../assets/branding/apple-touch-icon.png">
     <!-- ENIX 2.3.46n16 CSS-FIRST: login critical CSS is inline before body. -->
@@ -798,7 +798,7 @@ function showLoginForm(string $error = ''): void
 <body>
     <div class="login-box">
         <div class="login-header">
-            <h1>EnixCMS</h1>
+            <h1>Enix Platform</h1>
             <p>Панель управления</p>
         </div>
         <form class="login-form" method="post">
@@ -1405,7 +1405,7 @@ function renderAdminPage(string $page, string $action, array $data): void
     <meta charset="UTF-8">
     <meta name="viewport" content="<?= htmlspecialchars($adminViewportContent, ENT_QUOTES, 'UTF-8') ?>">
     <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex,noodp,noydir">
-    <title><?= htmlspecialchars($pageTitle) ?> - EnixCMS</title>
+    <title><?= htmlspecialchars($pageTitle) ?> - Enix Platform</title>
     <link rel="icon" type="image/png" sizes="512x512" href="../assets/branding/enix-favicon.png">
     <link rel="apple-touch-icon" href="../assets/branding/apple-touch-icon.png">
     <!-- ENIX 2.3.46n16 CSS-FIRST: базовый каркас админки объявлен до внешних CSS и до вывода контента. -->

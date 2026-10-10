@@ -5,7 +5,7 @@ use Enix\Services\HotelResidenceService;
 use RuntimeException;
 use Throwable;
 
-/** EnixCMS 2.1.0 public hotel catalog, availability and privacy-minimized booking flow. */
+/** Enix Platform 2.1.0 public hotel catalog, availability and privacy-minimized booking flow. */
 final class HotelResidenceController extends BaseController
 {
     private function service(): HotelResidenceService { return new HotelResidenceService($this->db); }

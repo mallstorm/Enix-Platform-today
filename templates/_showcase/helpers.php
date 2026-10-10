@@ -1,8 +1,8 @@
 <?php
-/** Общие хелперы независимых showcase-шаблонов EnixCMS. */
+/** Общие хелперы независимых showcase-шаблонов Enix Platform. */
 $showcaseSlug = (string)($showcaseSlug ?? 'showcase');
-$showcaseSiteTitle = trim((string)($config['site_title'] ?? 'EnixCMS'));
-if ($showcaseSiteTitle === '') { $showcaseSiteTitle = 'EnixCMS'; }
+$showcaseSiteTitle = trim((string)($config['site_title'] ?? 'Enix Platform'));
+if ($showcaseSiteTitle === '') { $showcaseSiteTitle = 'Enix Platform'; }
 $showcaseSiteDescription = trim((string)($config['site_description'] ?? 'Современная CMS-платформа'));
 $showcaseBase = rtrim((string)($config['site_url'] ?? ''), '/');
 $showcaseUrl = static function (string $path = '') use ($showcaseBase): string {

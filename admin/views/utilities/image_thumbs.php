@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - Rebuild existing image thumbs view
+ * Enix Platform - Rebuild existing image thumbs view
  */
 
 $error = $error ?? '';

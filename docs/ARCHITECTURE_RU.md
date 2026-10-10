@@ -1,6 +1,6 @@
-# Архитектура EnixCMS
+# Архитектура Enix Platform
 
-EnixCMS — PHP-монолит без обязательного внешнего framework. Публичные запросы входят через `index.php`, административные — через `admin/index.php`.
+Enix Platform — PHP-монолит без обязательного внешнего framework. Публичные запросы входят через `index.php`, административные — через `admin/index.php`.
 
 ## Основные слои
 

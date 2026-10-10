@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 2.3.46n16 — безопасный менеджер внешних расширений.
+ * ENIX PLATFORM 2.3.46n16 — безопасный менеджер внешних расширений.
  */
 namespace Enix\Services;
 
@@ -704,7 +704,7 @@ final class ExtensionManagerService
 
     private function saveState(array $state): void
     {
-        $content = "<?php\n/** ENIX CMS — состояние внешних расширений. */\nreturn " . var_export($state, true) . ";\n";
+        $content = "<?php\n/** ENIX PLATFORM — состояние внешних расширений. */\nreturn " . var_export($state, true) . ";\n";
         $tmp = $this->stateFile . '.tmp.' . getmypid() . '.' . substr(sha1((string)microtime(true)), 0, 8);
         if (@file_put_contents($tmp, $content, LOCK_EX) === false) {
             throw new RuntimeException('Не удалось сохранить временное состояние расширений.');

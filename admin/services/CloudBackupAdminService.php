@@ -1,5 +1,5 @@
 <?php
-/** ENIX CMS — админский сервис «Облачное Резервирование». */
+/** ENIX PLATFORM — админский сервис «Облачное Резервирование». */
 require_once __DIR__ . '/AdminToolBaseService.php';
 require_once __DIR__ . '/CloudBackupSyncService.php';
 
@@ -110,7 +110,7 @@ class CloudBackupAdminService extends AdminToolBaseService
         return [
             'provider' => 'none',
             'yandex_token' => '',
-            'yandex_folder' => '/EnixCMSBackups',
+            'yandex_folder' => '/EnixPlatformBackups',
             'yandex_auto_create_folder' => true,
             'google_token' => '',
             'google_folder_id' => '',
@@ -145,7 +145,7 @@ class CloudBackupAdminService extends AdminToolBaseService
         $settings = $current;
         $provider = trim((string)($post['provider'] ?? $current['provider'] ?? 'none'));
         $settings['provider'] = in_array($provider, ['none','yandex','google'], true) ? $provider : 'none';
-        $settings['yandex_folder'] = $this->normalizeFolder((string)($post['yandex_folder'] ?? $current['yandex_folder'] ?? '/EnixCMSBackups'));
+        $settings['yandex_folder'] = $this->normalizeFolder((string)($post['yandex_folder'] ?? $current['yandex_folder'] ?? '/EnixPlatformBackups'));
         $settings['google_folder_id'] = trim((string)($post['google_folder_id'] ?? $current['google_folder_id'] ?? ''));
         $settings['keep_local_copies'] = 4;
         $settings['schedule_frequency'] = in_array((string)($post['schedule_frequency'] ?? 'daily'), ['daily','weekly','monthly'], true) ? (string)$post['schedule_frequency'] : 'daily';
@@ -183,7 +183,7 @@ class CloudBackupAdminService extends AdminToolBaseService
         }
     }
 
-    private function normalizeFolder(string $folder): string { $folder = trim($folder); if ($folder === '') { $folder = '/EnixCMSBackups'; } return str_starts_with($folder, '/') ? $folder : '/' . $folder; }
+    private function normalizeFolder(string $folder): string { $folder = trim($folder); if ($folder === '') { $folder = '/EnixPlatformBackups'; } return str_starts_with($folder, '/') ? $folder : '/' . $folder; }
 
     private function flashCloudBackup(string $message, string $error = '', array $report = [], array $verifyReport = [], array $restoreReport = []): void
     {

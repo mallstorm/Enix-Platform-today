@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - контроллер медиа-файлов
+ * Enix Platform - контроллер медиа-файлов
  */
 
 class MediaController

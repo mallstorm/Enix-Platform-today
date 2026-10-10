@@ -4,7 +4,7 @@
   "title": "ENIX Commander",
   "description": "Безопасный файловый менеджер CMS в стиле Total Commander для работы без FTP-доступа.",
   "version": "1.4.0",
-  "author": "ENIX CMS",
+  "author": "ENIX PLATFORM",
   "cms_branch": "2.3",
   "cms_min": "2.3.0",
   "category": "admin_tool",

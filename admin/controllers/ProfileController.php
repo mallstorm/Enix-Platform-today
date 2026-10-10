@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - Profile Admin Controller
+ * Enix Platform - Profile Admin Controller
  */
 
 class ProfileController {

@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Database Factory with intelligent failover
+ * Enix Platform - Database Factory with intelligent failover
  * - MySQL is primary (DEFAULT)
  * - SQLite failover ONLY if MySQL connection fails
  * - Native SQLite is available for small standalone installations

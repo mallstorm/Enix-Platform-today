@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS — единый Email-центр.
+ * ENIX PLATFORM — единый Email-центр.
  *
  * Email-центр является основной точкой управления почтовой системой:
  * SMTP/отправитель, системные шаблоны, рассылки, подписчики, очередь и логи.
@@ -239,7 +239,7 @@ class EmailCenterController
         $service = new \Enix\Services\MailService($this->config);
         $result = $service->send([
             'to' => $to,
-            'subject' => 'Тестовое письмо ENIX CMS',
+            'subject' => 'Тестовое письмо ENIX PLATFORM',
             'body' => "Это тестовая отправка из Email-центра.\nДата: " . date('Y-m-d H:i:s'),
             'is_html' => false,
         ]);
@@ -285,7 +285,7 @@ class EmailCenterController
         $result = $this->emailQueue()->enqueue([
             'to' => $to,
             'message_type' => 'manual_test',
-            'subject' => 'Тест системной очереди ENIX CMS',
+            'subject' => 'Тест системной очереди ENIX PLATFORM',
             'body' => "Это тестовое письмо поставлено в системную очередь Email-центра.\nДата: " . date('Y-m-d H:i:s'),
             'is_html' => false,
         ]);
@@ -541,14 +541,14 @@ class EmailCenterController
                 'variables' => $row['variables'] ?? [],
             ];
         }
-        return $this->savePhpArrayFile($this->emailTemplatesFile, $updated, 'EnixCMS - E-Mail шаблоны')
+        return $this->savePhpArrayFile($this->emailTemplatesFile, $updated, 'Enix Platform - E-Mail шаблоны')
             ? ['success' => true, 'message' => 'Системные email-шаблоны сохранены.']
             : ['success' => false, 'message' => 'Не удалось сохранить файл email-шаблонов.'];
     }
 
     private function resetEmailTemplates(): array
     {
-        return $this->savePhpArrayFile($this->emailTemplatesFile, $this->getDefaultEmailTemplates(), 'EnixCMS - E-Mail шаблоны')
+        return $this->savePhpArrayFile($this->emailTemplatesFile, $this->getDefaultEmailTemplates(), 'Enix Platform - E-Mail шаблоны')
             ? ['success' => true, 'message' => 'Email-шаблоны сброшены к значениям по умолчанию.']
             : ['success' => false, 'message' => 'Не удалось сбросить email-шаблоны.'];
     }

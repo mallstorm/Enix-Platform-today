@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 2.3.46n16 — CDN Security Center auto purge helper.
+ * ENIX PLATFORM 2.3.46n16 — CDN Security Center auto purge helper.
  * Выполняет мягкую точечную очистку Cloudflare по CMS-событиям без purge_everything.
  */
 class CloudflareAutoPurgeService
@@ -280,7 +280,7 @@ class CloudflareAutoPurgeService
         $ok = 0;
         $statuses = [];
         foreach ($urls as $url) {
-            $http = $this->httpRequest($url, 'GET', ['User-Agent: EnixCMS-CDN-AutoWarm/2.3.46n16'], null, 8);
+            $http = $this->httpRequest($url, 'GET', ['User-Agent: Enix Platform-CDN-AutoWarm/2.3.46n16'], null, 8);
             $status = (int)($http['status'] ?? 0);
             if ($status > 0) {
                 $statuses[(string)$status] = (int)($statuses[(string)$status] ?? 0) + 1;

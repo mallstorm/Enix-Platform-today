@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - CSV Import View
+ * Enix Platform - CSV Import View
  */
 
 $form = $form ?? ['category_id' => 1, 'status' => 'draft', 'delimiter' => ';', 'limit' => 100];

@@ -172,7 +172,7 @@ final class ProductVerticalController extends BaseController
         $description = trim(strip_tags((string)($item['description'] ?? '')));
         return [
             'title' => $title . ' — ' . (string)($definition['title'] ?? 'ENIX'),
-            'description' => mb_substr($description !== '' ? $description : 'Карточка профильной вертикали ENIX CMS.', 0, 160, 'UTF-8'),
+            'description' => mb_substr($description !== '' ? $description : 'Карточка профильной вертикали ENIX PLATFORM.', 0, 160, 'UTF-8'),
             'canonical' => url((string)($item['url'] ?? (($definition['base_url'] ?? '/') . '/' . $slug))),
             'og_title' => $title,
             'og_description' => mb_substr($description !== '' ? $description : 'Карточка профильной вертикали.', 0, 160, 'UTF-8'),

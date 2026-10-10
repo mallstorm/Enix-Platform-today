@@ -1,20 +1,20 @@
 <?php
 /**
- * EnixCMS 2.1.0 runtime bootstrap diagnostic.
+ * Enix Platform 2.1.0 runtime bootstrap diagnostic.
  * Read-only: never changes the database or configuration.
  */
 header('Content-Type: text/plain; charset=utf-8');
 $remoteAddress = (string)($_SERVER['REMOTE_ADDR'] ?? '');
 if (PHP_SAPI !== 'cli' && !in_array($remoteAddress, ['127.0.0.1', '::1'], true)) {
     http_response_code(403);
-    echo "EnixCMS runtime diagnostic: local access only.\n";
+    echo "Enix Platform runtime diagnostic: local access only.\n";
     exit;
 }
 $root = dirname(__DIR__);
 $data = $root . '/data';
 function diag(string $name, $value): void { echo str_pad($name, 34) . ': ' . $value . "\n"; }
 function yesno($value): string { return $value ? 'YES' : 'NO'; }
-diag('EnixCMS runtime diagnostic', date('c'));
+diag('Enix Platform runtime diagnostic', date('c'));
 diag('PHP_VERSION', PHP_VERSION);
 diag('PHP >= 8.1', yesno(version_compare(PHP_VERSION, '8.1.0', '>=')));
 foreach (['mysqli','pdo_sqlite','mbstring','json','openssl','sodium','session'] as $ext) {
@@ -27,7 +27,7 @@ diag('config.key exists', yesno(is_file($data . '/keys/config.key')));
 diag('bootstrap error log', yesno(is_file($data . '/logs/bootstrap_errors.log')));
 diag('PHP error log', yesno(is_file($data . '/logs/php_errors.log')));
 if (!version_compare(PHP_VERSION, '8.1.0', '>=')) {
-    echo "\nSTOP: switch the site to PHP 8.1+ before loading EnixCMS core.\n";
+    echo "\nSTOP: switch the site to PHP 8.1+ before loading Enix Platform core.\n";
     exit;
 }
 try {

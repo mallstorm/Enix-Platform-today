@@ -1,4 +1,4 @@
-# ENIX CMS 2.3.46n16 — admin/views hardening
+# ENIX PLATFORM 2.3.46n16 — admin/views hardening
 # Прямой web-доступ к view-шаблонам админки запрещён.
 Options -Indexes
 

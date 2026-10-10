@@ -6,7 +6,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * EnixCMS 2.1.0 real-only provider gateway.
+ * Enix Platform 2.1.0 real-only provider gateway.
  * A provider relay is read-only: it observes provider positions and publishes
  * signed normalized events. It never receives subscriber credentials and it
  * never sends broker commands.
@@ -29,8 +29,8 @@ final class TradingSignalProviderGatewayService
         'signal_real_provider_event_endpoint'=>self::providerEventPath(),
         'signal_real_provider_heartbeat_endpoint'=>self::providerHeartbeatPath(),
         'signal_real_provider_downloads'=>[
-            ['title'=>'MT5 read-only Provider Relay','file'=>'workers/signal_provider_mt5/EnixCMS_Signals_MT5_ReadOnly_Provider_Relay.zip'],
-            ['title'=>'MT4 read-only Provider Bridge','file'=>'workers/signal_provider_mt4_bridge/EnixCMS_Signals_MT4_ReadOnly_Provider_Bridge.zip'],
+            ['title'=>'MT5 read-only Provider Relay','file'=>'workers/signal_provider_mt5/EnixPlatform_Signals_MT5_ReadOnly_Provider_Relay.zip'],
+            ['title'=>'MT4 read-only Provider Bridge','file'=>'workers/signal_provider_mt4_bridge/EnixPlatform_Signals_MT4_ReadOnly_Provider_Bridge.zip'],
         ],
     ];}
 
@@ -93,6 +93,6 @@ final class TradingSignalProviderGatewayService
     private function enum(string $v,array $allowed,string $fallback):string{return in_array($v,$allowed,true)?$v:$fallback;}
     private function base64Url(string $v):string{return rtrim(strtr(base64_encode($v),'+/','-_'),'=');}
     private function now():string{return date('Y-m-d H:i:s');}
-    private function safeFindAll(string $table,array $where=[],array $options=[]):array{try{return $this->db->findAll($table,$where,$options);}catch(Throwable $e){error_log('EnixCMS Provider Gateway read failed: '.$e->getMessage());return [];}}
-    private function safeFindOne(string $table,array $where=[]):?array{try{return $this->db->findOne($table,$where);}catch(Throwable $e){error_log('EnixCMS Provider Gateway read failed: '.$e->getMessage());return null;}}
+    private function safeFindAll(string $table,array $where=[],array $options=[]):array{try{return $this->db->findAll($table,$where,$options);}catch(Throwable $e){error_log('Enix Platform Provider Gateway read failed: '.$e->getMessage());return [];}}
+    private function safeFindOne(string $table,array $where=[]):?array{try{return $this->db->findOne($table,$where);}catch(Throwable $e){error_log('Enix Platform Provider Gateway read failed: '.$e->getMessage());return null;}}
 }

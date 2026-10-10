@@ -1,6 +1,6 @@
 <?php
 /**
- * Ручное применение EnixCMS Editor Post UX hardfix.
+ * Ручное применение Enix Platform Editor Post UX hardfix.
  *
  * Запускать из корня CMS:
  * php tools/apply_editor_post_ux_hardfix.php
@@ -13,7 +13,7 @@ if (!is_file($migration)) {
 }
 $result = include $migration;
 if ($result === true) {
-    echo "EnixCMS Editor Post UX hardfix applied.\n";
+    echo "Enix Platform Editor Post UX hardfix applied.\n";
     echo "Open admin page editor and force-refresh browser cache.\n";
     exit(0);
 }

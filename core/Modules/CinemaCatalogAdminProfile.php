@@ -2,7 +2,7 @@
 namespace Enix\Modules;
 
 /**
- * ENIX CMS 2.3.46n — профиль админки для вертикали cinema_catalog.
+ * ENIX PLATFORM 2.3.46n — профиль админки для вертикали cinema_catalog.
  *
  * Это декларативный профиль по модели TemplateContentRegistry:
  * левое меню, KPI, быстрые действия, справка и ссылки на нативный admin route.

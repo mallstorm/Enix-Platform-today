@@ -1,6 +1,6 @@
 ﻿<?php
 /**
- * EnixCMS - Performance analysis view
+ * Enix Platform - Performance analysis view
  */
 
 $error = $error ?? '';

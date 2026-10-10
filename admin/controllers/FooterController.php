@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - Footer Controller
+ * Enix Platform - Footer Controller
  * Управление секциями футера сайта
  */
 

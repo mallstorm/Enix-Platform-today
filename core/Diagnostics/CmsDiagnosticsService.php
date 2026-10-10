@@ -5,7 +5,7 @@ use Enix\Database\MigrationRunner;
 use Throwable;
 
 /**
- * EnixCMS Maintenance Diagnostics service.
+ * Enix Platform Maintenance Diagnostics service.
  *
  * The service is intentionally conservative: it reports, plans and quarantines,
  * but it never drops database tables or removes user/runtime data automatically.
@@ -396,7 +396,7 @@ class CmsDiagnosticsService
 
     private function scanEnvironment(): void
     {
-        $this->markInfo('environment', 'PHP', 'Текущая версия: ' . PHP_VERSION, '', '', 'Для актуальной EnixCMS требуется PHP 8.1+.');
+        $this->markInfo('environment', 'PHP', 'Текущая версия: ' . PHP_VERSION, '', '', 'Для актуальной Enix Platform требуется PHP 8.1+.');
         if (version_compare(PHP_VERSION, '8.1.0', '<')) {
             $this->addFinding('environment', 'critical', 'PHP ниже минимального требования', 'Требуется PHP 8.1 или новее.', '', 0, 'Обновить PHP на сервере.', false, ['expected' => '>=8.1', 'actual' => PHP_VERSION]);
         }

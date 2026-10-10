@@ -6,7 +6,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * EnixCMS 2.1.0 real-only operator gate for proprietary read-only Provider Relay sources.
+ * Enix Platform 2.1.0 real-only operator gate for proprietary read-only Provider Relay sources.
  *
  * This service certifies observation relays only. It does not enable real-money
  * subscriber execution and does not contain broker order methods.
@@ -177,6 +177,6 @@ final class TradingSignalProviderRelayCertificationService
     private function enum(string $value,array $allowed,string $default):string{return in_array($value,$allowed,true)?$value:$default;}
     private function future(string $value):bool{return $value!==''&&(strtotime($value)?:0)>time();}
     private function now():string{return date('Y-m-d H:i:s');}
-    private function safeFindAll(string $table,array $conditions=[],array $options=[]):array{try{return $this->db->findAll($table,$conditions,$options);}catch(Throwable $e){error_log('EnixCMS provider relay certification read failed: '.$e->getMessage());return [];}}
-    private function safeFindOne(string $table,array $conditions=[]):?array{try{return $this->db->findOne($table,$conditions);}catch(Throwable $e){error_log('EnixCMS provider relay certification read failed: '.$e->getMessage());return null;}}
+    private function safeFindAll(string $table,array $conditions=[],array $options=[]):array{try{return $this->db->findAll($table,$conditions,$options);}catch(Throwable $e){error_log('Enix Platform provider relay certification read failed: '.$e->getMessage());return [];}}
+    private function safeFindOne(string $table,array $conditions=[]):?array{try{return $this->db->findOne($table,$conditions);}catch(Throwable $e){error_log('Enix Platform provider relay certification read failed: '.$e->getMessage());return null;}}
 }

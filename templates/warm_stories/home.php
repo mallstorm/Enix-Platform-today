@@ -100,7 +100,7 @@ if ($newsletterAction === '') {
                 <?php if (empty($freshPosts)): ?>
                     <div class="warm-empty-state">
                         <strong>Публикаций пока нет</strong>
-                        <p>Новые истории появятся здесь сразу после публикации в редакторе ENIX CMS.</p>
+                        <p>Новые истории появятся здесь сразу после публикации в редакторе ENIX PLATFORM.</p>
                     </div>
                 <?php else: ?>
                     <div class="warm-post-grid">

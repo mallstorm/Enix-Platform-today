@@ -1,5 +1,5 @@
 #property strict
-#property description "EnixCMS Signals MT4 read-only provider snapshot bridge 2.1.0"
+#property description "Enix Platform Signals MT4 read-only provider snapshot bridge 2.1.0"
 #property description "Observation only. It does not change the trading account."
 
 input string InpSnapshotFile = "enix-signals-provider-mt4-snapshot.json";

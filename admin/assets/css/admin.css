@@ -1,4 +1,4 @@
-/* Enix CMS - Admin Panel Styles */
+/* Enix Platform - Admin Panel Styles */
 
 * {
     margin: 0;
@@ -1407,7 +1407,7 @@ body {
 }
 
 
-/* EnixCMS 2.1.0 dashboard polish: compact KPI cards and stable quick-action icons. */
+/* Enix Platform 2.1.0 dashboard polish: compact KPI cards and stable quick-action icons. */
 .stats-grid .stat-card { padding: 14px; gap: 12px; }
 .stats-grid .stat-icon { width: 46px; height: 46px; border-radius: 11px; flex: 0 0 46px; }
 .stats-grid .stat-icon svg,
@@ -1417,7 +1417,7 @@ body {
 .quick-actions .quick-action .icon img { display: block; width: 26px; height: 26px; }
 
 
-/* EnixCMS 2.1.0 mobile refinement: real off-canvas sidebar and denser dashboard. */
+/* Enix Platform 2.1.0 mobile refinement: real off-canvas sidebar and denser dashboard. */
 .sidebar-overlay {
     display: none;
 }

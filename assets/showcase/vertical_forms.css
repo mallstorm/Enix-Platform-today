@@ -1,4 +1,4 @@
-/* ENIX CMS 2.3.47b — universal vertical-aware public auth/forms. */
+/* ENIX PLATFORM 2.3.47b — universal vertical-aware public auth/forms. */
 :where(body.sc-aurea,body.sc-photo,body.sc-video,body.sc-eco,body.sc-ai,body.sc-festival,body.algo-body,body.sc-academy,body.sc-clinic,body.vertical-template,body.ck-body,body.mp-body){
   --auth-wrap-padding:0 18px;
   --auth-width:560px;

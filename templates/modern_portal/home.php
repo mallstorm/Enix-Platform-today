@@ -11,7 +11,7 @@ $tags = is_array($tags ?? null) ? array_values($tags) : [];
 $pagination = is_array($pagination ?? null) ? $pagination : [];
 $showHero = !empty($config['home_hero_enabled']);
 $showQuickTopics = !empty($config['home_quick_topics_enabled']) && !empty($tags);
-$siteTitle = trim((string)($config['site_title'] ?? 'EnixCMS'));
+$siteTitle = trim((string)($config['site_title'] ?? 'Enix Platform'));
 $siteDescription = trim((string)($config['site_description'] ?? ''));
 if ($siteDescription === '') {
     $siteDescription = 'Блог об инклюзивности, технологиях и сервисах. Простые решения и понятные инструкции для повседневных задач.';

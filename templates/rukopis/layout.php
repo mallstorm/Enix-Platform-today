@@ -1,6 +1,6 @@
 <?php
 /**
- * rukopis — полноценный стандартный шаблон EnixCMS.
+ * rukopis — полноценный стандартный шаблон Enix Platform.
  * Общий functional renderer расположен в templates/_core/layout.php.
  */
 $enix_standard_template = 'rukopis';

@@ -339,7 +339,7 @@ $user = $user ?? null;
 
 
 <style id="forum-section-layout-polish-2336">
-/* EnixCMS 2.3.36: аккуратная разметка раздела форума без изменения логики */
+/* Enix Platform 2.3.36: аккуратная разметка раздела форума без изменения логики */
 .forum-module-shell {
     align-items: flex-start;
 }

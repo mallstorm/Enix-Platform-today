@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS — сервис календаря публикаций.
+ * Enix Platform — сервис календаря публикаций.
  */
 
 namespace Enix\Services;

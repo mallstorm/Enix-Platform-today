@@ -11,7 +11,7 @@ class SqlDumpAutoAdapter extends AbstractImportAdapter
     public function key(): string { return 'sql_backup_auto'; }
     public function label(): string { return 'SQL-бэкап: автоопределение CMS'; }
     public function group(): string { return 'universal'; }
-    public function description(): string { return 'Загрузите .sql, .sql.gz или .zip: EnixCMS определит движок и префикс таблиц, затем безопасно извлечёт сущности без выполнения SQL.'; }
+    public function description(): string { return 'Загрузите .sql, .sql.gz или .zip: Enix Platform определит движок и префикс таблиц, затем безопасно извлечёт сущности без выполнения SQL.'; }
     public function icon(): string { return 'SQL'; }
     public function sourceKind(): string { return 'file'; }
     public function acceptedExtensions(): array { return ['sql','gz','zip']; }

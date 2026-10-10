@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - RSS widgets service.
+ * Enix Platform - RSS widgets service.
  */
 
 namespace Enix\Services;
@@ -136,13 +136,13 @@ class RssWidgetService
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
             curl_setopt($ch, CURLOPT_TIMEOUT, 15);
-            curl_setopt($ch, CURLOPT_USERAGENT, 'EnixCMS-RSSWidget/2.1.0');
+            curl_setopt($ch, CURLOPT_USERAGENT, 'Enix Platform-RSSWidget/2.1.0');
             $raw = curl_exec($ch);
             curl_close($ch);
             return is_string($raw) ? $raw : '';
         }
 
-        $ctx = stream_context_create(['http' => ['timeout' => 15, 'user_agent' => 'EnixCMS-RSSWidget/2.1.0']]);
+        $ctx = stream_context_create(['http' => ['timeout' => 15, 'user_agent' => 'Enix Platform-RSSWidget/2.1.0']]);
         $raw = @file_get_contents($url, false, $ctx);
         return is_string($raw) ? $raw : '';
     }

@@ -206,9 +206,9 @@ final class VerticalNotificationDispatcherService
         if (!function_exists('mail')) {
             return ['ok' => false, 'message' => 'PHP mail() недоступен на сервере.'];
         }
-        $subject = trim((string)($item['subject'] ?? 'Уведомление ENIX CMS')) ?: 'Уведомление ENIX CMS';
+        $subject = trim((string)($item['subject'] ?? 'Уведомление ENIX PLATFORM')) ?: 'Уведомление ENIX PLATFORM';
         $body = (string)($item['body'] ?? '');
-        $headers = "Content-Type: text/plain; charset=UTF-8\r\n" . 'X-Mailer: ENIX CMS Vertical Notifications';
+        $headers = "Content-Type: text/plain; charset=UTF-8\r\n" . 'X-Mailer: ENIX PLATFORM Vertical Notifications';
         $ok = @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $this->plainBody($body), $headers);
         return $ok ? ['ok' => true, 'message' => 'Email отправлен через PHP mail().'] : ['ok' => false, 'message' => 'PHP mail() вернул ошибку отправки.'];
     }

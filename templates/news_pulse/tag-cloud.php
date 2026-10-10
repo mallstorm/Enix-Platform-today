@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS 2.1.0 - tag cloud page with four public modes.
+ * Enix Platform 2.1.0 - tag cloud page with four public modes.
  */
 $tags = is_array($tags ?? null) ? $tags : [];
 $tagNavigatorTags = $tags;

@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - newsletter admin controller.
+ * Enix Platform - newsletter admin controller.
  */
 
 class NewsletterController

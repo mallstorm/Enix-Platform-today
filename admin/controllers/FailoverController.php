@@ -3,7 +3,7 @@
 use Enix\Core\ConfigVault;
 
 /**
- * EnixCMS - SQLite failover diagnostics and controlled recovery actions.
+ * Enix Platform - SQLite failover diagnostics and controlled recovery actions.
  */
 
 class FailoverController

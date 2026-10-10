@@ -1,4 +1,4 @@
-"""Minimal GET-only HTTP transport for EnixCMS external read-only adapters."""
+"""Minimal GET-only HTTP transport for Enix Platform external read-only adapters."""
 from __future__ import annotations
 
 import json

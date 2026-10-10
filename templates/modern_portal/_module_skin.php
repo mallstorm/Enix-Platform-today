@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS Modern Portal 2.3.35 — общая визуальная оболочка модулей.
+ * Enix Platform Modern Portal 2.3.35 — общая визуальная оболочка модулей.
  * Подключается в конце шаблонов forum/marketplace, чтобы перекрывать их старые inline-стили без изменения логики.
  */
 if (defined('ENIX_MODERN_PORTAL_MODULE_SKIN_PRINTED')) {
@@ -268,7 +268,7 @@ body.theme-modern_portal .storefront-avatar { background: linear-gradient(135deg
     body.theme-modern_portal .storefront-profile { grid-template-columns: 1fr !important; display: grid !important; }
 }
 
-/* EnixCMS 2.3.36: точечная доводка форума Modern Portal */
+/* Enix Platform 2.3.36: точечная доводка форума Modern Portal */
 body.theme-modern_portal .forum-page { display: grid !important; gap: 18px !important; }
 body.theme-modern_portal .forum-section-head {
     justify-content: flex-start !important;
@@ -336,7 +336,7 @@ body.theme-modern_portal .forum-editor-preview { min-height: 320px !important; }
 
 
 
-/* EnixCMS 2.3.37 — Modern Portal forum compose layout polish */
+/* Enix Platform 2.3.37 — Modern Portal forum compose layout polish */
 body.theme-modern_portal .forum-module-shell {
     align-items: start !important;
 }

@@ -7,7 +7,7 @@ use RecursiveIteratorIterator;
 use Throwable;
 
 /**
- * ENIX CMS host cleanup for private cumulative bug archives.
+ * ENIX PLATFORM host cleanup for private cumulative bug archives.
  *
  * Removes only update-center/runtime traces of intermediate development packages.
  * It intentionally preserves secrets, configs, failover databases, uploads,

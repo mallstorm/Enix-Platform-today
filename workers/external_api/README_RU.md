@@ -1,10 +1,10 @@
-# EnixCMS External Read-Only Collectors 2.1.0
+# Enix Platform External Read-Only Collectors 2.1.0
 
 Один worker-пакет содержит отдельные адаптеры просмотра для Interactive Brokers Client Portal Gateway, Alpaca, Binance Spot, Bybit V5 и OKX API v5.
 
 ## Граница безопасности
 
-- В конфигурации worker-а хранятся только token и HMAC secret шлюза EnixCMS.
+- В конфигурации worker-а хранятся только token и HMAC secret шлюза Enix Platform.
 - API-реквизиты провайдера приходят только внутри краткоживущего задания и не сохраняются worker-ом на диск.
 - HTTP-транспорт адаптеров предоставляет только метод `GET`.
 - В пакете нет универсального метода отправки торговых запросов и нет endpoint-ов выставления или отмены заявок.

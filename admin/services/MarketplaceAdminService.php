@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.1.0 — управление Marketplace в административной панели. */
+/** Enix Platform 2.1.0 — управление Marketplace в административной панели. */
 require_once __DIR__ . '/AdminToolBaseService.php';
 
 class MarketplaceAdminService extends AdminToolBaseService
@@ -43,7 +43,7 @@ class MarketplaceAdminService extends AdminToolBaseService
             } elseif ($action === 'save_marketplace_settings') {
                 $settings = $this->normalizeMarketplaceSettings($_POST, $settings);
                 $settings['categories'] = $marketStorage->categories(true);
-                if ($this->savePhpArrayFile($this->marketplaceSettingsFile, $settings, 'EnixCMS - настройки маркетплейса')) {
+                if ($this->savePhpArrayFile($this->marketplaceSettingsFile, $settings, 'Enix Platform - настройки маркетплейса')) {
                     $message = 'Настройки маркетплейса сохранены.';
                 } else {
                     $error = 'Не удалось сохранить настройки маркетплейса.';
@@ -63,7 +63,7 @@ class MarketplaceAdminService extends AdminToolBaseService
                 } else {
                     $marketStorage->saveCategory($category);
                     $settings['categories'] = $marketStorage->categories(true);
-                    if ($this->savePhpArrayFile($this->marketplaceSettingsFile, $settings, 'EnixCMS - настройки маркетплейса')) {
+                    if ($this->savePhpArrayFile($this->marketplaceSettingsFile, $settings, 'Enix Platform - настройки маркетплейса')) {
                         $message = 'Категория Marketplace добавлена.';
                     } else {
                         $error = 'Не удалось сохранить категорию Marketplace.';
@@ -77,7 +77,7 @@ class MarketplaceAdminService extends AdminToolBaseService
                         : 'Категория Marketplace не найдена или уже скрыта.';
                 } else {
                     $settings['categories'] = $marketStorage->categories(true);
-                    if ($this->savePhpArrayFile($this->marketplaceSettingsFile, $settings, 'EnixCMS - настройки маркетплейса')) {
+                    if ($this->savePhpArrayFile($this->marketplaceSettingsFile, $settings, 'Enix Platform - настройки маркетплейса')) {
                         $message = 'Категория Marketplace скрыта, связанные товары перенесены в «Без категории».';
                     } else {
                         $error = 'Категория скрыта в базе, но не удалось обновить файл совместимости настроек.';
@@ -365,7 +365,7 @@ class MarketplaceAdminService extends AdminToolBaseService
             'image' => $imagePath,
             'download_url' => $downloadUrl,
             'version' => trim((string)($post['version'] ?? '2.1.0')) ?: '2.1.0',
-            'compatibility' => trim((string)($post['compatibility'] ?? 'EnixCMS')) ?: 'EnixCMS',
+            'compatibility' => trim((string)($post['compatibility'] ?? 'Enix Platform')) ?: 'Enix Platform',
             'license' => trim((string)($post['license'] ?? 'Standard')) ?: 'Standard',
             'author_name' => trim((string)($post['author_name'] ?? 'Enix Market')) ?: 'Enix Market',
             'author_id' => (int)($post['author_id'] ?? 0),
@@ -446,7 +446,7 @@ class MarketplaceAdminService extends AdminToolBaseService
                 'image' => $imagePath,
                 'download_url' => trim((string)($post['download_url'] ?? $product['download_url'] ?? '')),
                 'version' => trim((string)($post['version'] ?? $product['version'] ?? '2.1.0')) ?: '2.1.0',
-                'compatibility' => trim((string)($post['compatibility'] ?? $product['compatibility'] ?? 'EnixCMS')) ?: 'EnixCMS',
+                'compatibility' => trim((string)($post['compatibility'] ?? $product['compatibility'] ?? 'Enix Platform')) ?: 'Enix Platform',
                 'license' => trim((string)($post['license'] ?? $product['license'] ?? 'Standard')) ?: 'Standard',
                 'author_name' => trim((string)($post['author_name'] ?? $product['author_name'] ?? 'Enix Market')) ?: 'Enix Market',
                 'author_id' => (int)($post['author_id'] ?? $product['author_id'] ?? 0),

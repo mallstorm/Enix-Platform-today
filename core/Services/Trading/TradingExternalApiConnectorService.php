@@ -6,7 +6,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * EnixCMS 2.1.0: isolated read-only jobs for IBKR Client Portal Gateway,
+ * Enix Platform 2.1.0: isolated read-only jobs for IBKR Client Portal Gateway,
  * Alpaca and crypto exchanges. Credentials are decrypted only for a short
  * trusted worker lease. This service never exposes write/trading endpoints.
  */
@@ -37,7 +37,7 @@ final class TradingExternalApiConnectorService
         'external_events'=>$this->safeFindAll('trading_external_api_events',[],['order'=>'id DESC','limit'=>40]),
         'external_claim_endpoint'=>self::claimPath(),'external_submit_endpoint'=>self::submitPath(),'external_fail_endpoint'=>self::failPath(),
         'external_worker_downloads'=>[
-            ['title'=>'Скачать External Read-Only Collectors','file'=>'../workers/external_api/EnixCMS_External_Read_Only_Collectors.zip'],
+            ['title'=>'Скачать External Read-Only Collectors','file'=>'../workers/external_api/EnixPlatform_External_Read_Only_Collectors.zip'],
             ['title'=>'Инструкция External Read-Only Collectors','file'=>'../workers/external_api/README_RU.md'],
             ['title'=>'Пример конфигурации worker-а','file'=>'../workers/external_api/config.example.json'],
         ],

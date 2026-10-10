@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 1.8.x — сервис фабричного сброса.
+ * ENIX PLATFORM 1.8.x — сервис фабричного сброса.
  *
  * Два режима:
  * 1) default_keep_admin — пересобрать базу и runtime-файлы до дефолта, сохранив админов.
@@ -545,7 +545,7 @@ class FactoryResetService
 
     private function writeDefaultRuntimeFiles(): void
     {
-        @file_put_contents($this->dataDir . '/template_builder.php', "<?php\n/** ENIX CMS — настройки конструктора шаблонов по умолчанию. */\nreturn ['templates' => []];\n", LOCK_EX);
+        @file_put_contents($this->dataDir . '/template_builder.php', "<?php\n/** ENIX PLATFORM — настройки конструктора шаблонов по умолчанию. */\nreturn ['templates' => []];\n", LOCK_EX);
         @file_put_contents($this->dataDir . '/banners.json', "[]\n", LOCK_EX);
         @unlink($this->dataDir . '/email_templates.php');
         @unlink($this->dataDir . '/newsletter_templates.php');
@@ -555,9 +555,9 @@ class FactoryResetService
     private function saveDefaultizedConfig(array $currentAdmin): void
     {
         $config = $this->config;
-        $config['site_name'] = 'ENIX CMS';
-        $config['site_title'] = 'ENIX CMS';
-        $config['site_description'] = 'Чистая стабильная установка ENIX CMS';
+        $config['site_name'] = 'ENIX PLATFORM';
+        $config['site_title'] = 'ENIX PLATFORM';
+        $config['site_description'] = 'Чистая стабильная установка ENIX PLATFORM';
         $config['cms_version'] = '2.3.46n16';
         $config['release_channel'] = 'stable-core';
         $config['release_line'] = '2.3.46n16';

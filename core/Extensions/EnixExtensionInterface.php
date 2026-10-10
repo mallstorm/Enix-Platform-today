@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 1.8.x — базовый контракт внешнего расширения.
+ * ENIX PLATFORM 1.8.x — базовый контракт внешнего расширения.
  */
 namespace Enix\Extensions;
 

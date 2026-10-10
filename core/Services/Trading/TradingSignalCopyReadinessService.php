@@ -6,7 +6,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * EnixCMS 2.1.0 blocking readiness gate for a possible future signal-copying system.
+ * Enix Platform 2.1.0 blocking readiness gate for a possible future signal-copying system.
  *
  * Security boundary: this class records policies, audits, masked consent evidence,
  * kill-switch state and readiness snapshots only. It cannot enable execution,

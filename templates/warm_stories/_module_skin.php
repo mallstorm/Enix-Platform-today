@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS Warm Stories 2.3.35 — общая визуальная оболочка модулей.
+ * Enix Platform Warm Stories 2.3.35 — общая визуальная оболочка модулей.
  * Подключается в конце шаблонов forum/marketplace, чтобы перекрывать их старые inline-стили без изменения логики.
  */
 if (defined('ENIX_WARM_STORIES_MODULE_SKIN_PRINTED')) {
@@ -268,7 +268,7 @@ body.theme-warm_stories .storefront-avatar { background: linear-gradient(135deg,
     body.theme-warm_stories .storefront-profile { grid-template-columns: 1fr !important; display: grid !important; }
 }
 
-/* EnixCMS 2.3.36: точечная доводка форума Warm Stories */
+/* Enix Platform 2.3.36: точечная доводка форума Warm Stories */
 body.theme-warm_stories .forum-page { display: grid !important; gap: 18px !important; }
 body.theme-warm_stories .forum-section-head {
     justify-content: flex-start !important;
@@ -336,7 +336,7 @@ body.theme-warm_stories .forum-editor-preview { min-height: 320px !important; }
 
 
 
-/* EnixCMS 2.3.37 — Warm Stories forum compose layout polish */
+/* Enix Platform 2.3.37 — Warm Stories forum compose layout polish */
 body.theme-warm_stories .forum-module-shell {
     align-items: start !important;
 }

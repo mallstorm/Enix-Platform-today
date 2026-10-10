@@ -136,7 +136,7 @@ $failoverQueueDirection = preg_replace('/[^a-z0-9_\-]/', '', strtolower((string)
         <div class="card-header"><h3 class="dashboard-heading"><?= $dashboardIcon('system') ?><span>Система</span></h3></div>
         <div class="card-body">
             <ul class="system-list">
-                <li class="system-list-item"><span>CMS</span><strong><?= htmlspecialchars((string)($systemProfile['cms_name'] ?? 'EnixCMS')) ?></strong></li>
+                <li class="system-list-item"><span>Платформа</span><strong><?= htmlspecialchars((string)($systemProfile['cms_name'] ?? 'Enix Platform')) ?></strong></li>
                 <li class="system-list-item"><span>Версия</span><strong><?= htmlspecialchars((string)($systemProfile['cms_version'] ?? 'не задана в сборке')) ?></strong></li>
                 <li class="system-list-item"><span>PHP</span><strong><?= htmlspecialchars((string)($systemProfile['php_version'] ?? '')) ?></strong></li>
                 <li class="system-list-item"><span>База данных</span><strong><?= htmlspecialchars((string)($systemProfile['db_driver'] ?? '')) ?></strong></li>
@@ -147,7 +147,7 @@ $failoverQueueDirection = preg_replace('/[^a-z0-9_\-]/', '', strtolower((string)
                 <li class="system-list-item"><span>Файловая система PHP</span><strong><?= htmlspecialchars($systemDiskSummary) ?></strong></li>
                 <li class="system-list-item"><span>Свободно в ФС</span><strong><?= htmlspecialchars($systemDiskFreeLabel) ?></strong></li>
                 <li class="system-list-item"><span>Расширения PHP</span><strong><?= htmlspecialchars($systemServerExtensions) ?></strong></li>
-                <li class="system-list-item"><span>Модули CMS</span><strong><?= htmlspecialchars($systemCmsModules) ?></strong></li>
+                <li class="system-list-item"><span>Модули платформы</span><strong><?= htmlspecialchars($systemCmsModules) ?></strong></li>
                 <li class="system-list-item">
                     <span>Кэширование</span>
                     <strong>Шаблоны: <?= htmlspecialchars((string)($systemProfile['template_cache'] ?? '')) ?>, данные: <?= htmlspecialchars((string)($systemProfile['data_cache'] ?? '')) ?>, TTL: <?= (int)($systemProfile['cache_lifetime'] ?? 0) ?> сек.</strong>

@@ -153,7 +153,7 @@ class DleDbAdapter extends AbstractDbImportAdapter
         }
 
         if ($this->hasExtraFields($package)) {
-            $package['warnings'][] = 'Дополнительные поля DLE (xfields) сохранены в отдельном хранилище импорта EnixCMS. Проверьте их сопоставление с шаблоном сайта после переноса.';
+            $package['warnings'][] = 'Дополнительные поля DLE (xfields) сохранены в отдельном хранилище импорта Enix Platform. Проверьте их сопоставление с шаблоном сайта после переноса.';
         }
         if ($this->hasMultipleCategories($package['posts'])) {
             $package['warnings'][] = 'У части публикаций DLE несколько категорий. Первая категория назначена основной, остальные сохранены как дополнительные связи.';

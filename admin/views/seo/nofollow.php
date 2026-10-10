@@ -83,7 +83,7 @@ $bool = static fn(string $key): bool => !empty($nofollowSettings[$key]);
         <div>
             <div class="nf-eyebrow">SEO-политики · Robots · Яндекс</div>
             <h1>Nofollow и SEO-вставки</h1>
-            <p>Готовые политики индексации для ENIX CMS: meta robots, meta yandex, X-Robots-Tag, чистка canonical, фильтр sitemap, Clean-param для Яндекса и пользовательские маски.</p>
+            <p>Готовые политики индексации для ENIX PLATFORM: meta robots, meta yandex, X-Robots-Tag, чистка canonical, фильтр sitemap, Clean-param для Яндекса и пользовательские маски.</p>
         </div>
         <div class="nf-state <?= $nofollowEnabled ? 'is-on' : 'is-off' ?>">
             <?= $nofollowEnabled ? 'SEO-политика активна' : 'SEO-политика выключена' ?>

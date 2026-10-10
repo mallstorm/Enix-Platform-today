@@ -1,5 +1,5 @@
 <?php $integrations = $integrations ?? []; ?>
-<div class="alert alert-info">Интеграции связывают EnixCMS с внешними сервисами. Это не сторонние PHP-модули: код адаптеров поставляется вместе с CMS.</div>
+<div class="alert alert-info">Интеграции связывают Enix Platform с внешними сервисами. Это не сторонние PHP-модули: код адаптеров поставляется вместе с CMS.</div>
 <div class="integration-grid compact-cards">
 <?php foreach ($integrations as $item): ?>
 <section class="integration-card">

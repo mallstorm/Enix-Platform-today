@@ -1,4 +1,4 @@
-# ENIX CMS 2.3.46n16 — Public Root Hardening / compatible mode
+# ENIX PLATFORM 2.3.46n16 — Public Root Hardening / compatible mode
 # Режим совместимости: CMS может продолжать работать из корня сайта,
 # но прямой доступ к служебным папкам и опасным файлам закрыт.
 
@@ -46,7 +46,7 @@ AddDefaultCharset UTF-8
     RewriteEngine On
     RewriteBase /
 
-    # Служебные зоны ENIX CMS не должны открываться напрямую из браузера.
+    # Служебные зоны ENIX PLATFORM не должны открываться напрямую из браузера.
     RewriteRule ^(data|core|database|docs|meta|cron|tools|workers|agents|tests|cache)(/|$) - [F,L,NC]
     RewriteRule ^admin/(controllers|services|views)(/|$) - [F,L,NC]
 

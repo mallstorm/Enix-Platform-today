@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - Import Controller
+ * Enix Platform - Import Controller
  */
 
 class ImportController {
@@ -364,7 +364,7 @@ class ImportController {
         $context = stream_context_create([
             'http' => [
                 'timeout' => 12,
-                'user_agent' => 'EnixCMS RSS Importer/2.1.0'
+                'user_agent' => 'Enix Platform RSS Importer/2.1.0'
             ]
         ]);
 

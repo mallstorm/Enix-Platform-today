@@ -290,7 +290,7 @@ function post_url(array $post): string
     $materialType = strtolower((string)($post['content_type'] ?? $post['material_type'] ?? 'post'));
     $type = (string)(app()?->getConfig('seo_url_type', 'news_page') ?? 'news_page');
 
-    // Новый компромиссный режим EnixCMS:
+    // Новый компромиссный режим Enix Platform:
     // новости идут в /news/slug, статические страницы из редактора публикаций — в /page/slug.
     if ($type === 'legacy_post') {
         return $slug !== '' ? url('post/' . $id . '-' . $slug) : url('post/' . $id);

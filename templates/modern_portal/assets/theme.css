@@ -1,4 +1,4 @@
-/* EnixCMS Modern Portal — new template line v2.3.33 */
+/* Enix Platform Modern Portal — new template line v2.3.33 */
 body.theme-modern_portal {
     --mp-bg: #eef5fc;
     --mp-panel: #ffffff;
@@ -325,7 +325,7 @@ body.theme-modern_portal .footer-brand-title { color:#fff; }
     body.theme-modern_portal .modern-section-head--inline { align-items:flex-start; flex-direction:column; }
 }
 
-/* EnixCMS 2.3.34 — Modern Portal content pages */
+/* Enix Platform 2.3.34 — Modern Portal content pages */
 body.theme-modern_portal .std-archive,
 body.theme-modern_portal .std-search,
 body.theme-modern_portal .std-static-page,
@@ -715,7 +715,7 @@ body.theme-modern_portal .modern-error-page__links a { color:var(--mp-blue-2); b
     body.theme-modern_portal .std-search-thumb { min-height:180px; }
 }
 
-/* EnixCMS 2.3.37 — Modern Portal header search/profile polish
+/* Enix Platform 2.3.37 — Modern Portal header search/profile polish
    Цель: как у Рукописи по поведению, но в сине-белой палитре Modern Portal. */
 body.theme-modern_portal .header {
     overflow: visible !important;
@@ -885,7 +885,7 @@ body.theme-modern_portal .user-dropdown-menu a:hover {
 }
 
 /*
- * EnixCMS 2.3.38 — Modern Portal header: Rukopis-like search/profile controls.
+ * Enix Platform 2.3.38 — Modern Portal header: Rukopis-like search/profile controls.
  * Только шапка шаблона modern_portal. Поведение как у Рукописи: маленькая круглая кнопка поиска
  * раскрывается в длинное поле; профиль — отдельная pill-кнопка с выпадающим меню.
  */
@@ -1190,7 +1190,7 @@ body.standard-template-modern_portal .category-tiles-row {
     }
 }
 
-/* EnixCMS 2.3.39 — Modern Portal full post layouts */
+/* Enix Platform 2.3.39 — Modern Portal full post layouts */
 body.theme-modern_portal .story-page {
     gap: 22px !important;
 }

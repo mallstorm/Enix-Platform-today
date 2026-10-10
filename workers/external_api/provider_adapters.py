@@ -1,4 +1,4 @@
-"""Provider-specific, GET-only, read-only normalizers for EnixCMS 2.1.0."""
+"""Provider-specific, GET-only, read-only normalizers for Enix Platform 2.1.0."""
 from __future__ import annotations
 
 import base64

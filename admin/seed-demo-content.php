@@ -1,6 +1,6 @@
 <?php
 /**
- * Demo content seeder for EnixCMS.
+ * Demo content seeder for Enix Platform.
  *
  * Adds synthetic forum topics and marketplace products inspired by the structure
  * of public forums/marketplaces, without copying third-party content.
@@ -273,7 +273,7 @@ function demoArticleImage(string $title, string $category, string $accent): stri
         . '<text x="110" y="232" fill="#ffffff" font-family="Arial, sans-serif" font-size="46" font-weight="800">' . $title . '</text>'
         . '<text x="110" y="304" fill="rgba(255,255,255,.82)" font-family="Arial, sans-serif" font-size="26">' . $category . '</text>'
         . '<rect x="110" y="405" width="240" height="58" rx="29" fill="rgba(255,255,255,.18)"/>'
-        . '<text x="142" y="442" fill="#ffffff" font-family="Arial, sans-serif" font-size="21">EnixCMS demo</text>'
+        . '<text x="142" y="442" fill="#ffffff" font-family="Arial, sans-serif" font-size="21">Enix Platform demo</text>'
         . '</svg>';
 
     return 'data:image/svg+xml;base64,' . base64_encode($svg);
@@ -757,17 +757,17 @@ function demoProducts(): array
             'file_slug' => 'seo-quick-audit-kit',
         ],
         [
-            'title' => 'EnixCMS Footer Builder Pack',
+            'title' => 'Enix Platform Footer Builder Pack',
             'category' => 'Модули CMS',
             'category_slug' => 'cms-modules',
             'short_description' => 'Шаблоны секций футера: ссылки, контакты, дисклеймеры и редакционная строка.',
             'description' => "Пакет демонстрирует, как может выглядеть товар-модуль:\n- секции ссылок;\n- блок связи с редакцией;\n- быстрые контакты;\n- JSON-конфигурация;\n- инструкция внедрения.\n\nСодержимое демо, создано специально для проверки интерфейса.",
             'price' => 790,
             'version' => '1.0.3',
-            'compatibility' => 'EnixCMS 1.x',
+            'compatibility' => 'Enix Platform 1.x',
             'license' => 'Standard',
             'accent' => '#8a5a20',
-            'file_slug' => 'enixcms-footer-builder-pack',
+            'file_slug' => 'enix-platform-footer-builder-pack',
             'is_featured' => 1,
         ],
         [
@@ -804,7 +804,7 @@ function demoProducts(): array
             'description' => "Демо-набор правил для форумного модуля:\n- honeypot;\n- лимит ссылок;\n- стоп-слова;\n- премодерация первых сообщений;\n- журнал срабатываний;\n- рекомендации для модераторов.",
             'price' => 490,
             'version' => '1.1.0',
-            'compatibility' => 'EnixCMS Forum',
+            'compatibility' => 'Enix Platform Forum',
             'license' => 'Standard',
             'accent' => '#be5b1f',
             'file_slug' => 'forum-antispam-ruleset',
@@ -830,7 +830,7 @@ function demoProducts(): array
             'description' => "Сценарий товара для CMS-админов:\n- чистка нулевых дат;\n- нормализация slug;\n- маппинг категорий;\n- импорт тегов;\n- лог ошибок;\n- режим предпросмотра.",
             'price' => 1290,
             'version' => '1.7.5',
-            'compatibility' => 'EnixCMS / DLE import',
+            'compatibility' => 'Enix Platform / DLE import',
             'license' => '1 сайт',
             'accent' => '#166534',
             'file_slug' => 'content-import-cleaner',
@@ -906,7 +906,7 @@ function demoSvgDataUri(string $title, string $category, string $accent): string
 </head>
 <body>
 <div class="card">
-    <h1>Демо-наполнение EnixCMS</h1>
+    <h1>Демо-наполнение Enix Platform</h1>
     <p>Сидер добавляет синтетические темы форума и карточки товаров маркетплейса. Контент создан специально для демо и не копирует сторонние сайты.</p>
 
     <?php if ($result && !empty($result['error'])): ?>

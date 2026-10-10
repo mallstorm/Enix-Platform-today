@@ -441,7 +441,7 @@ if (!function_exists('forum_compose_editor_assets')) {
 </style>
 
 <style id="forum-compose-layout-polish-2336">
-/* EnixCMS 2.3.36: выравнивание формы создания/ответа темы */
+/* Enix Platform 2.3.36: выравнивание формы создания/ответа темы */
 .forum-compose-page {
     gap: 18px !important;
 }

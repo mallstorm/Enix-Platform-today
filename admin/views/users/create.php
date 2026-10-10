@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - форма пользователя
+ * Enix Platform - форма пользователя
  */
 
 $user = $user ?? [];

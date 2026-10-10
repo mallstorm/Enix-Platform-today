@@ -5,7 +5,7 @@ use Enix\Services\EduAcademyService;
 use RuntimeException;
 use Throwable;
 
-/** EnixCMS 2.1.0 public online-school routes. */
+/** Enix Platform 2.1.0 public online-school routes. */
 final class EduAcademyController extends BaseController
 {
     private function service(): EduAcademyService { return new EduAcademyService($this->db); }

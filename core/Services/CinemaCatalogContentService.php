@@ -8,7 +8,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * ENIX CMS 2.3.46n13 — DB-only Cinema Catalog service.
+ * ENIX PLATFORM 2.3.46n13 — DB-only Cinema Catalog service.
  *
  * Runtime-хранилище: только таблицы cinema_* через общий DatabaseInterface.
  * JSON content.json больше не является источником данных вертикали.

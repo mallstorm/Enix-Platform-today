@@ -1,4 +1,4 @@
-# ENIX CMS 2.3.46n16 — install folder hardening
+# ENIX PLATFORM 2.3.46n16 — install folder hardening
 # install/index.php остаётся доступным для чистой установки, остальные служебные файлы закрыты.
 Options -Indexes
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Pages List Template
+ * Enix Platform - Pages List Template
  */
 
 $pages = $pages ?? [];

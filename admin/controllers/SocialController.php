@@ -1,6 +1,6 @@
 ﻿<?php
 /**
- * EnixCMS - social auth admin controller.
+ * Enix Platform - social auth admin controller.
  */
 
 class SocialController

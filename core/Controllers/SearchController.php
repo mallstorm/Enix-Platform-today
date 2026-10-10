@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Контроллер поиска
+ * Enix Platform - Контроллер поиска
  */
 
 namespace Enix\Controllers;

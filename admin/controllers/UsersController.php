@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - контроллер пользователей в админке
+ * Enix Platform - контроллер пользователей в админке
  */
 
 class UsersController

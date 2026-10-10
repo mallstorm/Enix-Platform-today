@@ -2,7 +2,7 @@
 namespace Enix\Modules;
 
 /**
- * EnixCMS 2.1.0: единый каталог новых специализированных вертикалей.
+ * Enix Platform 2.1.0: единый каталог новых специализированных вертикалей.
  * Карточки, меню, dashboard и универсальный CRUD используют один источник.
  */
 final class VerticalTemplateCatalog

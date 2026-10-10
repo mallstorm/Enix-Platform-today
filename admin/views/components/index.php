@@ -5,7 +5,7 @@ $error = $error ?? '';
 ?>
 <?php if ($error): ?><div class="alert alert-error"><?= htmlspecialchars($error) ?></div><?php endif; ?>
 <?php if ($message): ?><div class="alert alert-success">✅ <?= htmlspecialchars($message) ?></div><?php endif; ?>
-<div class="alert alert-info">Компоненты поставляются вместе с EnixCMS. Здесь находятся только штатные подсистемы сайта, а не сторонние плагины.</div>
+<div class="alert alert-info">Компоненты поставляются вместе с Enix Platform. Здесь находятся только штатные подсистемы сайта, а не сторонние плагины.</div>
 <div class="modules-grid compact-cards">
 <?php foreach ($components as $component): ?>
 <section class="module-card <?= !empty($component['enabled']) ? 'is-enabled' : 'is-disabled' ?>">

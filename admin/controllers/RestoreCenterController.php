@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 1.8.x — Restore Center controller.
+ * ENIX PLATFORM 1.8.x — Restore Center controller.
  */
 
 use Enix\Services\RestoreBackupService;

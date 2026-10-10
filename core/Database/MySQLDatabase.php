@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - MySQL database adapter.
+ * Enix Platform - MySQL database adapter.
  */
 
 namespace Enix\Database;

@@ -8,7 +8,7 @@ $renderCopyDirectories = static function(array $directories, array $external = [
     ?>
     <div class="alert alert-warning" style="margin-top:16px;">
       <strong>После импорта перенесите файлы со старого сайта</strong>
-      <p style="margin:8px 0 10px;">SQL-бэкап содержит адреса файлов, но не сами изображения и вложения. Скопируйте перечисленные каталоги в корень EnixCMS, сохранив структуру путей.</p>
+      <p style="margin:8px 0 10px;">SQL-бэкап содержит адреса файлов, но не сами изображения и вложения. Скопируйте перечисленные каталоги в корень Enix Platform, сохранив структуру путей.</p>
       <?php if($directories): ?><ul style="margin-bottom:8px;"><?php foreach($directories as $dir): if(!is_array($dir)) continue; $source=(string)($dir['source_directory']??''); if($source==='') continue; ?>
         <li><code><?= htmlspecialchars($source) ?></code> → <code><?= htmlspecialchars((string)($dir['destination_directory']??$source)) ?></code>
           <?php if((int)($dir['detected_count']??0)>0): ?> — найдено ссылок: <?= (int)$dir['detected_count'] ?><?php else: ?> — стандартный каталог DLE, проверьте наличие вручную<?php endif; ?>
@@ -29,7 +29,7 @@ $renderCopyDirectories = static function(array $directories, array $external = [
  <div class="card-body">
    <p><?= htmlspecialchars($adapter->description()) ?></p>
    <?php if($adapter->key()==='dle'): ?><div class="alert alert-info">Для DLE импортёр поддерживает старые CP1251-дампы, несколько категорий у одной публикации, поля <code>xfields</code> и манифест таблиц <code>dle_images</code>, <code>dle_files</code>, <code>dle_static_files</code>. Сам SQL-бэкап не содержит бинарные файлы: каталог загрузок старого сайта нужно скопировать отдельно.</div><?php endif; ?>
-   <div class="alert alert-warning">Перед финальным переносом создайте резервную копию EnixCMS. Загруженный SQL никогда не исполняется поверх рабочей базы: импортёр извлекает только разрешённые сущности. Пароли пользователей из внешней CMS не копируются.</div>
+   <div class="alert alert-warning">Перед финальным переносом создайте резервную копию Enix Platform. Загруженный SQL никогда не исполняется поверх рабочей базы: импортёр извлекает только разрешённые сущности. Пароли пользователей из внешней CMS не копируются.</div>
    <form method="post" enctype="multipart/form-data">
     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)($csrf_token??'')) ?>">
     <?php if($kind==='sql_dump'): ?>
@@ -56,7 +56,7 @@ $renderCopyDirectories = static function(array $directories, array $external = [
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:18px;">
       <?php foreach(['categories'=>'Категории','users'=>'Пользователи','tags'=>'Теги','posts'=>'Публикации','pages'=>'Страницы','comments'=>'Комментарии','products'=>'Товары Marketplace','forum_sections'=>'Разделы форума','forum_topics'=>'Темы форума','forum_posts'=>'Сообщения форума','redirects'=>'Редиректы','media_manifest'=>'Манифест изображений и файлов'] as $n=>$title): ?><label class="custom-checkbox"><input type="checkbox" name="import_<?= $n ?>" value="1" checked> <span><?= htmlspecialchars($title) ?></span></label><?php endforeach; ?>
     </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-secondary" type="submit" name="preview_submit" value="1">Предпросмотр без записи</button><button class="btn btn-primary" type="submit" name="import_submit" value="1" onclick="return confirm('Запустить финальный импорт? Резервная копия EnixCMS уже создана?')">Импортировать</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-secondary" type="submit" name="preview_submit" value="1">Предпросмотр без записи</button><button class="btn btn-primary" type="submit" name="import_submit" value="1" onclick="return confirm('Запустить финальный импорт? Резервная копия Enix Platform уже создана?')">Импортировать</button></div>
    </form>
  </div>
 </div>
@@ -68,5 +68,5 @@ $renderCopyDirectories = static function(array $directories, array $external = [
 </div></div>
 <?php endif; ?>
 <?php if(!empty($result['stats'])): ?>
-<div class="card" style="margin-top:20px;"><div class="card-header"><h3>Записано в EnixCMS</h3></div><div class="card-body"><table class="data-table"><tbody><?php foreach($result['stats'] as $key=>$value): ?><tr><td><?= htmlspecialchars($labels[$key]??$key) ?></td><td><?= (int)$value ?></td></tr><?php endforeach; ?></tbody></table><?php $renderCopyDirectories((array)($result['copy_directories']??[]),(array)($result['metadata']['external_media_references']??[])); ?><p style="margin-top:14px;"><a class="btn btn-secondary" href="?page=import&action=history">Открыть журнал и откат</a></p></div></div>
+<div class="card" style="margin-top:20px;"><div class="card-header"><h3>Записано в Enix Platform</h3></div><div class="card-body"><table class="data-table"><tbody><?php foreach($result['stats'] as $key=>$value): ?><tr><td><?= htmlspecialchars($labels[$key]??$key) ?></td><td><?= (int)$value ?></td></tr><?php endforeach; ?></tbody></table><?php $renderCopyDirectories((array)($result['copy_directories']??[]),(array)($result['metadata']['external_media_references']??[])); ?><p style="margin-top:14px;"><a class="btn btn-secondary" href="?page=import&action=history">Открыть журнал и откат</a></p></div></div>
 <?php endif; ?>

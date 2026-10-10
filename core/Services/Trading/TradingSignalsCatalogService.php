@@ -6,7 +6,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * EnixCMS 2.1.0 Trading Signals catalog.
+ * Enix Platform 2.1.0 Trading Signals catalog.
  *
  * This service intentionally stops at monitoring, discovery and catalogue
  * subscriptions. It does not create execution events, copy trades or expose

@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - RSS контроллер
+ * Enix Platform - RSS контроллер
  */
 
 namespace Enix\Controllers;
@@ -26,7 +26,7 @@ class RssController extends BaseController
 
         $posts = $this->db->findAll('posts', $conditions, ['order' => 'published_at DESC', 'limit' => $limit]);
         $siteUrl = rtrim((string)$this->app->getConfig('site_url', $this->app->getSiteUrl()), '/') . '/';
-        $siteTitle = (string)$this->app->getConfig('site_title', 'EnixCMS');
+        $siteTitle = (string)$this->app->getConfig('site_title', 'Enix Platform');
         $siteDescription = (string)$this->app->getConfig('site_description', '');
         $includeImages = !empty($this->app->getConfig('rss_include_images'));
         $descriptionMode = (string)$this->app->getConfig('rss_description_mode', 'short');

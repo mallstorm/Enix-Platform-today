@@ -1,7 +1,7 @@
 EnixEditor clean-room notice
 ============================
 
-This component is an original implementation for EnixCMS.
+This component is an original implementation for Enix Platform.
 No code from WordPress quicktags.js or other third-party editor sources
 is copied into EnixEditor.js.
 

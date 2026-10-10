@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS 1.8.x — безопасное восстановление из full-backup архива.
+ * ENIX PLATFORM 1.8.x — безопасное восстановление из full-backup архива.
  *
  * Restore Center дополняет цепочку Backup → Verify → Snapshot → Update.
  * Сервис умеет проверить архив, показать dry-run, подготовить распаковку
@@ -139,7 +139,7 @@ final class RestoreBackupService
             $this->removeDirectory($target);
             return ['ok' => false, 'message' => 'Безопасная распаковка остановлена: ' . $e->getMessage()];
         }
-        @file_put_contents($target . '/RESTORE_README_RU.txt', "ENIX CMS Restore Center\nАрхив распакован для ручной проверки без изменения рабочей CMS.\nДата: " . date('c') . "\n");
+        @file_put_contents($target . '/RESTORE_README_RU.txt', "ENIX PLATFORM Restore Center\nАрхив распакован для ручной проверки без изменения рабочей CMS.\nДата: " . date('c') . "\n");
         $this->appendHistory([
             'created_at' => date('c'),
             'action' => 'prepare',

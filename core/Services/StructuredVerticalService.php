@@ -7,7 +7,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * EnixCMS 2.1.0: shared typed service for the eight business verticals.
+ * Enix Platform 2.1.0: shared typed service for the eight business verticals.
  * Each module has its own SQL tables and domain workflows; showcase_items is never used.
  */
 class StructuredVerticalService

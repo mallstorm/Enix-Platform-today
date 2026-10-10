@@ -46,7 +46,7 @@ final class EnixCronCenterExtension implements EnixExtensionInterface
         $registry->addAdminPage('dashboard', 'Cron Center', function (array $context = []): string {
             return $this->renderPage($context);
         }, [
-            'description' => 'Мониторинг cron-задач ENIX CMS: один общий cron, статусы запусков, корректное открытие модулей и Uptime Monitor без CLI-дубля',
+            'description' => 'Мониторинг cron-задач ENIX PLATFORM: один общий cron, статусы запусков, корректное открытие модулей и Uptime Monitor без CLI-дубля',
             'icon' => '⏱',
             'menu_section' => 'integrations',
             'menu_title' => 'Cron Center',

@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX CMS — cron-обёртка планового облачного резервирования.
+ * ENIX PLATFORM — cron-обёртка планового облачного резервирования.
  *
  * Запуск: php admin/cloud-backup-cron.php <cron_key>
  * Ключ задаётся в config: modules.cloud_backup.cron_key.

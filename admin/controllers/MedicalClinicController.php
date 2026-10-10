@@ -1,5 +1,5 @@
 <?php
-/** EnixCMS 2.1.0 admin controller for privacy-minimized clinic booking. */
+/** Enix Platform 2.1.0 admin controller for privacy-minimized clinic booking. */
 final class MedicalClinicController
 {
     private \Enix\Services\MedicalClinicService $service;

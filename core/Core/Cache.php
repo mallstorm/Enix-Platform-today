@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - File cache with TTL support
+ * Enix Platform - File cache with TTL support
  */
 
 namespace Enix\Core;

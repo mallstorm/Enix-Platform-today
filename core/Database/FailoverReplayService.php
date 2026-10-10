@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS Failover Storage - replay emergency outbox into MySQL.
+ * Enix Platform Failover Storage - replay emergency outbox into MySQL.
  */
 namespace Enix\Database;
 

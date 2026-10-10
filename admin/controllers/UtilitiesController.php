@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - Utilities Controller
+ * Enix Platform - Utilities Controller
  * Performance diagnostics + security scan tools.
  */
 
@@ -232,7 +232,7 @@ class UtilitiesController
     private function benchmarkCpu(): float
     {
         $start = microtime(true);
-        $seed = 'enixcms-perf-seed';
+        $seed = 'enix-platform-perf-seed';
         for ($i = 0; $i < 25000; $i++) {
             $seed = hash('sha256', $seed . $i, false);
         }

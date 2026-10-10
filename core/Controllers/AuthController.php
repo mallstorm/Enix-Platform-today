@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Auth controller
+ * Enix Platform - Auth controller
  */
 
 namespace Enix\Controllers;
@@ -1223,7 +1223,7 @@ class AuthController extends BaseController
     private function sendVerificationEmail(string $email, string $name, string $token): bool
     {
         $verifyUrl = url('verify-email', ['token' => $token]);
-        $siteName = (string)$this->app->getConfig('site_title', 'EnixCMS');
+        $siteName = (string)$this->app->getConfig('site_title', 'Enix Platform');
 
         $subject = 'Подтверждение email на сайте ' . $siteName;
         $body = "Здравствуйте, {$name}!\n\n";
@@ -1664,7 +1664,7 @@ class AuthController extends BaseController
             return;
         }
 
-        $siteName = (string)$this->app->getConfig('site_title', 'EnixCMS');
+        $siteName = (string)$this->app->getConfig('site_title', 'Enix Platform');
         $body = "Новая регистрация на сайте {$siteName}\n\n";
         $body .= "Имя: {$name}\n";
         $body .= "Логин: {$username}\n";

@@ -1,6 +1,6 @@
 <?php
 /**
- * EnixCMS - Templates Controller
+ * Enix Platform - Templates Controller
  * Управление шаблонами сайта, email-шаблонами и конструктором колонок
  */
 
@@ -87,7 +87,7 @@ class TemplatesController {
                 }
 
                 if ($error === '') {
-                    if ($this->savePhpArrayFile($this->emailTemplatesFile, $updated, 'EnixCMS - E-Mail шаблоны')) {
+                    if ($this->savePhpArrayFile($this->emailTemplatesFile, $updated, 'Enix Platform - E-Mail шаблоны')) {
                         $message = 'E-Mail шаблоны сохранены.';
                         $templates = $updated;
                     } else {
@@ -96,7 +96,7 @@ class TemplatesController {
                 }
             } elseif ($action === 'reset_email_templates') {
                 $defaults = $this->getDefaultEmailTemplates();
-                if ($this->savePhpArrayFile($this->emailTemplatesFile, $defaults, 'EnixCMS - E-Mail шаблоны')) {
+                if ($this->savePhpArrayFile($this->emailTemplatesFile, $defaults, 'Enix Platform - E-Mail шаблоны')) {
                     $message = 'Шаблоны сброшены к значениям по умолчанию.';
                     $templates = $defaults;
                 } else {
@@ -760,7 +760,7 @@ class TemplatesController {
         $data['active_template'] = $this->getActiveTemplate();
         $data['updated_at'] = $now;
 
-        if ($this->savePhpArrayFile($this->builderFile, $data, 'EnixCMS - Конструктор шаблонов')) {
+        if ($this->savePhpArrayFile($this->builderFile, $data, 'Enix Platform - Конструктор шаблонов')) {
             return ['success' => true];
         }
 

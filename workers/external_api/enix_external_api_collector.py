@@ -1,4 +1,4 @@
-"""EnixCMS 2.1.0 external read-only API collector loop."""
+"""Enix Platform 2.1.0 external read-only API collector loop."""
 from __future__ import annotations
 import argparse, json, logging, time
 from pathlib import Path
@@ -10,8 +10,11 @@ VERSION='2.1.0'
 
 def load_config(path:str)->dict[str,Any]:
     data=json.loads(Path(path).read_text(encoding='utf-8'))
-    for field in ('enixcms_url','worker_token','worker_secret'):
+    base_url = str(data.get('enix_platform_url') or data.get('enixcms_url') or '').strip()
+    if not base_url: raise ValueError('Missing config field: enix_platform_url')
+    for field in ('worker_token','worker_secret'):
         if not str(data.get(field) or '').strip(): raise ValueError(f'Missing config field: {field}')
+    data['enix_platform_url'] = base_url
     return data
 
 def process_once(gateway:EnixExternalGateway)->bool:

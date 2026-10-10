@@ -1,6 +1,6 @@
 <?php
 /**
- * Enix CMS - Автозагрузчик классов
+ * Enix Platform - Автозагрузчик классов
  */
 
 namespace Enix\Core;

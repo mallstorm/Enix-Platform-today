@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""EnixCMS MT4 Bridge Collector 2.1.0.
+"""Enix Platform MT4 Bridge Collector 2.1.0.
 
 Read-only bridge: reads an atomic JSON snapshot produced by the MQL4 bridge and
-submits it to the EnixCMS Live/Auto Gateway. It never sends trading commands.
+submits it to the Enix Platform Live/Auto Gateway. It never sends trading commands.
 """
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ def make_gateway(config: Dict[str, Any]) -> EnixGatewayClient:
         worker_secret=str(config.get("worker_secret") or ""),
         timeout_seconds=int(config.get("request_timeout_seconds") or 30),
         allow_insecure_http=bool(config.get("allow_insecure_http") or False),
-        user_agent=f"EnixCMS-MT4-Bridge-Collector/{VERSION}",
+        user_agent=f"Enix Platform-MT4-Bridge-Collector/{VERSION}",
     ))
 
 
@@ -182,7 +182,7 @@ def run_once(config: Dict[str, Any], gateway: Optional[EnixGatewayClient] = None
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="EnixCMS MT4 Bridge Collector")
+    parser = argparse.ArgumentParser(description="Enix Platform MT4 Bridge Collector")
     parser.add_argument("--config", default="config.json", help="Путь к config.json")
     parser.add_argument("--once", action="store_true", help="Выполнить один цикл и завершиться")
     args = parser.parse_args()
