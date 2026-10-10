@@ -83,9 +83,6 @@ jobs:
           # Remove only temporary split-upload fragments. Keep the verified full ZIP as source.
           rm -f cms_clean_20261010_snapshot_policy.zip.part*
 
-          # This bootstrap workflow is no longer needed after a successful expansion.
-          rm -f .github/workflows/unpack-clean-release.yml
-
           test -f index.php
           test -f admin/services/AdminUpdateCenterService.php
           test -f core/Database/FailoverDatabase.php
