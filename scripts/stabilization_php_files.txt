@@ -56,6 +56,7 @@ core/Services/Forum/ForumReactionService.php
 core/Services/Forum/ForumSearchService.php
 core/Services/Forum/ForumStatsService.php
 core/Services/Forum/ForumTopicService.php
+core/Services/ProductVerticalCatalogService.php
 core/Services/UserMaintenanceService.php
 core/Update/SafeArchiveExtractor.php
 core/Update/UpdateManifestVerifier.php
