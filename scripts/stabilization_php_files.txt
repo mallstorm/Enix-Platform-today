@@ -47,6 +47,7 @@ core/Diagnostics/CmsDiagnosticsService.php
 core/Modules/BuiltinComponentRegistry.php
 core/Modules/FeatureRegistry.php
 core/Modules/IntegrationRegistry.php
+core/Modules/SiteModeIsolation.php
 core/Modules/StructuredVerticalCatalog.php
 core/Modules/VerticalBlueprintCatalog.php
 core/Modules/VerticalContractDefinitions.php
@@ -70,6 +71,8 @@ core/Services/Forum/ForumTopicService.php
 core/Services/ProductVerticalCatalogService.php
 core/Services/UserMaintenanceService.php
 core/Services/VerticalActivationService.php
+core/Services/VerticalBusinessCoordinatorService.php
+core/Services/VerticalMonitorService.php
 core/Update/SafeArchiveExtractor.php
 core/Update/UpdateManifestVerifier.php
 cron/failover-worker.php
@@ -94,4 +97,5 @@ tests/stabilization_0125_structured_vertical_wrapper_cleanup_smoke.php
 tests/stabilization_0125_transaction_reconcile_smoke.php
 tests/stabilization_0125_update_center_rotation_static_smoke.php
 tests/stabilization_0125_update_security_smoke.php
+tests/stabilization_0125_vertical_business_coordinator_smoke.php
 tests/stabilization_0125_vertical_registry_smoke.php
