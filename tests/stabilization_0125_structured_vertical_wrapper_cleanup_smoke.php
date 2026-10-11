@@ -42,11 +42,15 @@ $adminBase = (string)file_get_contents($root . '/admin/controllers/StructuredVer
 $publicController = (string)file_get_contents($root . '/core/Controllers/AutoDealerController.php');
 $publicBase = (string)file_get_contents($root . '/core/Controllers/StructuredVerticalController.php');
 
+$assert(str_contains($adminController, 'extends StructuredVerticalAdminController'), 'admin typed controller must delegate to shared base');
 $assert(str_contains($adminController, "return 'auto_dealer'"), 'admin typed controller must expose only its module slug');
 $assert(str_contains($adminBase, 'new \\Enix\\Services\\StructuredVerticalService'), 'admin base controller must instantiate generic service');
 $assert(str_contains($adminBase, '$this->moduleSlug()'), 'admin base controller must bind generic service to module slug');
-$assert(str_contains($publicController, "parent::__construct('auto_dealer')"), 'public typed controller must delegate module slug');
-$assert(str_contains($publicBase, 'new \\Enix\\Services\\StructuredVerticalService'), 'public base controller must instantiate generic service');
+
+$assert(str_contains($publicController, 'extends StructuredVerticalController'), 'public typed controller must delegate to shared base');
+$assert(str_contains($publicController, "return 'auto_dealer'"), 'public typed controller must expose only its module slug');
+$assert(str_contains($publicBase, 'new StructuredVerticalService'), 'public base controller must instantiate generic service');
+$assert(str_contains($publicBase, '$this->moduleSlug()'), 'public base controller must bind generic service to module slug');
 
 $definitionsSource = (string)file_get_contents($root . '/core/Modules/VerticalContractDefinitions.php');
 foreach (array_values($generic) as $legacyFile) {
