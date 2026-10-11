@@ -7,11 +7,6 @@ namespace Enix\Core;
 
 use Enix\Database\DatabaseFactory;
 use Enix\Security\ClientIpResolver;
-use Enix\Services\AntiSpamService;
-use Enix\Services\MailService;
-use Enix\Services\RssWidgetService;
-use Enix\Services\TagService;
-use Enix\Services\TelegramNotificationService;
 
 class Application
 {
@@ -19,7 +14,7 @@ class Application
     private array $config;
     private $db = null;
     private array $services = [];
-    
+
     public function __construct(array $config)
     {
         $this->config = $config;
@@ -30,54 +25,40 @@ class Application
         // обязательные каталоги до инициализации сервисов.
         RuntimeDirectoryManager::repairCacheDirectories();
         $this->initRuntimeEnvironment();
-        
+
         // Инициализируем базу данных. Изменение схемы здесь запрещено:
         // все DDL-операции выполняются только MigrationRunner/установщиком.
         $this->initDatabase();
-        
-        // Инициализируем сессию и безопасность
+
+        // Инициализируем сессию и безопасность.
         $this->initSecurity();
 
-        // Инициализируем кеш
-        $this->initCache();
-        $this->initMail();
-        $this->initAntiSpam();
-        $this->initRssWidgets();
-        $this->initTagService();
-        $this->initTelegramNotifications();
+        // Конкретные сервисы собираются provider-слоем, чтобы Application
+        // не зависел напрямую от Mail/RSS/Telegram/AntiSpam реализаций.
+        $this->services = (new ApplicationServiceProvider($this->config, $this->db))->boot();
     }
-    
-    /**
-     * Получить экземпляр приложения (Singleton)
-     */
+
+    /** Получить экземпляр приложения (Singleton). */
     public static function getInstance(): ?Application
     {
         return self::$instance;
     }
-    
-    /**
-     * Получить конфигурацию
-     */
+
+    /** Получить конфигурацию. */
     public function getConfig(?string $key = null, $default = null)
     {
         if ($key === null) {
             return $this->config;
         }
-        
         return $this->config[$key] ?? $default;
     }
-    
-    /**
-     * Получить соединение с базой данных
-     */
+
+    /** Получить соединение с базой данных. */
     public function getDatabase()
     {
         return $this->db;
     }
-    
-    /**
-     * Инициализация базы данных
-     */
+
     private function initDatabase(): void
     {
         $dbConfig = $this->config['database'] ?? [];
@@ -102,17 +83,12 @@ class Application
         $this->config['html_lang'] = str_replace('_', '-', $language);
     }
 
-    /**
-     * Инициализация системы безопасности
-     */
     private function initSecurity(): void
     {
-        // CSRF защита
         if (empty($_SESSION['csrf_token'])) {
             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
         }
-        
-        // Защита от XSS
+
         header('X-XSS-Protection: 1; mode=block');
         header('X-Content-Type-Options: nosniff');
         header('Referrer-Policy: strict-origin-when-cross-origin');
@@ -125,66 +101,6 @@ class Application
         }
 
         $this->enforceSessionSecurity();
-    }
-
-    /**
-     * Инициализация кеша приложения
-     */
-    private function initCache(): void
-    {
-        $cacheEnabled = (bool)($this->config['cache_enabled'] ?? false);
-        $dataCacheEnabled = (bool)($this->config['cache_data'] ?? $cacheEnabled);
-        $ttl = (int)($this->config['cache_data_lifetime'] ?? ($this->config['cache_lifetime'] ?? 300));
-
-        $this->registerService('cache', new Cache(
-            CACHE_DIR . '/data',
-            max(60, $ttl),
-            $cacheEnabled && $dataCacheEnabled
-        ));
-    }
-
-    private function initMail(): void
-    {
-        $this->registerService('mail', new MailService($this->config));
-    }
-
-    private function initAntiSpam(): void
-    {
-        $this->registerService('anti_spam', new AntiSpamService($this->db));
-    }
-
-    private function initRssWidgets(): void
-    {
-        $this->registerService('rss_widgets', new RssWidgetService($this->db));
-    }
-
-
-    private function initTelegramNotifications(): void
-    {
-        $service = new TelegramNotificationService($this->db, $this->config);
-        $this->registerService('telegram_notifications', $service);
-        if (!$service->isEnabled() || !method_exists($this->db, 'getRuntimeMode')) {
-            return;
-        }
-        try {
-            $mode = (string)$this->db->getRuntimeMode(false);
-            if ($mode === 'sqlite_standalone') { return; }
-            $dir = DATA_DIR . '/failover';
-            if (!is_dir($dir)) { @mkdir($dir, 0755, true); }
-            $file = $dir . '/telegram_last_notified_mode.txt';
-            $last = is_file($file) ? trim((string)@file_get_contents($file)) : '';
-            if ($last === '') { @file_put_contents($file, $mode); return; }
-            if ($last === $mode) { return; }
-            $labels = ['mysql' => 'MySQL восстановлена', 'sqlite' => 'Активирован аварийный SQLite-режим', 'recovery' => 'Начато восстановление SQLite → MySQL', 'degraded' => 'База данных в деградированном режиме'];
-            $service->enqueue('database.runtime_mode.changed', (string)($labels[$mode] ?? 'Изменился режим базы данных'), 'Новый режим Enix Platform: ' . $mode, ['previous_mode' => $last, 'mode' => $mode]);
-            if (!empty(($this->config['telegram_notifications'] ?? [])['auto_flush'])) { $service->flush(3); }
-            @file_put_contents($file, $mode);
-        } catch (\Throwable $e) { error_log('Telegram runtime notification failed: ' . $e->getMessage()); }
-    }
-
-    private function initTagService(): void
-    {
-        $this->registerService('tag', new TagService($this->db));
     }
 
     private function enforceSessionSecurity(): void
@@ -260,9 +176,7 @@ class Application
         };
     }
 
-    /**
-     * @return array<int,string>
-     */
+    /** @return array<int,string> */
     private function resolveLocaleCandidates(string $language): array
     {
         return match ($language) {
@@ -270,42 +184,27 @@ class Application
             default => ['ru_RU.UTF-8', 'ru_RU.utf8', 'ru_RU', 'Russian_Russia.1251', 'ru'],
         };
     }
-    
-    /**
-     * Получить CSRF токен
-     */
+
     public function getCsrfToken(): string
     {
         return $_SESSION['csrf_token'] ?? '';
     }
-    
-    /**
-     * Проверить CSRF токен
-     */
+
     public function verifyCsrfToken(string $token): bool
     {
         return hash_equals($_SESSION['csrf_token'] ?? '', $token);
     }
-    
-    /**
-     * Регистрация сервиса
-     */
+
     public function registerService(string $name, $service): void
     {
         $this->services[$name] = $service;
     }
-    
-    /**
-     * Получение сервиса
-     */
+
     public function getService(string $name)
     {
         return $this->services[$name] ?? null;
     }
-    
-    /**
-     * Получить URL сайта
-     */
+
     public function getSiteUrl(): string
     {
         $configuredUrl = trim((string)($this->config['site_url'] ?? ''));

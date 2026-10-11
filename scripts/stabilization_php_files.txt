@@ -30,6 +30,7 @@ core/Controllers/ForumSearchController.php
 core/Controllers/StealthAdminController.php
 core/Controllers/UserController.php
 core/Core/Application.php
+core/Core/ApplicationServiceProvider.php
 core/Database/ActiveDatabaseRegistry.php
 core/Database/FailoverDatabase.php
 core/Database/FailoverMirrorWorker.php
@@ -48,6 +49,7 @@ core/Security/ArchiveEntryValidator.php
 core/Security/ClientIpResolver.php
 core/Services/CinemaCatalogContentService.php
 core/Services/CronRegistryService.php
+core/Services/DatabaseRuntimeNotificationService.php
 core/Services/Forum/ForumAttachmentService.php
 core/Services/Forum/ForumMaintenanceService.php
 core/Services/Forum/ForumModerationService.php
@@ -67,6 +69,7 @@ install/index.php
 tests/stabilization_0125_admin_render_static_smoke.php
 tests/stabilization_0125_admin_security_static_smoke.php
 tests/stabilization_0125_application_bootstrap_boundaries_smoke.php
+tests/stabilization_0125_application_service_provider_smoke.php
 tests/stabilization_0125_async_failover_static_smoke.php
 tests/stabilization_0125_cloudsync_prg_static_smoke.php
 tests/stabilization_0125_event_state_protocol_smoke.php
