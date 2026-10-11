@@ -26,6 +26,9 @@ $workerPath = $root . '/cron/user-maintenance.php';
 $assert(is_file($workerPath), 'user maintenance CLI worker must exist');
 $worker = (string)file_get_contents($workerPath);
 $assert(str_contains($worker, "PHP_SAPI !== 'cli'"), 'user maintenance worker must be CLI-only');
+$closePos = strpos($worker, '$db->close();');
+$exitPos = strrpos($worker, 'exit($exitCode);');
+$assert($closePos !== false && $exitPos !== false && $closePos < $exitPos, 'worker must close database before process exit');
 
 require_once $root . '/core/Security/ClientIpResolver.php';
 $resolver = new \Enix\Security\ClientIpResolver([

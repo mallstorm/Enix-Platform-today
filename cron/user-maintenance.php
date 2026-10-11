@@ -23,12 +23,15 @@ require_once CORE_DIR . '/Core/ConfigVault.php';
 
 $config = \Enix\Core\ConfigVault::load(DATA_DIR);
 $db = \Enix\Database\DatabaseFactory::create((array)($config['database'] ?? []));
+$exitCode = 0;
 
 try {
     $service = new \Enix\Services\UserMaintenanceService($db, $config);
     $result = $service->cleanupInactiveUsers();
     fwrite(STDOUT, json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . PHP_EOL);
-    exit(!empty($result['ok']) ? 0 : 2);
+    $exitCode = !empty($result['ok']) ? 0 : 2;
 } finally {
     $db->close();
 }
+
+exit($exitCode);
