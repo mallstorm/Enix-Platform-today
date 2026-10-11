@@ -44,6 +44,9 @@ core/Database/SQLiteDatabase.php
 core/Database/SQLiteQueryResult.php
 core/Database/SQLiteSqlCompat.php
 core/Diagnostics/CmsDiagnosticsService.php
+core/Modules/BuiltinComponentRegistry.php
+core/Modules/FeatureRegistry.php
+core/Modules/IntegrationRegistry.php
 core/Security/AdminRouteRegistry.php
 core/Security/ArchiveEntryValidator.php
 core/Security/ClientIpResolver.php
@@ -74,6 +77,7 @@ tests/stabilization_0125_async_failover_static_smoke.php
 tests/stabilization_0125_cloudsync_prg_static_smoke.php
 tests/stabilization_0125_event_state_protocol_smoke.php
 tests/stabilization_0125_failover_crash_protocol_static_smoke.php
+tests/stabilization_0125_feature_registry_smoke.php
 tests/stabilization_0125_foreign_key_mapping_smoke.php
 tests/stabilization_0125_full_admin_failover_static_smoke.php
 tests/stabilization_0125_mirror_worker_smoke.php
