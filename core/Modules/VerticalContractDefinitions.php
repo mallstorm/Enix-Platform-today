@@ -28,28 +28,28 @@ final class VerticalContractDefinitions
             'restaurant_delivery' => self::blueprint('Ресторан и доставка', 'restaurant_delivery', 'RestaurantDelivery', 'RestaurantDeliveryService', [
                 'restaurant_categories','restaurant_dishes','restaurant_modifier_groups','restaurant_modifiers','restaurant_delivery_zones','restaurant_orders','restaurant_order_items','restaurant_tables','restaurant_reservations','restaurant_stoplist','restaurant_hours'
             ], ['Меню','Блюда','Модификаторы','Зоны доставки','Заказы','Столы','Брони','Стоп-лист','Часы работы'], ['/menu','/dish/{slug}','/cart','/checkout','/table-reservation'], ['Импорт меню CSV','Экспорт заказов CSV','Экспорт стоп-листа'], ['delivery_radius','order_notifications','working_hours','table_booking_policy']),
-            'auto_dealer' => self::blueprint('Автосалон', 'auto_dealer', 'AutoDealer', 'AutoDealerService', [
+            'auto_dealer' => self::blueprint('Автосалон', 'auto_dealer', 'AutoDealer', 'StructuredVerticalService', [
                 'dealer_brands','dealer_models','dealer_cars','dealer_features','dealer_car_features','dealer_leads','dealer_test_drive_requests'
             ], ['Марки','Модели','Автомобили','Характеристики','Характеристики авто','Заявки','Тест-драйвы'], ['/cars','/cars/{brand}','/car/{slug}','/test-drive','/trade-in'], ['Импорт автомобилей CSV','Экспорт каталога CSV','Экспорт заявок'], ['currency','vin_visibility','test_drive_slots','credit_calculator']),
-            'job_board' => self::blueprint('Вакансии и резюме', 'job_board', 'JobBoard', 'JobBoardService', [
+            'job_board' => self::blueprint('Вакансии и резюме', 'job_board', 'JobBoard', 'StructuredVerticalService', [
                 'jobs_employers','jobs_categories','jobs_locations','jobs_vacancies','jobs_resumes','jobs_applications','jobs_saved_vacancies','jobs_moderation_events'
             ], ['Работодатели','Категории','Локации','Вакансии','Резюме','Отклики','Избранные вакансии','Модерация'], ['/jobs','/job/{slug}','/companies','/company/{slug}','/resume/create','/employer/dashboard'], ['Импорт вакансий CSV','Экспорт откликов CSV','Экспорт резюме'], ['moderation_mode','salary_currency','application_notifications','employer_cabinet']),
-            'company_directory' => self::blueprint('Каталог компаний', 'company_directory', 'CompanyDirectory', 'CompanyDirectoryService', [
+            'company_directory' => self::blueprint('Каталог компаний', 'company_directory', 'CompanyDirectory', 'StructuredVerticalService', [
                 'directory_categories','directory_cities','directory_companies','directory_services','directory_company_services','directory_reviews','directory_rating_snapshots'
             ], ['Категории','Города','Компании','Услуги','Связи компания-услуга','Отзывы','Рейтинги'], ['/companies','/company/{slug}','/companies/{city}','/companies/category/{slug}'], ['Импорт компаний CSV','Экспорт каталога CSV','Экспорт отзывов'], ['review_moderation','claim_company_flow','map_provider','paid_listing_mode']),
-            'knowledge_base' => self::blueprint('База знаний', 'knowledge_base', 'KnowledgeBase', 'KnowledgeBaseService', [
+            'knowledge_base' => self::blueprint('База знаний', 'knowledge_base', 'KnowledgeBase', 'StructuredVerticalService', [
                 'kb_categories','kb_product_versions','kb_articles','kb_article_revisions','kb_article_version_links','kb_faq','kb_article_feedback','kb_related_articles'
             ], ['Разделы','Версии продукта','Статьи','Ревизии','Связи версий','FAQ','Feedback','Связанные статьи'], ['/help','/help/{category}','/help/article/{slug}','/help/search'], ['Импорт статей Markdown/CSV','Экспорт базы знаний','Экспорт feedback'], ['article_versioning','feedback_mode','attachment_policy','search_mode']),
-            'charity_foundation' => self::blueprint('Благотворительный фонд', 'charity_foundation', 'CharityFoundation', 'CharityFoundationService', [
+            'charity_foundation' => self::blueprint('Благотворительный фонд', 'charity_foundation', 'CharityFoundation', 'StructuredVerticalService', [
                 'charity_projects','charity_campaigns','charity_donations','charity_payment_events','charity_reports','charity_volunteer_requests'
             ], ['Проекты','Сборы','Пожертвования','Платёжные события','Отчёты','Волонтёры'], ['/projects','/project/{slug}','/donate','/reports','/volunteer'], ['Импорт донатов CSV','Экспорт отчётов','Экспорт волонтёров'], ['donation_gateway','report_transparency','volunteer_flow','privacy_policy']),
-            'sports_league' => self::blueprint('Спортивная лига', 'sports_league', 'SportsLeague', 'SportsLeagueService', [
+            'sports_league' => self::blueprint('Спортивная лига', 'sports_league', 'SportsLeague', 'StructuredVerticalService', [
                 'league_seasons','league_teams','league_players','league_team_players','league_matches','league_match_events','league_standings'
             ], ['Сезоны','Команды','Игроки','Составы','Матчи','События матча','Турнирные таблицы'], ['/teams','/team/{slug}','/matches','/match/{id}','/standings','/players'], ['Импорт календаря CSV','Экспорт таблицы','Экспорт статистики'], ['scoring_rules','standings_formula','match_events','season_mode']),
-            'crypto_portfolio' => self::blueprint('Крипто-портфель', 'crypto_portfolio', 'CryptoPortfolio', 'CryptoPortfolioService', [
+            'crypto_portfolio' => self::blueprint('Крипто-портфель', 'crypto_portfolio', 'CryptoPortfolio', 'StructuredVerticalService', [
                 'crypto_portfolios','crypto_wallets','crypto_assets','crypto_transactions','crypto_price_quotes','crypto_portfolio_snapshots','crypto_sync_jobs'
             ], ['Портфели','Кошельки','Активы','Транзакции','Котировки','Снимки портфеля','Задачи синхронизации'], ['/crypto','/crypto/portfolio/{id}','/crypto/assets','/crypto/watchlist'], ['Импорт транзакций CSV','Экспорт портфеля CSV','Экспорт PnL'], ['price_provider','base_currency','risk_alerts','read_only_exchange_mode'], ['crypto-price-sync.php']),
-            'saas_status' => self::blueprint('Страница статуса SaaS', 'saas_status', 'SaasStatus', 'SaasStatusService', [
+            'saas_status' => self::blueprint('Страница статуса SaaS', 'saas_status', 'SaasStatus', 'StructuredVerticalService', [
                 'status_components','status_incidents','status_incident_updates','status_maintenances','status_subscribers','status_notification_queue','status_uptime_checks','status_uptime_snapshots'
             ], ['Компоненты','Инциденты','Обновления инцидентов','Плановые работы','Подписчики','Уведомления','Uptime-проверки','Uptime-снимки'], ['/status','/status/incidents/{id}','/status/subscribe','/status/history'], ['Экспорт uptime CSV','Экспорт инцидентов','Импорт компонентов CSV'], ['public_status_page','subscriber_notifications','uptime_thresholds','incident_templates'], ['status-monitor.php']),
             'photo_motion' => self::blueprint('Фото-портфолио', 'portfolio', 'Portfolio', 'ShowcaseService', [
