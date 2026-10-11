@@ -50,6 +50,7 @@ core/Modules/IntegrationRegistry.php
 core/Modules/StructuredVerticalCatalog.php
 core/Modules/VerticalBlueprintCatalog.php
 core/Modules/VerticalContractDefinitions.php
+core/Modules/VerticalDomainDefinitions.php
 core/Modules/VerticalRegistry.php
 core/Modules/VerticalTemplateCatalog.php
 core/Security/AdminRouteRegistry.php

@@ -19,10 +19,12 @@ $blueprints = \Enix\Modules\VerticalBlueprintCatalog::all();
 $contracts = \Enix\Modules\VerticalContractDefinitions::all();
 $templates = \Enix\Modules\VerticalTemplateCatalog::all();
 $structured = \Enix\Modules\StructuredVerticalCatalog::all();
+$domains = \Enix\Modules\VerticalDomainDefinitions::all();
 
 $assert($registry !== [], 'VerticalRegistry must expose verticals');
 $assert($blueprints === $contracts, 'VerticalBlueprintCatalog must be a compatibility view of canonical contract definitions');
 $assert($templates === \Enix\Modules\VerticalRegistry::uiCatalog(), 'VerticalTemplateCatalog must be a compatibility view of canonical UI definitions');
+$assert($structured === $domains, 'StructuredVerticalCatalog must be a compatibility view of canonical domain definitions');
 
 foreach ($blueprints as $slug => $blueprint) {
     $assert(isset($registry[$slug]), 'registry must include blueprint vertical ' . $slug);
@@ -42,6 +44,7 @@ $assert(is_array($autoDealer), 'auto_dealer must exist in registry');
 $assert(($autoDealer['identity']['title'] ?? '') === 'Автосалон', 'auto_dealer canonical title must resolve');
 $assert(!empty($autoDealer['domain']['entities']['cars']), 'auto_dealer domain entities must be available through registry');
 $assert(in_array('dealer_cars', (array)($autoDealer['tables'] ?? []), true), 'auto_dealer contract tables must be available through registry');
+$assert(\Enix\Modules\VerticalDomainDefinitions::entity('auto_dealer', 'cars') === $autoDealer['domain']['entities']['cars'], 'canonical domain entity lookup must stay stable');
 
 $cinema = \Enix\Modules\VerticalRegistry::get('cinema_catalog');
 $assert(is_array($cinema), 'cinema_catalog must exist in registry');
@@ -59,5 +62,9 @@ $assert(!str_contains($uiCompatSource, "'cinema_catalog' =>"), 'legacy UI catalo
 $contractCompatSource = (string)file_get_contents($root . '/core/Modules/VerticalBlueprintCatalog.php');
 $assert(str_contains($contractCompatSource, 'VerticalContractDefinitions::all()'), 'legacy blueprint catalog must delegate to canonical definitions');
 $assert(!str_contains($contractCompatSource, 'self::blueprint('), 'legacy blueprint catalog must not own contract data');
+
+$domainCompatSource = (string)file_get_contents($root . '/core/Modules/StructuredVerticalCatalog.php');
+$assert(str_contains($domainCompatSource, 'VerticalDomainDefinitions::all()'), 'legacy structured catalog must delegate to canonical domain definitions');
+$assert(!str_contains($domainCompatSource, 'defineEntity('), 'legacy structured catalog must not own domain schema builders');
 
 fwrite(STDOUT, "OK vertical registry transition\n");
