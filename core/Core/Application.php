@@ -6,6 +6,7 @@
 namespace Enix\Core;
 
 use Enix\Database\DatabaseFactory;
+use Enix\Security\ClientIpResolver;
 use Enix\Services\AntiSpamService;
 use Enix\Services\MailService;
 use Enix\Services\RssWidgetService;
@@ -30,9 +31,9 @@ class Application
         RuntimeDirectoryManager::repairCacheDirectories();
         $this->initRuntimeEnvironment();
         
-        // Инициализируем базу данных
+        // Инициализируем базу данных. Изменение схемы здесь запрещено:
+        // все DDL-операции выполняются только MigrationRunner/установщиком.
         $this->initDatabase();
-        $this->ensurePostMaterialSchema();
         
         // Инициализируем сессию и безопасность
         $this->initSecurity();
@@ -100,35 +101,6 @@ class Application
         $this->config['language'] = $language;
         $this->config['html_lang'] = str_replace('_', '-', $language);
     }
-    
-
-    /**
-     * Лёгкая runtime-миграция для нового типа материалов редактора публикаций.
-     * Нужна, чтобы публичные роуты /news/slug и /page/slug не падали на старой базе
-     * до первого захода в админку.
-     */
-    private function ensurePostMaterialSchema(): void
-    {
-        $dbConfig = (array)($this->config['database'] ?? []);
-        $type = strtolower((string)($dbConfig['type'] ?? ($dbConfig['driver'] ?? 'mysql')));
-        if (!in_array($type, ['mysql', 'mysqli'], true)) {
-            return;
-        }
-
-        try {
-            $result = $this->db->query("SHOW COLUMNS FROM {posts} LIKE 'content_type'");
-            if (!is_object($result) || !property_exists($result, 'num_rows') || (int)$result->num_rows === 0) {
-                $this->db->query("ALTER TABLE {posts} ADD COLUMN content_type ENUM('post','page') NOT NULL DEFAULT 'post' AFTER slug");
-            }
-
-            $result = $this->db->query("SHOW COLUMNS FROM {posts} LIKE 'show_on_home'");
-            if (!is_object($result) || !property_exists($result, 'num_rows') || (int)$result->num_rows === 0) {
-                $this->db->query("ALTER TABLE {posts} ADD COLUMN show_on_home TINYINT(1) NOT NULL DEFAULT 1 AFTER content_type");
-            }
-        } catch (\Throwable $e) {
-            // Если MySQL недоступен или включился failover в JSON, не прерываем запуск сайта.
-        }
-    }
 
     /**
      * Инициализация системы безопасности
@@ -153,7 +125,6 @@ class Application
         }
 
         $this->enforceSessionSecurity();
-        $this->runScheduledMaintenance();
     }
 
     /**
@@ -218,7 +189,7 @@ class Application
 
     private function enforceSessionSecurity(): void
     {
-        $ip = $this->resolveCurrentIp();
+        $ip = (new ClientIpResolver($this->config))->resolve($_SERVER);
         $bindIp = !empty($this->config['security_bind_session_ip']);
         $sessionTtl = max(5, (int)($this->config['session_ttl_minutes'] ?? 1440));
         $adminSessionTtl = max(5, (int)($this->config['admin_session_ttl_minutes'] ?? 180));
@@ -272,95 +243,6 @@ class Application
                     }
                 }
             }
-        }
-    }
-
-    private function resolveCurrentIp(): string
-    {
-        $header = strtolower(trim((string)($this->config['security_ip_header'] ?? 'auto')));
-        $candidates = [];
-
-        if ($header === 'auto' || $header === 'x-forwarded-for') {
-            $forwarded = (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
-            if ($forwarded !== '') {
-                $parts = explode(',', $forwarded);
-                $candidates[] = trim((string)($parts[0] ?? ''));
-            }
-        }
-        if ($header === 'auto' || $header === 'cf-connecting-ip') {
-            $candidates[] = (string)($_SERVER['HTTP_CF_CONNECTING_IP'] ?? '');
-        }
-        if ($header === 'auto' || $header === 'x-real-ip') {
-            $candidates[] = (string)($_SERVER['HTTP_X_REAL_IP'] ?? '');
-        }
-        $candidates[] = (string)($_SERVER['REMOTE_ADDR'] ?? '');
-
-        foreach ($candidates as $candidate) {
-            if (filter_var($candidate, FILTER_VALIDATE_IP)) {
-                return $candidate;
-            }
-        }
-
-        return '0.0.0.0';
-    }
-
-    private function runScheduledMaintenance(): void
-    {
-        if (defined('CACHE_DIR')) {
-            $marker = CACHE_DIR . '/maintenance-last-run.txt';
-            $lastRun = is_file($marker) ? (int)trim((string)@file_get_contents($marker)) : 0;
-            if ($lastRun > 0 && (time() - $lastRun) < 3600) {
-                return;
-            }
-            @file_put_contents($marker, (string)time(), LOCK_EX);
-        }
-
-        $this->cleanupInactiveUsers();
-    }
-
-    private function cleanupInactiveUsers(): void
-    {
-        $days = max(0, (int)($this->config['users_auto_delete_inactive_days'] ?? 0));
-        if ($days <= 0 || !is_object($this->db)) {
-            return;
-        }
-
-        try {
-            $users = $this->db->findAll('users', []);
-        } catch (\Throwable $e) {
-            return;
-        }
-
-        $threshold = strtotime('-' . $days . ' days');
-        $deleted = 0;
-
-        foreach ($users as $user) {
-            $groupId = (int)($user['group_id'] ?? 999);
-            if ($groupId <= 2) {
-                continue;
-            }
-
-            $lastActivity = (string)($user['last_login'] ?? $user['registered_at'] ?? '');
-            $lastTs = strtotime($lastActivity);
-            if ($lastTs === false || $lastTs > $threshold) {
-                continue;
-            }
-
-            $status = (string)($user['status'] ?? 'active');
-            if (!in_array($status, ['active', 'pending', 'banned'], true)) {
-                continue;
-            }
-
-            try {
-                $this->db->delete('users', ['id' => (int)$user['id']]);
-                $deleted++;
-            } catch (\Throwable $e) {
-                // ignore individual failures
-            }
-        }
-
-        if ($deleted > 0 && function_exists('security_log_action')) {
-            \security_log_action('inactive_users_cleanup', ['deleted' => $deleted, 'days' => $days]);
         }
     }
 
@@ -457,6 +339,3 @@ class Application
         return $protocol . '://' . $host . $basePath . '/';
     }
 }
-
-
-

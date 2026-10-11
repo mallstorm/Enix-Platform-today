@@ -47,6 +47,7 @@ core/Security/AdminRouteRegistry.php
 core/Security/ArchiveEntryValidator.php
 core/Security/ClientIpResolver.php
 core/Services/CinemaCatalogContentService.php
+core/Services/CronRegistryService.php
 core/Services/Forum/ForumAttachmentService.php
 core/Services/Forum/ForumMaintenanceService.php
 core/Services/Forum/ForumModerationService.php
@@ -55,12 +56,16 @@ core/Services/Forum/ForumReactionService.php
 core/Services/Forum/ForumSearchService.php
 core/Services/Forum/ForumStatsService.php
 core/Services/Forum/ForumTopicService.php
+core/Services/UserMaintenanceService.php
 core/Update/SafeArchiveExtractor.php
 core/Update/UpdateManifestVerifier.php
 cron/failover-worker.php
+cron/user-maintenance.php
+data/migrations/131_post_material_schema.php
 install/index.php
 tests/stabilization_0125_admin_render_static_smoke.php
 tests/stabilization_0125_admin_security_static_smoke.php
+tests/stabilization_0125_application_bootstrap_boundaries_smoke.php
 tests/stabilization_0125_async_failover_static_smoke.php
 tests/stabilization_0125_cloudsync_prg_static_smoke.php
 tests/stabilization_0125_event_state_protocol_smoke.php
