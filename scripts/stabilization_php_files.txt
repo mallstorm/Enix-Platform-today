@@ -47,6 +47,10 @@ core/Diagnostics/CmsDiagnosticsService.php
 core/Modules/BuiltinComponentRegistry.php
 core/Modules/FeatureRegistry.php
 core/Modules/IntegrationRegistry.php
+core/Modules/StructuredVerticalCatalog.php
+core/Modules/VerticalBlueprintCatalog.php
+core/Modules/VerticalRegistry.php
+core/Modules/VerticalTemplateCatalog.php
 core/Security/AdminRouteRegistry.php
 core/Security/ArchiveEntryValidator.php
 core/Security/ClientIpResolver.php
@@ -63,6 +67,7 @@ core/Services/Forum/ForumStatsService.php
 core/Services/Forum/ForumTopicService.php
 core/Services/ProductVerticalCatalogService.php
 core/Services/UserMaintenanceService.php
+core/Services/VerticalActivationService.php
 core/Update/SafeArchiveExtractor.php
 core/Update/UpdateManifestVerifier.php
 cron/failover-worker.php
@@ -86,3 +91,4 @@ tests/stabilization_0125_sqlite_sql_compat_smoke.php
 tests/stabilization_0125_transaction_reconcile_smoke.php
 tests/stabilization_0125_update_center_rotation_static_smoke.php
 tests/stabilization_0125_update_security_smoke.php
+tests/stabilization_0125_vertical_registry_smoke.php
