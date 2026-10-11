@@ -16,10 +16,14 @@ require_once CORE_DIR . '/Autoloader.php';
 
 $registry = \Enix\Modules\VerticalRegistry::all();
 $blueprints = \Enix\Modules\VerticalBlueprintCatalog::all();
+$contracts = \Enix\Modules\VerticalContractDefinitions::all();
 $templates = \Enix\Modules\VerticalTemplateCatalog::all();
 $structured = \Enix\Modules\StructuredVerticalCatalog::all();
 
 $assert($registry !== [], 'VerticalRegistry must expose verticals');
+$assert($blueprints === $contracts, 'VerticalBlueprintCatalog must be a compatibility view of canonical contract definitions');
+$assert($templates === \Enix\Modules\VerticalRegistry::uiCatalog(), 'VerticalTemplateCatalog must be a compatibility view of canonical UI definitions');
+
 foreach ($blueprints as $slug => $blueprint) {
     $assert(isset($registry[$slug]), 'registry must include blueprint vertical ' . $slug);
     $assert(\Enix\Modules\VerticalRegistry::blueprint($slug) === $blueprint, 'registry blueprint view must preserve ' . $slug);
@@ -47,5 +51,13 @@ $assert(\Enix\Modules\VerticalRegistry::blueprint('missing_vertical') === [], 'u
 $activationSource = (string)file_get_contents($root . '/core/Services/VerticalActivationService.php');
 $assert(str_contains($activationSource, 'VerticalRegistry'), 'VerticalActivationService must consume VerticalRegistry');
 $assert(!str_contains($activationSource, 'use Enix\\Modules\\VerticalBlueprintCatalog;'), 'VerticalActivationService must not directly import VerticalBlueprintCatalog');
+
+$uiCompatSource = (string)file_get_contents($root . '/core/Modules/VerticalTemplateCatalog.php');
+$assert(str_contains($uiCompatSource, 'VerticalRegistry::uiCatalog()'), 'legacy UI catalog must delegate to VerticalRegistry');
+$assert(!str_contains($uiCompatSource, "'cinema_catalog' =>"), 'legacy UI catalog must not own UI data');
+
+$contractCompatSource = (string)file_get_contents($root . '/core/Modules/VerticalBlueprintCatalog.php');
+$assert(str_contains($contractCompatSource, 'VerticalContractDefinitions::all()'), 'legacy blueprint catalog must delegate to canonical definitions');
+$assert(!str_contains($contractCompatSource, 'self::blueprint('), 'legacy blueprint catalog must not own contract data');
 
 fwrite(STDOUT, "OK vertical registry transition\n");
