@@ -38,11 +38,13 @@ foreach ($generic as $slug => $legacyFile) {
 }
 
 $adminController = (string)file_get_contents($root . '/admin/controllers/AutoDealerController.php');
+$adminBase = (string)file_get_contents($root . '/admin/controllers/StructuredVerticalAdminController.php');
 $publicController = (string)file_get_contents($root . '/core/Controllers/AutoDealerController.php');
 $publicBase = (string)file_get_contents($root . '/core/Controllers/StructuredVerticalController.php');
 
-$assert(str_contains($adminController, 'new StructuredVerticalService'), 'admin typed controller must already use generic service');
-$assert(str_contains($adminController, "'auto_dealer'"), 'admin typed controller must bind module slug');
+$assert(str_contains($adminController, "return 'auto_dealer'"), 'admin typed controller must expose only its module slug');
+$assert(str_contains($adminBase, 'new \\Enix\\Services\\StructuredVerticalService'), 'admin base controller must instantiate generic service');
+$assert(str_contains($adminBase, '$this->moduleSlug()'), 'admin base controller must bind generic service to module slug');
 $assert(str_contains($publicController, "parent::__construct('auto_dealer')"), 'public typed controller must delegate module slug');
 $assert(str_contains($publicBase, 'new \\Enix\\Services\\StructuredVerticalService'), 'public base controller must instantiate generic service');
 
