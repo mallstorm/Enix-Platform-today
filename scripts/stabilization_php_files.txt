@@ -61,7 +61,10 @@ core/Modules/VerticalRegistry.php
 core/Modules/VerticalTemplateCatalog.php
 core/Operations/FactoryResetSafetyService.php
 core/Operations/FullBackupCheckpointProvider.php
+core/Operations/FullBackupCheckpointRestorer.php
 core/Operations/OperationSafetyEngine.php
+core/Operations/RestoreSafetyService.php
+core/Operations/UpdateSafetyService.php
 core/Security/AdminRouteRegistry.php
 core/Security/ArchiveEntryValidator.php
 core/Security/ClientIpResolver.php
@@ -115,10 +118,12 @@ tests/stabilization_0125_operation_safety_engine_smoke.php
 tests/stabilization_0125_platform_release_smoke.php
 tests/stabilization_0125_readiness_engine_smoke.php
 tests/stabilization_0125_release_gate_smoke.php
+tests/stabilization_0125_restore_safety_smoke.php
 tests/stabilization_0125_sqlite_sql_compat_smoke.php
 tests/stabilization_0125_structured_vertical_wrapper_cleanup_smoke.php
 tests/stabilization_0125_transaction_reconcile_smoke.php
 tests/stabilization_0125_update_center_rotation_static_smoke.php
+tests/stabilization_0125_update_safety_smoke.php
 tests/stabilization_0125_update_security_smoke.php
 tests/stabilization_0125_vertical_business_coordinator_smoke.php
 tests/stabilization_0125_vertical_health_engine_smoke.php
