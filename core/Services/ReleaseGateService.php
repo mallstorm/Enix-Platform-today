@@ -8,10 +8,10 @@ use Throwable;
 /**
  * Единая точка решения о готовности Enix Platform к выпуску.
  *
- * Тяжёлые проверки не дублируются: CoreFinalAuditService отвечает за clean
- * install / release validator / core centers, FinalIntegrationAuditService —
- * за интеграционный продуктовый проход. Gate только оркестрирует providers и
- * принимает итоговое решение.
+ * Тяжёлые проверки не дублируются: ArchitectureAcceptanceService защищает
+ * архитектурные инварианты, CoreFinalAuditService отвечает за clean install /
+ * release validator / core centers, FinalIntegrationAuditService — за
+ * интеграционный продуктовый проход. Gate только оркестрирует providers.
  */
 final class ReleaseGateService
 {
@@ -32,9 +32,10 @@ final class ReleaseGateService
             ? (bool)$options['strict_integration']
             : true;
 
+        $architecture = $this->runArchitectureAudit();
         $core = $this->runCoreAudit($options);
         $integration = $this->runIntegrationAudit();
-        $decision = self::decision($core, $integration, $strictIntegration);
+        $decision = self::decision($core, $integration, $strictIntegration, $architecture);
         $release = PlatformRelease::metadata($this->rootDir);
 
         return [
@@ -45,14 +46,17 @@ final class ReleaseGateService
             'version' => (string)$release['version'],
             'release' => $release,
             'strict_integration' => $strictIntegration,
+            'source_tree' => !empty($options['source_tree']),
             'summary' => $decision['summary'],
             'blocking_reasons' => $decision['blocking_reasons'],
             'warnings' => $decision['warnings'],
             'stages' => [
+                'architecture_acceptance' => $architecture,
                 'core_final_audit' => $core,
                 'integration_audit' => $integration,
             ],
             'acceptance' => [
+                'architecture_ready' => !empty($architecture['ok']),
                 'core_clean' => !empty($core['ok']),
                 'install_self_test' => !empty($core['checks']['install_self_test']['ok']),
                 'release_validator' => !empty($core['checks']['release_validator']['ok']),
@@ -68,10 +72,20 @@ final class ReleaseGateService
      *
      * @return array{release_ok:bool,status:string,summary:array<string,int>,blocking_reasons:list<string>,warnings:list<string>}
      */
-    public static function decision(array $core, array $integration, bool $strictIntegration = true): array
+    public static function decision(array $core, array $integration, bool $strictIntegration = true, array $architecture = []): array
     {
         $blocking = [];
         $warnings = [];
+
+        $architectureFailed = 0;
+        $architectureScore = 100;
+        if ($architecture !== []) {
+            $architectureFailed = (int)($architecture['failed'] ?? (empty($architecture['ok']) ? 1 : 0));
+            $architectureScore = max(0, min(100, (int)($architecture['score'] ?? 0)));
+            if (empty($architecture['ok']) || $architectureFailed > 0) {
+                $blocking[] = 'Architecture Acceptance содержит незакрытые инварианты: ' . $architectureFailed . '.';
+            }
+        }
 
         $coreCritical = (int)($core['summary']['critical'] ?? 0);
         $coreHigh = (int)($core['summary']['high'] ?? 0);
@@ -103,6 +117,8 @@ final class ReleaseGateService
             'release_ok' => $releaseOk,
             'status' => $releaseOk ? ($warnings === [] ? 'ready' : 'ready_with_warnings') : 'blocked',
             'summary' => [
+                'architecture_failed' => $architectureFailed,
+                'architecture_score' => $architectureScore,
                 'core_critical' => $coreCritical,
                 'core_high' => $coreHigh,
                 'integration_critical' => $integrationCritical,
@@ -139,6 +155,25 @@ final class ReleaseGateService
     }
 
     /** @return array<string,mixed> */
+    private function runArchitectureAudit(): array
+    {
+        try {
+            return (new ArchitectureAcceptanceService($this->rootDir))->run();
+        } catch (Throwable $e) {
+            return [
+                'ok' => false,
+                'status' => 'blocked',
+                'score' => 0,
+                'passed' => 0,
+                'failed' => 1,
+                'total' => 1,
+                'checks' => [],
+                'blocking_reasons' => [$e->getMessage()],
+            ];
+        }
+    }
+
+    /** @return array<string,mixed> */
     private function runCoreAudit(array $options): array
     {
         try {
@@ -146,6 +181,7 @@ final class ReleaseGateService
                 'full_lint' => !empty($options['full_lint']),
                 'lint_limit' => (int)($options['lint_limit'] ?? 0),
                 'expected_version' => (string)($options['expected_version'] ?? ''),
+                'source_tree' => !empty($options['source_tree']),
             ]);
         } catch (Throwable $e) {
             return [

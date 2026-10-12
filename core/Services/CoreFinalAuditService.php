@@ -30,7 +30,7 @@ final class CoreFinalAuditService
         $checks['release_validator'] = $this->runReleaseValidator($options);
         $checks['install_self_test'] = $this->runInstallSelfTest();
         $checks['core_centers'] = $this->checkCoreCenters();
-        $checks['production_clean'] = $this->checkProductionCleanFiles();
+        $checks['production_clean'] = $this->checkProductionCleanFiles(!empty($options['source_tree']));
 
         $critical = 0;
         $high = 0;
@@ -48,6 +48,7 @@ final class CoreFinalAuditService
             'product' => (string)$release['product'],
             'version' => (string)$release['version'],
             'release' => $release,
+            'source_tree' => !empty($options['source_tree']),
             'summary' => ['critical' => $critical, 'high' => $high, 'checks' => count($checks)],
             'checks' => $checks,
             'acceptance' => [
@@ -56,6 +57,7 @@ final class CoreFinalAuditService
                 'factory_reset' => !empty($checks['core_centers']['items']['factory_reset']['ok']),
                 'email_center' => !empty($checks['core_centers']['items']['email_center']['ok']),
                 'extension_center' => !empty($checks['core_centers']['items']['extension_center']['ok']),
+                'operation_safety' => !empty($checks['core_centers']['items']['operation_safety']['ok']),
                 'install_pending_migrations_zero' => (int)($checks['install_self_test']['installer']['expected_pending_migrations_after_install'] ?? 1) === 0,
             ],
             'elapsed_ms' => (int)round((microtime(true) - $started) * 1000),
@@ -131,15 +133,31 @@ final class CoreFinalAuditService
     }
 
     /** @return array<string,mixed> */
-    private function checkProductionCleanFiles(): array
+    private function checkProductionCleanFiles(bool $sourceTree = false): array
     {
         $bad = [];
+        $ignoredSourceArchives = [];
         foreach (['data/config.enc','data/config.php','data/keys/config.key'] as $rel) {
             if (file_exists($this->root . '/' . $rel)) { $bad[] = $rel; }
         }
-        foreach (glob($this->root . '/*.zip') ?: [] as $file) { $bad[] = basename($file); }
+        foreach (glob($this->root . '/*.zip') ?: [] as $file) {
+            if ($sourceTree) {
+                $ignoredSourceArchives[] = basename($file);
+            } else {
+                $bad[] = basename($file);
+            }
+        }
         foreach (glob($this->root . '/TZ_EDITOR_POST_UX_*.md') ?: [] as $file) { $bad[] = basename($file); }
         foreach (glob($this->root . '/README_OVERLAY*.md') ?: [] as $file) { $bad[] = basename($file); }
-        return ['ok' => empty($bad), 'summary' => ['critical' => 0, 'high' => count($bad)], 'bad_files' => $bad];
+        return [
+            'ok' => empty($bad),
+            'summary' => ['critical' => 0, 'high' => count($bad)],
+            'bad_files' => $bad,
+            'source_tree' => $sourceTree,
+            'ignored_source_archives' => $ignoredSourceArchives,
+            'note' => $sourceTree
+                ? 'Source-tree mode сохраняет исходные ZIP в репозитории; production artifact mode по-прежнему запрещает ZIP в корне.'
+                : 'Production artifact mode: корневые архивы запрещены.',
+        ];
     }
 }
