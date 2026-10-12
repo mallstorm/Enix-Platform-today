@@ -1,13 +1,15 @@
+#!/usr/bin/env php
 <?php
 /**
- * ENIX PLATFORM 1.8.x — install self-test.
+ * Enix Platform — install self-test.
  *
  * Запуск:
  *   php tools/install_self_test.php
  *   php tools/install_self_test.php --json
  */
 $root = dirname(__DIR__);
-require_once $root . '/core/Services/InstallSelfTestService.php';
+require_once $root . '/core/Autoloader.php';
+\Enix\Core\Autoloader::register();
 
 $service = new \Enix\Services\InstallSelfTestService($root);
 $report = $service->run();
