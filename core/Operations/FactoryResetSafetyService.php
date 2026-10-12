@@ -2,8 +2,6 @@
 namespace Enix\Operations;
 
 use Enix\Services\FactoryResetService;
-use Enix\Services\RestoreBackupService;
-use RuntimeException;
 
 /**
  * Safety-adapter для фабричного сброса.
@@ -20,6 +18,7 @@ final class FactoryResetSafetyService
     private FactoryResetService $reset;
     private OperationSafetyEngine $safety;
     private FullBackupCheckpointProvider $checkpointProvider;
+    private FullBackupCheckpointRestorer $checkpointRestorer;
 
     public function __construct(array $config, ?string $rootDir = null)
     {
@@ -29,6 +28,7 @@ final class FactoryResetSafetyService
         $this->reset = new FactoryResetService($config, $this->rootDir);
         $this->safety = new OperationSafetyEngine($this->dataDir);
         $this->checkpointProvider = new FullBackupCheckpointProvider($config, $this->rootDir);
+        $this->checkpointRestorer = new FullBackupCheckpointRestorer($config, $this->rootDir);
     }
 
     /** @return array<string,mixed> */
@@ -51,7 +51,7 @@ final class FactoryResetSafetyService
                 return ['ok' => !empty($result['success'])] + $result;
             },
             'health' => fn(array $ctx): array => $this->healthDefaultKeepAdmin((array)($ctx['apply_result'] ?? [])),
-            'rollback' => fn(array $ctx): array => $this->restoreCheckpoint((array)($ctx['checkpoint'] ?? [])),
+            'rollback' => fn(array $ctx): array => $this->checkpointRestorer->restore((array)($ctx['checkpoint'] ?? [])),
         ], ['mode' => 'default_keep_admin']);
 
         return $this->publicResult($report, 'Enix Platform возвращена в дефолтовое состояние. Администратор сохранён.');
@@ -68,7 +68,7 @@ final class FactoryResetSafetyService
                 return ['ok' => !empty($result['success'])] + $result;
             },
             'health' => fn(array $ctx): array => $this->healthCleanInstall((array)($ctx['apply_result'] ?? [])),
-            'rollback' => fn(array $ctx): array => $this->restoreCheckpoint((array)($ctx['checkpoint'] ?? [])),
+            'rollback' => fn(array $ctx): array => $this->checkpointRestorer->restore((array)($ctx['checkpoint'] ?? [])),
         ], ['mode' => 'clean_install']);
 
         return $this->publicResult($report, 'Enix Platform очищена до состояния новой установки.');
@@ -133,38 +133,6 @@ final class FactoryResetSafetyService
             'message' => !$configPresent && $installerPresent
                 ? 'Clean-install состояние подтверждено.'
                 : 'Clean-install health-check не пройден.',
-        ];
-    }
-
-    /** @param array<string,mixed> $checkpoint @return array<string,mixed> */
-    private function restoreCheckpoint(array $checkpoint): array
-    {
-        $archivePath = (string)($checkpoint['archive_path'] ?? '');
-        if ($archivePath === '' || !is_file($archivePath)) {
-            return ['ok' => false, 'message' => 'Checkpoint archive для rollback не найден.'];
-        }
-
-        $restore = new RestoreBackupService($this->rootDir, $this->config);
-        $name = basename($archivePath);
-        $token = '';
-        foreach ($restore->listArchives(100) as $archive) {
-            if ((string)($archive['name'] ?? '') === $name) {
-                $token = (string)($archive['token'] ?? '');
-                break;
-            }
-        }
-        if ($token === '') {
-            return ['ok' => false, 'message' => 'Restore Center не распознал safety-checkpoint.'];
-        }
-
-        $result = $restore->applyRestore($token, [
-            'confirmation' => 'ВОССТАНОВИТЬ',
-            'snapshot_current' => false,
-        ]);
-        return [
-            'ok' => !empty($result['ok']),
-            'message' => (string)($result['message'] ?? 'Rollback завершён.'),
-            'restore' => $result,
         ];
     }
 
