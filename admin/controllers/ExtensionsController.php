@@ -1,21 +1,22 @@
 <?php
 /**
- * ENIX PLATFORM 2.3.46n16 — Центр расширений.
+ * Enix Platform — Центр расширений.
+ * Active-code mutations are routed through the shared operation-safety protocol.
  */
 
-use Enix\Services\ExtensionManagerService;
+use Enix\Operations\ExtensionSafetyService;
 use Enix\Extensions\ExtensionRuntime;
 
 class ExtensionsController
 {
     private array $config;
-    private ExtensionManagerService $manager;
+    private ExtensionSafetyService $manager;
 
     public function __construct($config = [])
     {
         $this->config = is_array($config) ? $config : [];
         $root = defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 2);
-        $this->manager = new ExtensionManagerService($root, $this->config);
+        $this->manager = new ExtensionSafetyService($root, $this->config);
     }
 
     public function allowedActions(): array
@@ -42,11 +43,9 @@ class ExtensionsController
             try {
                 if ($isRuntimePost) {
                     // POST без extension_action принадлежит самой runtime-странице расширения.
-                    // Не показываем ошибку «Неизвестное действие Центра расширений» и даём расширению обработать $_POST при renderAdminPage().
                 } elseif ($action === 'upload_package') {
                     $package = $this->manager->uploadPackage((array)($_FILES['extension_zip'] ?? []));
-                    $requestedReturnSection = $this->normalizeSection((string)($_POST['return_section'] ?? 'overview'));
-                    $section = $requestedReturnSection;
+                    $section = $this->normalizeSection((string)($_POST['return_section'] ?? 'overview'));
                 } elseif ($action === 'inspect_staging') {
                     $package = $this->manager->inspectStaging((string)($_POST['token'] ?? ''));
                     $section = 'overview';
@@ -116,9 +115,6 @@ class ExtensionsController
                 else { $error = (string)($package['message'] ?? $error); }
             }
 
-            // PRG: после включения/отключения/удаления/восстановления делаем нормальный refresh страницы.
-            // Это возвращает старый понятный механизм переключателя, но убирает ручной reload и предупреждение браузера
-            // «Подтвердите повторную отправку формы» при обновлении страницы на мобильном.
             if ($redirectAfterPost && !headers_sent()) {
                 $this->pushFlash($message, $error);
                 header('Location: ' . $this->adminUrl($section));

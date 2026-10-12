@@ -2,6 +2,7 @@ admin/controllers/BackupController.php
 admin/controllers/CinemaCatalogController.php
 admin/controllers/ComponentsController.php
 admin/controllers/DashboardController.php
+admin/controllers/ExtensionsController.php
 admin/controllers/FactoryResetController.php
 admin/controllers/FailoverController.php
 admin/controllers/ForumPermissionsController.php
@@ -59,6 +60,7 @@ core/Modules/VerticalContractDefinitions.php
 core/Modules/VerticalDomainDefinitions.php
 core/Modules/VerticalRegistry.php
 core/Modules/VerticalTemplateCatalog.php
+core/Operations/ExtensionSafetyService.php
 core/Operations/FactoryResetSafetyService.php
 core/Operations/FullBackupCheckpointProvider.php
 core/Operations/FullBackupCheckpointRestorer.php
@@ -72,6 +74,7 @@ core/Services/CinemaCatalogContentService.php
 core/Services/CoreFinalAuditService.php
 core/Services/CronRegistryService.php
 core/Services/DatabaseRuntimeNotificationService.php
+core/Services/ExtensionManagerService.php
 core/Services/Forum/ForumAttachmentService.php
 core/Services/Forum/ForumMaintenanceService.php
 core/Services/Forum/ForumModerationService.php
@@ -106,6 +109,7 @@ tests/stabilization_0125_async_failover_static_smoke.php
 tests/stabilization_0125_cloudsync_prg_static_smoke.php
 tests/stabilization_0125_diagnostic_cli_bootstrap_smoke.php
 tests/stabilization_0125_event_state_protocol_smoke.php
+tests/stabilization_0125_extension_safety_smoke.php
 tests/stabilization_0125_factory_reset_safety_smoke.php
 tests/stabilization_0125_failover_crash_protocol_static_smoke.php
 tests/stabilization_0125_feature_registry_smoke.php
