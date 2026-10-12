@@ -55,6 +55,7 @@ core/Modules/VerticalContractDefinitions.php
 core/Modules/VerticalDomainDefinitions.php
 core/Modules/VerticalRegistry.php
 core/Modules/VerticalTemplateCatalog.php
+core/Operations/OperationSafetyEngine.php
 core/Security/AdminRouteRegistry.php
 core/Security/ArchiveEntryValidator.php
 core/Security/ClientIpResolver.php
@@ -98,6 +99,7 @@ tests/stabilization_0125_foreign_key_mapping_smoke.php
 tests/stabilization_0125_full_admin_failover_static_smoke.php
 tests/stabilization_0125_mirror_worker_smoke.php
 tests/stabilization_0125_no_public_root_static_smoke.php
+tests/stabilization_0125_operation_safety_engine_smoke.php
 tests/stabilization_0125_readiness_engine_smoke.php
 tests/stabilization_0125_release_gate_smoke.php
 tests/stabilization_0125_sqlite_sql_compat_smoke.php
