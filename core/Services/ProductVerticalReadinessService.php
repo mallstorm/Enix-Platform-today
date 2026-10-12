@@ -1,6 +1,8 @@
 <?php
 namespace Enix\Services;
 
+use Enix\Diagnostics\ReadinessEngine;
+
 /**
  * ENIX 2.3.46n16: 21-пунктовый QA-контракт публичного фронта и бизнес-готовности.
  * Неактивные/неприменимые вертикали не валят общий балл; проверяется продуктовый
@@ -138,29 +140,17 @@ final class ProductVerticalReadinessService
             ],
         ];
 
-        $ok = 0;
-        $total = 0;
-        foreach ($checks as $key => &$check) {
-            $check['status'] = !empty($check['ok']) ? 'ok' : 'missing';
-            $check['not_applicable'] = false;
-            $total++;
-            if (!empty($check['ok'])) {
-                $ok++;
-            }
-        }
-        unset($check);
-
-        $score = (int)round(($ok / max(1, $total)) * 100);
+        $evaluation = ReadinessEngine::evaluate($checks, 96, 75);
         return [
             'title' => 'Финальный Аудит',
             'description' => '21-пунктовый контракт активной профильной вертикали: шаблон включает вертикаль, аудит проверяет публичные страницы, карточки, формы, workflow, SEO, mobile, безопасный режим пустой базы.',
-            'score' => $score,
-            'ok' => $ok,
-            'total' => $total,
-            'critical' => $score < 75 ? 1 : 0,
-            'warnings' => $score >= 75 && $score < 96 ? 1 : 0,
-            'status' => $score >= 96 ? 'ready' : ($score >= 75 ? 'needs_polish' : 'requires_attention'),
-            'items' => $checks,
+            'score' => $evaluation['score'],
+            'ok' => $evaluation['ok'],
+            'total' => $evaluation['total'],
+            'critical' => $evaluation['critical'],
+            'warnings' => $evaluation['warnings'],
+            'status' => $evaluation['status'],
+            'items' => $evaluation['items'],
             'product_verticals' => $this->verticalStatuses($defs),
             'not_applicable_policy' => 'Вертикаль, отключённая в config[verticals][slug][enabled]=false и не являющаяся активным шаблоном, получает статус not_applicable и не должна валить продуктовый QA.',
         ];
