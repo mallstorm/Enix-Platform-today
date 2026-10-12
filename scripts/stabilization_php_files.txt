@@ -71,6 +71,7 @@ core/Services/Forum/ForumStatsService.php
 core/Services/Forum/ForumTopicService.php
 core/Services/ProductVerticalCatalogService.php
 core/Services/ProductVerticalReadinessService.php
+core/Services/ReleaseGateService.php
 core/Services/RssInboundReadinessService.php
 core/Services/UserMaintenanceService.php
 core/Services/VerticalActivationService.php
@@ -83,6 +84,7 @@ cron/failover-worker.php
 cron/user-maintenance.php
 data/migrations/131_post_material_schema.php
 install/index.php
+tools/release_gate.php
 tests/stabilization_0125_admin_render_static_smoke.php
 tests/stabilization_0125_admin_security_static_smoke.php
 tests/stabilization_0125_application_bootstrap_boundaries_smoke.php
@@ -97,6 +99,7 @@ tests/stabilization_0125_full_admin_failover_static_smoke.php
 tests/stabilization_0125_mirror_worker_smoke.php
 tests/stabilization_0125_no_public_root_static_smoke.php
 tests/stabilization_0125_readiness_engine_smoke.php
+tests/stabilization_0125_release_gate_smoke.php
 tests/stabilization_0125_sqlite_sql_compat_smoke.php
 tests/stabilization_0125_structured_vertical_wrapper_cleanup_smoke.php
 tests/stabilization_0125_transaction_reconcile_smoke.php
