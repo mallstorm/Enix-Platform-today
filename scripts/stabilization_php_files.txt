@@ -31,6 +31,7 @@ core/Controllers/StealthAdminController.php
 core/Controllers/UserController.php
 core/Core/Application.php
 core/Core/ApplicationServiceProvider.php
+core/Core/PlatformRelease.php
 core/Database/ActiveDatabaseRegistry.php
 core/Database/DatabaseFactory.php
 core/Database/FailoverDatabase.php
@@ -62,6 +63,7 @@ core/Security/AdminRouteRegistry.php
 core/Security/ArchiveEntryValidator.php
 core/Security/ClientIpResolver.php
 core/Services/CinemaCatalogContentService.php
+core/Services/CoreFinalAuditService.php
 core/Services/CronRegistryService.php
 core/Services/DatabaseRuntimeNotificationService.php
 core/Services/Forum/ForumAttachmentService.php
@@ -103,6 +105,7 @@ tests/stabilization_0125_legacy_database_policy_smoke.php
 tests/stabilization_0125_mirror_worker_smoke.php
 tests/stabilization_0125_no_public_root_static_smoke.php
 tests/stabilization_0125_operation_safety_engine_smoke.php
+tests/stabilization_0125_platform_release_smoke.php
 tests/stabilization_0125_readiness_engine_smoke.php
 tests/stabilization_0125_release_gate_smoke.php
 tests/stabilization_0125_sqlite_sql_compat_smoke.php
