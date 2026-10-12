@@ -1,6 +1,8 @@
 <?php
 namespace Enix\Services;
 
+use Enix\Diagnostics\ReadinessEngine;
+
 /**
  * Внутренний QA-контракт RSS Inbound Center. Не связан с Финальным Аудитом.
  */
@@ -49,20 +51,18 @@ final class RssInboundReadinessService
             'content_images' => ['title'=>'Картинки из текста локализуются', 'ok'=>str_contains($service, 'localizeContentImages') && str_contains($service, 'importImageUrlToMedia')],
             'security' => ['title'=>'HTML и картинки проходят безопасность', 'ok'=>str_contains($service, 'sanitizeContent') && str_contains($service, 'allowedImageMimes') && str_contains($service, 'guardUrl')],
         ];
-        $ok = 0; $total = count($checks);
-        foreach ($checks as &$check) { $check['status'] = !empty($check['ok']) ? 'ok' : 'missing'; if (!empty($check['ok'])) { $ok++; } }
-        unset($check);
-        $score = (int)round(($ok / max(1, $total)) * 100);
+
+        $evaluation = ReadinessEngine::evaluate($checks, 96, 75);
         return [
             'title'=>'RSS Inbound Center',
             'description'=>'RSS/Atom/HTML-crawl источники в Компонентах, предпросмотр, антидубли, правила сортировки, картинки в Media Center, очередь публикаций и журнал.',
-            'score'=>$score,
-            'ok'=>$ok,
-            'total'=>$total,
-            'critical'=>$score < 75 ? 1 : 0,
-            'warnings'=>$score >= 75 && $score < 96 ? 1 : 0,
-            'status'=>$score >= 96 ? 'ready' : ($score >= 75 ? 'needs_polish' : 'requires_attention'),
-            'items'=>$checks,
+            'score'=>$evaluation['score'],
+            'ok'=>$evaluation['ok'],
+            'total'=>$evaluation['total'],
+            'critical'=>$evaluation['critical'],
+            'warnings'=>$evaluation['warnings'],
+            'status'=>$evaluation['status'],
+            'items'=>$evaluation['items'],
         ];
     }
 
