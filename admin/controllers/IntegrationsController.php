@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../services/CloudflareAdminService.php';
 require_once __DIR__ . '/../services/CloudBackupAdminService.php';
 
-use Enix\Modules\IntegrationRegistry;
+use Enix\Modules\FeatureRegistry;
 
 class IntegrationsController
 {
@@ -24,7 +24,7 @@ class IntegrationsController
 
     public function index($id = null): array
     {
-        return ['integrations' => IntegrationRegistry::all($this->integrationConfig)];
+        return ['integrations' => FeatureRegistry::integrations($this->integrationConfig)];
     }
 
     public function cloudflare($id = null): array
