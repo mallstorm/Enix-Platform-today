@@ -57,10 +57,16 @@ foreach (['cloudflare_cdn','cloud_backup'] as $key) {
     $assert(!empty($adminTools[$key]['toggleable']), $key . ' admin tool must remain toggleable');
 }
 
-$assert(\Enix\Modules\BuiltinComponentRegistry::all($config) === $components, 'BuiltinComponentRegistry compatibility proxy must preserve output');
-$assert(\Enix\Modules\IntegrationRegistry::all($config) === $integrations, 'IntegrationRegistry compatibility proxy must preserve output');
+$componentsController = (string)file_get_contents($root . '/admin/controllers/ComponentsController.php');
+$integrationsController = (string)file_get_contents($root . '/admin/controllers/IntegrationsController.php');
+$assert(str_contains($componentsController, 'FeatureRegistry::components'), 'ComponentsController must consume FeatureRegistry directly');
+$assert(str_contains($integrationsController, 'FeatureRegistry::integrations'), 'IntegrationsController must consume FeatureRegistry directly');
+$assert(!str_contains($componentsController, 'BuiltinComponentRegistry'), 'ComponentsController must not depend on removed compatibility proxy');
+$assert(!str_contains($integrationsController, 'IntegrationRegistry'), 'IntegrationsController must not depend on removed compatibility proxy');
+$assert(!is_file($root . '/core/Modules/BuiltinComponentRegistry.php'), 'BuiltinComponentRegistry proxy must be physically removed');
+$assert(!is_file($root . '/core/Modules/IntegrationRegistry.php'), 'IntegrationRegistry proxy must be physically removed');
 
 $assert(\Enix\Modules\FeatureRegistry::get('marketplace')['title'] === 'Marketplace', 'canonical feature lookup must work');
 $assert(in_array('cloud_backup', \Enix\Modules\FeatureRegistry::keys(), true), 'canonical feature keys must expose cloud_backup');
 
-fwrite(STDOUT, "OK feature registry canonicalization\n");
+fwrite(STDOUT, "OK feature registry canonicalization and proxy removal\n");
