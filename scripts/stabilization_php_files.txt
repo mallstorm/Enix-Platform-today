@@ -44,6 +44,7 @@ core/Database/SQLiteDatabase.php
 core/Database/SQLiteQueryResult.php
 core/Database/SQLiteSqlCompat.php
 core/Diagnostics/CmsDiagnosticsService.php
+core/Diagnostics/ReadinessEngine.php
 core/Modules/BuiltinComponentRegistry.php
 core/Modules/FeatureRegistry.php
 core/Modules/IntegrationRegistry.php
@@ -69,6 +70,8 @@ core/Services/Forum/ForumSearchService.php
 core/Services/Forum/ForumStatsService.php
 core/Services/Forum/ForumTopicService.php
 core/Services/ProductVerticalCatalogService.php
+core/Services/ProductVerticalReadinessService.php
+core/Services/RssInboundReadinessService.php
 core/Services/UserMaintenanceService.php
 core/Services/VerticalActivationService.php
 core/Services/VerticalBusinessCoordinatorService.php
@@ -93,6 +96,7 @@ tests/stabilization_0125_foreign_key_mapping_smoke.php
 tests/stabilization_0125_full_admin_failover_static_smoke.php
 tests/stabilization_0125_mirror_worker_smoke.php
 tests/stabilization_0125_no_public_root_static_smoke.php
+tests/stabilization_0125_readiness_engine_smoke.php
 tests/stabilization_0125_sqlite_sql_compat_smoke.php
 tests/stabilization_0125_structured_vertical_wrapper_cleanup_smoke.php
 tests/stabilization_0125_transaction_reconcile_smoke.php
