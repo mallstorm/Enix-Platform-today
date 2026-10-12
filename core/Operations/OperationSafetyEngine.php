@@ -14,14 +14,15 @@ use Throwable;
 final class OperationSafetyEngine
 {
     private string $dataDir;
-    private string $lockDir;
+    private string $lockFile;
     private string $historyDir;
 
     public function __construct(?string $dataDir = null)
     {
         $root = defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 2);
         $this->dataDir = rtrim($dataDir ?: (defined('DATA_DIR') ? DATA_DIR : ($root . '/data')), '/\\');
-        $this->lockDir = $this->dataDir . '/locks';
+        $identity = realpath($this->dataDir) ?: $this->dataDir;
+        $this->lockFile = rtrim(sys_get_temp_dir(), '/\\') . '/enix_destructive_' . substr(hash('sha256', $identity), 0, 20) . '.lock';
         $this->historyDir = $this->dataDir . '/operations/history';
     }
 
@@ -190,9 +191,7 @@ final class OperationSafetyEngine
     /** @return resource */
     private function acquireLock(string $operationId)
     {
-        $this->ensureDir($this->lockDir);
-        $path = $this->lockDir . '/destructive_operation.lock';
-        $handle = @fopen($path, 'c+');
+        $handle = @fopen($this->lockFile, 'c+');
         if (!is_resource($handle)) {
             throw new RuntimeException('Не удалось открыть global destructive-operation lock.');
         }
