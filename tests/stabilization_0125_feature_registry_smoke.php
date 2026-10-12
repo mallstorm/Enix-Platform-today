@@ -61,10 +61,27 @@ $componentsController = (string)file_get_contents($root . '/admin/controllers/Co
 $integrationsController = (string)file_get_contents($root . '/admin/controllers/IntegrationsController.php');
 $assert(str_contains($componentsController, 'FeatureRegistry::components'), 'ComponentsController must consume FeatureRegistry directly');
 $assert(str_contains($integrationsController, 'FeatureRegistry::integrations'), 'IntegrationsController must consume FeatureRegistry directly');
-$assert(!str_contains($componentsController, 'BuiltinComponentRegistry'), 'ComponentsController must not depend on removed compatibility proxy');
-$assert(!str_contains($integrationsController, 'IntegrationRegistry'), 'IntegrationsController must not depend on removed compatibility proxy');
 $assert(!is_file($root . '/core/Modules/BuiltinComponentRegistry.php'), 'BuiltinComponentRegistry proxy must be physically removed');
 $assert(!is_file($root . '/core/Modules/IntegrationRegistry.php'), 'IntegrationRegistry proxy must be physically removed');
+
+$legacyRefs = [];
+$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+foreach ($iterator as $file) {
+    if (!$file->isFile() || strtolower($file->getExtension()) !== 'php') {
+        continue;
+    }
+    $path = $file->getPathname();
+    if ($path === __FILE__) {
+        continue;
+    }
+    $source = (string)file_get_contents($path);
+    foreach (['BuiltinComponentRegistry', 'IntegrationRegistry'] as $legacyClass) {
+        if (str_contains($source, $legacyClass)) {
+            $legacyRefs[] = str_replace($root . '/', '', $path) . ':' . $legacyClass;
+        }
+    }
+}
+$assert($legacyRefs === [], 'removed registry proxies must have no PHP consumers: ' . implode(', ', $legacyRefs));
 
 $assert(\Enix\Modules\FeatureRegistry::get('marketplace')['title'] === 'Marketplace', 'canonical feature lookup must work');
 $assert(in_array('cloud_backup', \Enix\Modules\FeatureRegistry::keys(), true), 'canonical feature keys must expose cloud_backup');
