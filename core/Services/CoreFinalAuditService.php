@@ -41,10 +41,13 @@ final class CoreFinalAuditService
             if (empty($summary) && empty($check['ok'])) { $high++; }
         }
 
+        $release = PlatformRelease::metadata($this->root);
         return [
             'ok' => $critical === 0 && $high === 0,
             'created_at' => date('c'),
-            'version' => PlatformRelease::version($this->root),
+            'product' => (string)$release['product'],
+            'version' => (string)$release['version'],
+            'release' => $release,
             'summary' => ['critical' => $critical, 'high' => $high, 'checks' => count($checks)],
             'checks' => $checks,
             'acceptance' => [
@@ -62,15 +65,17 @@ final class CoreFinalAuditService
     /** @return array<string,mixed> */
     private function runReleaseValidator(array $options): array
     {
-        $file = $this->root . '/core/Services/CoreReleaseValidatorService.php';
-        if (!is_file($file)) {
-            return ['ok' => false, 'message' => 'CoreReleaseValidatorService отсутствует.', 'summary' => ['critical' => 1, 'high' => 0]];
-        }
-        require_once $file;
         try {
-            return (new CoreReleaseValidatorService($this->root))->validate($options);
+            $options['expected_version'] = trim((string)($options['expected_version'] ?? '')) ?: PlatformRelease::version($this->root);
+            return (new ReleaseValidatorService($this->root))->validate($options);
         } catch (Throwable $e) {
-            return ['ok' => false, 'message' => $e->getMessage(), 'summary' => ['critical' => 1, 'high' => 0]];
+            return [
+                'ok' => false,
+                'product' => PlatformRelease::product($this->root),
+                'version' => PlatformRelease::version($this->root),
+                'message' => $e->getMessage(),
+                'summary' => ['critical' => 1, 'high' => 0],
+            ];
         }
     }
 
@@ -102,13 +107,14 @@ final class CoreFinalAuditService
     private function checkCoreCenters(): array
     {
         $items = [
-            'update_center' => ['admin/controllers/UpdatesController.php', 'admin/services/AdminUpdateCenterService.php', 'admin/views/updates/index.php'],
+            'update_center' => ['admin/controllers/UpdatesController.php', 'admin/services/AdminUpdateCenterService.php', 'core/Operations/UpdateSafetyService.php', 'admin/views/updates/index.php'],
             'cloud_backup' => ['admin/controllers/IntegrationsController.php', 'admin/services/CloudBackupSyncService.php', 'admin/views/integrations/cloud_backup.php'],
-            'restore_center' => ['admin/controllers/RestoreCenterController.php', 'core/Services/RestoreBackupService.php', 'admin/views/restore_center/index.php'],
-            'factory_reset' => ['admin/controllers/FactoryResetController.php', 'core/Services/FactoryResetService.php', 'admin/views/factory_reset/index.php'],
+            'restore_center' => ['admin/controllers/RestoreCenterController.php', 'core/Services/RestoreBackupService.php', 'core/Operations/RestoreSafetyService.php', 'admin/views/restore_center/index.php'],
+            'factory_reset' => ['admin/controllers/FactoryResetController.php', 'core/Services/FactoryResetService.php', 'core/Operations/FactoryResetSafetyService.php', 'admin/views/factory_reset/index.php'],
             'email_center' => ['admin/controllers/EmailCenterController.php', 'admin/views/email_center/index.php', 'core/Services/EmailQueueService.php'],
-            'extension_center' => ['admin/controllers/ExtensionsController.php', 'admin/views/extensions/index.php', 'core/Services/ExtensionManagerService.php', 'core/Extensions/ExtensionRuntime.php'],
-            'diagnostics' => ['admin/controllers/DiagnosticsController.php', 'admin/views/diagnostics/index.php', 'core/Diagnostics/CmsDiagnosticsService.php'],
+            'extension_center' => ['admin/controllers/ExtensionsController.php', 'admin/views/extensions/index.php', 'core/Services/ExtensionManagerService.php', 'core/Operations/ExtensionSafetyService.php', 'core/Extensions/ExtensionRuntime.php'],
+            'diagnostics' => ['admin/controllers/DiagnosticsController.php', 'admin/views/diagnostics/index.php', 'core/Diagnostics/CmsDiagnosticsService.php', 'core/Diagnostics/SuperCleanupService.php'],
+            'operation_safety' => ['core/Operations/OperationSafetyEngine.php', 'core/Operations/FullBackupCheckpointProvider.php', 'core/Operations/FullBackupCheckpointRestorer.php'],
         ];
         $result = [];
         $high = 0;

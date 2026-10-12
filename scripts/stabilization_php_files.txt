@@ -87,6 +87,7 @@ core/Services/Forum/ForumTopicService.php
 core/Services/ProductVerticalCatalogService.php
 core/Services/ProductVerticalReadinessService.php
 core/Services/ReleaseGateService.php
+core/Services/ReleaseValidatorService.php
 core/Services/RssInboundReadinessService.php
 core/Services/UserMaintenanceService.php
 core/Services/VerticalActivationService.php
@@ -124,6 +125,7 @@ tests/stabilization_0125_operation_safety_engine_smoke.php
 tests/stabilization_0125_platform_release_smoke.php
 tests/stabilization_0125_readiness_engine_smoke.php
 tests/stabilization_0125_release_gate_smoke.php
+tests/stabilization_0125_release_validator_facade_smoke.php
 tests/stabilization_0125_restore_safety_smoke.php
 tests/stabilization_0125_sqlite_sql_compat_smoke.php
 tests/stabilization_0125_structured_vertical_wrapper_cleanup_smoke.php
