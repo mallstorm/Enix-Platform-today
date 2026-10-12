@@ -89,6 +89,8 @@ cron/failover-worker.php
 cron/user-maintenance.php
 data/migrations/131_post_material_schema.php
 install/index.php
+tools/core_final_audit.php
+tools/install_self_test.php
 tools/release_gate.php
 tests/stabilization_0125_admin_render_static_smoke.php
 tests/stabilization_0125_admin_security_static_smoke.php
@@ -96,6 +98,7 @@ tests/stabilization_0125_application_bootstrap_boundaries_smoke.php
 tests/stabilization_0125_application_service_provider_smoke.php
 tests/stabilization_0125_async_failover_static_smoke.php
 tests/stabilization_0125_cloudsync_prg_static_smoke.php
+tests/stabilization_0125_diagnostic_cli_bootstrap_smoke.php
 tests/stabilization_0125_event_state_protocol_smoke.php
 tests/stabilization_0125_failover_crash_protocol_static_smoke.php
 tests/stabilization_0125_feature_registry_smoke.php
