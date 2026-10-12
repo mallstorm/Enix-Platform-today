@@ -1,21 +1,22 @@
 <?php
 namespace Enix\Controllers;
 
-use Enix\Services\ProductVerticalCatalogService;
+use Enix\Services\ProductVerticalRuntimeCatalogService;
 use Throwable;
 
 /**
- * ENIX 2.3.46n16: публичный продуктовый слой профильных вертикалей.
+ * Enix Platform — публичный продуктовый слой профильных вертикалей.
  * Даёт единый контракт: список → карточка → форма → заявка → lead-center.
+ * Preview sample_items не попадают в production runtime.
  */
 final class ProductVerticalController extends BaseController
 {
-    private ?ProductVerticalCatalogService $catalog = null;
+    private ?ProductVerticalRuntimeCatalogService $catalog = null;
 
-    private function catalog(): ProductVerticalCatalogService
+    private function catalog(): ProductVerticalRuntimeCatalogService
     {
         if ($this->catalog === null) {
-            $this->catalog = new ProductVerticalCatalogService($this->db, defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 2));
+            $this->catalog = new ProductVerticalRuntimeCatalogService($this->db, defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 2));
         }
         return $this->catalog;
     }
@@ -129,7 +130,7 @@ final class ProductVerticalController extends BaseController
             return;
         }
         $this->setMeta([
-            'title' => 'Заявка принята — ' . (string)($definition['title'] ?? 'ENIX'),
+            'title' => 'Заявка принята — ' . (string)($definition['title'] ?? 'Enix Platform'),
             'description' => 'Заявка сохранена и передана администратору.',
             'canonical' => url('/product-vertical-success/' . $slug),
             'og_type' => 'website',
@@ -155,7 +156,7 @@ final class ProductVerticalController extends BaseController
     {
         $title = (string)($definition['title'] ?? $slug);
         return [
-            'title' => $title . ' — публичная вертикаль ENIX',
+            'title' => $title . ' — публичная вертикаль Enix Platform',
             'description' => 'Готовая продуктовая вертикаль: список, карточки, фильтры, форма заявки, SEO и мобильная адаптация.',
             'canonical' => url((string)($definition['base_url'] ?? ('/' . $slug))),
             'og_title' => $title,
@@ -171,8 +172,8 @@ final class ProductVerticalController extends BaseController
         $title = (string)($item['title'] ?? $definition['title'] ?? $slug);
         $description = trim(strip_tags((string)($item['description'] ?? '')));
         return [
-            'title' => $title . ' — ' . (string)($definition['title'] ?? 'ENIX'),
-            'description' => mb_substr($description !== '' ? $description : 'Карточка профильной вертикали ENIX PLATFORM.', 0, 160, 'UTF-8'),
+            'title' => $title . ' — ' . (string)($definition['title'] ?? 'Enix Platform'),
+            'description' => mb_substr($description !== '' ? $description : 'Карточка профильной вертикали Enix Platform.', 0, 160, 'UTF-8'),
             'canonical' => url((string)($item['url'] ?? (($definition['base_url'] ?? '/') . '/' . $slug))),
             'og_title' => $title,
             'og_description' => mb_substr($description !== '' ? $description : 'Карточка профильной вертикали.', 0, 160, 'UTF-8'),

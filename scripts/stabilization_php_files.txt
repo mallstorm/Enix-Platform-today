@@ -31,6 +31,7 @@ core/Controllers/AuthController.php
 core/Controllers/BaseController.php
 core/Controllers/ForumController.php
 core/Controllers/ForumSearchController.php
+core/Controllers/ProductVerticalController.php
 core/Controllers/StealthAdminController.php
 core/Controllers/UserController.php
 core/Core/Application.php
@@ -86,6 +87,7 @@ core/Services/Forum/ForumStatsService.php
 core/Services/Forum/ForumTopicService.php
 core/Services/ProductVerticalCatalogService.php
 core/Services/ProductVerticalReadinessService.php
+core/Services/ProductVerticalRuntimeCatalogService.php
 core/Services/ReleaseGateService.php
 core/Services/ReleaseValidatorService.php
 core/Services/RssInboundReadinessService.php
@@ -124,6 +126,7 @@ tests/stabilization_0125_mirror_worker_smoke.php
 tests/stabilization_0125_no_public_root_static_smoke.php
 tests/stabilization_0125_operation_safety_engine_smoke.php
 tests/stabilization_0125_platform_release_smoke.php
+tests/stabilization_0125_product_vertical_runtime_smoke.php
 tests/stabilization_0125_readiness_engine_smoke.php
 tests/stabilization_0125_release_gate_smoke.php
 tests/stabilization_0125_release_validator_facade_smoke.php
