@@ -1,6 +1,7 @@
 <?php
 namespace Enix\Services;
 
+use Enix\Core\PlatformRelease;
 use Enix\Database\DatabaseInterface;
 use Throwable;
 
@@ -34,12 +35,15 @@ final class ReleaseGateService
         $core = $this->runCoreAudit($options);
         $integration = $this->runIntegrationAudit();
         $decision = self::decision($core, $integration, $strictIntegration);
+        $release = PlatformRelease::metadata($this->rootDir);
 
         return [
             'release_ok' => $decision['release_ok'],
             'status' => $decision['status'],
             'generated_at' => date('c'),
-            'version' => $this->version(),
+            'product' => (string)$release['product'],
+            'version' => (string)$release['version'],
+            'release' => $release,
             'strict_integration' => $strictIntegration,
             'summary' => $decision['summary'],
             'blocking_reasons' => $decision['blocking_reasons'],
@@ -168,21 +172,5 @@ final class ReleaseGateService
                 'blocks' => [],
             ];
         }
-    }
-
-    private function version(): string
-    {
-        foreach (['RELEASE.json', 'enix-release.json'] as $name) {
-            $path = $this->rootDir . '/' . $name;
-            if (!is_file($path)) {
-                continue;
-            }
-            $json = json_decode((string)file_get_contents($path), true);
-            $version = is_array($json) ? trim((string)($json['version'] ?? '')) : '';
-            if ($version !== '') {
-                return $version;
-            }
-        }
-        return 'unknown';
     }
 }
