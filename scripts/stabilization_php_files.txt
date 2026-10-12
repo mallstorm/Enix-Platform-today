@@ -101,6 +101,7 @@ cron/user-maintenance.php
 data/migrations/131_post_material_schema.php
 install/index.php
 tools/core_final_audit.php
+tools/core_release_validator.php
 tools/install_self_test.php
 tools/release_gate.php
 tests/stabilization_0125_admin_render_static_smoke.php
