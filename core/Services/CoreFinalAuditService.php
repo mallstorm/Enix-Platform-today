@@ -1,6 +1,6 @@
 <?php
 /**
- * ENIX PLATFORM 1.8.x — финальный аудит стабильного ядра.
+ * Enix Platform — финальный аудит стабильного ядра.
  *
  * Этот сервис собирает итоговую картину перед публикацией production-clean
  * архива: валидатор релиза, install self-test, обязательные системные центры,
@@ -9,6 +9,7 @@
 
 namespace Enix\Services;
 
+use Enix\Core\PlatformRelease;
 use Throwable;
 
 final class CoreFinalAuditService
@@ -43,7 +44,7 @@ final class CoreFinalAuditService
         return [
             'ok' => $critical === 0 && $high === 0,
             'created_at' => date('c'),
-            'version' => $this->version(),
+            'version' => PlatformRelease::version($this->root),
             'summary' => ['critical' => $critical, 'high' => $high, 'checks' => count($checks)],
             'checks' => $checks,
             'acceptance' => [
@@ -134,13 +135,5 @@ final class CoreFinalAuditService
         foreach (glob($this->root . '/TZ_EDITOR_POST_UX_*.md') ?: [] as $file) { $bad[] = basename($file); }
         foreach (glob($this->root . '/README_OVERLAY*.md') ?: [] as $file) { $bad[] = basename($file); }
         return ['ok' => empty($bad), 'summary' => ['critical' => 0, 'high' => count($bad)], 'bad_files' => $bad];
-    }
-
-    private function version(): string
-    {
-        $file = $this->root . '/enix-release.json';
-        if (!is_file($file)) { return 'unknown'; }
-        $json = json_decode((string)file_get_contents($file), true);
-        return is_array($json) ? (string)($json['version'] ?? 'unknown') : 'unknown';
     }
 }
