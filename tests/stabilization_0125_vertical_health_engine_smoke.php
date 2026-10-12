@@ -1,4 +1,5 @@
 <?php
+// R7b focused unit boundary for the canonical vertical health formula.
 $root = dirname(__DIR__);
 $assert = static function (bool $condition, string $message): void {
     if (!$condition) {
