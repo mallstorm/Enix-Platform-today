@@ -72,6 +72,7 @@ core/Services/ProductVerticalCatalogService.php
 core/Services/UserMaintenanceService.php
 core/Services/VerticalActivationService.php
 core/Services/VerticalBusinessCoordinatorService.php
+core/Services/VerticalHealthEngine.php
 core/Services/VerticalMonitorService.php
 core/Update/SafeArchiveExtractor.php
 core/Update/UpdateManifestVerifier.php
@@ -98,4 +99,5 @@ tests/stabilization_0125_transaction_reconcile_smoke.php
 tests/stabilization_0125_update_center_rotation_static_smoke.php
 tests/stabilization_0125_update_security_smoke.php
 tests/stabilization_0125_vertical_business_coordinator_smoke.php
+tests/stabilization_0125_vertical_health_engine_smoke.php
 tests/stabilization_0125_vertical_registry_smoke.php
