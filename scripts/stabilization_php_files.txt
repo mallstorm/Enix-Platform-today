@@ -1,10 +1,12 @@
 admin/controllers/BackupController.php
 admin/controllers/CinemaCatalogController.php
+admin/controllers/ComponentsController.php
 admin/controllers/DashboardController.php
 admin/controllers/FailoverController.php
 admin/controllers/ForumPermissionsController.php
 admin/controllers/ForumRanksController.php
 admin/controllers/ImportController.php
+admin/controllers/IntegrationsController.php
 admin/controllers/MigrationsController.php
 admin/controllers/PostsController.php
 admin/controllers/UpdatesController.php
@@ -48,9 +50,7 @@ core/Database/SQLiteQueryResult.php
 core/Database/SQLiteSqlCompat.php
 core/Diagnostics/CmsDiagnosticsService.php
 core/Diagnostics/ReadinessEngine.php
-core/Modules/BuiltinComponentRegistry.php
 core/Modules/FeatureRegistry.php
-core/Modules/IntegrationRegistry.php
 core/Modules/SiteModeIsolation.php
 core/Modules/StructuredVerticalCatalog.php
 core/Modules/VerticalBlueprintCatalog.php
