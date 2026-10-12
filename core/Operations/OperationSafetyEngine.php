@@ -8,7 +8,7 @@ use Throwable;
  * Общий safety-протокол для разрушительных операций Enix Platform.
  *
  * Порядок: preflight -> exclusive lock -> verified checkpoint -> apply ->
- * health check -> commit; при ошибке после checkpoint выполняется rollback.
+ * health check -> commit; при ошибке после verified checkpoint выполняется rollback.
  * Конкретные Update/Restore/Reset/Extension сервисы передают доменные callbacks.
  */
 final class OperationSafetyEngine
@@ -79,8 +79,6 @@ final class OperationSafetyEngine
 
             if ($dryRun) {
                 $report['status'] = 'dry_run_ok';
-                $report['finished_at'] = date('c');
-                $this->writeHistory($report);
                 return $report;
             }
 
@@ -98,7 +96,7 @@ final class OperationSafetyEngine
                 if (!$checkpointOk || ($requireVerifiedCheckpoint && !$verified)) {
                     throw new RuntimeException((string)($checkpoint['message'] ?? 'Checkpoint не создан или не прошёл verification.'));
                 }
-                $report['phases']['checkpoint'] = ['ok' => true, 'status' => 'verified'];
+                $report['phases']['checkpoint'] = ['ok' => true, 'status' => $verified ? 'verified' : 'created'];
             } elseif ($requireCheckpoint) {
                 throw new RuntimeException('Checkpoint обязателен для этой операции.');
             }
@@ -123,7 +121,8 @@ final class OperationSafetyEngine
             $report['error'] = $e->getMessage();
             $report['status'] = 'failed';
 
-            if ($report['checkpoint'] !== null && isset($steps['rollback']) && is_callable($steps['rollback'])) {
+            $checkpointAccepted = !empty($report['phases']['checkpoint']['ok']);
+            if ($checkpointAccepted && isset($steps['rollback']) && is_callable($steps['rollback'])) {
                 try {
                     $rollback = $steps['rollback']($this->callbackContext($report, $context));
                     $report['rollback_result'] = $this->normalizeResult($rollback);
@@ -210,13 +209,13 @@ final class OperationSafetyEngine
     /** @return array<string,mixed> */
     private function callbackContext(array $report, array $context): array
     {
-        return $context + [
+        return array_merge($context, [
             'operation_id' => (string)$report['id'],
             'operation' => (string)$report['operation'],
             'checkpoint' => $report['checkpoint'],
             'apply_result' => $report['apply_result'],
             'health_result' => $report['health_result'],
-        ];
+        ]);
     }
 
     private function writeHistory(array $report): void
