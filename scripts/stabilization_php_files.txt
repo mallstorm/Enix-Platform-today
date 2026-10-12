@@ -2,6 +2,7 @@ admin/controllers/BackupController.php
 admin/controllers/CinemaCatalogController.php
 admin/controllers/ComponentsController.php
 admin/controllers/DashboardController.php
+admin/controllers/FactoryResetController.php
 admin/controllers/FailoverController.php
 admin/controllers/ForumPermissionsController.php
 admin/controllers/ForumRanksController.php
@@ -58,6 +59,8 @@ core/Modules/VerticalContractDefinitions.php
 core/Modules/VerticalDomainDefinitions.php
 core/Modules/VerticalRegistry.php
 core/Modules/VerticalTemplateCatalog.php
+core/Operations/FactoryResetSafetyService.php
+core/Operations/FullBackupCheckpointProvider.php
 core/Operations/OperationSafetyEngine.php
 core/Security/AdminRouteRegistry.php
 core/Security/ArchiveEntryValidator.php
@@ -100,6 +103,7 @@ tests/stabilization_0125_async_failover_static_smoke.php
 tests/stabilization_0125_cloudsync_prg_static_smoke.php
 tests/stabilization_0125_diagnostic_cli_bootstrap_smoke.php
 tests/stabilization_0125_event_state_protocol_smoke.php
+tests/stabilization_0125_factory_reset_safety_smoke.php
 tests/stabilization_0125_failover_crash_protocol_static_smoke.php
 tests/stabilization_0125_feature_registry_smoke.php
 tests/stabilization_0125_foreign_key_mapping_smoke.php
