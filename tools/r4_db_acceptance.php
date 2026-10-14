@@ -3,14 +3,9 @@
 /**
  * Enix Platform R4 isolated DB acceptance.
  *
- * Tests the common DatabaseInterface contract and migration 131 without touching
- * production tables. Every run uses a random table prefix; SQLite also uses a
- * random temporary database file.
- *
- * Usage:
- *   php tools/r4_db_acceptance.php --driver=sqlite --json
- *   ENIX_DB_HOST=... ENIX_DB_NAME=... ENIX_DB_USER=... ENIX_DB_PASS=... \
- *     php tools/r4_db_acceptance.php --driver=mysql --json
+ * Exercises the common database contract, representative product-domain CRUD,
+ * table-prefix isolation, transaction semantics, and migration 131. Every run
+ * uses a random prefix; SQLite also uses a random temporary database file.
  */
 
 use Enix\Database\DatabaseFactory;
@@ -76,6 +71,11 @@ $checks = [];
 $errors = [];
 $db = null;
 $started = microtime(true);
+$tables = [
+    'r4_acceptance', 'users', 'categories', 'posts', 'pages', 'media',
+    'admin_operation_permissions', 'hotel_rooms', 'product_vertical_leads',
+    'product_vertical_events', 'migrations',
+];
 
 $check = static function (string $name, bool $ok, array $meta = []) use (&$checks, &$errors): void {
     $checks[$name] = ['ok' => $ok] + $meta;
@@ -118,13 +118,125 @@ try {
     $db->commit();
     $check('transaction_commit', is_array($db->findOne('r4_acceptance', ['token' => $commitToken])));
 
-    // Migration 131 acceptance starts from the old posts shape. The random
-    // prefix guarantees no application posts table can be touched.
+    // Representative clean-install domain tables. These intentionally use the
+    // production table names behind a random prefix, so adapter/prefix mistakes
+    // are caught without touching application data.
+    $db->query("CREATE TABLE IF NOT EXISTS {users} (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        username VARCHAR(190) NOT NULL,
+        email VARCHAR(190) NOT NULL,
+        status VARCHAR(32) NOT NULL DEFAULT 'active'
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("CREATE TABLE IF NOT EXISTS {categories} (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(190) NOT NULL,
+        slug VARCHAR(190) NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    // Old posts shape on purpose: migration 131 must upgrade this same table.
     $db->query("CREATE TABLE IF NOT EXISTS {posts} (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        category_id INT UNSIGNED NOT NULL DEFAULT 0,
         slug VARCHAR(255) NOT NULL DEFAULT '',
-        title VARCHAR(255) NOT NULL DEFAULT ''
+        title VARCHAR(255) NOT NULL DEFAULT '',
+        status VARCHAR(32) NOT NULL DEFAULT 'draft'
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("CREATE TABLE IF NOT EXISTS {pages} (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        slug VARCHAR(190) NOT NULL,
+        title VARCHAR(255) NOT NULL,
+        status VARCHAR(32) NOT NULL DEFAULT 'draft'
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("CREATE TABLE IF NOT EXISTS {media} (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        filename VARCHAR(255) NOT NULL,
+        mime_type VARCHAR(120) NOT NULL,
+        path VARCHAR(500) NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("CREATE TABLE IF NOT EXISTS {admin_operation_permissions} (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        operation_key VARCHAR(120) NOT NULL,
+        title VARCHAR(190) NOT NULL,
+        min_group_id INT UNSIGNED NOT NULL DEFAULT 1
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("CREATE TABLE IF NOT EXISTS {hotel_rooms} (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        room_number VARCHAR(64) NOT NULL,
+        room_type_id INT UNSIGNED NOT NULL DEFAULT 0,
+        status VARCHAR(32) NOT NULL DEFAULT 'active'
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("CREATE TABLE IF NOT EXISTS {product_vertical_leads} (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        vertical VARCHAR(64) NOT NULL,
+        workflow VARCHAR(96) NOT NULL DEFAULT 'lead',
+        item_id INT UNSIGNED NOT NULL DEFAULT 0,
+        item_title VARCHAR(255) NOT NULL DEFAULT '',
+        client_name VARCHAR(190) NOT NULL DEFAULT '',
+        status VARCHAR(40) NOT NULL DEFAULT 'new',
+        created_at VARCHAR(32) NOT NULL,
+        updated_at VARCHAR(32) NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $db->query("CREATE TABLE IF NOT EXISTS {product_vertical_events} (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        event_key VARCHAR(120) NOT NULL,
+        vertical VARCHAR(64) NOT NULL DEFAULT '',
+        lead_id INT UNSIGNED NOT NULL DEFAULT 0,
+        created_at VARCHAR(32) NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $userId = $db->insert('users', ['username' => 'r4_' . $runId, 'email' => $runId . '@example.test', 'status' => 'active']);
+    $check('domain_users_crud', $userId > 0 && $db->update('users', ['status' => 'disabled'], ['id' => $userId]) === 1
+        && (string)($db->findOne('users', ['id' => $userId])['status'] ?? '') === 'disabled');
+
+    $categoryId = $db->insert('categories', ['name' => 'R4 category', 'slug' => 'r4-' . $runId]);
+    $postId = $db->insert('posts', ['category_id' => $categoryId, 'slug' => 'post-' . $runId, 'title' => 'R4 post', 'status' => 'draft']);
+    $post = $db->findOne('posts', ['id' => $postId]);
+    $check('domain_categories_posts_crud', $categoryId > 0 && $postId > 0 && (int)($post['category_id'] ?? 0) === $categoryId
+        && $db->update('posts', ['status' => 'published'], ['id' => $postId]) === 1);
+
+    $pageId = $db->insert('pages', ['slug' => 'page-' . $runId, 'title' => 'R4 page', 'status' => 'draft']);
+    $check('domain_pages_crud', $pageId > 0 && $db->update('pages', ['status' => 'published'], ['id' => $pageId]) === 1
+        && (string)($db->findOne('pages', ['id' => $pageId])['status'] ?? '') === 'published');
+
+    $mediaId = $db->insert('media', ['filename' => 'r4.txt', 'mime_type' => 'text/plain', 'path' => 'uploads/r4/' . $runId . '.txt']);
+    $check('domain_media_crud', $mediaId > 0 && (string)($db->findOne('media', ['id' => $mediaId])['mime_type'] ?? '') === 'text/plain');
+
+    $permissionId = $db->insert('admin_operation_permissions', ['operation_key' => 'r4.acceptance.' . $runId, 'title' => 'R4 acceptance', 'min_group_id' => 1]);
+    $check('domain_permissions_crud', $permissionId > 0
+        && $db->update('admin_operation_permissions', ['min_group_id' => 2], ['id' => $permissionId]) === 1
+        && (int)($db->findOne('admin_operation_permissions', ['id' => $permissionId])['min_group_id'] ?? 0) === 2);
+
+    $roomId = $db->insert('hotel_rooms', ['room_number' => 'R4-' . $runId, 'room_type_id' => 1, 'status' => 'active']);
+    $check('domain_vertical_item_crud', $roomId > 0 && (string)($db->findOne('hotel_rooms', ['id' => $roomId])['room_number'] ?? '') === 'R4-' . $runId);
+
+    $now = date('Y-m-d H:i:s');
+    $leadId = $db->insert('product_vertical_leads', [
+        'vertical' => 'hotel',
+        'workflow' => 'booking_request',
+        'item_id' => $roomId,
+        'item_title' => 'Room ' . $runId,
+        'client_name' => 'R4 Client',
+        'status' => 'new',
+        'created_at' => $now,
+        'updated_at' => $now,
+    ]);
+    $eventId = $db->insert('product_vertical_events', [
+        'event_key' => 'lead.created', 'vertical' => 'hotel', 'lead_id' => $leadId, 'created_at' => $now,
+    ]);
+    $lead = $db->findOne('product_vertical_leads', ['id' => $leadId]);
+    $check('domain_vertical_lead_crud', $leadId > 0 && $eventId > 0 && (int)($lead['item_id'] ?? 0) === $roomId
+        && $db->update('product_vertical_leads', ['status' => 'accepted', 'updated_at' => date('Y-m-d H:i:s')], ['id' => $leadId]) === 1);
+
+    $check('domain_prefix_isolation',
+        $db->count('users') === 1
+        && $db->count('categories') === 1
+        && $db->count('posts') === 1
+        && $db->count('pages') === 1
+        && $db->count('media') === 1
+        && $db->count('admin_operation_permissions') === 1
+        && $db->count('hotel_rooms') === 1
+        && $db->count('product_vertical_leads') === 1
+        && $db->count('product_vertical_events') === 1
+    );
 
     $runner = new MigrationRunner($db, $migrationsDir);
     $before = $runner->inspect();
@@ -145,6 +257,11 @@ try {
         'show_on_home' => $hasShowOnHome,
     ]);
 
+    $postAfterMigration = $db->findOne('posts', ['id' => $postId]);
+    $check('migration_131_preserves_post_data', is_array($postAfterMigration)
+        && (string)($postAfterMigration['title'] ?? '') === 'R4 post'
+        && (string)($postAfterMigration['status'] ?? '') === 'published');
+
     $after = $runner->inspect();
     $check('migration_131_ledger_clean', (int)($after['pending_count'] ?? -1) === 0 && (int)($after['changed_count'] ?? -1) === 0, [
         'pending' => (int)($after['pending_count'] ?? -1),
@@ -163,13 +280,23 @@ try {
     $deleted = $db->delete('r4_acceptance', ['token' => $token]);
     $db->delete('r4_acceptance', ['token' => $commitToken]);
     $check('crud_delete', $deleted === 1 && $db->count('r4_acceptance') === 0);
+
+    $domainDeletes = 0;
+    foreach ([
+        ['product_vertical_events', $eventId], ['product_vertical_leads', $leadId], ['hotel_rooms', $roomId],
+        ['admin_operation_permissions', $permissionId], ['media', $mediaId], ['pages', $pageId],
+        ['posts', $postId], ['categories', $categoryId], ['users', $userId],
+    ] as [$table, $domainId]) {
+        $domainDeletes += $db->delete($table, ['id' => $domainId]);
+    }
+    $check('domain_delete_cleanup', $domainDeletes === 9);
 } catch (Throwable $e) {
     $errors[] = 'exception';
     $checks['exception'] = ['ok' => false, 'class' => get_class($e), 'message' => $e->getMessage()];
 } finally {
     if ($db !== null) {
         if ($driver === 'mysql') {
-            foreach (['r4_acceptance', 'posts', 'migrations'] as $table) {
+            foreach ($tables as $table) {
                 try { $db->query('DROP TABLE IF EXISTS {' . $table . '}'); } catch (Throwable $ignored) {}
             }
         }
