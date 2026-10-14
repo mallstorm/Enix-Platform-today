@@ -6,8 +6,9 @@ namespace Enix\Services;
  *
  * Historical migrations through the explicit baseline boundary may be registered
  * as already applied. Explicit update-only migrations may also be ledgered as
- * clean-install skips, but only with an exact bundled-file checksum. Every other
- * newer migration must execute through MigrationRunner before it can be applied.
+ * clean-install skips, but only when the bundled file matches the checksum pinned
+ * in clean_baseline_policy.json. Every other newer migration must execute through
+ * MigrationRunner before it can enter the applied ledger.
  */
 final class CleanInstallMigrationContractService
 {
@@ -34,6 +35,8 @@ final class CleanInstallMigrationContractService
         $mergedThrough = max(0, (int)($policy['merged_through'] ?? 0));
         $baseline = trim((string)($policy['baseline'] ?? ''));
         $postPolicy = trim((string)($policy['post_baseline_policy'] ?? ''));
+
+        /** @var array<int,array{reason:string,sha256:string}> $skipVersions */
         $skipVersions = [];
         foreach ((array)($policy['clean_install_skip'] ?? []) as $skip) {
             if (!is_array($skip)) { continue; }
@@ -47,10 +50,14 @@ final class CleanInstallMigrationContractService
                 continue;
             }
             $reason = trim((string)($skip['reason'] ?? ''));
+            $sha256 = strtolower(trim((string)($skip['sha256'] ?? '')));
             if ($reason === '') {
                 $findings[] = $this->finding('critical', 'clean_install_skip_reason_missing', 'install/clean_baseline_policy.json', 'Clean-install skip requires a non-empty reason: ' . $version);
             }
-            $skipVersions[$version] = $reason;
+            if (!preg_match('/^[a-f0-9]{64}$/', $sha256)) {
+                $findings[] = $this->finding('critical', 'clean_install_skip_checksum_invalid', 'install/clean_baseline_policy.json', 'Clean-install skip requires an exact SHA-256 checksum: ' . $version);
+            }
+            $skipVersions[$version] = ['reason' => $reason, 'sha256' => $sha256];
         }
 
         if ($mergedThrough < 1 || $baseline === '') {
@@ -89,15 +96,15 @@ final class CleanInstallMigrationContractService
             $absolute = $this->root . '/' . $path;
             $actual = is_file($absolute) ? strtolower((string)(hash_file('sha256', $absolute) ?: '')) : '';
             $row = $merged[$path] ?? null;
-            $expected = is_array($row) ? strtolower(trim((string)($row['sha256'] ?? ''))) : '';
+            $manifestExpected = is_array($row) ? strtolower(trim((string)($row['sha256'] ?? ''))) : '';
 
             if ($version <= $mergedThrough) {
                 $baselineFiles[] = $path;
-                $ok = is_array($row) && is_file($absolute) && $expected !== '' && hash_equals($expected, $actual);
+                $ok = is_array($row) && is_file($absolute) && $manifestExpected !== '' && hash_equals($manifestExpected, $actual);
                 $classification[$path] = [
                     'version' => $version,
                     'status' => $ok ? 'baseline_merged_verified' : 'baseline_merged_invalid',
-                    'expected_sha256' => $expected,
+                    'expected_sha256' => $manifestExpected,
                     'actual_sha256' => $actual,
                 ];
                 if (!$ok) {
@@ -109,16 +116,21 @@ final class CleanInstallMigrationContractService
             if (isset($skipVersions[$version])) {
                 $seenSkipVersions[$version] = true;
                 $cleanInstallSkips[] = $path;
-                $ok = is_array($row) && is_file($absolute) && $expected !== '' && hash_equals($expected, $actual);
+                $skipExpected = $skipVersions[$version]['sha256'];
+                $ok = is_file($absolute) && $skipExpected !== '' && hash_equals($skipExpected, $actual);
                 $classification[$path] = [
                     'version' => $version,
                     'status' => $ok ? 'update_only_skip_verified' : 'update_only_skip_invalid',
-                    'reason' => $skipVersions[$version],
-                    'expected_sha256' => $expected,
+                    'reason' => $skipVersions[$version]['reason'],
+                    'expected_sha256' => $skipExpected,
                     'actual_sha256' => $actual,
+                    'legacy_manifest_sha256' => $manifestExpected,
                 ];
                 if (!$ok) {
-                    $findings[] = $this->finding('critical', 'update_only_skip_unverified', $path, 'A clean-install skip must match an exact checksum from the migration inventory before it may be ledgered without execution.');
+                    $findings[] = $this->finding('critical', 'update_only_skip_unverified', $path, 'A clean-install skip must match the exact SHA-256 pinned in clean_baseline_policy.json before it may be ledgered without execution.');
+                }
+                if ($manifestExpected !== '' && $actual !== '' && !hash_equals($manifestExpected, $actual)) {
+                    $findings[] = $this->finding('high', 'legacy_manifest_skip_hash_stale', $path, 'Legacy merged manifest checksum differs from the current update-only skip file; rebuild final inventory at R10.');
                 }
                 continue;
             }
