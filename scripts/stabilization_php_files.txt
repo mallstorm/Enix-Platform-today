@@ -104,6 +104,7 @@ cron/failover-worker.php
 cron/user-maintenance.php
 data/migrations/131_post_material_schema.php
 install/index.php
+tools/apply_r4_installer_migration_fix.php
 tools/architecture_gate.php
 tools/core_final_audit.php
 tools/core_release_validator.php
@@ -128,6 +129,7 @@ tests/stabilization_0125_failover_crash_protocol_static_smoke.php
 tests/stabilization_0125_feature_registry_smoke.php
 tests/stabilization_0125_foreign_key_mapping_smoke.php
 tests/stabilization_0125_full_admin_failover_static_smoke.php
+tests/stabilization_0125_installer_migration_fix_plan_smoke.php
 tests/stabilization_0125_legacy_database_policy_smoke.php
 tests/stabilization_0125_mirror_worker_smoke.php
 tests/stabilization_0125_no_public_root_static_smoke.php
