@@ -4,9 +4,10 @@ namespace Enix\Services;
 /**
  * Clean-install migration contract.
  *
- * The SQL baseline is allowed to pre-apply only migrations through the explicit
- * clean_baseline_policy.json boundary. Any newer bundled migration must execute
- * through MigrationRunner and may enter the ledger only after successful execution.
+ * Historical migrations through the explicit baseline boundary may be registered
+ * as already applied. Explicit update-only migrations may also be ledgered as
+ * clean-install skips, but only with an exact bundled-file checksum. Every other
+ * newer migration must execute through MigrationRunner before it can be applied.
  */
 final class CleanInstallMigrationContractService
 {
@@ -25,7 +26,6 @@ final class CleanInstallMigrationContractService
         $release = $this->readJson($this->root . '/RELEASE.json');
         $policy = $this->readJson($this->root . '/install/clean_baseline_policy.json');
         $manifest = $this->readJson($this->root . '/install/merged_migrations_1_8_00.manifest.json');
-        $overrides = $this->readJson($this->root . '/install/source_tree_migration_overrides.json');
         $installPath = $this->root . '/install/index.php';
         $install = is_file($installPath) ? (string)@file_get_contents($installPath) : '';
 
@@ -34,6 +34,24 @@ final class CleanInstallMigrationContractService
         $mergedThrough = max(0, (int)($policy['merged_through'] ?? 0));
         $baseline = trim((string)($policy['baseline'] ?? ''));
         $postPolicy = trim((string)($policy['post_baseline_policy'] ?? ''));
+        $skipVersions = [];
+        foreach ((array)($policy['clean_install_skip'] ?? []) as $skip) {
+            if (!is_array($skip)) { continue; }
+            $version = (int)($skip['version'] ?? 0);
+            if ($version <= $mergedThrough || $version <= 0) {
+                $findings[] = $this->finding('critical', 'clean_install_skip_invalid', 'install/clean_baseline_policy.json', 'Clean-install skip versions must be greater than the merged baseline boundary.');
+                continue;
+            }
+            if (isset($skipVersions[$version])) {
+                $findings[] = $this->finding('critical', 'clean_install_skip_duplicate', 'install/clean_baseline_policy.json', 'Clean-install skip version is declared more than once: ' . $version);
+                continue;
+            }
+            $reason = trim((string)($skip['reason'] ?? ''));
+            if ($reason === '') {
+                $findings[] = $this->finding('critical', 'clean_install_skip_reason_missing', 'install/clean_baseline_policy.json', 'Clean-install skip requires a non-empty reason: ' . $version);
+            }
+            $skipVersions[$version] = $reason;
+        }
 
         if ($mergedThrough < 1 || $baseline === '') {
             $findings[] = $this->finding('critical', 'clean_baseline_policy_invalid', 'install/clean_baseline_policy.json', 'Clean baseline policy must declare a non-zero merged_through boundary and baseline marker.');
@@ -44,13 +62,9 @@ final class CleanInstallMigrationContractService
 
         $merged = [];
         foreach ((array)($manifest['migrations'] ?? []) as $row) {
-            if (!is_array($row)) {
-                continue;
-            }
+            if (!is_array($row)) { continue; }
             $path = $this->normalizeRelativePath((string)($row['file'] ?? ''));
-            if ($path === '') {
-                continue;
-            }
+            if ($path === '') { continue; }
             if (isset($merged[$path])) {
                 $findings[] = $this->finding('critical', 'duplicate_merged_entry', $path, 'Merged migration manifest contains a duplicate file entry.');
                 continue;
@@ -58,31 +72,12 @@ final class CleanInstallMigrationContractService
             $merged[$path] = $row;
         }
 
-        $legacyOverrides = [];
-        foreach ((array)($overrides['migrations'] ?? []) as $row) {
-            if (!is_array($row)) {
-                continue;
-            }
-            $path = $this->normalizeRelativePath((string)($row['file'] ?? ''));
-            if ($path !== '') {
-                $legacyOverrides[$path] = $row;
-            }
-        }
-        if ($legacyOverrides) {
-            $findings[] = $this->finding(
-                'high',
-                'source_tree_overrides_obsolete',
-                'install/source_tree_migration_overrides.json',
-                'Source-tree migration overrides are obsolete once post-baseline migrations execute through MigrationRunner; remove them instead of treating newer migrations as merged.'
-            );
-        }
-        if (!$developmentSourceTree && $legacyOverrides) {
-            $findings[] = $this->finding('critical', 'source_tree_override_in_final_release', 'install/source_tree_migration_overrides.json', 'Development migration overrides are forbidden in a finalized release.');
-        }
-
         $bundled = $this->bundledMigrationFiles();
-        $postBaseline = [];
         $baselineFiles = [];
+        $postBaseline = [];
+        $cleanInstallSkips = [];
+        $seenSkipVersions = [];
+
         foreach ($bundled as $path) {
             $version = $this->migrationVersion($path);
             if ($version === null) {
@@ -91,12 +86,13 @@ final class CleanInstallMigrationContractService
                 continue;
             }
 
+            $absolute = $this->root . '/' . $path;
+            $actual = is_file($absolute) ? strtolower((string)(hash_file('sha256', $absolute) ?: '')) : '';
+            $row = $merged[$path] ?? null;
+            $expected = is_array($row) ? strtolower(trim((string)($row['sha256'] ?? ''))) : '';
+
             if ($version <= $mergedThrough) {
                 $baselineFiles[] = $path;
-                $row = $merged[$path] ?? null;
-                $absolute = $this->root . '/' . $path;
-                $expected = is_array($row) ? strtolower(trim((string)($row['sha256'] ?? ''))) : '';
-                $actual = is_file($absolute) ? strtolower((string)(hash_file('sha256', $absolute) ?: '')) : '';
                 $ok = is_array($row) && is_file($absolute) && $expected !== '' && hash_equals($expected, $actual);
                 $classification[$path] = [
                     'version' => $version,
@@ -106,6 +102,23 @@ final class CleanInstallMigrationContractService
                 ];
                 if (!$ok) {
                     $findings[] = $this->finding('critical', 'baseline_migration_unverified', $path, 'A migration at or below the clean baseline boundary must be present in the merged manifest with an exact SHA-256 match.');
+                }
+                continue;
+            }
+
+            if (isset($skipVersions[$version])) {
+                $seenSkipVersions[$version] = true;
+                $cleanInstallSkips[] = $path;
+                $ok = is_array($row) && is_file($absolute) && $expected !== '' && hash_equals($expected, $actual);
+                $classification[$path] = [
+                    'version' => $version,
+                    'status' => $ok ? 'update_only_skip_verified' : 'update_only_skip_invalid',
+                    'reason' => $skipVersions[$version],
+                    'expected_sha256' => $expected,
+                    'actual_sha256' => $actual,
+                ];
+                if (!$ok) {
+                    $findings[] = $this->finding('critical', 'update_only_skip_unverified', $path, 'A clean-install skip must match an exact checksum from the migration inventory before it may be ledgered without execution.');
                 }
                 continue;
             }
@@ -121,15 +134,19 @@ final class CleanInstallMigrationContractService
                     'info',
                     'legacy_manifest_post_baseline_entry',
                     $path,
-                    'Legacy merged manifest lists this file, but clean_baseline_policy.json is authoritative for R4: this migration must execute after baseline import. Final package inventory will be rebuilt at R10.'
+                    'Legacy merged manifest lists this migration as already applied, but the R4 clean-install policy now requires real execution. Final package inventory will be rebuilt at R10.'
                 );
             }
         }
 
-        foreach ($merged as $path => $row) {
-            if (in_array($path, $bundled, true)) {
-                continue;
+        foreach (array_keys($skipVersions) as $version) {
+            if (!isset($seenSkipVersions[$version])) {
+                $findings[] = $this->finding('critical', 'clean_install_skip_file_missing', 'install/clean_baseline_policy.json', 'Clean-install skip references a migration version that is not bundled: ' . $version);
             }
+        }
+
+        foreach ($merged as $path => $row) {
+            if (in_array($path, $bundled, true)) { continue; }
             $version = $this->migrationVersion($path);
             if ($version !== null && $version <= $mergedThrough) {
                 $findings[] = $this->finding('high', 'baseline_manifest_file_missing', $path, 'Merged baseline manifest references a historical migration file that is no longer bundled.');
@@ -140,41 +157,30 @@ final class CleanInstallMigrationContractService
             || str_contains($install, 'glob(DATA_DIR . "/migrations/*.{sql,php}"');
         $installerHasBoundary = str_contains($install, 'cleanInstallMergedThrough()')
             && preg_match('/\(int\)\s*\$version\s*>\s*cleanInstallMergedThrough\(\)/', $install) === 1;
+        $installerHasSkipPolicy = $skipVersions === [] || str_contains($install, 'cleanInstallSkipVersions()');
         $installerRunsPending = str_contains($install, 'applyMySQLInstallMigrations($dbConfig);');
         $runnerUsesMigrationRunner = str_contains($install, 'new \\Enix\\Database\\MigrationRunner')
             && str_contains($install, 'runMigrations(null)');
-        $installerPolicyOk = $installerHasBoundary && $installerRunsPending && $runnerUsesMigrationRunner;
+        $installerPolicyOk = $installerHasBoundary && $installerHasSkipPolicy && $installerRunsPending && $runnerUsesMigrationRunner;
 
         $unsafeForBlindRegistration = [];
-        if (!$installerHasBoundary) {
+        if (!$installerHasBoundary || !$installerHasSkipPolicy) {
             $unsafeForBlindRegistration = $postBaseline;
         }
         if ($postBaseline && !$installerRunsPending) {
-            $findings[] = $this->finding(
-                'critical',
-                'post_baseline_runner_not_called',
-                'install/index.php',
-                'Bundled migrations exist above the clean baseline boundary, but the installer does not execute the pending migration runner after baseline registration.'
-            );
+            $findings[] = $this->finding('critical', 'post_baseline_runner_not_called', 'install/index.php', 'Executable post-baseline migrations exist, but the clean installer does not call MigrationRunner after baseline/skip ledger registration.');
         }
-        if ($installerGlobsAll && !$installerHasBoundary && $postBaseline) {
-            $findings[] = $this->finding(
-                'critical',
-                'installer_blind_registration_unsafe',
-                'install/index.php',
-                'Installer scans all bundled migrations for applied-ledger registration without enforcing the clean baseline boundary.'
-            );
+        if ($installerGlobsAll && (!$installerHasBoundary || !$installerHasSkipPolicy) && $postBaseline) {
+            $findings[] = $this->finding('critical', 'installer_blind_registration_unsafe', 'install/index.php', 'Installer scans every bundled migration for applied-ledger registration without separating baseline/update-only skips from executable migrations.');
         }
         if (!$runnerUsesMigrationRunner && $postBaseline) {
-            $findings[] = $this->finding('critical', 'migration_runner_contract_missing', 'install/index.php', 'Installer has no verified MigrationRunner path for post-baseline migrations.');
+            $findings[] = $this->finding('critical', 'migration_runner_contract_missing', 'install/index.php', 'Installer has no verified MigrationRunner path for executable post-baseline migrations.');
         }
 
         $summary = ['total' => 0, 'critical' => 0, 'high' => 0, 'medium' => 0, 'low' => 0, 'info' => 0];
         foreach ($findings as $finding) {
             $severity = (string)($finding['severity'] ?? 'info');
-            if (!array_key_exists($severity, $summary)) {
-                $severity = 'info';
-            }
+            if (!array_key_exists($severity, $summary)) { $severity = 'info'; }
             $summary['total']++;
             $summary[$severity]++;
         }
@@ -187,12 +193,14 @@ final class CleanInstallMigrationContractService
             'post_baseline_policy' => $postPolicy,
             'bundled_count' => count($bundled),
             'baseline_bundled_count' => count($baselineFiles),
+            'clean_install_skip_count' => count($cleanInstallSkips),
+            'clean_install_skip_versions' => array_map('intval', array_keys($skipVersions)),
             'post_baseline_count' => count($postBaseline),
             'post_baseline_migrations' => $postBaseline,
             'legacy_manifest_count' => count($merged),
-            'legacy_source_tree_override_count' => count($legacyOverrides),
             'installer_globs_all_migrations' => $installerGlobsAll,
             'installer_baseline_boundary' => $installerHasBoundary,
+            'installer_skip_policy' => $installerHasSkipPolicy,
             'installer_runs_pending_migrations' => $installerRunsPending,
             'installer_policy_ok' => $installerPolicyOk,
             'classification' => $classification,
@@ -207,13 +215,9 @@ final class CleanInstallMigrationContractService
     {
         $files = [];
         $dir = $this->root . '/data/migrations';
-        if (!is_dir($dir)) {
-            return [];
-        }
+        if (!is_dir($dir)) { return []; }
         foreach ((array)scandir($dir) as $file) {
-            if (!preg_match('/^(\d+)_(.+)\.(php|sql)$/i', (string)$file)) {
-                continue;
-            }
+            if (!preg_match('/^(\d+)_(.+)\.(php|sql)$/i', (string)$file)) { continue; }
             $files[] = 'data/migrations/' . (string)$file;
         }
         natcasesort($files);
@@ -222,28 +226,21 @@ final class CleanInstallMigrationContractService
 
     private function migrationVersion(string $path): ?int
     {
-        $file = basename($path);
-        if (!preg_match('/^(\d+)_/', $file, $match)) {
-            return null;
-        }
+        if (!preg_match('/^(\d+)_/', basename($path), $match)) { return null; }
         return (int)$match[1];
     }
 
     private function normalizeRelativePath(string $path): string
     {
         $path = ltrim(str_replace('\\', '/', trim($path)), '/');
-        if ($path === '' || str_contains($path, '../')) {
-            return '';
-        }
+        if ($path === '' || str_contains($path, '../')) { return ''; }
         return $path;
     }
 
     /** @return array<string,mixed> */
     private function readJson(string $path): array
     {
-        if (!is_file($path)) {
-            return [];
-        }
+        if (!is_file($path)) { return []; }
         $decoded = json_decode((string)@file_get_contents($path), true);
         return is_array($decoded) ? $decoded : [];
     }
@@ -251,11 +248,6 @@ final class CleanInstallMigrationContractService
     /** @return array<string,string> */
     private function finding(string $severity, string $code, string $path, string $message): array
     {
-        return [
-            'severity' => $severity,
-            'code' => $code,
-            'path' => $path,
-            'message' => $message,
-        ];
+        return ['severity' => $severity, 'code' => $code, 'path' => $path, 'message' => $message];
     }
 }
