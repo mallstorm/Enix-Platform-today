@@ -1,8 +1,18 @@
 {
-  "format": 1,
+  "format": 2,
   "baseline": "baseline_1_8_00",
   "schema": "install/schema_1_8_00.sql",
   "merged_through": 108,
   "post_baseline_policy": "execute_via_migration_runner",
-  "notes": "The clean SQL schema contains historical migration effects through 108. Bundled migrations above 108 must execute normally and enter the migration ledger only after successful execution."
+  "clean_install_skip": [
+    {
+      "version": 109,
+      "reason": "Update-only cumulative backport; clean baseline already contains the historical schema it repairs."
+    },
+    {
+      "version": 128,
+      "reason": "Update-only host/runtime cleanup; no database schema effect and must not mutate a fresh installation filesystem."
+    }
+  ],
+  "notes": "The clean SQL schema contains historical migration effects through 108. Versions 109 and 128 are explicit update-only skips. All other bundled migrations above 108 must execute through MigrationRunner and enter the migration ledger only after successful execution."
 }
