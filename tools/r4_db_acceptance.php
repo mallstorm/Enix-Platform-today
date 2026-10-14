@@ -133,7 +133,7 @@ try {
     ]);
 
     $results = $runner->runMigrations(null);
-    $migrationSuccess = count($results) === 1 && !empty($results[0]['success']);
+    $migrationSuccess = count($results) === 1 && !empty($results[0]['success']) && empty($results[0]['skipped']);
     $check('migration_131_apply', $migrationSuccess, ['result_count' => count($results)]);
 
     $columnContentType = $db->query("SHOW COLUMNS FROM {posts} LIKE 'content_type'");
@@ -150,8 +150,15 @@ try {
         'pending' => (int)($after['pending_count'] ?? -1),
         'changed' => (int)($after['changed_count'] ?? -1),
     ]);
+
     $secondRun = $runner->runMigrations(null);
-    $check('migration_131_idempotent', count($secondRun) === 0, ['second_run_count' => count($secondRun)]);
+    $secondSkipped = count($secondRun) === 1
+        && !empty($secondRun[0]['success'])
+        && !empty($secondRun[0]['skipped']);
+    $check('migration_131_idempotent', $secondSkipped, [
+        'second_run_count' => count($secondRun),
+        'skipped' => !empty($secondRun[0]['skipped']),
+    ]);
 
     $deleted = $db->delete('r4_acceptance', ['token' => $token]);
     $db->delete('r4_acceptance', ['token' => $commitToken]);
