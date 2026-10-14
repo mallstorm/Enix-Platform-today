@@ -4,11 +4,10 @@ namespace Enix\Services;
 /**
  * Source-tree policy layered on top of the strict clean-package install audit.
  *
- * During R3-R9 immutable package inventory may remain unfinished, but a bundled
- * migration can be deferred from the final merged manifest only through the
- * CleanInstallMigrationContractService: exact SHA-256 plus explicit proof that
- * the declared schema effect is already present in the clean baseline.
- * Production artifact validation remains strict and unchanged.
+ * R3-R9 use an explicit clean baseline boundary. Historical migrations at or
+ * below that boundary must be hash-verified as merged; newer bundled migrations
+ * are intentionally executable and therefore do not belong to the merged
+ * baseline inventory. Final package inventory is rebuilt only at R10.
  */
 final class SourceTreeInstallSelfTestService
 {
@@ -38,13 +37,13 @@ final class SourceTreeInstallSelfTestService
             $title = (string)($finding['title'] ?? '');
             $status = (string)($classification[$path]['status'] ?? '');
             if ($developmentSourceTree
-                && $status === 'source_tree_verified'
+                && $status === 'post_baseline_execute'
                 && $title === 'Bundled-миграция отсутствует в merged manifest') {
                 $finding['severity'] = 'info';
-                $finding['title'] = 'Post-baseline migration подтверждена source-tree контрактом';
-                $finding['message'] = 'Файл отсутствует в финальном merged manifest, но его точный SHA-256 и заявленный эффект clean-схемы проверены отдельным development-only контрактом.';
-                $finding['recommendation'] = 'На R10 перенести подтверждённую миграцию в финальный merged/package inventory и удалить development override.';
-                $finding['source_tree_deferred_inventory'] = true;
+                $finding['title'] = 'Post-baseline migration выполняется после clean baseline';
+                $finding['message'] = 'Файл намеренно не входит в clean baseline: по R4-контракту он должен выполняться через MigrationRunner и попадать в ledger только после успешного выполнения.';
+                $finding['recommendation'] = 'Сохранять migration исполняемой до R10; финальный package inventory перестроить после feature freeze.';
+                $finding['post_baseline_execution'] = true;
             }
             $findings[] = $finding;
         }
@@ -62,7 +61,7 @@ final class SourceTreeInstallSelfTestService
                 'title' => 'Clean-install migration contract: ' . $code,
                 'message' => $message,
                 'path' => $path,
-                'recommendation' => 'Синхронизировать clean baseline, merged manifest или development-only override до продолжения release acceptance.',
+                'recommendation' => 'Синхронизировать clean baseline boundary, installer ledger policy и post-baseline MigrationRunner до продолжения release acceptance.',
                 'migration_contract' => true,
             ];
         }
@@ -85,11 +84,14 @@ final class SourceTreeInstallSelfTestService
             'development_source_tree' => $developmentSourceTree,
             'inventory_finalized' => !empty($release['inventory_finalized']),
             'migration_contract_ok' => !empty($contract['ok']),
+            'baseline' => (string)($contract['baseline'] ?? ''),
+            'merged_through' => (int)($contract['merged_through'] ?? 0),
             'bundled_migrations' => (int)($contract['bundled_count'] ?? 0),
-            'merged_migrations' => (int)($contract['merged_count'] ?? 0),
-            'source_tree_overrides' => (int)($contract['source_tree_override_count'] ?? 0),
+            'baseline_bundled_migrations' => (int)($contract['baseline_bundled_count'] ?? 0),
+            'post_baseline_migrations' => (int)($contract['post_baseline_count'] ?? 0),
+            'installer_policy_ok' => !empty($contract['installer_policy_ok']),
             'unsafe_for_blind_registration' => (array)($contract['unsafe_for_blind_registration'] ?? []),
-            'final_merged_inventory_deferred_to_r10' => true,
+            'final_package_inventory_deferred_to_r10' => true,
         ];
         return $report;
     }
