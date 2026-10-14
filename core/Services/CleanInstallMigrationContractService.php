@@ -2,13 +2,14 @@
 namespace Enix\Services;
 
 /**
- * R4 clean-install contract after the deliberate baseline reset.
+ * R4 clean-install contract after the deliberate database baseline reset.
  *
- * The old installation is not upgrade-compatible with this source tree: the host
- * is reinstalled from scratch. install/schema.sql is the only baseline schema.
- * Historical migrations are not represented in the runtime ledger. Any migration
- * that is bundled after the reset starts again at 001 and must be executed for real
- * by MigrationRunner before it can be recorded as applied.
+ * The old hosted installation is replaced by a clean reinstall. There is no
+ * upgrade compatibility requirement with the historical database. The current
+ * source tree therefore has exactly one canonical baseline: install/schema.sql.
+ * All database changes that existed before this reset must be physically folded
+ * into that schema and must not survive as numbered migration files or fake
+ * migration-ledger rows. The next real database change may start again at 001.
  */
 final class CleanInstallMigrationContractService
 {
@@ -50,68 +51,54 @@ final class CleanInstallMigrationContractService
 
         $legacyArtifacts = [
             'install/merged_migrations_1_8_00.manifest.json',
+            'install/schema_current.manifest.json',
             'install/clean_baseline_policy.json',
         ];
         foreach ($legacyArtifacts as $path) {
             if (is_file($this->root . '/' . $path)) {
-                $findings[] = $this->finding('high', 'legacy_baseline_artifact_present', $path, 'Legacy merged-baseline metadata must not control a clean reinstall.');
+                $findings[] = $this->finding('high', 'legacy_baseline_artifact_present', $path, 'Legacy baseline/migration inventory must not control the clean reinstall. Final package inventory is regenerated at R10.');
             }
         }
 
-        $versions = [];
+        // This source tree is the reset point itself. Everything that currently
+        // exists must be folded into schema.sql, so numbered migrations are not
+        // allowed until a genuinely new DB change is created after the squash.
         $migrationReport = [];
         foreach ($bundled as $path) {
-            $version = $this->migrationVersion($path);
-            if ($version === null || $version < 1) {
-                $findings[] = $this->finding('critical', 'migration_version_invalid', $path, 'Post-baseline migration filename must begin with a positive numeric version.');
-                continue;
-            }
-            if (isset($versions[$version])) {
-                $findings[] = $this->finding('critical', 'migration_version_duplicate', $path, 'Migration version is duplicated: ' . $version);
-                continue;
-            }
-            $versions[$version] = $path;
             $absolute = $this->root . '/' . $path;
             $migrationReport[$path] = [
-                'version' => $version,
+                'version' => $this->migrationVersion($path),
                 'sha256' => is_file($absolute) ? strtolower((string)(hash_file('sha256', $absolute) ?: '')) : '',
-                'status' => 'must_execute',
+                'status' => 'must_be_squashed_into_schema',
             ];
         }
-        ksort($versions, SORT_NUMERIC);
-
-        if ($versions) {
-            $expected = 1;
-            foreach ($versions as $version => $path) {
-                if ($version !== $expected) {
-                    $findings[] = $this->finding('critical', 'migration_sequence_gap', $path, 'Post-baseline migration numbering must be continuous from 001; expected ' . str_pad((string)$expected, 3, '0', STR_PAD_LEFT) . ', got ' . str_pad((string)$version, 3, '0', STR_PAD_LEFT) . '.');
-                    $expected = $version;
-                }
-                $expected++;
-            }
+        if ($bundled) {
+            $findings[] = $this->finding(
+                'critical',
+                'baseline_reset_not_fully_squashed',
+                implode(', ', $bundled),
+                'Current baseline reset must ship with zero numbered migrations. Fold these files into install/schema.sql and delete them; the next future change may restart at 001.'
+            );
         }
 
-        $installerUsesOnlySchema = str_contains($install, "'schema.sql'")
-            && !str_contains($install, "schema_1_8_00.sql")
+        $installerUsesOnlySchema = str_contains($install, "INSTALL_DIR . '/schema.sql'")
+            && !str_contains($install, 'schema_1_8_00.sql')
             && !preg_match('/schema_[0-9]+_[0-9]+/i', $install);
-        $installerRunsPending = str_contains($install, 'applyInstallMigrations($dbConfig);');
-        $runnerUsesMigrationRunner = str_contains($install, 'new \\Enix\\Database\\MigrationRunner')
+        $installerHasRealRunner = str_contains($install, 'new \\Enix\\Database\\MigrationRunner')
             && str_contains($install, 'runMigrations(null)');
-        $installerBlindRegisters = str_contains($install, 'registerBundledMigrationsAsApplied($dbConfig);');
+        $installerBlindRegisters = str_contains($install, 'registerBundledMigrationsAsApplied')
+            || str_contains($install, 'baseline_1_8_00');
         $schemaReaderCurrent = str_contains($install, "INSTALL_DIR . '/schema.sql'")
             && !str_contains($install, "INSTALL_DIR . '/schema_1_8_00.sql'");
 
         if (!$installerUsesOnlySchema) {
-            $findings[] = $this->finding('critical', 'installer_versioned_schema_reference', 'install/index.php', 'Installer must use install/schema.sql directly and must not select a versioned schema.');
+            $findings[] = $this->finding('critical', 'installer_versioned_schema_reference', 'install/index.php', 'Installer must read install/schema.sql directly and must not select a versioned schema.');
         }
-        if ($bundled && !$installerRunsPending) {
-            $findings[] = $this->finding('critical', 'migration_runner_not_called', 'install/index.php', 'Bundled post-baseline migrations exist but clean install does not invoke MigrationRunner.');
-        }
-        if ($bundled && !$runnerUsesMigrationRunner) {
-            $findings[] = $this->finding('critical', 'migration_runner_contract_missing', 'install/index.php', 'Clean installer has no verified MigrationRunner execution path.');
+        if (!$installerHasRealRunner) {
+            $findings[] = $this->finding('high', 'future_migration_runner_missing', 'install/index.php', 'Installer must retain a real MigrationRunner path for future post-baseline migrations.');
         }
         if ($installerBlindRegisters) {
-            $findings[] = $this->finding('critical', 'installer_blind_registration_forbidden', 'install/index.php', 'Clean install must not mark bundled migrations applied without executing them.');
+            $findings[] = $this->finding('critical', 'installer_blind_registration_forbidden', 'install/index.php', 'Installer must not fabricate applied migration rows or depend on the historical baseline marker.');
         }
         if (!$schemaReaderCurrent) {
             $findings[] = $this->finding('high', 'schema_table_reader_stale', 'install/index.php', 'SQLite/failover schema discovery must read install/schema.sql.');
@@ -119,7 +106,51 @@ final class CleanInstallMigrationContractService
 
         $schemaHasMigrationTable = $schema !== '' && preg_match('/CREATE\s+TABLE\s+`?\{prefix\}migrations`?/i', $schema) === 1;
         if (!$schemaHasMigrationTable) {
-            $findings[] = $this->finding('critical', 'migration_ledger_table_missing', 'install/schema.sql', 'Baseline schema must create the migrations ledger table before post-baseline migrations run.');
+            $findings[] = $this->finding('critical', 'migration_ledger_table_missing', 'install/schema.sql', 'Baseline schema must create an empty migrations ledger for future changes.');
+        }
+
+        if ($schema !== '' && (str_contains($schema, 'baseline_1_8_00') || str_contains($schema, 'schema-baseline-1-8-00'))) {
+            $findings[] = $this->finding('critical', 'historical_baseline_marker_present', 'install/schema.sql', 'Fresh schema must not seed historical migration/baseline rows; the migration ledger starts empty.');
+        }
+
+        $requiredTables = [
+            'product_vertical_leads',
+            'product_vertical_events',
+            'rss_sources',
+            'rss_inbox',
+            'rss_rules',
+            'rss_logs',
+            'rss_publish_queue',
+            'rss_post_meta',
+            'rss_notifications',
+            'rss_crawl_runs',
+            'rss_rule_matches',
+            'rss_icrawl_reports',
+        ];
+        $schemaTables = $this->schemaTableNames($schema);
+        foreach ($requiredTables as $table) {
+            if (!in_array($table, $schemaTables, true)) {
+                $findings[] = $this->finding('critical', 'squashed_table_missing', 'install/schema.sql', 'Canonical schema is missing the squashed table {prefix}' . $table . '.');
+            }
+        }
+
+        $requiredColumns = [
+            'rss_sources' => ['health_status', 'last_run_summary_json', 'icrawl_report_id', 'extractability_score', 'recommended_mode'],
+            'rss_inbox' => ['image_sha256', 'image_width', 'image_height'],
+            'rss_rules' => ['stop_processing', 'notes', 'matched_count', 'last_matched_at'],
+            'rss_publish_queue' => ['locked_at', 'processed_at'],
+            'rss_post_meta' => ['image_sha256', 'image_width', 'image_height', 'source_taxonomy_json', 'source_categories', 'source_tags'],
+        ];
+        foreach ($requiredColumns as $table => $columns) {
+            $body = $this->schemaTableBody($schema, $table);
+            if ($body === null) {
+                continue;
+            }
+            foreach ($columns as $column) {
+                if (!preg_match('/`' . preg_quote($column, '/') . '`\s+/i', $body)) {
+                    $findings[] = $this->finding('critical', 'squashed_column_missing', 'install/schema.sql', 'Canonical schema table {prefix}' . $table . ' is missing squashed column ' . $column . '.');
+                }
+            }
         }
 
         $summary = ['total' => 0, 'critical' => 0, 'high' => 0, 'medium' => 0, 'low' => 0, 'info' => 0];
@@ -137,12 +168,12 @@ final class CleanInstallMigrationContractService
             'versioned_schemas' => $versionedSchemas,
             'bundled_count' => count($bundled),
             'bundled_migrations' => $migrationReport,
-            'migration_versions' => array_map('intval', array_keys($versions)),
-            'next_version' => $versions ? (max(array_keys($versions)) + 1) : 1,
+            'next_version' => 1,
             'installer_uses_single_schema' => $installerUsesOnlySchema,
-            'installer_runs_pending_migrations' => $installerRunsPending,
+            'installer_has_real_migration_runner' => $installerHasRealRunner,
             'installer_blind_registration' => $installerBlindRegisters,
             'schema_reader_current' => $schemaReaderCurrent,
+            'schema_table_count' => count($schemaTables),
             'summary' => $summary,
             'findings' => $findings,
         ];
@@ -166,6 +197,25 @@ final class CleanInstallMigrationContractService
     {
         if (!preg_match('/^(\d+)_/', basename($path), $match)) { return null; }
         return (int)$match[1];
+    }
+
+    /** @return list<string> */
+    private function schemaTableNames(string $schema): array
+    {
+        if ($schema === '' || !preg_match_all('/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`?\{prefix\}([a-zA-Z0-9_]+)`?/i', $schema, $matches)) {
+            return [];
+        }
+        $tables = array_values(array_unique(array_map('strval', $matches[1] ?? [])));
+        sort($tables);
+        return $tables;
+    }
+
+    private function schemaTableBody(string $schema, string $table): ?string
+    {
+        if ($schema === '') { return null; }
+        $pattern = '/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`?\{prefix\}' . preg_quote($table, '/') . '`?\s*\((.*?)\)\s*ENGINE\s*=\s*InnoDB/is';
+        if (!preg_match($pattern, $schema, $match)) { return null; }
+        return (string)$match[1];
     }
 
     /** @return array<string,mixed> */
