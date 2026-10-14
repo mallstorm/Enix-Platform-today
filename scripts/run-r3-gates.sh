@@ -28,7 +28,7 @@ run_gate() {
 cd "$ROOT_DIR"
 
 run_gate architecture php tools/architecture_gate.php --json
-run_gate install_self_test php tools/install_self_test.php --json
+run_gate install_self_test php tools/install_self_test.php --source-tree --json
 
 if [ "${R3_FULL_LINT:-0}" = "1" ]; then
     run_gate core_release_validator php tools/core_release_validator.php --source-tree --full-lint --json
