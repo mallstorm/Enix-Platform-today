@@ -1,20 +1,31 @@
-name: ENIX stabilization 0-1-2-5
+name: ENIX R3 release baseline
 on:
   push:
   pull_request:
 jobs:
-  focused-regression:
+  release-baseline:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        php: ['8.1', '8.2', '8.3']
+        php: ['8.1', '8.2', '8.3', '8.4', '8.5']
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: mysqli, pdo_sqlite, sodium
+          extensions: mbstring, mysqli, pdo_sqlite, sodium
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: sh scripts/run-stabilization-tests.sh
+      - name: Focused stabilization suite
+        run: sh scripts/run-stabilization-tests.sh
+      - name: R3 source-tree gates
+        run: R3_REPORT_DIR="${RUNNER_TEMP}/enix-r3-gates" sh scripts/run-r3-gates.sh
+      - name: Upload R3 gate reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: enix-r3-gates-php-${{ matrix.php }}
+          path: ${{ runner.temp }}/enix-r3-gates/
+          if-no-files-found: warn
