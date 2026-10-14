@@ -6,7 +6,7 @@
     {
       "version": "131",
       "file": "data/migrations/131_post_material_schema.php",
-      "sha256": "e370f65a2446c72908d4151c7e0533e37ad16a7f",
+      "sha256": "a7c6d21c301dcce2bddc38237b9abd7ffe98de5d95550e55a6afae3fcf402801",
       "reason": "Migration 131 is an upgrade bridge. Its effect is already present in the clean schema, while final merged/package inventory is deferred until R10 release freeze.",
       "schema_assertions": [
         {
