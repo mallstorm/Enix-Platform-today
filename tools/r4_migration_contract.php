@@ -14,9 +14,12 @@ if ($json) {
     echo json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . PHP_EOL;
 } else {
     echo 'ENIX R4 clean-install migration contract: ' . (!empty($report['ok']) ? 'PASS' : 'FAIL') . PHP_EOL;
-    echo 'Bundled: ' . (int)($report['bundled_count'] ?? 0)
-        . ', merged: ' . (int)($report['merged_count'] ?? 0)
-        . ', source-tree overrides: ' . (int)($report['source_tree_override_count'] ?? 0) . PHP_EOL;
+    echo 'Baseline through: ' . (int)($report['merged_through'] ?? 0)
+        . '; bundled: ' . (int)($report['bundled_count'] ?? 0)
+        . '; baseline verified: ' . (int)($report['baseline_bundled_count'] ?? 0)
+        . '; update-only skips: ' . (int)($report['clean_install_skip_count'] ?? 0)
+        . '; executable post-baseline: ' . (int)($report['post_baseline_count'] ?? 0) . PHP_EOL;
+    echo 'Installer policy: ' . (!empty($report['installer_policy_ok']) ? 'PASS' : 'FAIL') . PHP_EOL;
     foreach ((array)($report['findings'] ?? []) as $finding) {
         if (!is_array($finding)) { continue; }
         echo ' - [' . strtoupper((string)($finding['severity'] ?? 'info')) . '] '
