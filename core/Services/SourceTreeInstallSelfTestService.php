@@ -4,9 +4,10 @@ namespace Enix\Services;
 /**
  * Source-tree policy layered on top of the strict clean-package install audit.
  *
- * During R3-R9 the final immutable merged-migration/package inventories are not
- * regenerated on every refactor commit. A bundled post-release migration may be
- * accepted only when its exact effect is already present in the clean schema.
+ * During R3-R9 immutable package inventory may remain unfinished, but a bundled
+ * migration can be deferred from the final merged manifest only through the
+ * CleanInstallMigrationContractService: exact SHA-256 plus explicit proof that
+ * the declared schema effect is already present in the clean baseline.
  * Production artifact validation remains strict and unchanged.
  */
 final class SourceTreeInstallSelfTestService
@@ -22,16 +23,12 @@ final class SourceTreeInstallSelfTestService
     public function run(array $options = []): array
     {
         $report = (new InstallSelfTestService($this->root))->run($options);
+        $contract = (new CleanInstallMigrationContractService($this->root))->run();
         $release = $this->readJson($this->root . '/RELEASE.json');
         $developmentSourceTree = (($release['type'] ?? '') === 'development_source_tree')
             && empty($release['inventory_finalized']);
 
-        $schemaPath = $this->root . '/install/schema_1_8_00.sql';
-        $schema = is_file($schemaPath) ? (string)@file_get_contents($schemaPath) : '';
-        $migrationPath = $this->root . '/data/migrations/131_post_material_schema.php';
-        $migrationPresent = is_file($migrationPath);
-        $effectPresent = $this->postMaterialColumnsPresent($schema);
-
+        $classification = (array)($contract['classification'] ?? []);
         $findings = [];
         foreach ((array)($report['findings'] ?? []) as $finding) {
             if (!is_array($finding)) {
@@ -39,27 +36,34 @@ final class SourceTreeInstallSelfTestService
             }
             $path = str_replace('\\', '/', (string)($finding['path'] ?? ''));
             $title = (string)($finding['title'] ?? '');
+            $status = (string)($classification[$path]['status'] ?? '');
             if ($developmentSourceTree
-                && $migrationPresent
-                && $effectPresent
-                && $path === 'data/migrations/131_post_material_schema.php'
+                && $status === 'source_tree_verified'
                 && $title === 'Bundled-миграция отсутствует в merged manifest') {
                 $finding['severity'] = 'info';
-                $finding['title'] = 'Post-release migration 131 подтверждена clean-схемой';
-                $finding['message'] = 'В source-tree режиме migration 131 разрешена до R10: её content_type/show_on_home уже присутствуют в clean baseline. Финальный merged manifest будет пересобран при release freeze.';
-                $finding['recommendation'] = 'На R10 включить migration 131 в финальный merged/package inventory и пересчитать hashes.';
+                $finding['title'] = 'Post-baseline migration подтверждена source-tree контрактом';
+                $finding['message'] = 'Файл отсутствует в финальном merged manifest, но его точный SHA-256 и заявленный эффект clean-схемы проверены отдельным development-only контрактом.';
+                $finding['recommendation'] = 'На R10 перенести подтверждённую миграцию в финальный merged/package inventory и удалить development override.';
                 $finding['source_tree_deferred_inventory'] = true;
             }
             $findings[] = $finding;
         }
 
-        if ($developmentSourceTree && $migrationPresent && !$effectPresent) {
+        foreach ((array)($contract['findings'] ?? []) as $finding) {
+            if (!is_array($finding)) {
+                continue;
+            }
+            $severity = (string)($finding['severity'] ?? 'info');
+            $code = (string)($finding['code'] ?? 'migration_contract');
+            $path = str_replace('\\', '/', (string)($finding['path'] ?? ''));
+            $message = (string)($finding['message'] ?? 'Clean install migration contract violation.');
             $findings[] = [
-                'severity' => 'critical',
-                'title' => 'Migration 131 не подтверждена clean-схемой',
-                'message' => 'Нельзя откладывать inventory migration 131: schema_1_8_00.sql не содержит одновременно posts.content_type и posts.show_on_home.',
-                'path' => 'install/schema_1_8_00.sql',
-                'recommendation' => 'Синхронизировать clean baseline до продолжения R4.',
+                'severity' => $severity,
+                'title' => 'Clean-install migration contract: ' . $code,
+                'message' => $message,
+                'path' => $path,
+                'recommendation' => 'Синхронизировать clean baseline, merged manifest или development-only override до продолжения release acceptance.',
+                'migration_contract' => true,
             ];
         }
 
@@ -75,29 +79,19 @@ final class SourceTreeInstallSelfTestService
 
         $report['findings'] = $findings;
         $report['summary'] = $summary;
-        $report['ok'] = $summary['critical'] === 0 && $summary['high'] === 0;
+        $report['ok'] = $summary['critical'] === 0 && $summary['high'] === 0 && !empty($contract['ok']);
         $report['source_tree'] = true;
         $report['source_tree_policy'] = [
             'development_source_tree' => $developmentSourceTree,
             'inventory_finalized' => !empty($release['inventory_finalized']),
-            'migration_131_present' => $migrationPresent,
-            'migration_131_effect_in_clean_schema' => $effectPresent,
+            'migration_contract_ok' => !empty($contract['ok']),
+            'bundled_migrations' => (int)($contract['bundled_count'] ?? 0),
+            'merged_migrations' => (int)($contract['merged_count'] ?? 0),
+            'source_tree_overrides' => (int)($contract['source_tree_override_count'] ?? 0),
+            'unsafe_for_blind_registration' => (array)($contract['unsafe_for_blind_registration'] ?? []),
             'final_merged_inventory_deferred_to_r10' => true,
         ];
         return $report;
-    }
-
-    private function postMaterialColumnsPresent(string $schema): bool
-    {
-        if ($schema === '') {
-            return false;
-        }
-        if (!preg_match('/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`?\{prefix\}posts`?\s*\((.*?)\)\s*ENGINE\s*=/is', $schema, $m)) {
-            return false;
-        }
-        $body = (string)($m[1] ?? '');
-        return (bool)preg_match('/`content_type`\s+/i', $body)
-            && (bool)preg_match('/`show_on_home`\s+/i', $body);
     }
 
     /** @return array<string,mixed> */
