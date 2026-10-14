@@ -70,5 +70,6 @@ file_put_contents($dir . "/summary.json", json_encode($out, JSON_PRETTY_PRINT | 
 
 printf '%s\n' "R3 reports: $REPORT_DIR"
 printf '%s\n' "Summary: $REPORT_DIR/summary.json"
+cat "$REPORT_DIR/summary.json"
 
 exit "$FAILED"
