@@ -72,9 +72,15 @@ if (is_file($contractPath)) {
     $contractOk = is_array($contract) && !empty($contract["ok"]);
     $out["migration_contract"] = [
         "status" => $contractOk ? "pass" : "fail",
+        "baseline" => is_array($contract) ? (string)($contract["baseline"] ?? "") : "",
+        "merged_through" => is_array($contract) ? (int)($contract["merged_through"] ?? 0) : 0,
         "bundled_count" => is_array($contract) ? (int)($contract["bundled_count"] ?? 0) : 0,
-        "merged_count" => is_array($contract) ? (int)($contract["merged_count"] ?? 0) : 0,
-        "source_tree_override_count" => is_array($contract) ? (int)($contract["source_tree_override_count"] ?? 0) : 0,
+        "baseline_bundled_count" => is_array($contract) ? (int)($contract["baseline_bundled_count"] ?? 0) : 0,
+        "clean_install_skip_count" => is_array($contract) ? (int)($contract["clean_install_skip_count"] ?? 0) : 0,
+        "clean_install_skip_versions" => is_array($contract) ? (array)($contract["clean_install_skip_versions"] ?? []) : [],
+        "post_baseline_count" => is_array($contract) ? (int)($contract["post_baseline_count"] ?? 0) : 0,
+        "post_baseline_migrations" => is_array($contract) ? (array)($contract["post_baseline_migrations"] ?? []) : [],
+        "installer_policy_ok" => is_array($contract) && !empty($contract["installer_policy_ok"]),
         "unsafe_for_blind_registration" => is_array($contract) ? (array)($contract["unsafe_for_blind_registration"] ?? []) : ["invalid_json"],
         "report" => "migration-contract.json",
     ];
