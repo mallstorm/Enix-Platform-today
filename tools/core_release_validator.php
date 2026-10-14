@@ -10,6 +10,7 @@ require_once CORE_DIR . '/Autoloader.php';
 
 $options = [
     'full_lint' => in_array('--full-lint', $argv ?? [], true),
+    'source_tree' => in_array('--source-tree', $argv ?? [], true),
     'expected_version' => '',
 ];
 foreach ($argv ?? [] as $arg) {
@@ -30,6 +31,7 @@ $version = (string)($report['version'] ?? 'unknown');
 $summary = (array)($report['summary'] ?? []);
 echo $product . ' ' . $version . " release-validator\n";
 echo "Root: " . (string)($report['root'] ?? $root) . "\n";
+echo "Mode: " . (!empty($report['source_tree']) ? 'source-tree' : 'production-artifact') . "\n";
 echo "Итог: " . (!empty($report['ok']) ? 'OK' : 'ЕСТЬ ПРОБЛЕМЫ') . "\n";
 echo "Находок: " . (int)($summary['total'] ?? 0) . " | critical " . (int)($summary['critical'] ?? 0) . " | high " . (int)($summary['high'] ?? 0) . " | medium " . (int)($summary['medium'] ?? 0) . " | low " . (int)($summary['low'] ?? 0) . " | info " . (int)($summary['info'] ?? 0) . "\n";
 
@@ -47,6 +49,6 @@ if ($visible) {
 }
 
 echo !empty($report['ok'])
-    ? "\nOK: релизное дерево прошло строгую проверку.\n"
+    ? "\nOK: дерево прошло строгую проверку для выбранного режима.\n"
     : "\nРелиз нельзя считать готовым, пока есть critical/high.\n";
 exit(!empty($report['ok']) ? 0 : 1);
