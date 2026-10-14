@@ -1,23 +1,26 @@
 {
   "product": "Enix Platform",
   "version": "2.3.46n16",
-  "revision": "enix-platform-rebrand-20261010",
-  "build": "production-enix-platform-20261010",
-  "package": "enix-platform-2.3.46n16-clean-20261010.zip",
-  "package_type": "full_clean_release",
-  "type": "clean_release",
+  "revision": "r3-r10-continuation-20261014",
+  "build": "source-tree-r3-r10-20261014",
+  "package": null,
+  "package_type": "patch",
+  "type": "development_source_tree",
   "target_branch": "2.3",
-  "branch": "2.3",
-  "channel": "stable",
+  "branch": "refactor/r3-r10-continuation",
+  "channel": "development",
   "target_versions": [
     "2.3",
     "2.3.46n16"
   ],
-  "created_at": "2026-10-10T00:00:00Z",
-  "database_changes": false,
+  "created_at": "2026-10-14T00:00:00Z",
+  "database_changes": true,
   "destructive_changes": false,
-  "clean_release": true,
+  "clean_release": false,
+  "artifact_status": "development",
+  "inventory_finalized": false,
+  "base_release_package": "enix-platform-2.3.46n16-clean-20261010.zip",
   "document_root": "/",
   "public_subdirectory": false,
-  "summary": "Чистый релиз Enix Platform с адаптивными проверенными точками отката."
+  "summary": "Рабочее source-tree состояние R3-R10. Содержит post-release migration 131 и не является финальным production artifact; package inventory и hashes финализируются только на R10."
 }
