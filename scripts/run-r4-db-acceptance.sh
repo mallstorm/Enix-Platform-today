@@ -8,6 +8,17 @@ cd "$ROOT_DIR"
 
 FAILED=0
 
+printf '%s\n' '[R4] clean-install migration contract'
+CONTRACT_REPORT="$REPORT_DIR/migration-contract.json"
+if php tools/r4_migration_contract.php --json >"$CONTRACT_REPORT"; then
+    printf '%s\n' '[PASS] migration contract'
+else
+    code=$?
+    printf '%s\n' "[FAIL] migration contract (exit $code)"
+    FAILED=1
+fi
+cat "$CONTRACT_REPORT" 2>/dev/null || true
+
 run_driver() {
     driver=$1
     report="$REPORT_DIR/$driver.json"
@@ -52,8 +63,25 @@ $out = [
     "created_at" => date(DATE_ATOM),
     "stage" => "R4",
     "ok" => true,
+    "migration_contract" => ["status" => "missing"],
     "drivers" => [],
 ];
+$contractPath = $dir . "/migration-contract.json";
+if (is_file($contractPath)) {
+    $contract = json_decode((string)file_get_contents($contractPath), true);
+    $contractOk = is_array($contract) && !empty($contract["ok"]);
+    $out["migration_contract"] = [
+        "status" => $contractOk ? "pass" : "fail",
+        "bundled_count" => is_array($contract) ? (int)($contract["bundled_count"] ?? 0) : 0,
+        "merged_count" => is_array($contract) ? (int)($contract["merged_count"] ?? 0) : 0,
+        "source_tree_override_count" => is_array($contract) ? (int)($contract["source_tree_override_count"] ?? 0) : 0,
+        "unsafe_for_blind_registration" => is_array($contract) ? (array)($contract["unsafe_for_blind_registration"] ?? []) : ["invalid_json"],
+        "report" => "migration-contract.json",
+    ];
+    $out["ok"] = $out["ok"] && $contractOk;
+} else {
+    $out["ok"] = false;
+}
 foreach (["sqlite", "mysql"] as $driver) {
     $path = $dir . "/" . $driver . ".json";
     if (!is_file($path)) {
