@@ -94,7 +94,7 @@ final class CleanInstallMigrationContractService
         $installerUsesOnlySchema = str_contains($install, "'schema.sql'")
             && !str_contains($install, "schema_1_8_00.sql")
             && !preg_match('/schema_[0-9]+_[0-9]+/i', $install);
-        $installerRunsPending = str_contains($install, 'applyMySQLInstallMigrations($dbConfig);');
+        $installerRunsPending = str_contains($install, 'applyInstallMigrations($dbConfig);');
         $runnerUsesMigrationRunner = str_contains($install, 'new \\Enix\\Database\\MigrationRunner')
             && str_contains($install, 'runMigrations(null)');
         $installerBlindRegisters = str_contains($install, 'registerBundledMigrationsAsApplied($dbConfig);');
