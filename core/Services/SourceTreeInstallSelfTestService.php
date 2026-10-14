@@ -5,9 +5,9 @@ namespace Enix\Services;
  * Source-tree policy layered on top of the strict clean-package install audit.
  *
  * R3-R9 use an explicit clean baseline boundary. Historical migrations at or
- * below that boundary must be hash-verified as merged; newer bundled migrations
- * are intentionally executable and therefore do not belong to the merged
- * baseline inventory. Final package inventory is rebuilt only at R10.
+ * below that boundary must be hash-verified as merged. Checksum-pinned update-only
+ * migrations may be skipped on clean install. Every other newer bundled migration
+ * remains executable. Final package inventory is rebuilt only at R10.
  */
 final class SourceTreeInstallSelfTestService
 {
@@ -61,7 +61,7 @@ final class SourceTreeInstallSelfTestService
                 'title' => 'Clean-install migration contract: ' . $code,
                 'message' => $message,
                 'path' => $path,
-                'recommendation' => 'Синхронизировать clean baseline boundary, installer ledger policy и post-baseline MigrationRunner до продолжения release acceptance.',
+                'recommendation' => 'Синхронизировать clean baseline boundary, checksum-pinned skips, installer ledger policy и post-baseline MigrationRunner до продолжения release acceptance.',
                 'migration_contract' => true,
             ];
         }
@@ -88,6 +88,8 @@ final class SourceTreeInstallSelfTestService
             'merged_through' => (int)($contract['merged_through'] ?? 0),
             'bundled_migrations' => (int)($contract['bundled_count'] ?? 0),
             'baseline_bundled_migrations' => (int)($contract['baseline_bundled_count'] ?? 0),
+            'clean_install_skip_count' => (int)($contract['clean_install_skip_count'] ?? 0),
+            'clean_install_skip_versions' => (array)($contract['clean_install_skip_versions'] ?? []),
             'post_baseline_migrations' => (int)($contract['post_baseline_count'] ?? 0),
             'installer_policy_ok' => !empty($contract['installer_policy_ok']),
             'unsafe_for_blind_registration' => (array)($contract['unsafe_for_blind_registration'] ?? []),
