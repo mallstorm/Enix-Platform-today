@@ -26,11 +26,12 @@ final class CoreFinalAuditService
     {
         $started = microtime(true);
         $checks = [];
+        $sourceTree = !empty($options['source_tree']);
 
         $checks['release_validator'] = $this->runReleaseValidator($options);
-        $checks['install_self_test'] = $this->runInstallSelfTest();
+        $checks['install_self_test'] = $this->runInstallSelfTest($sourceTree);
         $checks['core_centers'] = $this->checkCoreCenters();
-        $checks['production_clean'] = $this->checkProductionCleanFiles(!empty($options['source_tree']));
+        $checks['production_clean'] = $this->checkProductionCleanFiles($sourceTree);
 
         $critical = 0;
         $high = 0;
@@ -48,7 +49,7 @@ final class CoreFinalAuditService
             'product' => (string)$release['product'],
             'version' => (string)$release['version'],
             'release' => $release,
-            'source_tree' => !empty($options['source_tree']),
+            'source_tree' => $sourceTree,
             'summary' => ['critical' => $critical, 'high' => $high, 'checks' => count($checks)],
             'checks' => $checks,
             'acceptance' => [
@@ -82,7 +83,7 @@ final class CoreFinalAuditService
     }
 
     /** @return array<string,mixed> */
-    private function runInstallSelfTest(): array
+    private function runInstallSelfTest(bool $sourceTree): array
     {
         $file = $this->root . '/core/Services/InstallSelfTestService.php';
         if (!is_file($file)) {
@@ -90,7 +91,10 @@ final class CoreFinalAuditService
         }
         require_once $file;
         try {
-            $report = (new InstallSelfTestService($this->root))->run();
+            $service = $sourceTree
+                ? new SourceTreeInstallSelfTestService($this->root)
+                : new InstallSelfTestService($this->root);
+            $report = $service->run(['source_tree' => $sourceTree]);
             $findings = (array)($report['findings'] ?? []);
             $critical = 0; $high = 0;
             foreach ($findings as $f) {
@@ -98,7 +102,8 @@ final class CoreFinalAuditService
                 if (($f['severity'] ?? '') === 'high') { $high++; }
             }
             $report['ok'] = $critical === 0 && $high === 0;
-            $report['summary'] = ['critical' => $critical, 'high' => $high];
+            $report['summary']['critical'] = $critical;
+            $report['summary']['high'] = $high;
             return $report;
         } catch (Throwable $e) {
             return ['ok' => false, 'message' => $e->getMessage(), 'summary' => ['critical' => 1, 'high' => 0]];
