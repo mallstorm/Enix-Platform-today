@@ -3,9 +3,12 @@
 /**
  * Enix Platform R4 isolated DB acceptance.
  *
- * Exercises the common database contract, representative product-domain CRUD,
- * table-prefix isolation, transaction semantics, and migration 131. Every run
- * uses a random prefix; SQLite also uses a random temporary database file.
+ * Final clean-install model:
+ * - install/schema.sql is the complete current baseline;
+ * - data/migrations contains no numbered migrations in this release;
+ * - the next real migration may start again at 001;
+ * - a synthetic temporary 001 migration proves the runner/ledger contract
+ *   without polluting the repository's reset migration history.
  */
 
 use Enix\Database\DatabaseFactory;
@@ -32,14 +35,22 @@ if (!in_array($driver, ['sqlite', 'mysql'], true)) {
 $runId = bin2hex(random_bytes(4));
 $prefix = 'r4_' . $runId . '_';
 $tempRoot = rtrim(sys_get_temp_dir(), '/\\') . '/enix-r4-' . $runId;
-@mkdir($tempRoot, 0750, true);
-$sqlitePath = $tempRoot . '/acceptance.sqlite';
 $migrationsDir = $tempRoot . '/migrations';
+$sqlitePath = $tempRoot . '/acceptance.sqlite';
 @mkdir($migrationsDir, 0750, true);
-$sourceMigration = $root . '/data/migrations/131_post_material_schema.php';
-$testMigration = $migrationsDir . '/131_post_material_schema.php';
-if (!is_file($sourceMigration) || !@copy($sourceMigration, $testMigration)) {
-    fwrite(STDERR, "Cannot prepare migration 131 fixture.\n");
+
+// This migration exists only inside the acceptance fixture. It proves that,
+// after the history reset, version 001 is a valid first future migration.
+$testMigration = $migrationsDir . '/001_r4_future_probe.sql';
+$fixtureSql = <<<'SQL'
+CREATE TABLE IF NOT EXISTS {prefix}r4_future_probe (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    marker VARCHAR(64) NOT NULL,
+    created_at VARCHAR(32) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+SQL;
+if (@file_put_contents($testMigration, $fixtureSql . PHP_EOL, LOCK_EX) === false) {
+    fwrite(STDERR, "Cannot prepare synthetic future migration 001.\n");
     exit(2);
 }
 
@@ -56,7 +67,8 @@ if ($driver === 'sqlite') {
     $config += [
         'host' => getenv('ENIX_DB_HOST') ?: '127.0.0.1',
         'port' => (int)(getenv('ENIX_DB_PORT') ?: 3306),
-        'database' => (string)(getenv('ENIX_DB_NAME') ?: ''),
+        'database' => (string)(getenv('ENIX_DB_NAME') ?: '',
+        ),
         'username' => (string)(getenv('ENIX_DB_USER') ?: ''),
         'password' => (string)(getenv('ENIX_DB_PASS') ?: ''),
         'charset' => 'utf8mb4',
@@ -72,7 +84,7 @@ $errors = [];
 $db = null;
 $started = microtime(true);
 $tables = [
-    'r4_acceptance', 'users', 'categories', 'posts', 'pages', 'media',
+    'r4_future_probe', 'r4_acceptance', 'users', 'categories', 'posts', 'pages', 'media',
     'admin_operation_permissions', 'hotel_rooms', 'product_vertical_leads',
     'product_vertical_events', 'migrations',
 ];
@@ -83,6 +95,16 @@ $check = static function (string $name, bool $ok, array $meta = []) use (&$check
 };
 
 try {
+    $repoMigrations = array_merge(
+        glob($root . '/data/migrations/[0-9]*.sql') ?: [],
+        glob($root . '/data/migrations/[0-9]*.php') ?: []
+    );
+    sort($repoMigrations);
+    $check('source_tree_numbered_migrations_empty', count($repoMigrations) === 0, [
+        'count' => count($repoMigrations),
+        'files' => array_map('basename', $repoMigrations),
+    ]);
+
     $db = DatabaseFactory::create($config);
     $check('connect', $db->connect() === true, ['engine' => $db->getType()]);
     $runtimeMode = method_exists($db, 'getRuntimeMode') ? (string)$db->getRuntimeMode() : $db->getType();
@@ -118,9 +140,8 @@ try {
     $db->commit();
     $check('transaction_commit', is_array($db->findOne('r4_acceptance', ['token' => $commitToken])));
 
-    // Representative clean-install domain tables. These intentionally use the
-    // production table names behind a random prefix, so adapter/prefix mistakes
-    // are caught without touching application data.
+    // Representative clean-install domain tables use production names behind a
+    // random prefix, catching adapter/prefix mistakes without touching app data.
     $db->query("CREATE TABLE IF NOT EXISTS {users} (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
         username VARCHAR(190) NOT NULL,
@@ -132,12 +153,13 @@ try {
         name VARCHAR(190) NOT NULL,
         slug VARCHAR(190) NOT NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-    // Old posts shape on purpose: migration 131 must upgrade this same table.
     $db->query("CREATE TABLE IF NOT EXISTS {posts} (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
         category_id INT UNSIGNED NOT NULL DEFAULT 0,
         slug VARCHAR(255) NOT NULL DEFAULT '',
         title VARCHAR(255) NOT NULL DEFAULT '',
+        content_type VARCHAR(40) NOT NULL DEFAULT 'article',
+        show_on_home TINYINT(1) NOT NULL DEFAULT 1,
         status VARCHAR(32) NOT NULL DEFAULT 'draft'
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     $db->query("CREATE TABLE IF NOT EXISTS {pages} (
@@ -188,7 +210,10 @@ try {
         && (string)($db->findOne('users', ['id' => $userId])['status'] ?? '') === 'disabled');
 
     $categoryId = $db->insert('categories', ['name' => 'R4 category', 'slug' => 'r4-' . $runId]);
-    $postId = $db->insert('posts', ['category_id' => $categoryId, 'slug' => 'post-' . $runId, 'title' => 'R4 post', 'status' => 'draft']);
+    $postId = $db->insert('posts', [
+        'category_id' => $categoryId, 'slug' => 'post-' . $runId, 'title' => 'R4 post',
+        'content_type' => 'article', 'show_on_home' => 1, 'status' => 'draft',
+    ]);
     $post = $db->findOne('posts', ['id' => $postId]);
     $check('domain_categories_posts_crud', $categoryId > 0 && $postId > 0 && (int)($post['category_id'] ?? 0) === $categoryId
         && $db->update('posts', ['status' => 'published'], ['id' => $postId]) === 1);
@@ -210,14 +235,9 @@ try {
 
     $now = date('Y-m-d H:i:s');
     $leadId = $db->insert('product_vertical_leads', [
-        'vertical' => 'hotel',
-        'workflow' => 'booking_request',
-        'item_id' => $roomId,
-        'item_title' => 'Room ' . $runId,
-        'client_name' => 'R4 Client',
-        'status' => 'new',
-        'created_at' => $now,
-        'updated_at' => $now,
+        'vertical' => 'hotel', 'workflow' => 'booking_request', 'item_id' => $roomId,
+        'item_title' => 'Room ' . $runId, 'client_name' => 'R4 Client', 'status' => 'new',
+        'created_at' => $now, 'updated_at' => $now,
     ]);
     $eventId = $db->insert('product_vertical_events', [
         'event_key' => 'lead.created', 'vertical' => 'hotel', 'lead_id' => $leadId, 'created_at' => $now,
@@ -240,39 +260,33 @@ try {
 
     $runner = new MigrationRunner($db, $migrationsDir);
     $before = $runner->inspect();
-    $check('migration_131_initially_pending', (int)($before['pending_count'] ?? -1) === 1 && (int)($before['changed_count'] ?? -1) === 0, [
+    $check('future_001_initially_pending', (int)($before['pending_count'] ?? -1) === 1 && (int)($before['changed_count'] ?? -1) === 0, [
         'pending' => (int)($before['pending_count'] ?? -1),
+        'changed' => (int)($before['changed_count'] ?? -1),
     ]);
 
     $results = $runner->runMigrations(null);
     $migrationSuccess = count($results) === 1 && !empty($results[0]['success']) && empty($results[0]['skipped']);
-    $check('migration_131_apply', $migrationSuccess, ['result_count' => count($results)]);
+    $check('future_001_apply', $migrationSuccess, ['result_count' => count($results)]);
 
-    $columnContentType = $db->query("SHOW COLUMNS FROM {posts} LIKE 'content_type'");
-    $columnShowOnHome = $db->query("SHOW COLUMNS FROM {posts} LIKE 'show_on_home'");
-    $hasContentType = is_object($columnContentType) && property_exists($columnContentType, 'num_rows') && (int)$columnContentType->num_rows > 0;
-    $hasShowOnHome = is_object($columnShowOnHome) && property_exists($columnShowOnHome, 'num_rows') && (int)$columnShowOnHome->num_rows > 0;
-    $check('migration_131_effect', $hasContentType && $hasShowOnHome, [
-        'content_type' => $hasContentType,
-        'show_on_home' => $hasShowOnHome,
-    ]);
+    $probeId = $db->insert('r4_future_probe', ['marker' => 'future-001-' . $runId, 'created_at' => date('Y-m-d H:i:s')]);
+    $probe = $db->findOne('r4_future_probe', ['id' => $probeId]);
+    $check('future_001_effect', $probeId > 0 && (string)($probe['marker'] ?? '') === 'future-001-' . $runId);
 
     $postAfterMigration = $db->findOne('posts', ['id' => $postId]);
-    $check('migration_131_preserves_post_data', is_array($postAfterMigration)
+    $check('future_001_preserves_existing_data', is_array($postAfterMigration)
         && (string)($postAfterMigration['title'] ?? '') === 'R4 post'
         && (string)($postAfterMigration['status'] ?? '') === 'published');
 
     $after = $runner->inspect();
-    $check('migration_131_ledger_clean', (int)($after['pending_count'] ?? -1) === 0 && (int)($after['changed_count'] ?? -1) === 0, [
+    $check('future_001_ledger_clean', (int)($after['pending_count'] ?? -1) === 0 && (int)($after['changed_count'] ?? -1) === 0, [
         'pending' => (int)($after['pending_count'] ?? -1),
         'changed' => (int)($after['changed_count'] ?? -1),
     ]);
 
     $secondRun = $runner->runMigrations(null);
-    $secondSkipped = count($secondRun) === 1
-        && !empty($secondRun[0]['success'])
-        && !empty($secondRun[0]['skipped']);
-    $check('migration_131_idempotent', $secondSkipped, [
+    $secondSkipped = count($secondRun) === 1 && !empty($secondRun[0]['success']) && !empty($secondRun[0]['skipped']);
+    $check('future_001_idempotent', $secondSkipped, [
         'second_run_count' => count($secondRun),
         'skipped' => !empty($secondRun[0]['skipped']),
     ]);
@@ -316,6 +330,8 @@ $report = [
     'driver' => $driver,
     'runtime' => PHP_VERSION,
     'prefix_isolated' => $prefix,
+    'migration_baseline' => 'reset-empty',
+    'future_migration_probe' => '001_r4_future_probe.sql',
     'checks' => $checks,
     'failed_checks' => array_values(array_unique($errors)),
     'elapsed_ms' => (int)round((microtime(true) - $started) * 1000),
