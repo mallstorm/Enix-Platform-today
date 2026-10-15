@@ -1,0 +1,110 @@
+name: R4 Finalize Clean Baseline
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - refactor/r3-r10-continuation
+    paths:
+      - .github/workflows/r4-finalize.yml
+      - tools/apply_r4_schema_squash.php
+
+permissions:
+  contents: write
+
+jobs:
+  finalize-r4:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: enix_r4
+          MYSQL_USER: enix
+          MYSQL_PASSWORD: enix
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+
+    steps:
+      - name: Checkout continuation branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: refactor/r3-r10-continuation
+
+      - name: Install PHP database extensions and MySQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli php-mysql php-sqlite3 default-mysql-client
+          php -v
+          php -m | grep -E 'mysqli|pdo_mysql|pdo_sqlite|sqlite3'
+
+      - name: Apply deterministic R4 schema squash
+        run: php tools/apply_r4_schema_squash.php --apply --json
+
+      - name: Apply deterministic clean-installer patch
+        run: php tools/apply_r4_installer_migration_fix.php --apply --json
+
+      - name: Remove temporary backups and reset migration directory
+        run: |
+          rm -f install/schema.sql.r4-pre-final-squash.bak
+          rm -f install/index.php.r4-pre-baseline-reset.bak
+          find data/migrations -maxdepth 1 -type f \( -name '[0-9]*.sql' -o -name '[0-9]*.php' \) -print -delete
+
+      - name: PHP syntax checks
+        run: |
+          php -l install/index.php
+          php -l core/Services/CleanInstallMigrationContractService.php
+          php -l tools/r4_db_acceptance.php
+          php -l tools/apply_r4_schema_squash.php
+
+      - name: R4 clean-install contract
+        run: |
+          php tools/r4_migration_contract.php --json | tee /tmp/r4-contract.json
+          php tests/stabilization_0125_clean_install_migration_contract_smoke.php
+
+      - name: Import canonical schema into clean MySQL 8 database
+        env:
+          MYSQL_PWD: enix
+        run: |
+          sed 's/{prefix}/r4install_/g' install/schema.sql | mysql -h127.0.0.1 -P3306 -uenix enix_r4
+          test "$(mysql -N -s -h127.0.0.1 -P3306 -uenix enix_r4 -e "SELECT COUNT(*) FROM r4install_migrations;")" = "0"
+          test "$(mysql -N -s -h127.0.0.1 -P3306 -uenix enix_r4 -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='enix_r4' AND table_name IN ('r4install_product_vertical_leads','r4install_product_vertical_events','r4install_rss_sources','r4install_rss_inbox','r4install_rss_rules','r4install_rss_logs','r4install_rss_publish_queue','r4install_rss_post_meta','r4install_rss_notifications','r4install_rss_crawl_runs','r4install_rss_rule_matches','r4install_rss_icrawl_reports');")" = "12"
+
+      - name: R4 SQLite and MySQL acceptance
+        env:
+          ENIX_R4_MYSQL: '1'
+          ENIX_DB_HOST: 127.0.0.1
+          ENIX_DB_PORT: '3306'
+          ENIX_DB_NAME: enix_r4
+          ENIX_DB_USER: enix
+          ENIX_DB_PASS: enix
+          R4_REPORT_DIR: /tmp/enix-r4-db
+        run: sh scripts/run-r4-db-acceptance.sh
+
+      - name: Assert final repository contract
+        run: |
+          test -z "$(find data/migrations -maxdepth 1 -type f \( -name '[0-9]*.sql' -o -name '[0-9]*.php' \) -print -quit)"
+          ! grep -R -n -E 'schema_1_8_00\.sql|baseline_1_8_00|schema-baseline-1-8-00' install/index.php install/schema.sql
+          grep -q 'product_vertical_leads' install/schema.sql
+          grep -q 'rss_icrawl_reports' install/schema.sql
+          grep -q 'applyInstallMigrations' install/index.php
+          ! grep -q 'registerBundledMigrationsAsApplied' install/index.php
+
+      - name: Commit verified R4 baseline
+        run: |
+          git config user.name 'mallstorm'
+          git config user.email '142712475+mallstorm@users.noreply.github.com'
+          git add install/schema.sql install/index.php data/migrations
+          if git diff --cached --quiet; then
+            echo 'R4 baseline already finalized; no generated commit needed.'
+          else
+            git commit -m 'r4: finalize clean database baseline'
+            git push origin HEAD:refactor/r3-r10-continuation
+          fi
