@@ -67,8 +67,7 @@ if ($driver === 'sqlite') {
     $config += [
         'host' => getenv('ENIX_DB_HOST') ?: '127.0.0.1',
         'port' => (int)(getenv('ENIX_DB_PORT') ?: 3306),
-        'database' => (string)(getenv('ENIX_DB_NAME') ?: '',
-        ),
+        'database' => (string)(getenv('ENIX_DB_NAME') ?: ''),
         'username' => (string)(getenv('ENIX_DB_USER') ?: ''),
         'password' => (string)(getenv('ENIX_DB_PASS') ?: ''),
         'charset' => 'utf8mb4',
@@ -140,8 +139,6 @@ try {
     $db->commit();
     $check('transaction_commit', is_array($db->findOne('r4_acceptance', ['token' => $commitToken])));
 
-    // Representative clean-install domain tables use production names behind a
-    // random prefix, catching adapter/prefix mistakes without touching app data.
     $db->query("CREATE TABLE IF NOT EXISTS {users} (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
         username VARCHAR(190) NOT NULL,
