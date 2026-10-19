@@ -1,0 +1,37 @@
+name: Export complete Enix Git history
+on:
+  push:
+    branches: [transfer/export-history-20261020]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export-history:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Preserve original branch and tag objects
+        shell: bash
+        run: |
+          set -euo pipefail
+          refs=()
+          for branch in bootstrap-permission-test main mallstorm-patch-1 refactor/r0-r2-platform-cleanup refactor/r3-r10-continuation safety/r0-pre-optimization-20261011 safety/r11-r13-pre-god-service-decomposition-20261012; do
+            git update-ref "refs/heads/$branch" "refs/remotes/origin/$branch"
+            refs+=("refs/heads/$branch")
+          done
+          git bundle create "$RUNNER_TEMP/Enix-complete-history.bundle" "${refs[@]}" --tags
+          git bundle verify "$RUNNER_TEMP/Enix-complete-history.bundle"
+          git bundle list-heads "$RUNNER_TEMP/Enix-complete-history.bundle" > "$RUNNER_TEMP/Enix-complete-history.refs"
+          sha256sum "$RUNNER_TEMP/Enix-complete-history.bundle" > "$RUNNER_TEMP/Enix-complete-history.sha256"
+          ls -lh "$RUNNER_TEMP/Enix-complete-history.bundle"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: enix-complete-git-history
+          path: |
+            ${{ runner.temp }}/Enix-complete-history.bundle
+            ${{ runner.temp }}/Enix-complete-history.refs
+            ${{ runner.temp }}/Enix-complete-history.sha256
+          compression-level: 0
+          retention-days: 3
