@@ -1,10 +1,10 @@
 {
     "product": "Enix Platform",
     "version": "2.3.56",
-    "build": "source-acc-3.0-dev",
+    "build": "source-acc-3.0-dev+unified-layout-5",
     "generated_at": "2026-11-21T18:30:00Z",
     "clean_release": true,
-    "file_count": 1799,
+    "file_count": 1803,
     "self_excluded": "meta/manifest.json",
     "files": [
         {
@@ -39,8 +39,8 @@
         },
         {
             "path": "RELEASE.json",
-            "sha256": "625db745a34dad66824e4cb1e215259b5a022249c7b6154b20f4b451faab121f",
-            "size": 1070
+            "sha256": "1153432b4a297a90317a08aedfcea5b5c2a63d5d413d2bc118bc243efced161d",
+            "size": 1351
         },
         {
             "path": "admin/.enix_update_shape",
@@ -94,8 +94,8 @@
         },
         {
             "path": "admin/assets/css/layout-composer.css",
-            "sha256": "5a58ce9997a730d5c9766212e6b5f584378e20ada46e5327f9ccae0758a026a9",
-            "size": 46974
+            "sha256": "4032d69583a29f9b38501f8f5a039c5b468815ad3b4da1179fdd0d4b9f453b68",
+            "size": 48776
         },
         {
             "path": "admin/assets/css/m3u-portal-admin.css",
@@ -859,8 +859,8 @@
         },
         {
             "path": "admin/assets/js/layout-composer.js",
-            "sha256": "68d406a3ffb0d9c7368647bb2815f9cefb392f465033a822af996267ada85db5",
-            "size": 87937
+            "sha256": "7f8675ddf59e429b4252689061fe9ea8e9be87abee166b90c26ff17795772541",
+            "size": 101324
         },
         {
             "path": "admin/assets/js/m3u-portal-admin.js",
@@ -1274,8 +1274,8 @@
         },
         {
             "path": "admin/controllers/TemplatesController.php",
-            "sha256": "fe589ac465426bacd1aea2024985de765b3c39337d79a43df95dd4351a11e6ca",
-            "size": 65487
+            "sha256": "c7fe39fed13d961f495a5c005d259be3f995658c606da187d1ee531d7a8ad905",
+            "size": 68520
         },
         {
             "path": "admin/controllers/TradingPortfolioController.php",
@@ -2249,18 +2249,13 @@
         },
         {
             "path": "admin/views/templates/builder.php",
-            "sha256": "4eb3e96f20e425f1d08552f899900591e4cff94250f0de91c856548e331005d8",
-            "size": 3839
-        },
-        {
-            "path": "admin/views/templates/builder_classic.php",
-            "sha256": "e1cfc9837cd044dccac8d71a9f7b8e66676b8c7074321ed02bbe6c51f83a147e",
-            "size": 44798
+            "sha256": "be9eed5e6f1a7c9093dc283512c96395f1d45529387d8fe878d28eb52d996f64",
+            "size": 572
         },
         {
             "path": "admin/views/templates/builder_studio.php",
-            "sha256": "a41b7e985e229b5639fc9a1d78ca933d7aff60cdde8364bb3f780112c5bbd2be",
-            "size": 35716
+            "sha256": "616b96d47b1824831f2c3ee60aa21c4dbf77fd65a41a53158b6802b68219e1ec",
+            "size": 41554
         },
         {
             "path": "admin/views/templates/emails.php",
@@ -3029,8 +3024,8 @@
         },
         {
             "path": "core/Core/Template.php",
-            "sha256": "675c355ae6fbe5b6c4d835d1ef5e05cd572ba7e4329e4a0574e0f91289ef5b5d",
-            "size": 18199
+            "sha256": "666c8ea54b21a7c5818ed653e4b81c62ae9735d4b9bf77c89816199323becc90",
+            "size": 18764
         },
         {
             "path": "core/Database/ActiveDatabaseRegistry.php",
@@ -3369,13 +3364,23 @@
         },
         {
             "path": "core/Modules/LayoutCompositionEngine.php",
-            "sha256": "b9b189e435eec0bc35cb4d7ae42693fb1cd60815a0cff01c2cf3121ae89f00f7",
-            "size": 39723
+            "sha256": "0949b4c10c8d6f3bd78ac0e301a6be3221e3f13c2682d999676a0e77de150ffd",
+            "size": 57606
         },
         {
             "path": "core/Modules/LayoutContentSlotRegistry.php",
             "sha256": "42f01054e724876d96a117310a0c5a59b81963c72321563f748f3a4d55fdd906",
             "size": 7437
+        },
+        {
+            "path": "core/Modules/LayoutRegionRegistry.php",
+            "sha256": "4300de8136534b1184d68ced2ecab687ffd946b23d31901938a9a513ac24ef96",
+            "size": 14806
+        },
+        {
+            "path": "core/Modules/LayoutRegionRenderer.php",
+            "sha256": "aa45031f9be95f23f44dfdb0ffa069328cfff1fde05089c48dd38b1c71fe320d",
+            "size": 14273
         },
         {
             "path": "core/Modules/ModuleContractRegistry.php",
@@ -3574,8 +3579,8 @@
         },
         {
             "path": "core/Services/FinalIntegrationAuditService.php",
-            "sha256": "b64c480dc422321ff4bf1c9d6b48ca87eca297361035e5f9d058e59cba8c1990",
-            "size": 22222
+            "sha256": "fb280959faa3720c931652e2a9faf7c7bfa8dcc349fa1f00998238f439267c20",
+            "size": 22491
         },
         {
             "path": "core/Services/Forum/ForumAttachmentService.php",
@@ -4164,8 +4169,8 @@
         },
         {
             "path": "data/security/antivirus_baseline.json",
-            "sha256": "23f8045ecff3999b4bb99e487e2079464838fa80288ddf2b2b6648754d519307",
-            "size": 336010
+            "sha256": "33562a2b5c7b6763754ca0fd6b93c449a95b2730fb32d9853854a565a947f280",
+            "size": 336631
         },
         {
             "path": "data/sqlite/.htaccess",
@@ -4233,9 +4238,14 @@
             "size": 3676
         },
         {
+            "path": "docs/LAYOUT_CONSTRUCTOR_RU.md",
+            "sha256": "df160f2e9e9e849105ba5ca1fdae0ede4a3c76fbcb65ea3de33322cf97a49d57",
+            "size": 7214
+        },
+        {
             "path": "enix-release.json",
-            "sha256": "ebf86a38737cbeac0b7eb37e665939c7932e3d6475dc15d162425640b8bb86d8",
-            "size": 216015
+            "sha256": "66350fc6098c153ccda0fefe622e08624ec4a578482dfab7367837ae0d379a29",
+            "size": 216464
         },
         {
             "path": "extensions/.htaccess",
@@ -4519,8 +4529,8 @@
         },
         {
             "path": "filelist.txt",
-            "sha256": "2021aec13690ec4c5b8eb2585ad4051b761748317e6af5b4188c14e42767ba25",
-            "size": 71957
+            "sha256": "de7470ceaeb66b41576bd587496f9cec323088a9591179c1dda74cb3e206a375",
+            "size": 72090
         },
         {
             "path": "health-cron.php",
@@ -4633,14 +4643,24 @@
             "size": 1124
         },
         {
+            "path": "templates/_core/footer-section.php",
+            "sha256": "0e9030c9c70da493ec1f5a3fe06874382d28f45c776df7328d8e61062dde657c",
+            "size": 4507
+        },
+        {
+            "path": "templates/_core/layout-blocks.php",
+            "sha256": "2903a6a9e9dcbcbdbc19b8504f7a416d0f3423b1f2b36d853eb5f94ab15a5b6c",
+            "size": 10182
+        },
+        {
             "path": "templates/_core/layout-composer.css",
-            "sha256": "653d508d6c526465d37cc3d75a0585b486eb9ee9bc81da171d19da0a61fa9c71",
-            "size": 15934
+            "sha256": "c7791b192bb03280a4ef2686d9663a0c100531271b9067413d0c4f6609818034",
+            "size": 20891
         },
         {
             "path": "templates/_core/layout.php",
-            "sha256": "eb2c23843d20a9b07d48951d89554a9cb845e39cacf2f18d0594ebf2f482dee3",
-            "size": 184049
+            "sha256": "eb90957547e9b553a07036893eebdd99e7aab506a50e779ad15fc5a839674ae1",
+            "size": 165401
         },
         {
             "path": "templates/_core/mobile-display-modes.css",
@@ -8274,8 +8294,8 @@
         },
         {
             "path": "templates/warm_stories/layout.php",
-            "sha256": "6082917543748f275e41262e76516cf80a42a9d4cb780604fb0ee1e0cac77597",
-            "size": 19158
+            "sha256": "16e1a65063c0f86db6165c31b7171b93db531b2392b217fe233228530675441b",
+            "size": 19391
         },
         {
             "path": "templates/warm_stories/login.php",

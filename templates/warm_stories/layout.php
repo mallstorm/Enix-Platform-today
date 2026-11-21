@@ -65,7 +65,9 @@ $warmFooterHtml = '<div class="warm-footer-shell">'
 /* Свой футер вставляется внутри штатного container. Системный support-widget
  * остаётся в исходном footer-bottom, поэтому функциональность не теряется. */
 $warmHtml = preg_replace_callback(
-    '~(<footer\s+class="footer">\s*<div\s+class="container">)~s',
+    // Unified constructor: the botanical footer replaces only the default
+    // footer region. A footer built in the constructor is shown as designed.
+    '~(<footer\b[^>]*\bclass="footer\b[^"]*"[^>]*\bdata-region-default="1"[^>]*>)~s',
     static fn(array $matches): string => (string)($matches[1] ?? '') . $warmFooterHtml,
     $warmHtml,
     1
@@ -317,8 +319,8 @@ body.theme-warm_stories .footer > .container {
     padding: 0 18px !important;
 }
 body.theme-warm_stories .footer-seal,
-body.theme-warm_stories .footer-main,
-body.theme-warm_stories .footer-bottom-inner { display: none !important; }
+body.theme-warm_stories .footer[data-region-default="1"] .footer-main,
+body.theme-warm_stories .footer[data-region-default="1"] .footer-bottom { display: none !important; }
 body.theme-warm_stories .footer-bottom {
     min-height: 0 !important;
     margin: 0 !important;

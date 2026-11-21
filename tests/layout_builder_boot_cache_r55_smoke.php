@@ -11,7 +11,7 @@ $contains = static function (string $source, string $needle, string $message) us
 $studio = $read($root . '/admin/views/templates/builder_studio.php');
 $js = $read($root . '/admin/assets/js/layout-composer.js');
 
-$expect(str_contains($studio, 'assets/js/layout-composer.js?v=R58F1') || str_contains($studio, 'assets/js/layout-composer.js?v=R59F1'), 'current JavaScript cache marker missing');
+$expect(str_contains($studio, 'assets/js/layout-composer.js?v=R58F1') || str_contains($studio, 'assets/js/layout-composer.js?v=R59F1') || str_contains($studio, 'layout-composer.js?v=U5'), 'current JavaScript cache marker missing');
 $expect(!str_contains($studio, 'assets/js/layout-composer.js?v=R52F1'), 'stale R52 JavaScript cache marker remains');
 $expect(str_contains($js, 'Layout Builder Studio R58F1: whole-card drag restored with stable token-aware moves') || str_contains($js, 'Layout Builder Studio R59F1: whole-card desktop drag plus long-press touch move'), 'current JavaScript release marker missing');
 $contains($js, 'if (!root || !canvas || !form || !output) return;', 'Studio boot guard still depends on optional removed nodes');

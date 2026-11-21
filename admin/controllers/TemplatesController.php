@@ -137,26 +137,10 @@ class TemplatesController {
 
             if (!isset($catalogBySlug[$selectedTemplate])) {
                 $error = 'Активный шаблон не поддерживает общий конструктор геометрии. Выберите стандартный шаблон в разделе «Шаблоны». Профильные вертикали сохраняют собственный изолированный макет.';
-            } elseif ($templatesAction === 'save_builder_layout') {
-                $columnsRaw = json_decode((string)($_POST['layout_json'] ?? ''), true);
-                if (!is_array($columnsRaw)) {
-                    $error = 'Некорректная классическая структура конструктора. Перетащите блоки заново.';
-                } else {
-                    $columns = $this->normalizeBuilderColumns($columnsRaw);
-                    $menuRow = $this->normalizeBuilderMenuRow([
-                        'enabled' => !empty($_POST['menu_row_enabled']),
-                        'slots' => (int)($_POST['menu_row_slots'] ?? 10),
-                        'mode' => (string)($_POST['menu_row_mode'] ?? 'auto'),
-                        'items' => json_decode((string)($_POST['menu_row_items_json'] ?? '[]'), true),
-                    ]);
-                    $applyMenuRowToAll = !empty($_POST['menu_row_apply_all']);
-                    $saveResult = $this->saveBuilderLayout($selectedTemplate, $selectedContext, $columns, $menuRow, $applyMenuRowToAll, true);
-                    if ($saveResult['success']) {
-                        $message = 'Основной макет сохранён и включён для этой страницы.';
-                    } else {
-                        $error = $saveResult['error'];
-                    }
-                }
+            } elseif ($templatesAction === 'save_builder_layout' || $templatesAction === 'switch_layout_mode') {
+                // Schema 5: the classic column editor and the classic/composer switch were
+                // merged into the unified constructor. Old forms get a clear answer.
+                $error = 'Классический редактор объединён с единым конструктором. Обновите страницу конструктора.';
             } elseif ($templatesAction === 'save_composer_menu_row') {
                 $themeData = (array)($builderData['templates'][$selectedTemplate] ?? []);
                 $columns = $this->getBuilderColumnsForContext($themeData, $selectedContext, $selectedTemplate);
@@ -177,11 +161,12 @@ class TemplatesController {
             } elseif ($composerEngine && $templatesAction === 'save_composer_draft') {
                 $composition = json_decode((string)($_POST['composer_json'] ?? ''), true);
                 $shell = json_decode((string)($_POST['shell_json'] ?? ''), true);
+                $regions = $this->decodeRegionsPayload((string)($_POST['regions_json'] ?? ''));
                 if (!is_array($composition) || !is_array($shell)) {
                     $error = 'Не удалось прочитать структуру свободного макета.';
                 } else {
-                    $result = $composerEngine->saveDraft($selectedTemplate, $selectedContext, $composition, $shell);
-                    $message = !empty($result['success']) ? 'Черновик макета и геометрии полотна сохранён. Публичный сайт не изменён.' : '';
+                    $result = $composerEngine->saveDraft($selectedTemplate, $selectedContext, $composition, $shell, $regions);
+                    $message = !empty($result['success']) ? 'Черновик шапки, страницы и подвала сохранён. Публичный сайт не изменён.' : '';
                     $error = empty($result['success']) ? (string)($result['error'] ?? 'Ошибка сохранения черновика.') : '';
                 }
             } elseif ($composerEngine && $templatesAction === 'import_classic_layout') {
@@ -193,21 +178,30 @@ class TemplatesController {
             } elseif ($composerEngine && $templatesAction === 'publish_composer_layout') {
                 $composition = json_decode((string)($_POST['composer_json'] ?? ''), true);
                 $shell = json_decode((string)($_POST['shell_json'] ?? ''), true);
+                $regions = $this->decodeRegionsPayload((string)($_POST['regions_json'] ?? ''));
                 if (!is_array($composition) || !is_array($shell)) {
                     $error = 'Не удалось прочитать текущую структуру. Сохраните черновик и повторите публикацию.';
                 } else {
-                    $result = $composerEngine->publish($selectedTemplate, $selectedContext, trim((string)($_POST['version_label'] ?? '')), $composition, $shell);
-                    $message = !empty($result['success']) ? 'Свободная композиция опубликована и включена для этой страницы.' : '';
+                    $result = $composerEngine->publish($selectedTemplate, $selectedContext, trim((string)($_POST['version_label'] ?? '')), $composition, $shell, $regions);
+                    $message = !empty($result['success']) ? 'Макет опубликован: страница «' . ($builderContexts[$selectedContext] ?? $selectedContext) . '», шапка и подвал сайта.' : '';
                     $error = empty($result['success']) ? (string)($result['error'] ?? 'Не удалось опубликовать макет.') : '';
                 }
-            } elseif ($composerEngine && $templatesAction === 'switch_layout_mode') {
-                $result = $composerEngine->switchMode($selectedTemplate, $selectedContext, (string)($_POST['layout_mode'] ?? 'classic'));
-                $message = !empty($result['success']) ? 'Режим макета переключён.' : '';
-                $error = empty($result['success']) ? (string)($result['error'] ?? 'Не удалось переключить режим.') : '';
             } elseif ($composerEngine && $templatesAction === 'rollback_composer_version') {
-                $result = $composerEngine->rollback($selectedTemplate, $selectedContext, (string)($_POST['version_id'] ?? ''));
+                $rollbackRegion = (string)($_POST['layout_region'] ?? 'main');
+                $result = in_array($rollbackRegion, ['header', 'footer'], true)
+                    ? $composerEngine->rollbackRegion($selectedTemplate, $rollbackRegion, (string)($_POST['version_id'] ?? ''))
+                    : $composerEngine->rollback($selectedTemplate, $selectedContext, (string)($_POST['version_id'] ?? ''));
                 $message = !empty($result['success']) ? 'Выбранная версия восстановила структуру и геометрию полотна в черновике и публикации.' : '';
                 $error = empty($result['success']) ? (string)($result['error'] ?? 'Не удалось восстановить версию.') : '';
+            } elseif ($composerEngine && $templatesAction === 'reset_layout_region') {
+                $resetRegion = (string)($_POST['layout_region'] ?? '');
+                if (!in_array($resetRegion, ['header', 'footer'], true)) {
+                    $error = 'Неизвестная область макета.';
+                } else {
+                    $result = $composerEngine->resetRegion($selectedTemplate, $resetRegion);
+                    $message = !empty($result['success']) ? ($resetRegion === 'header' ? 'Шапка' : 'Подвал') . ' возвращён к виду шаблона. Прежние версии доступны для отката.' : '';
+                    $error = empty($result['success']) ? (string)($result['error'] ?? 'Не удалось сбросить область.') : '';
+                }
             } elseif ($composerEngine && $templatesAction === 'save_shell_geometry') {
                 $shell = json_decode((string)($_POST['shell_json'] ?? ''), true);
                 if (!is_array($shell)) {
@@ -258,7 +252,22 @@ class TemplatesController {
             'builderColumns' => $activeColumns,
             'builderMenuRow' => $activeMenuRow,
             'builderTileSources' => $this->getBuilderTileSources(),
-            'builderTokens' => $this->getBuilderTokenCatalog(),
+            'builderTokens' => class_exists('\\Enix\\Modules\\LayoutRegionRegistry')
+                ? \Enix\Modules\LayoutRegionRegistry::catalog($this->getBuilderTokenCatalog(), $this->getFooterSectionsForBuilder())
+                : $this->getBuilderTokenCatalog(),
+            'builderCustomBlockTypes' => class_exists('\\Enix\\Modules\\LayoutRegionRegistry') ? \Enix\Modules\LayoutRegionRegistry::customTypes() : [],
+            'layoutRegions' => [
+                'header' => (array)($composerState['regions']['header']['draft'] ?? []),
+                'footer' => (array)($composerState['regions']['footer']['draft'] ?? []),
+            ],
+            'layoutRegionDefaults' => $composerEngine ? [
+                'header' => $composerEngine->defaultRegionComposition('header'),
+                'footer' => $composerEngine->defaultRegionComposition('footer'),
+            ] : [],
+            'layoutRegionStates' => [
+                'header' => $this->regionSummary((array)($composerState['regions']['header'] ?? [])),
+                'footer' => $this->regionSummary((array)($composerState['regions']['footer'] ?? [])),
+            ],
             'builderExcludedSpecializedTemplates' => \Enix\Modules\TemplateContentRegistry::specializedTemplates(),
             'activeTemplateIsSpecialized' => \Enix\Modules\TemplateContentRegistry::isSpecialized($selectedTemplate),
             'layoutComposerState' => $composerState,
@@ -267,6 +276,7 @@ class TemplatesController {
             'layoutComposerVersions' => (array)($composerState['versions'] ?? []),
             'layoutShell' => (array)($composerState['draft_shell'] ?? $composerState['shell'] ?? []),
             'activeLayoutMode' => (string)($composerState['layout_mode'] ?? 'classic'),
+            'layoutBodyIsLegacy' => !is_array($composerState['published'] ?? null),
             'composerPreviewUrl' => '/?layout_preview=draft&layout_context=' . rawurlencode($selectedContext),
             'message' => $message,
             'error' => $error
@@ -1074,6 +1084,60 @@ class TemplatesController {
                 'blocks' => ['{categories}', '{popular}', '{gallery}', '{tags}', '{rss_widgets}', '{banner}']
             ]
         ];
+    }
+
+    /**
+     * @return array<string,array>|null header/footer drafts posted by the unified constructor
+     */
+    private function decodeRegionsPayload(string $json): ?array {
+        if (trim($json) === '') {
+            return null;
+        }
+        $decoded = json_decode($json, true);
+        if (!is_array($decoded)) {
+            return null;
+        }
+        $regions = [];
+        foreach (['header', 'footer'] as $region) {
+            if (is_array($decoded[$region] ?? null) && is_array($decoded[$region]['sections'] ?? null)) {
+                $regions[$region] = $decoded[$region];
+            }
+        }
+        return $regions ?: null;
+    }
+
+    /** @return array<string,mixed> */
+    private function regionSummary(array $state): array {
+        $versions = [];
+        foreach ((array)($state['versions'] ?? []) as $version) {
+            if (!is_array($version)) {
+                continue;
+            }
+            $versions[] = [
+                'id' => (string)($version['id'] ?? ''),
+                'label' => (string)($version['label'] ?? ''),
+                'created_at' => (string)($version['created_at'] ?? ''),
+            ];
+        }
+        return [
+            'is_default' => !empty($state['is_default']),
+            'published_version' => (string)($state['published_version'] ?? ''),
+            'versions' => $versions,
+        ];
+    }
+
+    /** Footer content library rows (Footer generator) exposed as constructor blocks. */
+    private function getFooterSectionsForBuilder(): array {
+        try {
+            global $db;
+            if (is_object($db) && method_exists($db, 'findAll')) {
+                $rows = $db->findAll('footer_sections', ['is_active' => 1], ['order' => 'position ASC, id ASC']);
+                return is_array($rows) ? $rows : [];
+            }
+        } catch (\Throwable $e) {
+            return [];
+        }
+        return [];
     }
 
     private function getBuilderContexts(): array {

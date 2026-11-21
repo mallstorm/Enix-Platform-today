@@ -20,12 +20,13 @@ $engineSource = $read($root . '/core/Modules/LayoutCompositionEngine.php');
 $studio = $read($root . '/admin/views/templates/builder_studio.php');
 $js = $read($root . '/admin/assets/js/layout-composer.js');
 $adminCss = $read($root . '/admin/assets/css/layout-composer.css');
-$runtime = $read($root . '/templates/_core/layout.php');
+// Schema 5: geometry markup lives in the shared region renderer.
+$runtime = $read($root . '/templates/_core/layout.php') . $read($root . '/templates/_core/layout-blocks.php') . $read($root . '/templates/_core/footer-section.php') . $read($root . '/core/Modules/LayoutRegionRenderer.php');
 $runtimeCss = $read($root . '/templates/_core/layout-composer.css');
 $controller = $read($root . '/admin/controllers/TemplatesController.php');
 $wrapper = $read($root . '/admin/views/templates/builder.php');
 
-$contains($engineSource, 'public const SCHEMA_VERSION = 4;', 'schema 4 marker missing');
+$contains($engineSource, 'public const SCHEMA_VERSION = 5;', 'schema 5 marker missing');
 $contains($engineSource, 'normalizeDesktopTrackGeometry', 'server free-form geometry normalization missing');
 $contains($engineSource, "'desktop_space'", 'server desktop free-space contract missing');
 $contains($engineSource, "'basis' => ['desktop' => 1000]", 'server desktop basis contract missing');
@@ -37,7 +38,7 @@ $contains($studio, 'id="composer-add-section"', 'empty custom section action mis
 $contains($studio, 'id="composer-reset-context"', 'context default reset action missing');
 $contains($studio, 'id="studio-menu-row-form"', 'classic tile-row controls were not ported to Studio');
 $contains($studio, 'Строка категорий / плиток', 'tile-row heading missing in Studio');
-$contains($wrapper, 'общий {content} не используется', 'Studio no-content architecture notice missing');
+$contains($js, "rawToken === '{content}' || rawToken === '{news}'", 'Studio legacy {content} expansion missing');
 
 foreach (['function addColumnSmart', 'function fillFreeSpace', 'function beginColumnResize', 'function resetToContextDefault', 'function makeContextDefaultSection', 'function renderStudioTileList'] as $marker) {
     $contains($js, $marker, "Studio JS feature missing: {$marker}");
@@ -59,7 +60,7 @@ $contains($runtime, 'enix-composer-free-space--after', 'public right free-space 
 $contains($runtimeCss, 'grid-template-columns:var(--enix-row-template-desktop', 'public runtime does not use free-form desktop tracks');
 $contains($runtimeCss, '.enix-composer-free-space{', 'public free-space track CSS missing');
 $contains($controller, "templatesAction === 'save_composer_menu_row'", 'Studio tile-row save action missing');
-$expect(str_contains($wrapper, 'layout-composer.css?v=R58F1') || str_contains($wrapper, 'layout-composer.css?v=R59F1'), 'current admin CSS cache version missing');
+$expect(str_contains($wrapper, 'layout-composer.css?v=R58F1') || str_contains($wrapper, 'layout-composer.css?v=R59F1') || str_contains($wrapper, 'layout-composer.css?v=U5'), 'current admin CSS cache version missing');
 
 $tmp = sys_get_temp_dir() . '/enix_r52_freeform_' . bin2hex(random_bytes(5));
 @mkdir($tmp . '/data', 0750, true);
@@ -81,7 +82,7 @@ $composition = $engine->normalizeComposition([
     ]],
 ], [], 'page');
 $row = $composition['sections'][0]['rows'][0] ?? [];
-$expect((int)($composition['schema'] ?? 0) === 4, 'normalized composition is not schema 4');
+$expect((int)($composition['schema'] ?? 0) === 5, 'normalized composition is not schema 5');
 $expect((int)($row['columns'][0]['basis']['desktop'] ?? 0) === 400, '40% column basis was not preserved');
 $expect((int)($row['desktop_space']['after'] ?? 0) === 600, '60% free space was not preserved');
 $expect(array_sum([

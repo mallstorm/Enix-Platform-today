@@ -13,8 +13,8 @@ $studio = $read($root . '/admin/views/templates/builder_studio.php');
 $js = $read($root . '/admin/assets/js/layout-composer.js');
 $css = $read($root . '/admin/assets/css/layout-composer.css');
 
-$expect(str_contains($wrapper, 'layout-composer.css?v=R58F1') || str_contains($wrapper, 'layout-composer.css?v=R59F1'), 'R54+ CSS cache marker missing');
-$contains($studio, 'Layout Builder · Расширенный режим R56', 'R54 Studio heading missing');
+$expect(str_contains($wrapper, 'layout-composer.css?v=R58F1') || str_contains($wrapper, 'layout-composer.css?v=R59F1') || str_contains($wrapper, 'layout-composer.css?v=U5'), 'R54+ CSS cache marker missing');
+$contains($studio, 'Единый конструктор · схема 5', 'unified constructor heading missing');
 $contains($studio, '<h3>Структуры макета</h3>', 'structures-only library title missing');
 $contains($studio, 'Содержимое колонок добавляется кнопкой «+» непосредственно на холсте.', 'canvas insertion hint missing');
 $contains($studio, 'id="composer-block-drawer"', 'on-canvas block drawer missing');
