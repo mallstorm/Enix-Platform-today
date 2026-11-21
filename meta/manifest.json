@@ -4,7 +4,7 @@
     "build": "source-acc-3.0-dev+unified-layout-5",
     "generated_at": "2026-11-21T18:30:00Z",
     "clean_release": true,
-    "file_count": 1803,
+    "file_count": 1806,
     "self_excluded": "meta/manifest.json",
     "files": [
         {
@@ -999,8 +999,8 @@
         },
         {
             "path": "admin/controllers/FooterController.php",
-            "sha256": "94906c8bf48db401c19de4ecb90b6db2fdb96d18c784eb81f9240740b1c4e02f",
-            "size": 35666
+            "sha256": "4f40b988f16dc4feeb90de8c803c9ddf2756bab695278f5ca3aebfcf2a7b5630",
+            "size": 41253
         },
         {
             "path": "admin/controllers/ForumAttachmentsController.php",
@@ -1784,8 +1784,8 @@
         },
         {
             "path": "admin/views/footer/create.php",
-            "sha256": "82951bfc56b81d768c353e9a9e188f97fbd309d28de5bba51a02d7fb5b89fd91",
-            "size": 25986
+            "sha256": "e9843a380460bcfe4f0ab9c87202f2000c8e6e03b40574d6a95b54ca0bef6f95",
+            "size": 26388
         },
         {
             "path": "admin/views/footer/edit.php",
@@ -1794,8 +1794,8 @@
         },
         {
             "path": "admin/views/footer/index.php",
-            "sha256": "f6ab136b6e06526536e4cd00e7957865dcdc0e86bd2840d23075e27b155b1e95",
-            "size": 11880
+            "sha256": "0f6c9c3bae79e2433a1a8bf6ca24c39819e0698f2599a036f5bc7841781b7102",
+            "size": 22756
         },
         {
             "path": "admin/views/forum/index.php",
@@ -2431,6 +2431,11 @@
             "path": "assets/branding/enix-favicon.png",
             "sha256": "0746809aa71ca6849b37bd5b66d63924a34ed78c59ffcd1f104111d4fd49e854",
             "size": 217790
+        },
+        {
+            "path": "assets/branding/enix-footer-emblem.png",
+            "sha256": "362e66631c7552883ec383c873f5ed87860880c0d3ca9a838e550d9d914c8c95",
+            "size": 26342
         },
         {
             "path": "assets/branding/enix-footer-seal.png",
@@ -3363,6 +3368,11 @@
             "size": 13908
         },
         {
+            "path": "core/Modules/FooterBrandSettings.php",
+            "sha256": "b1593654e2946cdae490771f5d4a630fe113ba3143a6e51cee28df80106092df",
+            "size": 10052
+        },
+        {
             "path": "core/Modules/LayoutCompositionEngine.php",
             "sha256": "720e8cb15372a3c85fad5fc85e6c83e7712ccdcb6ee382b60cfb9502a4de3e4c",
             "size": 58198
@@ -4169,8 +4179,8 @@
         },
         {
             "path": "data/security/antivirus_baseline.json",
-            "sha256": "44002c74e3e37eb088ab38903735357f3f079a21ff353f49d0b09bcdb257d605",
-            "size": 336631
+            "sha256": "019c3a2eb444e600e0c762a17157df975e4aa761e5760f832de3a66a19e113d2",
+            "size": 337041
         },
         {
             "path": "data/sqlite/.htaccess",
@@ -4239,13 +4249,13 @@
         },
         {
             "path": "docs/LAYOUT_CONSTRUCTOR_RU.md",
-            "sha256": "659f8a09caeaf3317b2db557f0bfe689c6110855360abc98a0acc7f7abc3913a",
-            "size": 8251
+            "sha256": "7b353c606789b8dacb2ee80ff18aaf30be2610ffd1afc1faacdcfa3954e076f2",
+            "size": 10701
         },
         {
             "path": "enix-release.json",
-            "sha256": "2e16abf65ae604c3c155d47cd519f82ee0f12daec27d15aae4da4cbf659d46b4",
-            "size": 216464
+            "sha256": "181475b670f074f7b63540e89f2b0486f04d16865577874fcafb193cf52b9fd8",
+            "size": 216804
         },
         {
             "path": "extensions/.htaccess",
@@ -4529,8 +4539,8 @@
         },
         {
             "path": "filelist.txt",
-            "sha256": "de7470ceaeb66b41576bd587496f9cec323088a9591179c1dda74cb3e206a375",
-            "size": 72090
+            "sha256": "50dc309dc62762d4eca3c6c7074b9b095418999d567d90b994d8c02058cd3e41",
+            "size": 72193
         },
         {
             "path": "health-cron.php",
@@ -4644,13 +4654,18 @@
         },
         {
             "path": "templates/_core/footer-section.php",
-            "sha256": "0e9030c9c70da493ec1f5a3fe06874382d28f45c776df7328d8e61062dde657c",
-            "size": 4507
+            "sha256": "769f20d797b7c639331f2acd2d28d5f0f679c15b943d63f7e541147ad69428fa",
+            "size": 5505
+        },
+        {
+            "path": "templates/_core/footer.css",
+            "sha256": "71a1f321e2a519b92f4dd65bbda1335ee46e6c81ff876d11c7844a6dae4ffbde",
+            "size": 12575
         },
         {
             "path": "templates/_core/layout-blocks.php",
-            "sha256": "2903a6a9e9dcbcbdbc19b8504f7a416d0f3423b1f2b36d853eb5f94ab15a5b6c",
-            "size": 10182
+            "sha256": "c6da390258bfa049b6d003597dec7fbd3a63eb905e0f21adb3014a98bed86ece",
+            "size": 13589
         },
         {
             "path": "templates/_core/layout-composer.css",
@@ -4659,8 +4674,8 @@
         },
         {
             "path": "templates/_core/layout.php",
-            "sha256": "eb90957547e9b553a07036893eebdd99e7aab506a50e779ad15fc5a839674ae1",
-            "size": 165401
+            "sha256": "f1e9b0f6c200e431f751820246531a2502ff767b391a0def8c535f006fbfe42a",
+            "size": 167051
         },
         {
             "path": "templates/_core/mobile-display-modes.css",
@@ -7854,8 +7869,8 @@
         },
         {
             "path": "templates/rukopis/template.json",
-            "sha256": "884ffd589494f1a469cb5b8699dfa377aec0d838b01ace66cf44e5feb4ef4364",
-            "size": 2348
+            "sha256": "aac43157ca3b5dc92211eebef51ad598d7eeb55e557658b954b83af01086606b",
+            "size": 2375
         },
         {
             "path": "templates/rukopis/trading/account-private.php",
@@ -8454,8 +8469,8 @@
         },
         {
             "path": "templates/warm_stories/template.json",
-            "sha256": "737f5cf69acc62b6df06fec1276fb96c17f5f307edac934ac8e001c19d76b8bb",
-            "size": 1833
+            "sha256": "885397501e7c7ac6e866d53436b0a77d9b922986aedab7b4a8f3f142d84f48c7",
+            "size": 1859
         },
         {
             "path": "templates/warm_stories/trading/account-private.php",

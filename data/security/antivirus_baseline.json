@@ -944,9 +944,9 @@
             "mtime": 1793807754
         },
         "admin/controllers/FooterController.php": {
-            "sha256": "94906c8bf48db401c19de4ecb90b6db2fdb96d18c784eb81f9240740b1c4e02f",
-            "size": 35666,
-            "mtime": 1793807754
+            "sha256": "4f40b988f16dc4feeb90de8c803c9ddf2756bab695278f5ca3aebfcf2a7b5630",
+            "size": 41253,
+            "mtime": 1795296352
         },
         "admin/controllers/ForumAttachmentsController.php": {
             "sha256": "cef7fad021e7808baa77361cb406f5b1b0f185456031fefd482d08b2dc8c5b92",
@@ -1719,9 +1719,9 @@
             "mtime": 1793807754
         },
         "admin/views/footer/create.php": {
-            "sha256": "82951bfc56b81d768c353e9a9e188f97fbd309d28de5bba51a02d7fb5b89fd91",
-            "size": 25986,
-            "mtime": 1793807754
+            "sha256": "e9843a380460bcfe4f0ab9c87202f2000c8e6e03b40574d6a95b54ca0bef6f95",
+            "size": 26388,
+            "mtime": 1795296401
         },
         "admin/views/footer/edit.php": {
             "sha256": "2a7f6d28f43d3ed6003d1569a2c9778dd26f31beccfb25d1f279a9fe7d8f65bc",
@@ -1729,9 +1729,9 @@
             "mtime": 1793807754
         },
         "admin/views/footer/index.php": {
-            "sha256": "f6ab136b6e06526536e4cd00e7957865dcdc0e86bd2840d23075e27b155b1e95",
-            "size": 11880,
-            "mtime": 1793807754
+            "sha256": "0f6c9c3bae79e2433a1a8bf6ca24c39819e0698f2599a036f5bc7841781b7102",
+            "size": 22756,
+            "mtime": 1795296744
         },
         "admin/views/forum/index.php": {
             "sha256": "7d3e7cd5ce5cf9d32d7b19dd1f23c8876ebe2291837133a433befebf47f54530",
@@ -3218,6 +3218,11 @@
             "size": 13908,
             "mtime": 1793807754
         },
+        "core/Modules/FooterBrandSettings.php": {
+            "sha256": "b1593654e2946cdae490771f5d4a630fe113ba3143a6e51cee28df80106092df",
+            "size": 10052,
+            "mtime": 1795296232
+        },
         "core/Modules/LayoutCompositionEngine.php": {
             "sha256": "720e8cb15372a3c85fad5fc85e6c83e7712ccdcb6ee382b60cfb9502a4de3e4c",
             "size": 58198,
@@ -3906,7 +3911,7 @@
         "data/migrations/post_baseline.json": {
             "sha256": "e39a267bb81971a0317a9022d1fe2b68be6f954c921dd31ffaac1b6d8b1e4eea",
             "size": 871,
-            "mtime": 1795295031
+            "mtime": 1795296806
         },
         "install/index.php": {
             "sha256": "50da2ba97869d532f90ab294fbd4c320403e722ab7fae5ef335186b397c4b233",
@@ -3979,14 +3984,19 @@
             "mtime": 1793807754
         },
         "templates/_core/footer-section.php": {
-            "sha256": "0e9030c9c70da493ec1f5a3fe06874382d28f45c776df7328d8e61062dde657c",
-            "size": 4507,
-            "mtime": 1795292737
+            "sha256": "769f20d797b7c639331f2acd2d28d5f0f679c15b943d63f7e541147ad69428fa",
+            "size": 5505,
+            "mtime": 1795296269
+        },
+        "templates/_core/footer.css": {
+            "sha256": "71a1f321e2a519b92f4dd65bbda1335ee46e6c81ff876d11c7844a6dae4ffbde",
+            "size": 12575,
+            "mtime": 1795296643
         },
         "templates/_core/layout-blocks.php": {
-            "sha256": "2903a6a9e9dcbcbdbc19b8504f7a416d0f3423b1f2b36d853eb5f94ab15a5b6c",
-            "size": 10182,
-            "mtime": 1795292931
+            "sha256": "c6da390258bfa049b6d003597dec7fbd3a63eb905e0f21adb3014a98bed86ece",
+            "size": 13589,
+            "mtime": 1795296682
         },
         "templates/_core/layout-composer.css": {
             "sha256": "85c661aae636b47c57ddd3c8edcbf3899d0007e83d2dd2d7fb2b769d808a3e0c",
@@ -3994,9 +4004,9 @@
             "mtime": 1795294893
         },
         "templates/_core/layout.php": {
-            "sha256": "eb90957547e9b553a07036893eebdd99e7aab506a50e779ad15fc5a839674ae1",
-            "size": 165401,
-            "mtime": 1795294265
+            "sha256": "f1e9b0f6c200e431f751820246531a2502ff767b391a0def8c535f006fbfe42a",
+            "size": 167051,
+            "mtime": 1795296288
         },
         "templates/_core/mobile-display-modes.css": {
             "sha256": "52da45ab047705e78222603130c280cc3a1285d0cda269e2541bb76e3009bae6",
@@ -7024,9 +7034,9 @@
             "mtime": 1793807754
         },
         "templates/rukopis/template.json": {
-            "sha256": "884ffd589494f1a469cb5b8699dfa377aec0d838b01ace66cf44e5feb4ef4364",
-            "size": 2348,
-            "mtime": 1793807754
+            "sha256": "aac43157ca3b5dc92211eebef51ad598d7eeb55e557658b954b83af01086606b",
+            "size": 2375,
+            "mtime": 1795296288
         },
         "templates/rukopis/trading/account-private.php": {
             "sha256": "60853de87475a103ac717b8f729d523a328048deaed2014e6818a6876d14fc46",
@@ -7599,9 +7609,9 @@
             "mtime": 1793807754
         },
         "templates/warm_stories/template.json": {
-            "sha256": "737f5cf69acc62b6df06fec1276fb96c17f5f307edac934ac8e001c19d76b8bb",
-            "size": 1833,
-            "mtime": 1793807754
+            "sha256": "885397501e7c7ac6e866d53436b0a77d9b922986aedab7b4a8f3f142d84f48c7",
+            "size": 1859,
+            "mtime": 1795296288
         },
         "templates/warm_stories/trading/account-private.php": {
             "sha256": "60853de87475a103ac717b8f729d523a328048deaed2014e6818a6876d14fc46",

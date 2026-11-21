@@ -20,8 +20,15 @@
                     $textColor = htmlspecialchars((string)($section['text_color'] ?? '#333333'), ENT_QUOTES, 'UTF-8');
                     $linkColor = htmlspecialchars((string)($section['link_color'] ?? '#0066cc'), ENT_QUOTES, 'UTF-8');
                     
-                    // Build style string
-                    $sectionStyle = sprintf(
+                    // Inline overrides only for values changed in the section editor: untouched
+                    // sections (editor defaults) follow the unified footer typography.
+                    $sectionCustomStyles = [];
+                    if ($fontSize !== '14px') { $sectionCustomStyles[] = 'font-size: ' . $fontSize; }
+                    if ($paddingV !== '8px' || $paddingH !== '0px') { $sectionCustomStyles[] = 'padding: ' . $paddingV . ' ' . $paddingH; }
+                    if ($lineHeight !== '1.6') { $sectionCustomStyles[] = 'line-height: ' . $lineHeight; }
+                    if (strtolower($textColor) !== '#333333') { $sectionCustomStyles[] = 'color: ' . $textColor; }
+                    $sectionLinkStyle = strtolower($linkColor) !== '#0066cc' ? 'color: ' . $linkColor . ';' : '';
+                    $legacySectionStyle = sprintf(
                         'font-size: %s; padding: %s %s; line-height: %s; color: %s;',
                         $fontSize,
                         $paddingV,
@@ -29,6 +36,8 @@
                         $lineHeight,
                         $textColor
                     );
+                    $sectionStyle = !empty($footerDesignOwn) ? $legacySectionStyle : implode('; ', $sectionCustomStyles);
+                    if (!empty($footerDesignOwn)) { $sectionLinkStyle = 'color: ' . $linkColor . ';'; }
 
                     $configData = json_decode($sectionConfig, true);
                     if (!is_array($configData)) {
@@ -45,14 +54,14 @@
 
                     <?php if ($sectionType === 'links'): ?>
                         <?php if (!empty($configData)): ?>
-                        <ul style="color: <?= $linkColor ?>;">
+                        <ul style="<?= $sectionLinkStyle ?>">
                             <?php foreach ($configData as $item): ?>
                                 <?php
                                 $itemTitle = trim((string)($item['title'] ?? ''));
                                 $itemUrl = trim((string)($item['url'] ?? ''));
                                 ?>
                                 <?php if ($itemTitle !== ''): ?>
-                                <li><a href="<?= htmlspecialchars($normalizeFooterUrl($itemUrl), ENT_QUOTES, 'UTF-8') ?>" style="color: <?= $linkColor ?>;"><?= htmlspecialchars($itemTitle, ENT_QUOTES, 'UTF-8') ?></a></li>
+                                <li><a href="<?= htmlspecialchars($normalizeFooterUrl($itemUrl), ENT_QUOTES, 'UTF-8') ?>" style="<?= $sectionLinkStyle ?>"><?= htmlspecialchars($itemTitle, ENT_QUOTES, 'UTF-8') ?></a></li>
                                 <?php endif; ?>
                             <?php endforeach; ?>
                         </ul>

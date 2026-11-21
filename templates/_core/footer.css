@@ -1,0 +1,190 @@
+/* ENIX PLATFORM — public footer (approved design, 2026-11).
+   Scope: standard templates without their own footer art (template.json "footer_design": "own").
+   Structure: main area (brand block | divider | four navigation columns) and bottom area
+   (copyright | three metric slots). Content comes from Генератор футера, counters from
+   the analytics slots of the system settings. Selectors are scoped to the footer only. */
+
+html body footer.footer.enix-footer-v2{
+  --fx-line:rgba(70,140,225,.62);
+  --fx-line-soft:rgba(70,140,225,.42);
+  --fx-text:#c9d7ec;
+  --fx-link:#b7cae6;
+  --fx-head:#ffffff;
+  --fx-accent:#4ba6f5;
+  --fx-chip-bg:rgba(20,48,92,.55);
+  --fx-chip-border:rgba(82,146,226,.48);
+  position:relative;
+  margin-top:18px;
+  padding:44px 0 34px;
+  border-top:0;
+  color:var(--fx-text);
+  background:
+    radial-gradient(60% 90% at 22% -10%,rgba(28,104,214,.30),transparent 62%),
+    radial-gradient(48% 80% at 62% 0%,rgba(22,92,196,.20),transparent 60%),
+    radial-gradient(55% 90% at 82% 112%,rgba(26,98,206,.26),transparent 62%),
+    linear-gradient(180deg,#03142e 0%,#051a3b 52%,#04142f 100%);
+  overflow:hidden;
+  isolation:isolate;
+}
+html body footer.footer.enix-footer-v2 .footer-seal,html body footer.footer.enix-footer-v2 .enix-footer-seal-frame{display:none!important}
+html body footer.footer.enix-footer-v2 > .container{position:relative}
+
+/* ---------------------------------------------------------------- main area */
+html body footer.footer.enix-footer-v2[data-region-default="1"] .footer-main{
+  display:grid;
+  grid-template-columns:minmax(232px,23%) minmax(0,1fr);
+  align-items:center;
+  gap:0;
+  margin:0;
+  padding:30px 0 28px;
+  border-top:1px solid var(--fx-line);
+}
+
+html body footer.footer.enix-footer-v2 .footer-brand{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  gap:26px;
+  align-self:stretch;
+  min-width:0;
+  margin:0;
+  padding:24px 28px 24px 4px;
+  border-right:1px solid var(--fx-line-soft);
+  text-align:left;
+}
+html body footer.footer.enix-footer-v2 .footer-brand::before,html body footer.footer.enix-footer-v2 .footer-brand::after{content:none!important;display:none!important}
+html body footer.footer.enix-footer-v2 .footer-brand-head{display:inline-flex;align-items:center;gap:12px;min-width:0;color:inherit;text-decoration:none}
+html body footer.footer.enix-footer-v2 .footer-brand-emblem{display:block;width:60px;height:auto;flex:0 0 auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+html body footer.footer.enix-footer-v2 .footer-brand-title{
+  display:block;margin:0;
+  font-size:30px;line-height:1;font-weight:800;letter-spacing:.07em;
+  color:var(--fx-accent);white-space:nowrap;text-shadow:none;
+}
+html body footer.footer.enix-footer-v2 .footer-brand-title span{color:#fff;letter-spacing:.07em}
+html body footer.footer.enix-footer-v2 .footer-brand-kicker,html body footer.footer.enix-footer-v2 .footer-brand-text,html body footer.footer.enix-footer-v2 .footer-brand-logo{display:none!important}
+
+html body footer.footer.enix-footer-v2 .footer-socials{display:flex;flex-wrap:wrap;gap:18px;margin:0;padding:0 0 0 6px}
+html body footer.footer.enix-footer-v2 .footer-socials a{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:46px;height:42px;margin:0;padding:0;
+  border:1px solid var(--fx-chip-border);border-radius:9px;
+  background:rgba(6,22,48,.55);color:#fff!important;
+  box-shadow:none;transform:none;text-decoration:none;
+  transition:border-color .18s ease,background-color .18s ease;
+}
+html body footer.footer.enix-footer-v2 .footer-socials a:hover,html body footer.footer.enix-footer-v2 .footer-socials a:focus-visible{border-color:rgba(120,180,250,.85);background:rgba(28,66,124,.6)}
+html body footer.footer.enix-footer-v2 .footer-socials svg{width:20px;height:20px;display:block}
+
+/* Four navigation columns: CSS Grid, four equal shares of the free width. */
+html body footer.footer.enix-footer-v2 .footer-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:start;
+  align-self:center;
+  gap:28px;
+  direction:ltr;
+  margin:0;
+  padding:24px 0 24px clamp(36px,5vw,72px);
+  border:0;
+  flex-direction:initial;
+}
+html body footer.footer.enix-footer-v2 .footer-grid--single{display:block!important;padding:0}
+html body footer.footer.enix-footer-v2 .footer-section{
+  width:auto;min-width:0;max-width:none;flex:none;
+  margin:0;padding:0;transform:none;
+  color:var(--fx-text);text-align:left;direction:ltr;
+  font-size:17px;line-height:22px;
+}
+html body footer.footer.enix-footer-v2 .footer-section::before,html body footer.footer.enix-footer-v2 .footer-section::after{content:none!important;display:none!important}
+html body footer.footer.enix-footer-v2 .footer-section h4{
+  margin:0 0 14px;padding:0;
+  font-size:19px;line-height:24px;font-weight:700;letter-spacing:0;text-transform:none;
+  color:var(--fx-head)!important;overflow-wrap:anywhere;
+}
+html body footer.footer.enix-footer-v2 .footer-section h4::before,html body footer.footer.enix-footer-v2 .footer-section h4::after{content:none!important;display:none!important}
+html body footer.footer.enix-footer-v2 .footer-section ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:inherit}
+html body footer.footer.enix-footer-v2 .footer-section li{margin:0;padding:0;border:0;background:none;line-height:22px;font-size:inherit}
+html body footer.footer.enix-footer-v2 .footer-section li a::before,html body footer.footer.enix-footer-v2 .footer-section li a::after,html body footer.footer.enix-footer-v2 .footer-section ul a::before,html body footer.footer.enix-footer-v2 .footer-section ul a::after{content:none!important;display:none!important}
+html body footer.footer.enix-footer-v2 .footer-section a{
+  display:inline;padding:0;margin:0;border:0;background:none;
+  color:var(--fx-link);font-size:inherit;line-height:inherit;font-weight:400;text-decoration:none;
+  overflow-wrap:anywhere;transition:color .15s ease;
+}
+html body footer.footer.enix-footer-v2 .footer-section a:hover,html body footer.footer.enix-footer-v2 .footer-section a:focus-visible{color:#fff;text-decoration:none}
+html body footer.footer.enix-footer-v2 .footer-section p{margin:0;color:var(--fx-link);font-size:16px;line-height:24px;max-width:none}
+
+/* ---------------------------------------------------------------- bottom area */
+html body footer.footer.enix-footer-v2[data-region-default="1"] .footer-bottom{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap;align-items:center!important;justify-content:space-between!important;gap:16px 24px;text-align:left;
+  margin:0;padding:20px 0 0;
+  border-top:1px solid var(--fx-line);
+  background:none;color:var(--fx-text);font-size:17px;
+}
+html body footer.footer.enix-footer-v2 .footer-copy{margin:0;min-width:0;font-size:17px;line-height:1.4;color:var(--fx-text)}
+html body footer.footer.enix-footer-v2 .footer-copy a{color:#fff!important;font-weight:700;text-decoration:none;white-space:nowrap}
+html body footer.footer.enix-footer-v2 .footer-copy a:hover{text-decoration:underline}
+html body footer.footer.enix-footer-v2 .footer-metrics{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:18px;margin:0 0 0 auto;width:auto}
+html body footer.footer.enix-footer-v2 .footer-metrics .metric-rect-btn,
+html body footer.footer.enix-footer-v2 .footer-metrics .metric-rect-placeholder,
+html body footer.footer.enix-footer-v2 .footer-metrics .footer-metric-code{
+  display:inline-flex;align-items:center;justify-content:center;
+  box-sizing:border-box;width:140px;min-width:140px;height:44px;margin:0;padding:0 10px;
+  border:1px solid var(--fx-chip-border);border-radius:10px;
+  background:var(--fx-chip-bg);color:#fff!important;
+  font-size:15px;line-height:1;font-weight:600;letter-spacing:0;text-decoration:none;
+  box-shadow:none;transform:none;overflow:hidden;
+}
+html body footer.footer.enix-footer-v2 .footer-metrics .metric-rect-btn::before,html body footer.footer.enix-footer-v2 .footer-metrics .metric-rect-btn::after{content:none!important;display:none!important}
+html body footer.footer.enix-footer-v2 .footer-metrics .footer-metric-code img{max-height:31px;max-width:100%;display:block}
+
+/* Constructor-managed footer (region edited in the constructor): keep the element design. */
+html body footer.footer.enix-footer-v2[data-region-default="0"] .footer-grid{padding-left:0}
+html body footer.footer.enix-footer-v2[data-region-default="0"] .footer-brand{padding-right:28px}
+
+/* ---------------------------------------------------------------- responsive */
+@media (max-width:1366px){
+  html body footer.footer.enix-footer-v2 .footer-section{font-size:16px}
+  html body footer.footer.enix-footer-v2 .footer-section h4{font-size:18px}
+  html body footer.footer.enix-footer-v2 .footer-metrics .metric-rect-btn,html body footer.footer.enix-footer-v2 .footer-metrics .metric-rect-placeholder,html body footer.footer.enix-footer-v2 .footer-metrics .footer-metric-code{width:128px;min-width:128px;height:42px}
+}
+@media (max-width:1180px){
+  html body footer.footer.enix-footer-v2[data-region-default="1"] .footer-main{grid-template-columns:minmax(214px,24%) minmax(0,1fr)}
+  html body footer.footer.enix-footer-v2 .footer-grid{gap:20px}
+  html body footer.footer.enix-footer-v2 .footer-brand-title{font-size:27px}
+  html body footer.footer.enix-footer-v2 .footer-brand-emblem{width:54px}
+}
+@media (max-width:900px){
+  html body footer.footer.enix-footer-v2 .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px 24px;padding-left:32px}
+  html body footer.footer.enix-footer-v2 .footer-copy{font-size:15px}
+  html body footer.footer.enix-footer-v2 .footer-metrics{gap:10px}
+  html body footer.footer.enix-footer-v2 .footer-brand-title{font-size:23px}
+  html body footer.footer.enix-footer-v2 .footer-brand-emblem{width:46px}
+  html body footer.footer.enix-footer-v2 .footer-brand{padding-right:20px}
+  html body footer.footer.enix-footer-v2 .footer-metrics .metric-rect-btn,html body footer.footer.enix-footer-v2 .footer-metrics .metric-rect-placeholder,html body footer.footer.enix-footer-v2 .footer-metrics .footer-metric-code{width:108px;min-width:108px;height:38px;font-size:14px}
+}
+@media (max-width:640px){
+  html body footer.footer.enix-footer-v2{padding:26px 0 24px}
+  html body footer.footer.enix-footer-v2[data-region-default="1"] .footer-main{grid-template-columns:minmax(0,1fr);padding:0}
+  html body footer.footer.enix-footer-v2 .footer-brand{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 20px;border-right:0;border-bottom:1px solid var(--fx-line-soft)}
+  html body footer.footer.enix-footer-v2 .footer-brand-title{font-size:26px}
+  html body footer.footer.enix-footer-v2 .footer-brand-emblem{width:50px}
+  html body footer.footer.enix-footer-v2 .footer-socials{padding:0;gap:10px}
+  html body footer.footer.enix-footer-v2 .footer-socials a{width:42px;height:38px}
+  html body footer.footer.enix-footer-v2 .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px 16px;padding:22px 0}
+  html body footer.footer.enix-footer-v2 .footer-section{font-size:15px}
+  html body footer.footer.enix-footer-v2 .footer-section h4{font-size:17px;margin-bottom:10px}
+  html body footer.footer.enix-footer-v2 .footer-section ul{gap:9px}
+  html body footer.footer.enix-footer-v2[data-region-default="1"] .footer-bottom{flex-direction:column!important;align-items:flex-start!important;gap:14px;padding-top:18px}
+  html body footer.footer.enix-footer-v2 .footer-copy{font-size:15px}
+  html body footer.footer.enix-footer-v2 .footer-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px;margin:0;justify-content:stretch}
+  html body footer.footer.enix-footer-v2 .footer-metrics .metric-rect-btn,html body footer.footer.enix-footer-v2 .footer-metrics .metric-rect-placeholder,html body footer.footer.enix-footer-v2 .footer-metrics .footer-metric-code{width:auto;min-width:0;height:38px;font-size:14px}
+}
+@media (max-width:380px){
+  html body footer.footer.enix-footer-v2 .footer-brand-title{font-size:23px}
+  html body footer.footer.enix-footer-v2 .footer-brand-emblem{width:44px}
+  html body footer.footer.enix-footer-v2 .footer-socials a{width:38px;height:36px}
+  html body footer.footer.enix-footer-v2 .footer-section,html body footer.footer.enix-footer-v2 .footer-section p{font-size:14px}
+  html body footer.footer.enix-footer-v2 .footer-copy{font-size:14px}
+}

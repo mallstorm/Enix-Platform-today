@@ -126,17 +126,45 @@ if (!$blockIsContextContent && $blockRegion === 'main' && $token === '{home_news
 </div>
 <?php endif; ?>
 <?php elseif ($token === '{footer_brand}'): ?>
+<?php if (!empty($footerDesignOwn)): ?>
+<?php /* Templates with their own footer art (template.json "footer_design": "own") keep the historical markup. */ ?>
 <div class="footer-brand">
     <div class="footer-brand-logo" aria-hidden="true"></div>
     <strong class="footer-brand-title">ENIX<span>CMS</span></strong>
     <p class="footer-brand-kicker">Строгий редакционный шаблон</p>
     <p class="footer-brand-text">Универсальная синяя тема для публикаций, страниц, категорий и модулей Enix Platform.</p>
     <div class="footer-socials" aria-label="Социальные ссылки">
+        <?php if (empty($footerBrand['socials'])): ?>
         <a href="<?= htmlspecialchars($siteUrlFor('/page/contacts'), ENT_QUOTES, 'UTF-8') ?>" aria-label="Telegram">✈</a>
         <a href="<?= htmlspecialchars($siteUrlFor('/forum'), ENT_QUOTES, 'UTF-8') ?>" aria-label="Сообщество">●</a>
         <a href="<?= htmlspecialchars($siteUrlFor('/page/contacts'), ENT_QUOTES, 'UTF-8') ?>" aria-label="LinkedIn">in</a>
+        <?php endif; ?>
+        <?php foreach ((array)($footerBrand['socials'] ?? []) as $footerSocial): ?>
+        <a href="<?= htmlspecialchars($footerLinkUrl((string)$footerSocial['url']), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars((string)$footerSocial['label'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener"><?= \Enix\Modules\FooterBrandSettings::icon((string)$footerSocial['network']) ?></a>
+        <?php endforeach; ?>
     </div>
 </div>
+<?php elseif (!empty($footerBrand['show_logo']) || !empty($footerBrand['show_title']) || (!empty($footerBrand['show_socials']) && !empty($footerBrand['socials']))): ?>
+<div class="footer-brand">
+    <?php if (!empty($footerBrand['show_logo']) || !empty($footerBrand['show_title'])): ?>
+    <a class="footer-brand-head" href="<?= htmlspecialchars($siteUrlFor(''), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars((string)($config['site_title'] ?? 'Enix Platform'), ENT_QUOTES, 'UTF-8') ?>">
+        <?php if (!empty($footerBrand['show_logo'])): ?>
+        <img class="footer-brand-emblem" src="<?= htmlspecialchars($footerLinkUrl((string)$footerBrand['logo_path']), ENT_QUOTES, 'UTF-8') ?>" alt="" width="56" height="57" loading="lazy" decoding="async">
+        <?php endif; ?>
+        <?php if (!empty($footerBrand['show_title']) && ((string)$footerBrand['title_primary'] !== '' || (string)$footerBrand['title_secondary'] !== '')): ?>
+        <strong class="footer-brand-title"><?= htmlspecialchars((string)$footerBrand['title_primary'], ENT_QUOTES, 'UTF-8') ?><span><?= htmlspecialchars((string)$footerBrand['title_secondary'], ENT_QUOTES, 'UTF-8') ?></span></strong>
+        <?php endif; ?>
+    </a>
+    <?php endif; ?>
+    <?php if (!empty($footerBrand['show_socials']) && !empty($footerBrand['socials'])): ?>
+    <nav class="footer-socials" aria-label="Социальные сети">
+        <?php foreach ((array)$footerBrand['socials'] as $footerSocial): ?>
+        <a href="<?= htmlspecialchars($footerLinkUrl((string)$footerSocial['url']), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars((string)$footerSocial['label'], ENT_QUOTES, 'UTF-8') ?>" title="<?= htmlspecialchars((string)$footerSocial['label'], ENT_QUOTES, 'UTF-8') ?>"<?= str_starts_with((string)$footerSocial['url'], 'mailto:') ? '' : ' target="_blank" rel="noopener"' ?>><?= \Enix\Modules\FooterBrandSettings::icon((string)$footerSocial['network']) ?></a>
+        <?php endforeach; ?>
+    </nav>
+    <?php endif; ?>
+</div>
+<?php endif; ?>
 <?php elseif ($token === '{footer_sections}'): ?>
 <?php if (!empty($footerSections)): ?>
 <div class="footer-grid">
@@ -153,9 +181,12 @@ if (!$blockIsContextContent && $blockRegion === 'main' && $token === '{home_news
     }
 } ?>
 <?php elseif ($token === '{footer_copyright}'): ?>
-<p class="footer-copy">&copy; <?= date('Y') ?> <?= htmlspecialchars($config['site_title'] ?? 'Enix Platform') ?>. Работает на <a href="#">Enix Platform</a></p>
+<?php if (!empty($footerBrand['show_copyright'])): ?>
+<?php $footerCopyOwner = (string)($footerBrand['copyright_owner'] ?? '') !== '' ? (string)$footerBrand['copyright_owner'] : (string)($config['site_title'] ?? 'Enix Platform'); ?>
+<p class="footer-copy">&copy; <?= date('Y') ?> <?= htmlspecialchars($footerCopyOwner, ENT_QUOTES, 'UTF-8') ?>.<?php if (!empty($footerBrand['show_powered'])): ?> Работает на <?php if ((string)($footerBrand['powered_url'] ?? '') !== ''): ?><a href="<?= htmlspecialchars($footerLinkUrl((string)$footerBrand['powered_url']), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string)$footerBrand['powered_label'], ENT_QUOTES, 'UTF-8') ?></a><?php else: ?><a href="#"><?= htmlspecialchars((string)$footerBrand['powered_label'], ENT_QUOTES, 'UTF-8') ?></a><?php endif; ?><?php endif; ?></p>
+<?php endif; ?>
 <?php elseif ($token === '{footer_metrics}'): ?>
-<?php if (!empty($footerMetricSlots) || !empty($metricButtons)): ?>
+<?php if (!empty($footerBrand['show_metrics']) && (!empty($footerMetricSlots) || !empty($metricButtons))): ?>
 <div class="footer-metrics" aria-label="Метрики сайта">
     <?php foreach ($footerMetricSlots as $metricSlot): ?>
         <?php if (!empty($metricSlot['placeholder'])): ?>

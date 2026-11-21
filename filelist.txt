@@ -483,6 +483,7 @@ agents/mt5/EnixPlatformPublisher.mq5
 assets/.htaccess
 assets/branding/apple-touch-icon.png
 assets/branding/enix-favicon.png
+assets/branding/enix-footer-emblem.png
 assets/branding/enix-footer-seal.png
 assets/branding/enix-logo.png
 assets/branding/header-code-trading.png
@@ -669,6 +670,7 @@ core/Import/SqlDumpSource.php
 core/Import/TableSourceInterface.php
 core/Modules/CinemaCatalogAdminProfile.php
 core/Modules/FeatureRegistry.php
+core/Modules/FooterBrandSettings.php
 core/Modules/LayoutCompositionEngine.php
 core/Modules/LayoutContentSlotRegistry.php
 core/Modules/LayoutRegionRegistry.php
@@ -925,6 +927,7 @@ templates/_clinic/home.php
 templates/_clinic/landing.php
 templates/_clinic/layout.php
 templates/_core/footer-section.php
+templates/_core/footer.css
 templates/_core/layout-blocks.php
 templates/_core/layout-composer.css
 templates/_core/layout.php
