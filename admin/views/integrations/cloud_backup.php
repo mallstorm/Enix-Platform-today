@@ -46,7 +46,7 @@ $cloudShortPath = static function ($path): string {
         return substr($path, $pos);
     }
     $basename = basename($path);
-    if (preg_match('~^cms_full_\d{8}_\d{6}\.zip(?:\.enc)?$~', $basename)) {
+    if (preg_match('~^cms_full_\d{8}_\d{6}(?:_\d{6}_[a-f0-9]{12})?\.zip(?:\.enc)?$~', $basename)) {
         return $marker . $basename;
     }
     if (str_starts_with($path, 'data/')) {

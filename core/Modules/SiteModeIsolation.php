@@ -24,7 +24,10 @@ final class SiteModeIsolation
         'kb' => ['knowledge_base'],
         'help' => ['knowledge_base'],
         'charity' => ['charity_foundation'],
-        'projects' => ['charity_foundation'],
+        'projects' => ['charity_foundation', 'photo_motion'],
+        'catalog' => ['eco_artisan'],
+        'company' => ['company_directory'],
+        'landing' => ['ai_nova'],
         'project' => ['charity_foundation'],
         'donate' => ['charity_foundation'],
         'volunteer' => ['charity_foundation'],
@@ -263,6 +266,10 @@ final class SiteModeIsolation
             return self::activeVertical($config) === 'algo_portfolio';
         }
 
+        if (preg_match('#^product-vertical-(?:lead|success)/([a-z0-9_-]+)(?:/|$)#', $path, $m)) {
+            return self::allowsProductVertical($config, $m[1]);
+        }
+
         $first = strtolower((string)(explode('/', $path, 2)[0] ?? ''));
         if ($first === 'showcase') {
             $active = self::activeVertical($config);
@@ -280,6 +287,18 @@ final class SiteModeIsolation
         }
 
         return in_array($active, $owners, true);
+    }
+
+    public static function allowsProductVertical(array $config, string $slug): bool
+    {
+        $owners = [
+            'realty' => ['aurea_architecture'], 'cinema' => ['cinema_catalog'],
+            'catalog' => ['eco_artisan'], 'company' => ['company_directory'],
+            'news' => [self::STANDARD_OWNER, 'cinema_catalog'],
+            'projects' => ['photo_motion'], 'landing' => ['ai_nova'],
+        ];
+        $active = self::activeVertical($config) ?? self::STANDARD_OWNER;
+        return in_array($active, $owners[$slug] ?? [], true);
     }
 
     public static function publicRouteOwner(string $path): ?string

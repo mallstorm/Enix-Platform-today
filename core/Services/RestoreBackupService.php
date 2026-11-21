@@ -369,7 +369,7 @@ final class RestoreBackupService
         $pass = (string)($dbConfig['pass'] ?? ($dbConfig['password'] ?? ''));
         $name = (string)($dbConfig['name'] ?? ($dbConfig['database'] ?? ''));
         if ($name === '') { return ['attempted' => true, 'ok' => false, 'message' => 'Имя MySQL базы не настроено.']; }
-        $db = @new mysqli($host, $user, $pass, $name);
+        $db = @new mysqli($host, $user, $pass, $name, (int)($dbConfig['port'] ?? 3306));
         if ($db->connect_error) { return ['attempted' => true, 'ok' => false, 'message' => 'Не удалось подключиться к MySQL: ' . $db->connect_error]; }
         $db->set_charset('utf8mb4');
         $sql = (string)file_get_contents($file);

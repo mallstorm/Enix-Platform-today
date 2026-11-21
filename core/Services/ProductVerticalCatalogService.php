@@ -1,6 +1,8 @@
 <?php
 namespace Enix\Services;
 
+use Enix\Core\ConfigVault;
+use Enix\Security\ClientIpResolver;
 use Throwable;
 
 /**
@@ -15,6 +17,7 @@ final class ProductVerticalCatalogService
 {
     private $db;
     private string $rootDir;
+    private array $config = [];
 
     /** @var array<string,array<string,mixed>> */
     private array $definitions;
@@ -23,6 +26,11 @@ final class ProductVerticalCatalogService
     {
         $this->db = $db;
         $this->rootDir = rtrim($rootDir ?: (defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 2)), '/\\');
+        try {
+            $this->config = ConfigVault::load($this->rootDir . '/data');
+        } catch (Throwable $e) {
+            $this->config = (array)($GLOBALS['config'] ?? []);
+        }
         $this->definitions = $this->buildDefinitions();
     }
 
@@ -315,13 +323,7 @@ final class ProductVerticalCatalogService
 
     private function clientIp(): string
     {
-        foreach (['HTTP_CF_CONNECTING_IP','HTTP_X_REAL_IP','REMOTE_ADDR'] as $key) {
-            $ip = (string)($_SERVER[$key] ?? '');
-            if (filter_var($ip, FILTER_VALIDATE_IP)) {
-                return $ip;
-            }
-        }
-        return '';
+        return (new ClientIpResolver($this->config))->resolve($_SERVER);
     }
 
     /** @return array<string,array<string,mixed>> */

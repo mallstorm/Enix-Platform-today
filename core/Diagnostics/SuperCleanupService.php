@@ -1,14 +1,18 @@
 <?php
 namespace Enix\Diagnostics;
 
+use Enix\Operations\FullBackupCheckpointProvider;
+use Enix\Operations\FullBackupCheckpointRestorer;
+use Enix\Operations\OperationSafetyEngine;
 use Throwable;
 
 /**
  * Direct cleanup engine for Diagnostics super-privileges mode.
  *
- * This mode intentionally bypasses quarantine and manual review for selected
- * diagnostics findings, but it still refuses to touch CMS core, bootstrap,
- * install, config, security, backups and essential system tables.
+ * Selected findings may remove files/directories and DROP non-core tables, so
+ * every execution is guarded by the common destructive-operation protocol:
+ * preflight -> global lock -> verified full checkpoint -> cleanup -> health ->
+ * commit, with automatic full-checkpoint rollback on failure.
  */
 class SuperCleanupService
 {
@@ -16,6 +20,9 @@ class SuperCleanupService
     private array $config;
     private $db;
     private DiagnosticsStorage $storage;
+    private OperationSafetyEngine $safety;
+    private FullBackupCheckpointProvider $checkpointProvider;
+    private FullBackupCheckpointRestorer $checkpointRestorer;
 
     public function __construct(array $config = [], $db = null, ?string $root = null, ?DiagnosticsStorage $storage = null)
     {
@@ -23,11 +30,131 @@ class SuperCleanupService
         $this->config = $config;
         $this->db = $db;
         $this->storage = $storage ?: new DiagnosticsStorage($this->root);
+        $this->safety = new OperationSafetyEngine($this->root . '/data');
+        $this->checkpointProvider = new FullBackupCheckpointProvider($config, $this->root);
+        $this->checkpointRestorer = new FullBackupCheckpointRestorer($config, $this->root);
     }
 
     public function cleanSelected(array $report, array $selectedIds, int $adminId = 0): array
     {
         $selectedIds = array_values(array_unique(array_filter(array_map('strval', $selectedIds), static fn($v) => $v !== '')));
+        if ($selectedIds === []) {
+            return [
+                'ok' => false,
+                'mode' => 'super_privileges',
+                'message' => 'Не выбраны элементы для супер-очистки.',
+                'deleted_count' => 0,
+                'dropped_tables_count' => 0,
+                'skipped_count' => 0,
+                'failed_count' => 1,
+                'deleted' => [],
+                'dropped_tables' => [],
+                'skipped' => [],
+                'failed' => [['id' => '', 'reason' => 'Не выбраны элементы для супер-очистки.']],
+            ];
+        }
+
+        $safetyReport = $this->safety->execute('diagnostics_super_cleanup', [
+            'preflight' => function (array $ctx) use ($report, $selectedIds): array {
+                $eligible = 0;
+                $protected = 0;
+                $known = [];
+                foreach ((array)($report['findings'] ?? []) as $finding) {
+                    $finding = (array)$finding;
+                    $id = (string)($finding['id'] ?? '');
+                    if ($id === '' || !in_array($id, $selectedIds, true)) {
+                        continue;
+                    }
+                    $known[$id] = true;
+                    if ($this->isCoreProtectedFinding($finding)) {
+                        $protected++;
+                    } elseif ($this->superActionType($finding) !== 'unsupported') {
+                        $eligible++;
+                    }
+                }
+                $unknown = array_values(array_diff($selectedIds, array_keys($known)));
+                return [
+                    'ok' => $eligible > 0 && $unknown === [],
+                    'message' => $unknown !== []
+                        ? 'Супер-очистка заблокирована: выбранные findings не совпадают с сохранённым отчётом.'
+                        : ($eligible > 0 ? 'Выбор супер-очистки проверен.' : 'Нет допустимых destructive-действий для выбранных findings.'),
+                    'selected' => count($selectedIds),
+                    'eligible' => $eligible,
+                    'core_protected' => $protected,
+                    'unknown_ids' => $unknown,
+                ];
+            },
+            'checkpoint' => fn(array $ctx): array => $this->checkpointProvider->create(
+                (string)$ctx['operation_id'],
+                ['include_secrets' => true]
+            ),
+            'apply' => fn(array $ctx): array => $this->cleanSelectedUnsafe($report, $selectedIds, $adminId),
+            'health' => function (array $ctx): array {
+                $apply = (array)($ctx['apply_result'] ?? []);
+                $coreFiles = ['index.php', 'admin/index.php', 'core/Autoloader.php'];
+                $missing = [];
+                foreach ($coreFiles as $relative) {
+                    if (!is_file($this->root . '/' . $relative)) {
+                        $missing[] = $relative;
+                    }
+                }
+                $ok = !empty($apply['ok']) && (int)($apply['failed_count'] ?? 0) === 0 && $missing === [];
+                return [
+                    'ok' => $ok,
+                    'failed_count' => (int)($apply['failed_count'] ?? 0),
+                    'critical_files_present' => $missing === [],
+                    'missing' => $missing,
+                    'message' => $ok
+                        ? 'Super Cleanup завершён, базовый post-cleanup health-check пройден.'
+                        : 'Post-cleanup health-check не пройден; запускается автоматический rollback checkpoint.',
+                ];
+            },
+            'rollback' => fn(array $ctx): array => $this->checkpointRestorer->restore((array)($ctx['checkpoint'] ?? [])),
+        ], [
+            'report_id' => (string)($report['id'] ?? ''),
+            'admin_id' => $adminId,
+            'selected_ids' => $selectedIds,
+        ]);
+
+        if ((string)($safetyReport['status'] ?? '') === 'committed') {
+            $result = (array)($safetyReport['apply_result'] ?? []);
+            $result['ok'] = true;
+            $result['operation_status'] = 'committed';
+            $result['operation_id'] = (string)($safetyReport['id'] ?? '');
+            $result['checkpoint'] = (array)($safetyReport['checkpoint'] ?? []);
+            $result['safety_report'] = $safetyReport;
+            return $result;
+        }
+
+        $status = (string)($safetyReport['status'] ?? 'failed');
+        $message = (string)($safetyReport['error'] ?? 'Супер-очистка не выполнена.');
+        if ($status === 'rolled_back') {
+            $message = 'Супер-очистка не прошла post-health и автоматически отменена: восстановлен verified full checkpoint.';
+        } elseif ($status === 'rollback_failed') {
+            $message = 'Супер-очистка завершилась ошибкой, автоматический rollback checkpoint не удался.';
+        }
+        return [
+            'ok' => false,
+            'mode' => 'super_privileges',
+            'message' => $message,
+            'deleted_count' => 0,
+            'dropped_tables_count' => 0,
+            'skipped_count' => 0,
+            'failed_count' => 1,
+            'deleted' => [],
+            'dropped_tables' => [],
+            'skipped' => [],
+            'failed' => [['id' => '', 'reason' => $message]],
+            'operation_status' => $status,
+            'operation_id' => (string)($safetyReport['id'] ?? ''),
+            'checkpoint' => (array)($safetyReport['checkpoint'] ?? []),
+            'safety_report' => $safetyReport,
+        ];
+    }
+
+    /** @return array<string,mixed> */
+    private function cleanSelectedUnsafe(array $report, array $selectedIds, int $adminId): array
+    {
         $result = [
             'ok' => true,
             'mode' => 'super_privileges',
@@ -43,13 +170,6 @@ class SuperCleanupService
             'skipped' => [],
             'failed' => [],
         ];
-
-        if (empty($selectedIds)) {
-            $result['ok'] = false;
-            $result['failed'][] = ['id' => '', 'reason' => 'Не выбраны элементы для супер-очистки.'];
-            $result['failed_count'] = 1;
-            return $result;
-        }
 
         foreach ((array)($report['findings'] ?? []) as $finding) {
             $finding = (array)$finding;

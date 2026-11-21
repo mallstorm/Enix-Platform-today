@@ -193,7 +193,7 @@ $builderTileSourcesJson = json_encode($builderTileSources, JSON_UNESCAPED_UNICOD
     </div>
 
     <div class="service-actions" style="margin-top:12px;">
-        <button type="submit" class="btn btn-primary btn-service">Сохранить схему</button>
+        <button type="submit" class="btn btn-primary btn-service">Сохранить и показать основной макет</button>
         <a href="?page=templates" class="btn btn-secondary btn-service">К шаблонам</a>
     </div>
 </form>

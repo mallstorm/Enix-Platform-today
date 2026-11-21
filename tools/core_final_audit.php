@@ -1,8 +1,11 @@
 #!/usr/bin/env php
 <?php
-/** ENIX PLATFORM 1.8.x — финальный аудит clean-релиза. */
+/** Enix Platform — финальный аудит clean-релиза. */
 $root = dirname(__DIR__);
-require_once $root . '/core/Services/CoreFinalAuditService.php';
+if (!defined('CORE_DIR')) { define('CORE_DIR', $root . '/core'); }
+require_once $root . '/core/Autoloader.php';
+\Enix\Core\Autoloader::register();
+
 $options = ['full_lint' => in_array('--full-lint', $argv, true), 'lint_limit' => 0];
 $report = (new \Enix\Services\CoreFinalAuditService($root))->run($options);
 if (in_array('--json', $argv, true)) {

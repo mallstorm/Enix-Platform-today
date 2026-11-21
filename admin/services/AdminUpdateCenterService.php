@@ -624,7 +624,7 @@ class AdminUpdateCenterService
         return ['ok' => true, 'message' => 'Анализ архива выполнен.', 'analysis' => $analysis];
     }
 
-    public function applyCurrentPackage(bool $localOwnerApproved = false): array
+    public function applyCurrentPackage(bool $localOwnerApproved = false, array $operationCheckpoint = []): array
     {
         $state = $this->getCurrentState();
         $analysis = is_array($state['analysis'] ?? null) ? $state['analysis'] : [];
@@ -840,6 +840,9 @@ class AdminUpdateCenterService
                 'cache' => $cacheReport,
             ];
 
+            if (!empty($operationCheckpoint['verified'])) {
+                $result['operation_checkpoint'] = ['verified' => true, 'checkpoint_id' => (string)($operationCheckpoint['checkpoint_id'] ?? '')];
+            }
             $historyEntry = $this->recordHistory($state, $analysis, $result);
             if (!empty($historyEntry['rollback_id'])) {
                 $result['rollback_id'] = $historyEntry['rollback_id'];
@@ -2555,6 +2558,10 @@ class AdminUpdateCenterService
             && !empty($checkpoint['created'])
             && !empty($checkpoint['verified'])) {
             $checkpointId = (string)($checkpoint['checkpoint_id'] ?? $checkpoint['token'] ?? '');
+        }
+
+        if (!empty($result['operation_checkpoint']['verified'])) {
+            $checkpointId = (string)($result['operation_checkpoint']['checkpoint_id'] ?? $checkpointId);
         }
 
         return [

@@ -172,18 +172,18 @@ final class LayoutCompositionEngine
         return $this->saveDraft($template, $context, $composition, (array)($state['draft_shell'] ?? $state['shell']));
     }
 
-    public function publish(string $template, string $context, string $label = ''): array
+    public function publish(string $template, string $context, string $label = '', ?array $composition = null, ?array $shell = null): array
     {
-        return $this->mutate(function (array &$data) use ($template, $context, $label): void {
+        return $this->mutate(function (array &$data) use ($template, $context, $label, $composition, $shell): void {
             $template = $this->slug($template, 'default');
             $context = $this->context($context);
             $theme = $this->ensureTheme($data, $template);
             $contextRow = $this->ensureContext($theme, $context);
             $legacy = $this->normalizeLegacyColumns((array)($contextRow['columns'] ?? $theme['columns'] ?? []), $context);
             $composer = is_array($contextRow['composer'] ?? null) ? $contextRow['composer'] : [];
-            $draft = $this->normalizeComposition((array)($composer['draft'] ?? []), $legacy, $context);
+            $draft = $this->normalizeComposition($composition ?? (array)($composer['draft'] ?? []), $legacy, $context);
             $fallbackShell = $this->normalizeShell((array)($composer['published_shell'] ?? $theme['shell'] ?? []));
-            $draftShell = $this->normalizeShell((array)($composer['draft_shell'] ?? $fallbackShell));
+            $draftShell = $this->normalizeShell($shell ?? (array)($composer['draft_shell'] ?? $fallbackShell));
             $versionPayload = ['composition' => $draft, 'shell' => $draftShell];
             $versionId = 'v_' . gmdate('Ymd_His') . '_' . substr(hash('sha256', json_encode($versionPayload)), 0, 8);
             $version = [
@@ -196,12 +196,19 @@ final class LayoutCompositionEngine
             $versions = array_values(array_filter((array)($composer['versions'] ?? []), static fn($row): bool => is_array($row)));
             array_unshift($versions, $version);
             $composer['versions'] = array_slice($versions, 0, self::MAX_VERSIONS);
+            $composer['draft'] = $draft;
+            $composer['draft_shell'] = $draftShell;
             $composer['published'] = $draft;
             $composer['published_shell'] = $draftShell;
             $composer['published_version'] = $versionId;
             $composer['updated_at'] = date('Y-m-d H:i:s');
             $contextRow['composer'] = $composer;
+            // Publishing activates this composition in the same persisted change.
+            $contextRow['layout_mode'] = 'composer';
             $theme['contexts'][$context] = $contextRow;
+            if ($context === 'home') {
+                $theme['layout_mode'] = 'composer';
+            }
             $theme['updated_at'] = $composer['updated_at'];
             $data['templates'][$template] = $theme;
         });

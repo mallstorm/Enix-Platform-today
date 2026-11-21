@@ -150,9 +150,9 @@ class TemplatesController {
                         'items' => json_decode((string)($_POST['menu_row_items_json'] ?? '[]'), true),
                     ]);
                     $applyMenuRowToAll = !empty($_POST['menu_row_apply_all']);
-                    $saveResult = $this->saveBuilderLayout($selectedTemplate, $selectedContext, $columns, $menuRow, $applyMenuRowToAll);
+                    $saveResult = $this->saveBuilderLayout($selectedTemplate, $selectedContext, $columns, $menuRow, $applyMenuRowToAll, true);
                     if ($saveResult['success']) {
-                        $message = 'Классическая конфигурация колонок сохранена.';
+                        $message = 'Основной макет сохранён и включён для этой страницы.';
                     } else {
                         $error = $saveResult['error'];
                     }
@@ -191,9 +191,15 @@ class TemplatesController {
                 $message = !empty($result['success']) ? 'Классическая структура импортирована в отдельный черновик. Текущий публичный вид сохранён.' : '';
                 $error = empty($result['success']) ? (string)($result['error'] ?? 'Не удалось импортировать классический макет.') : '';
             } elseif ($composerEngine && $templatesAction === 'publish_composer_layout') {
-                $result = $composerEngine->publish($selectedTemplate, $selectedContext, trim((string)($_POST['version_label'] ?? '')));
-                $message = !empty($result['success']) ? 'Макет и геометрия полотна опубликованы как единая версия. Для показа на сайте включите режим «Свободная композиция».' : '';
-                $error = empty($result['success']) ? (string)($result['error'] ?? 'Не удалось опубликовать макет.') : '';
+                $composition = json_decode((string)($_POST['composer_json'] ?? ''), true);
+                $shell = json_decode((string)($_POST['shell_json'] ?? ''), true);
+                if (!is_array($composition) || !is_array($shell)) {
+                    $error = 'Не удалось прочитать текущую структуру. Сохраните черновик и повторите публикацию.';
+                } else {
+                    $result = $composerEngine->publish($selectedTemplate, $selectedContext, trim((string)($_POST['version_label'] ?? '')), $composition, $shell);
+                    $message = !empty($result['success']) ? 'Свободная композиция опубликована и включена для этой страницы.' : '';
+                    $error = empty($result['success']) ? (string)($result['error'] ?? 'Не удалось опубликовать макет.') : '';
+                }
             } elseif ($composerEngine && $templatesAction === 'switch_layout_mode') {
                 $result = $composerEngine->switchMode($selectedTemplate, $selectedContext, (string)($_POST['layout_mode'] ?? 'classic'));
                 $message = !empty($result['success']) ? 'Режим макета переключён.' : '';
@@ -712,7 +718,7 @@ class TemplatesController {
         return $data;
     }
 
-    private function saveBuilderLayout(string $templateSlug, string $context, array $columns, array $menuRow, bool $applyMenuRowToAll = false): array {
+    private function saveBuilderLayout(string $templateSlug, string $context, array $columns, array $menuRow, bool $applyMenuRowToAll = false, bool $activateClassic = false): array {
         $context = $this->normalizeBuilderContext($context);
         $columns = $this->normalizeBuilderColumns($columns);
         if (empty($columns)) {
@@ -744,6 +750,14 @@ class TemplatesController {
             'menu_row' => $menuRow,
             'updated_at' => $now,
         ]);
+        // Saving the main editor activates it together with its columns. Menu-row-only
+        // changes use the same writer but must keep the current published mode.
+        if ($activateClassic) {
+            $themeData['contexts'][$context]['layout_mode'] = 'classic';
+            if ($context === 'home') {
+                $themeData['layout_mode'] = 'classic';
+            }
+        }
         // Старые ключи оставлены для совместимости с уже подключенными темами и внешними доработками.
         if ($context === 'home') {
             $themeData['columns'] = $columns;

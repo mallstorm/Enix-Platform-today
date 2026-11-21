@@ -36,6 +36,8 @@ final class GeminiInteractionsClient implements AiProviderClientInterface
             'input' => ($system !== '' ? "СИСТЕМНЫЕ ПРАВИЛА:\n" . $system . "\n\nЗАДАНИЕ:\n" : '') . $input,
             'store' => false,
         ];
+        // Interactions GenerationConfig: https://ai.google.dev/api/interactions-api
+        if (isset($options['max_output_tokens'])) { $payload['generation_config']=['max_output_tokens'=>max(256,min(65536,(int)$options['max_output_tokens']))]; }
         if (!empty($options['tools'])) { $payload['tools'] = array_values((array)$options['tools']); }
         if (!empty($options['schema']) && is_array($options['schema'])) {
             $payload['response_format'] = [

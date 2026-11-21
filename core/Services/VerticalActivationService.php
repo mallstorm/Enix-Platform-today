@@ -3,7 +3,7 @@ namespace Enix\Services;
 
 use Enix\Core\ConfigVault;
 use Enix\Modules\TemplateContentRegistry;
-use Enix\Modules\VerticalBlueprintCatalog;
+use Enix\Modules\VerticalRegistry;
 use RuntimeException;
 
 /**
@@ -38,7 +38,7 @@ final class VerticalActivationService
         $enabledCount = 0;
         $readyCount = 0;
 
-        foreach (VerticalBlueprintCatalog::all() as $slug => $blueprint) {
+        foreach (VerticalRegistry::blueprints() as $slug => $blueprint) {
             $state = is_array($verticalsConfig[$slug] ?? null) ? $verticalsConfig[$slug] : [];
             $templateReady = is_file($this->templatesDir . '/' . $slug . '/layout.php');
             $isActive = $activeTemplate === $slug;
@@ -46,9 +46,11 @@ final class VerticalActivationService
             if ($isActive) { $enabledCount++; }
             if ($templateReady) { $readyCount++; }
 
+            $registry = VerticalRegistry::get((string)$slug) ?? [];
+            $identity = (array)($registry['identity'] ?? []);
             $item = [
                 'slug' => $slug,
-                'title' => (string)($blueprint['title'] ?? \Enix\Modules\TemplateDisplayCatalog::title((string)$slug, $this->rootDir . '/templates', 'Профильная вертикаль')),
+                'title' => (string)($identity['title'] ?? $blueprint['title'] ?? \Enix\Modules\TemplateDisplayCatalog::title((string)$slug, $this->rootDir . '/templates', 'Профильная вертикаль')),
                 'admin_page' => (string)($blueprint['admin_page'] ?? ''),
                 'public_routes' => (array)($blueprint['public_routes'] ?? []),
                 'public_url' => $this->firstPublicUrl((array)($blueprint['public_routes'] ?? [])),
@@ -142,7 +144,7 @@ final class VerticalActivationService
     /** @return array<string,mixed> */
     private function blueprint(string $slug): array
     {
-        $blueprint = VerticalBlueprintCatalog::get($slug);
+        $blueprint = VerticalRegistry::blueprint($slug);
         if (!$blueprint) {
             throw new RuntimeException('Неизвестная профильная вертикаль.');
         }

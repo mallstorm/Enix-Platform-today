@@ -139,7 +139,7 @@ final class CoreReleaseValidatorService
     private function checkRequiredFiles(): void
     {
         $required = [
-            'index.php', 'admin/index.php', 'install/index.php', 'install/schema_1_8_00.sql',
+            'index.php', 'admin/index.php', 'install/index.php', 'install/schema.sql',
             'enix-release.json', 'RELEASE.json', 'meta/manifest.json', 'core/Autoloader.php',
             'core/Services/CoreReleaseValidatorService.php', 'tools/core_release_validator.php', 'tools/core_release_smoke_check.php',
             'core/Services/InstallSelfTestService.php', 'tools/install_self_test.php',
@@ -188,19 +188,23 @@ final class CoreReleaseValidatorService
 
     private function checkSchemaBaseline(): void
     {
-        $file = $this->root . '/install/schema_1_8_00.sql';
+        $file = $this->root . '/install/schema.sql';
         if (!is_file($file)) { return; }
         $schema = (string)@file_get_contents($file);
         foreach (['{prefix}users', '{prefix}posts', '{prefix}migrations', '{prefix}email_subscribers', '{prefix}email_queue', '{prefix}newsletter_jobs', '{prefix}cinema_movies'] as $needle) {
             if (!str_contains($schema, $needle)) {
-                $this->finding('schema', 'high', 'В базовой схеме нет обязательной таблицы/маркера', 'Чистая установка может получить неполную базу.', 'install/schema_1_8_00.sql', 'Добавить объект в schema_1_8_00.sql.', ['marker' => $needle]);
+                $this->finding('schema', 'high', 'В базовой схеме нет обязательной таблицы/маркера', 'Чистая установка может получить неполную базу.', 'install/schema.sql', 'Добавить объект в schema.sql.', ['marker' => $needle]);
             }
         }
-        if (!str_contains($schema, 'baseline_1_8_00')) {
-            $this->finding('schema', 'critical', 'Нет baseline marker миграций', 'После чистой установки должно быть видно, что исторические миграции слиты в схему.', 'install/schema_1_8_00.sql', 'Добавить INSERT baseline_1_8_00 в migrations.');
+        $contract = (new CleanInstallMigrationContractService($this->root))->run();
+        foreach ((array)($contract['findings'] ?? []) as $finding) {
+            $this->finding('schema', (string)($finding['severity'] ?? 'critical'),
+                'Canonical baseline contract: ' . (string)($finding['code'] ?? 'invalid'),
+                (string)($finding['message'] ?? ''), (string)($finding['path'] ?? 'install/schema.sql'),
+                'Repair the canonical clean-install contract.');
         }
         if (preg_match_all('/CREATE\s+TABLE\s+`?\{prefix\}([a-zA-Z0-9_]+)/i', $schema, $m)) {
-            $this->info('schema', 'Таблиц в базовой схеме', 'Найдено CREATE TABLE: ' . count(array_unique($m[1])), 'install/schema_1_8_00.sql');
+            $this->info('schema', 'Таблиц в базовой схеме', 'Найдено CREATE TABLE: ' . count(array_unique($m[1])), 'install/schema.sql');
         }
     }
 
@@ -263,8 +267,9 @@ final class CoreReleaseValidatorService
         }
         $numbered = glob($this->root . '/data/migrations/[0-9][0-9][0-9]_*.*') ?: [];
         $installer = is_file($this->root . '/install/index.php') ? (string)@file_get_contents($this->root . '/install/index.php') : '';
-        if ($numbered && !str_contains($installer, 'registerBundledMigrationsAsApplied($dbConfig)')) {
-            $this->finding('migrations', 'critical', 'Bundled-миграции не защищены baseline-регистрацией', 'После clean-install они могут снова появиться как pending.', 'data/migrations', 'Добавить регистрацию bundled-миграций в ledger без повторного выполнения.', ['count' => count($numbered)]);
+        $contract=(new CleanInstallMigrationContractService($this->root))->run();
+        if ($numbered && empty($contract['ok'])) {
+            $this->finding('migrations', 'critical', 'Нарушен контракт миграций после baseline', 'Разрешены только объявленные новые изменения с проверенными контрольными суммами и настоящим MigrationRunner.', 'data/migrations', 'Проверить post_baseline.json и выполнение миграций установщиком.', ['count'=>count($numbered)]);
         }
         $this->info('migrations', 'Слитые миграции', 'По manifest: ' . $manifestCount . ', в release meta: ' . $expected . '.', 'install/merged_migrations_1_8_00.manifest.json');
     }
@@ -347,7 +352,7 @@ final class CoreReleaseValidatorService
         }
         if (is_file($service)) {
             $body = (string)@file_get_contents($service);
-            foreach (['resetToDefaultKeepAdmin', 'resetToCleanInstall', 'schema_1_8_00.sql', 'snapshotMysqlAdmins'] as $needle) {
+            foreach (['resetToDefaultKeepAdmin', 'resetToCleanInstall', 'schema.sql', 'snapshotMysqlAdmins'] as $needle) {
                 if (!str_contains($body, $needle)) {
                     $this->finding('factory_reset', 'medium', 'FactoryResetService не содержит ожидаемый маркер', 'Не найдено: ' . $needle . '.', 'core/Services/FactoryResetService.php', 'Проверить режимы дефолт/чистая установка.');
                 }
@@ -482,7 +487,7 @@ final class CoreReleaseValidatorService
             $path = (string)($row['path'] ?? '');
             if ($path !== '') { $pathMap[$path] = $row; }
         }
-        foreach (['enix-release.json','install/schema_1_8_00.sql','core/Services/CoreReleaseValidatorService.php','tools/core_release_validator.php','core/Services/InstallSelfTestService.php','tools/install_self_test.php','core/Services/RestoreBackupService.php','admin/controllers/RestoreCenterController.php','core/Services/ExtensionManagerService.php','core/Extensions/ExtensionRuntime.php','admin/controllers/ExtensionsController.php','core/Services/CoreFinalAuditService.php','tools/core_final_audit.php'] as $rel) {
+        foreach (['enix-release.json','install/schema.sql','core/Services/CoreReleaseValidatorService.php','tools/core_release_validator.php','core/Services/InstallSelfTestService.php','tools/install_self_test.php','core/Services/RestoreBackupService.php','admin/controllers/RestoreCenterController.php','core/Services/ExtensionManagerService.php','core/Extensions/ExtensionRuntime.php','admin/controllers/ExtensionsController.php','core/Services/CoreFinalAuditService.php','tools/core_final_audit.php'] as $rel) {
             if (!isset($pathMap[$rel])) {
                 $this->finding('manifest', 'medium', 'В manifest нет обязательного файла', 'Файл должен попасть в список контрольных сумм.', $rel, 'Пересоздать meta/manifest.json.');
             }

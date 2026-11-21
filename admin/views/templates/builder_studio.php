@@ -324,7 +324,7 @@ $presets = [
             <section class="studio-panel studio-publish-panel">
                 <header class="studio-panel-header">
                     <div><span class="studio-step-index">04</span><h3>Публикация</h3></div>
-                    <p>Черновик не меняет публичный сайт.</p>
+                    <p>Черновик не меняет публичный сайт. Публикация включает эту композицию для выбранной страницы.</p>
                 </header>
 
                 <div class="publish-preview-card">
@@ -340,10 +340,12 @@ $presets = [
                     <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                     <input type="hidden" name="templates_action" value="publish_composer_layout">
                     <input type="hidden" name="builder_context" value="<?= htmlspecialchars($builderContext) ?>">
+                    <input type="hidden" name="composer_json" id="layout-publish-json">
+                    <input type="hidden" name="shell_json" id="layout-publish-shell-json">
                     <label>Название версии
                         <input class="form-control" id="composer-version-label" type="text" name="version_label" maxlength="100" placeholder="Например: Главная 5-5-2">
                     </label>
-                    <button class="btn btn-primary" type="submit">Опубликовать версию</button>
+                    <button class="btn btn-primary" type="submit">Опубликовать и применить</button>
                 </form>
 
                 <div class="publish-state-card">

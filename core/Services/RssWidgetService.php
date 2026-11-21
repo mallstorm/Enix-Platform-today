@@ -21,7 +21,7 @@ class RssWidgetService
         }
 
         $this->db = $db;
-        $this->ensureSchema();
+        // Schema belongs to install/schema.sql and MigrationRunner, never an HTTP request.
     }
 
     public function getActiveWidgets(): array
@@ -168,32 +168,5 @@ class RssWidgetService
         ], ['id' => $widgetId]);
     }
 
-    private function ensureSchema(): void
-    {
-        if (strtolower($this->db->getType()) !== 'mysql') {
-            return;
-        }
 
-        try {
-            $this->db->query(
-                "CREATE TABLE IF NOT EXISTS {rss_widgets} (
-                    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                    title VARCHAR(190) NOT NULL,
-                    feed_url VARCHAR(500) NOT NULL,
-                    items_limit INT NOT NULL DEFAULT 5,
-                    cache_minutes INT NOT NULL DEFAULT 30,
-                    status ENUM('active','disabled') NOT NULL DEFAULT 'active',
-                    sort_order INT NOT NULL DEFAULT 0,
-                    last_payload_json LONGTEXT NULL,
-                    last_error TEXT NULL,
-                    last_fetched_at DATETIME NULL,
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                    INDEX idx_status_sort (status, sort_order)
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
-            );
-        } catch (\Throwable $e) {
-            // ignore schema sync failures at runtime
-        }
-    }
 }

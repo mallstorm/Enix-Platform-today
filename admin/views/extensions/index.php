@@ -1,5 +1,5 @@
 <?php
-/** ENIX PLATFORM 2.3.46n16 — Центр расширений: компактная красивая строка навигации. */
+/** Enix Platform — Центр расширений. */
 $section = $section ?? 'overview';
 $tabs = $tabs ?? [];
 $overview = $overview ?? [];
@@ -19,7 +19,7 @@ $csrf = (string)($csrf_token ?? '');
 $h = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $statusClass = static fn($ok): string => !empty($ok) ? 'ec-ok' : 'ec-bad';
 
-$currentBranchLabel = '2.3.46n16';
+$currentBranchLabel = (string)(\Enix\Core\PlatformRelease::metadata()['branch'] ?: '2.3');
 
 $extCategorySvg = static function ($type): string {
     return match ((string)$type) {
@@ -51,6 +51,7 @@ $extTypeLabel = static function ($type): string {
         'template_pack' => 'Пакет шаблонов',
         'vertical_pack' => 'Вертикаль',
         'admin_tool' => 'Инструмент',
+        'content_ai' => 'AI-контент',
         'integration_provider' => 'Интеграция',
         'security' => 'Безопасность',
         'analytics' => 'Аналитика',

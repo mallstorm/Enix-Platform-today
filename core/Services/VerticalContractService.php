@@ -231,6 +231,20 @@ final class VerticalContractService
 
     private function migrationExists(string $slug, array $blueprint): bool
     {
+        $tables = array_values(array_filter(array_map('strval', (array)($blueprint['tables'] ?? []))));
+        $baseline = $this->rootDir . '/install/schema.sql';
+        if ($tables && is_file($baseline)) {
+            $schema = (string)file_get_contents($baseline);
+            $allPresent = true;
+            foreach ($tables as $table) {
+                if (!preg_match('/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`?\{prefix\}' . preg_quote($table, '/') . '`?\s*\(/i', $schema)) {
+                    $allPresent = false;
+                    break;
+                }
+            }
+            if ($allPresent) { return true; }
+        }
+
         // Некоторые новые вертикали deliberately работают без миграций:
         // данные лежат в JSON/универсальном CRUD, а контракт считается закрытым
         // при наличии явного профильного хранилища.

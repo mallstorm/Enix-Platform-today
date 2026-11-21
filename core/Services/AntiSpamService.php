@@ -14,7 +14,7 @@ class AntiSpamService
     public function __construct(DatabaseInterface $db)
     {
         $this->db = $db;
-        $this->ensureSchema();
+        // Schema belongs to install/schema.sql and MigrationRunner, never an HTTP request.
     }
 
     public function getQuestionForScope(string $scope): ?array
@@ -263,32 +263,5 @@ class AntiSpamService
         return strtolower($this->db->getType()) === 'mysql';
     }
 
-    private function ensureSchema(): void
-    {
-        if (!$this->useSqlQueries()) {
-            return;
-        }
 
-        try {
-            $this->db->query(
-                "CREATE TABLE IF NOT EXISTS {anti_spam_questions} (
-                    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                    question VARCHAR(255) NOT NULL,
-                    answers TEXT NOT NULL,
-                    scope ENUM('comments','registration','all') NOT NULL DEFAULT 'all',
-                    status ENUM('active','disabled') NOT NULL DEFAULT 'active',
-                    sort_order INT NOT NULL DEFAULT 0,
-                    correct_count INT UNSIGNED NOT NULL DEFAULT 0,
-                    wrong_count INT UNSIGNED NOT NULL DEFAULT 0,
-                    last_used_at TIMESTAMP NULL DEFAULT NULL,
-                    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
-                    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                    INDEX idx_status_scope (status, scope),
-                    INDEX idx_sort_order (sort_order)
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
-            );
-        } catch (\Throwable $e) {
-            // Compatibility with older installations.
-        }
-    }
 }

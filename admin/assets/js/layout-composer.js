@@ -1626,6 +1626,14 @@
         clearDirty();
     });
 
+    // Publish the state currently visible on the canvas, including unsaved edits.
+    document.getElementById('layout-publish-form')?.addEventListener('submit', () => {
+        ensureState();
+        document.getElementById('layout-publish-json').value = JSON.stringify(state);
+        document.getElementById('layout-publish-shell-json').value = JSON.stringify(readShellFields());
+        clearDirty();
+    });
+
     if (shellForm) shellForm.addEventListener('submit', () => {
         if (shellGeometryOutput) shellGeometryOutput.value = JSON.stringify(readShellFields());
         clearDirty();

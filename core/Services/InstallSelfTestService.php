@@ -28,14 +28,14 @@ final class InstallSelfTestService
     {
         $this->findings = [];
         $started = microtime(true);
-        $schemaPath = $this->root . '/install/schema_1_8_00.sql';
+        $schemaPath = $this->root . '/install/schema.sql';
         $installPath = $this->root . '/install/index.php';
         $release = $this->readJson('enix-release.json');
         $schema = is_file($schemaPath) ? (string)@file_get_contents($schemaPath) : '';
         $install = is_file($installPath) ? (string)@file_get_contents($installPath) : '';
 
         if ($schema === '') {
-            $this->finding('critical', 'Нет install/schema_1_8_00.sql', 'Чистая установка невозможна без слитой базовой схемы.', 'install/schema_1_8_00.sql', 'Восстановить schema_1_8_00.sql.');
+            $this->finding('critical', 'Нет install/schema.sql', 'Чистая установка невозможна без слитой базовой схемы.', 'install/schema.sql', 'Восстановить schema.sql.');
         }
         if ($install === '') {
             $this->finding('critical', 'Нет install/index.php', 'Установщик не найден.', 'install/index.php', 'Восстановить install/index.php.');
@@ -44,7 +44,7 @@ final class InstallSelfTestService
         $tables = $this->parseCreateTables($schema);
         $duplicates = $this->duplicateValues($tables);
         foreach ($duplicates as $table) {
-            $this->finding('high', 'Дублирующее CREATE TABLE в базовой схеме', 'Одна таблица создаётся несколько раз: ' . $table, 'install/schema_1_8_00.sql', 'Оставить один канонический CREATE TABLE.', ['table' => $table]);
+            $this->finding('high', 'Дублирующее CREATE TABLE в базовой схеме', 'Одна таблица создаётся несколько раз: ' . $table, 'install/schema.sql', 'Оставить один канонический CREATE TABLE.', ['table' => $table]);
         }
 
         $uniqueTables = array_values(array_unique($tables));
@@ -52,42 +52,21 @@ final class InstallSelfTestService
         $required = $this->requiredTables();
         foreach ($required as $table) {
             if (!in_array($table, $uniqueTables, true)) {
-                $this->finding('critical', 'В базовой схеме нет обязательной таблицы', 'После новой установки модуль ядра будет неполным: ' . $table, 'install/schema_1_8_00.sql', 'Добавить таблицу в schema_1_8_00.sql.', ['table' => $table]);
+                $this->finding('critical', 'В базовой схеме нет обязательной таблицы', 'После новой установки модуль ядра будет неполным: ' . $table, 'install/schema.sql', 'Добавить таблицу в schema.sql.', ['table' => $table]);
             }
         }
 
-        if ($schema !== '' && !str_contains($schema, 'baseline_1_8_00')) {
-            $this->finding('critical', 'Нет baseline marker baseline_1_8_00', 'После новой установки CMS должна явно понимать, что исторические миграции уже слиты в схему.', 'install/schema_1_8_00.sql', 'Добавить INSERT в таблицу migrations.');
-        }
-
-        $merged = $this->mergedMigrationCount();
-        $declaredMerged = (int)($release['merged_migrations_count'] ?? 0);
-        if ($declaredMerged > 0 && $merged > 0 && $declaredMerged !== $merged) {
-            $this->finding('high', 'Количество слитых миграций не совпадает', 'В enix-release.json указано ' . $declaredMerged . ', в manifest найдено ' . $merged . '.', 'install/merged_migrations_1_8_00.manifest.json', 'Синхронизировать merged_migrations_count.');
-        }
-
+        $merged = 0;
         $pendingHistorical = glob($this->root . '/data/migrations/[0-9][0-9][0-9]_*.*') ?: [];
-        $mergedManifest = $this->readJson('install/merged_migrations_1_8_00.manifest.json');
-        $mergedFiles = [];
-        foreach ((array)($mergedManifest['migrations'] ?? []) as $row) {
-            if (!is_array($row)) { continue; }
-            $rel = str_replace('\\', '/', (string)($row['file'] ?? ''));
-            if ($rel !== '') { $mergedFiles[$rel] = (string)($row['sha256'] ?? ''); }
-        }
-        foreach ($pendingHistorical as $path) {
-            $rel = 'data/migrations/' . basename((string)$path);
-            if (!array_key_exists($rel, $mergedFiles)) {
-                $this->finding('critical', 'Bundled-миграция отсутствует в merged manifest', 'Установщик пометит её applied без выполнения, хотя она не подтверждена как слитая в базовую схему.', $rel, 'Слить миграцию в schema_1_8_00.sql и добавить её в merged manifest либо выполнять её после baseline.');
-                continue;
-            }
-            $expectedHash = trim((string)$mergedFiles[$rel]);
-            $actualHash = (string)(hash_file('sha256', (string)$path) ?: '');
-            if ($expectedHash === '' || !hash_equals($expectedHash, $actualHash)) {
-                $this->finding('high', 'Checksum bundled-миграции не совпадает с merged manifest', 'Файл менялся после формирования clean baseline.', $rel, 'Пересмотреть изменение и пересобрать merged manifest только после подтверждения, что схема содержит его результат.');
-            }
-        }
-        if ($pendingHistorical && (!str_contains($install, 'registerBundledMigrationsAsApplied($dbConfig)') || !str_contains($install, "status`='applied'"))) {
-            $this->finding('critical', 'Bundled-миграции не защищены baseline-регистрацией', 'Файлы миграций присутствуют, но установщик не гарантирует их регистрацию как applied.', 'data/migrations', 'Добавить атомарную baseline-регистрацию всех bundled-миграций.', ['count' => count($pendingHistorical)]);
+        $contract = (new CleanInstallMigrationContractService($this->root))->run();
+        foreach ((array)($contract['findings'] ?? []) as $finding) {
+            $this->finding(
+                (string)($finding['severity'] ?? 'critical'),
+                'Clean-install contract: ' . (string)($finding['code'] ?? 'invalid'),
+                (string)($finding['message'] ?? 'Invalid canonical installation contract.'),
+                (string)($finding['path'] ?? 'install/schema.sql'),
+                'Keep the canonical baseline complete and the migration ledger empty.'
+            );
         }
 
         $this->checkInstallerPolicy($install, $uniqueTables);
@@ -102,7 +81,7 @@ final class InstallSelfTestService
             'root' => $this->root,
             'version' => (string)($release['version'] ?? ''),
             'schema' => [
-                'path' => 'install/schema_1_8_00.sql',
+                'path' => 'install/schema.sql',
                 'table_count' => count($uniqueTables),
                 'required_count' => count($required),
                 'merged_migrations_count' => $merged,
@@ -111,7 +90,7 @@ final class InstallSelfTestService
                 'sample_tables' => array_slice($uniqueTables, 0, 30),
             ],
             'installer' => [
-                'uses_schema_1_8_00' => str_contains($install, 'schema_1_8_00.sql'),
+                'uses_canonical_schema' => str_contains($install, 'schema.sql'),
                 'verifies_installed_schema' => str_contains($install, 'verifyInstalledSchema'),
                 'sqlite_dynamic_schema_tables' => str_contains($install, 'installSchemaTableNames'),
                 'expected_pending_migrations_after_install' => 0,
@@ -125,7 +104,7 @@ final class InstallSelfTestService
     /** @return list<string> */
     public function schemaTableNames(): array
     {
-        $schema = is_file($this->root . '/install/schema_1_8_00.sql') ? (string)@file_get_contents($this->root . '/install/schema_1_8_00.sql') : '';
+        $schema = is_file($this->root . '/install/schema.sql') ? (string)@file_get_contents($this->root . '/install/schema.sql') : '';
         $tables = array_values(array_unique($this->parseCreateTables($schema)));
         sort($tables);
         return $tables;
@@ -164,24 +143,11 @@ final class InstallSelfTestService
         return array_values($dupes);
     }
 
-    private function mergedMigrationCount(): int
-    {
-        $manifest = $this->readJson('install/merged_migrations_1_8_00.manifest.json');
-        if (isset($manifest['migrations']) && is_array($manifest['migrations'])) {
-            return count($manifest['migrations']);
-        }
-        if (isset($manifest['files']) && is_array($manifest['files'])) {
-            return count($manifest['files']);
-        }
-        $files = glob($this->root . '/install/merged_migrations_1_8_00/*.*') ?: [];
-        return count(array_filter($files, 'is_file'));
-    }
-
     /** @param list<string> $schemaTables */
     private function checkInstallerPolicy(string $install, array $schemaTables): void
     {
         if ($install === '') { return; }
-        foreach (['schema_1_8_00.sql', 'verifyInstalledSchema', 'installSchemaTableNames', 'baseline_1_8_00'] as $needle) {
+        foreach (['schema.sql', 'verifyInstalledSchema', 'installSchemaTableNames', 'applyInstallMigrations'] as $needle) {
             if (!str_contains($install, $needle)) {
                 $this->finding('high', 'Установщик не содержит обязательный механизм baseline-установки', 'Не найден маркер: ' . $needle, 'install/index.php', 'Обновить install/index.php под ветку 1.8.x.');
             }
@@ -193,7 +159,7 @@ final class InstallSelfTestService
             $this->finding('medium', 'Версия CMS в установщике не обновлена', 'createConfig должен записывать cms_version текущего clean-релиза.', 'install/index.php', 'Обновить cms_version.');
         }
         if (count($schemaTables) > 0 && count($schemaTables) < 50) {
-            $this->finding('high', 'Подозрительно мало таблиц в базовой схеме', 'Найдено только ' . count($schemaTables) . ' таблиц.', 'install/schema_1_8_00.sql', 'Проверить генерацию schema_1_8_00.sql.');
+            $this->finding('high', 'Подозрительно мало таблиц в базовой схеме', 'Найдено только ' . count($schemaTables) . ' таблиц.', 'install/schema.sql', 'Проверить генерацию schema.sql.');
         }
     }
 
@@ -201,11 +167,14 @@ final class InstallSelfTestService
     {
         if ($schema === '') { return; }
         if (str_contains($schema, 'data/migrations/')) {
-            $this->finding('medium', 'Базовая схема содержит ссылку на старые миграции', 'schema_1_8_00.sql не должен требовать ручного запуска исторической цепочки.', 'install/schema_1_8_00.sql', 'Оставить только комментарий baseline или убрать ссылку.');
+            $this->finding('medium', 'Базовая схема содержит ссылку на старые миграции', 'schema.sql не должен требовать ручного запуска исторической цепочки.', 'install/schema.sql', 'Оставить только комментарий baseline или убрать ссылку.');
         }
-        foreach (['DROP TABLE IF EXISTS', 'CREATE TABLE', 'INSERT INTO'] as $needle) {
+        if (!preg_match('/INSERT\s+(?:IGNORE\s+)?INTO\s+/i', $schema)) {
+            $this->finding('high', 'SQL seed data missing', 'Canonical schema must initialize required seed records.', 'install/schema.sql', 'Restore the canonical seed INSERT statements.');
+        }
+        foreach (['DROP TABLE IF EXISTS', 'CREATE TABLE'] as $needle) {
             if (!str_contains($schema, $needle)) {
-                $this->finding('high', 'SQL-схема выглядит неполной', 'Не найден обязательный SQL-маркер: ' . $needle, 'install/schema_1_8_00.sql', 'Пересобрать базовую схему.');
+                $this->finding('high', 'SQL-схема выглядит неполной', 'Не найден обязательный SQL-маркер: ' . $needle, 'install/schema.sql', 'Пересобрать базовую схему.');
             }
         }
     }
@@ -227,7 +196,7 @@ final class InstallSelfTestService
                     foreach ($columnMatches[1] as $column) {
                         $column = strtolower((string)$column);
                         if (isset($seen[$column])) {
-                            $this->finding('critical', 'Дублирующий столбец в CREATE TABLE', 'Таблица ' . $table . ' содержит повторный столбец ' . $column . '.', 'install/schema_1_8_00.sql', 'Оставить одно каноническое объявление столбца.', ['table' => $table, 'column' => $column]);
+                            $this->finding('critical', 'Дублирующий столбец в CREATE TABLE', 'Таблица ' . $table . ' содержит повторный столбец ' . $column . '.', 'install/schema.sql', 'Оставить одно каноническое объявление столбца.', ['table' => $table, 'column' => $column]);
                         }
                         $seen[$column] = true;
                     }
@@ -244,7 +213,7 @@ final class InstallSelfTestService
                 foreach ($addMatches[1] as $column) {
                     $column = strtolower((string)$column);
                     if (isset($columnsByTable[$table][$column])) {
-                        $this->finding('critical', 'ALTER повторно добавляет столбец clean-схемы', 'Таблица ' . $table . ' уже содержит столбец ' . $column . ' в CREATE TABLE.', 'install/schema_1_8_00.sql', 'Встроить финальный столбец в CREATE TABLE и удалить ALTER ADD COLUMN.', ['table' => $table, 'column' => $column]);
+                        $this->finding('critical', 'ALTER повторно добавляет столбец clean-схемы', 'Таблица ' . $table . ' уже содержит столбец ' . $column . ' в CREATE TABLE.', 'install/schema.sql', 'Встроить финальный столбец в CREATE TABLE и удалить ALTER ADD COLUMN.', ['table' => $table, 'column' => $column]);
                     }
                 }
             }
@@ -254,7 +223,7 @@ final class InstallSelfTestService
             foreach ($retryMatches[1] as $table) {
                 $table = (string)$table;
                 if (!preg_match('/DROP\s+TABLE\s+IF\s+EXISTS\s+`\{prefix\}' . preg_quote($table, '/') . '`\s*;\s*CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS/i', $schema)) {
-                    $this->finding('high', 'Clean-схема небезопасна при повторе установки', 'Перед CREATE TABLE IF NOT EXISTS нет DROP TABLE для ' . $table . '.', 'install/schema_1_8_00.sql', 'Сделать повторный запуск после частичной ошибки детерминированным.', ['table' => $table]);
+                    $this->finding('high', 'Clean-схема небезопасна при повторе установки', 'Перед CREATE TABLE IF NOT EXISTS нет DROP TABLE для ' . $table . '.', 'install/schema.sql', 'Сделать повторный запуск после частичной ошибки детерминированным.', ['table' => $table]);
                 }
             }
         }

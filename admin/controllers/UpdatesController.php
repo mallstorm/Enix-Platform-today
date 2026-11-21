@@ -1,19 +1,23 @@
 <?php
 /**
- * Enix Platform - Update Center Controller
+ * Enix Platform - Update Center Controller.
+ * Destructive actions are routed through the shared operation-safety protocol.
  */
 
-require_once dirname(__DIR__) . '/services/AdminUpdateCenterService.php';
+use Enix\Operations\UpdateSafetyService;
 
 class UpdatesController
 {
     private array $config;
-    private AdminUpdateCenterService $updates;
+    private UpdateSafetyService $updates;
 
     public function __construct(array $config = [])
     {
         $this->config = $config;
-        $this->updates = new AdminUpdateCenterService(ROOT_DIR, $config);
+        $this->updates = new UpdateSafetyService(
+            defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 2),
+            $config
+        );
     }
 
     public function allowedActions(): array
@@ -36,7 +40,7 @@ class UpdatesController
                     $result = $this->updates->analyzeCurrentPackage();
                 } elseif ($action === 'apply') {
                     if (empty($_POST['confirm_apply'])) {
-                        $result = ['ok' => false, 'message' => 'Перед применением подтвердите создание резервной копии и защиту runtime-файлов.'];
+                        $result = ['ok' => false, 'message' => 'Перед применением подтвердите создание verified full checkpoint и защиту runtime-файлов.'];
                     } else {
                         $result = $this->updates->applyCurrentPackage(!empty($_POST['confirm_local_owner']));
                     }
@@ -44,7 +48,7 @@ class UpdatesController
                     $result = $this->updates->discardCurrentPackage();
                 } elseif ($action === 'rollback') {
                     if (empty($_POST['confirm_rollback'])) {
-                        $result = ['ok' => false, 'message' => 'Перед откатом подтвердите восстановление файлов из snapshot.'];
+                        $result = ['ok' => false, 'message' => 'Перед откатом подтвердите создание verified full checkpoint текущего состояния.'];
                     } else {
                         $result = $this->updates->rollbackUpdate((string)($_POST['rollback_id'] ?? ''), !empty($_POST['restore_database']));
                     }
@@ -61,6 +65,8 @@ class UpdatesController
                     admin_log_action($this->config, 'update_center_' . ($action ?: 'unknown'), [
                         'ok' => true,
                         'message' => $success,
+                        'operation_id' => (string)($result['operation_id'] ?? ''),
+                        'operation_status' => (string)($result['operation_status'] ?? ''),
                     ]);
                 }
             } else {

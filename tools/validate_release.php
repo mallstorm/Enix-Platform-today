@@ -8,7 +8,7 @@ $required = [
     'RELEASE.json',
     'enix-release.json',
     'meta/manifest.json',
-    'install/schema_current.manifest.json',
+    'meta/schema.json',
     'filelist.txt',
     'data/security/antivirus_baseline.json',
     'cache/templates/.gitkeep',
@@ -23,7 +23,7 @@ foreach ($required as $rel) {
 $release = json_decode((string)@file_get_contents($root . '/RELEASE.json'), true);
 $enix = json_decode((string)@file_get_contents($root . '/enix-release.json'), true);
 $manifest = json_decode((string)@file_get_contents($root . '/meta/manifest.json'), true);
-$schema = json_decode((string)@file_get_contents($root . '/install/schema_current.manifest.json'), true);
+$schema = json_decode((string)@file_get_contents($root . '/meta/schema.json'), true);
 $baseline = json_decode((string)@file_get_contents($root . '/data/security/antivirus_baseline.json'), true);
 
 if (!is_array($release) || ($release['version'] ?? '') === '') {
@@ -35,7 +35,33 @@ if (!is_array($enix) || ($enix['version'] ?? '') === '') {
 if (is_array($release) && is_array($enix) && (string)($release['version'] ?? '') !== (string)($enix['version'] ?? '')) {
     $errors[] = 'release version mismatch';
 }
-if (!is_array($schema) || (int)($schema['latest_sequence'] ?? 0) < 53 || count((array)($schema['migrations'] ?? [])) < 53) {
+if (!empty($release['clean_release'])) {
+    $version = (string)($release['version'] ?? '');
+    if (($enix['target_version'] ?? '') !== $version
+        || !in_array($version, (array)($release['target_versions'] ?? []), true)
+        || ($release['base_release_package'] ?? '') !== 'enix-platform-' . $version . '-clean.zip'
+        || ($release['package_type'] ?? '') !== 'full_clean_release') {
+        $errors[] = 'clean release package metadata is inconsistent';
+    }
+    foreach (['ops', 'deploy', 'scripts', 'examples', 'tests', '.github', '.devcontainer', 'node_modules'] as $directory) {
+        if (is_dir($root . '/' . $directory)) {
+            $errors[] = 'installation contains development directory: ' . $directory;
+        }
+    }
+    foreach (['composer.json', 'package.json', 'Dockerfile', 'railway.json', 'RELEASE_SOURCE.sha256',
+        'tools/build_release.php', 'tools/prepare_release.py', 'tools/wait_release_checks.py'] as $path) {
+        if (is_file($root . '/' . $path)) {
+            $errors[] = 'installation contains development file: ' . $path;
+        }
+    }
+}
+$migrationFiles=array_merge(glob($root.'/data/migrations/[0-9][0-9][0-9]_*.sql') ?: [],glob($root.'/data/migrations/[0-9][0-9][0-9]_*.php') ?: []);
+sort($migrationFiles);
+$expectedMigrations=[];
+foreach ($migrationFiles as $path) { $expectedMigrations['data/migrations/'.basename($path)]=hash_file('sha256',$path); }
+$actualMigrations=[];
+foreach ((array)($schema['migrations'] ?? []) as $entry) { $actualMigrations[(string)($entry['file'] ?? '')]=(string)($entry['sha256'] ?? ''); }
+if (!is_array($schema) || ($schema['mysql_base_schemas'] ?? []) !== ['install/schema.sql'] || (int)($schema['latest_sequence'] ?? -1) !== count($migrationFiles) || $actualMigrations!==$expectedMigrations) {
     $errors[] = 'schema manifest is not current';
 }
 if (!is_array($baseline) || ($baseline['root'] ?? null) !== '.') {
@@ -124,6 +150,15 @@ foreach ((array)($baseline['files'] ?? []) as $rel => $meta) {
     $actual = hash_file('sha256', $path);
     if ($expected === '' || !hash_equals($expected, $actual)) {
         $errors[] = 'baseline hash mismatch: ' . $rel;
+    }
+}
+
+foreach ((array)($manifest['files'] ?? []) as $entry) {
+    $relative = (string)($entry['path'] ?? '');
+    $file = $root . '/' . $relative;
+    if ($relative === '' || str_contains($relative, '..') || !is_file($file)
+        || !hash_equals((string)($entry['sha256'] ?? ''), (string)hash_file('sha256', $file))) {
+        $errors[] = 'manifest hash mismatch: ' . $relative;
     }
 }
 

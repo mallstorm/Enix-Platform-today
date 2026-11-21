@@ -31,7 +31,7 @@ final class RateLimitingService
             && !method_exists($db, 'findAll')
             && !method_exists($db, 'insert');
 
-        $this->ensureSchema();
+        // Schema belongs to install/schema.sql and MigrationRunner, never an HTTP request.
     }
 
     /**
@@ -345,33 +345,6 @@ final class RateLimitingService
             }
         } catch (\Throwable $e) {
             $this->logStorageError('cleanupOldRecords', $e);
-        }
-    }
-
-    private function ensureSchema(): void
-    {
-        if (!$this->db || !method_exists($this->db, 'query')) {
-            return;
-        }
-
-        // JSON and SQLite row stores create logical tables on demand and do
-        // not accept arbitrary DDL through query().
-        if (!$this->legacySqlMode && $this->databaseType() !== 'mysql') {
-            return;
-        }
-
-        try {
-            $this->db->query('CREATE TABLE IF NOT EXISTS ' . $this->tableReference() . ' (
-                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                action VARCHAR(255) NOT NULL,
-                identifier VARCHAR(255) NOT NULL DEFAULT \'\',
-                ip_address VARCHAR(45) NOT NULL DEFAULT \'\',
-                created_at DATETIME NOT NULL,
-                INDEX idx_action_identifier_created (action, identifier, created_at),
-                INDEX idx_ip_address_created (ip_address, created_at)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
-        } catch (\Throwable $e) {
-            $this->logStorageError('ensureSchema', $e);
         }
     }
 

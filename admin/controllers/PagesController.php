@@ -10,7 +10,7 @@ class PagesController
     public function __construct($db)
     {
         $this->db = $db;
-        $this->ensureSchema();
+        // Schema belongs to install/schema.sql and MigrationRunner, never an HTTP request.
     }
 
     public function index($id = null): array
@@ -39,7 +39,7 @@ class PagesController
             return $this->save();
         }
 
-        return ['page' => []];
+        return ['page_record' => []];
     }
 
     public function edit($id = null): array
@@ -54,7 +54,7 @@ class PagesController
             return ['error' => 'Страница не найдена'];
         }
 
-        return ['page' => $page];
+        return ['page_record' => $page];
     }
 
     public function delete($id = null): void
@@ -84,7 +84,7 @@ class PagesController
 
         if ($data['title'] === '') {
             return [
-                'page' => array_merge(['id' => $id], $data),
+                'page_record' => array_merge(['id' => $id], $data),
                 'error' => 'Укажите заголовок страницы',
             ];
         }
@@ -190,44 +190,6 @@ class PagesController
     private function normalizeStatus(string $status): string
     {
         return in_array($status, ['', 'published', 'draft'], true) ? $status : '';
-    }
-
-    private function ensureSchema(): void
-    {
-        if (!method_exists($this->db, 'query')) {
-            return;
-        }
-
-        try {
-            $this->db->query(
-                "CREATE TABLE IF NOT EXISTS {pages} (\n                    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n                    slug VARCHAR(255) NOT NULL UNIQUE,\n                    title VARCHAR(255) NOT NULL,\n                    content LONGTEXT NULL,\n                    meta_title VARCHAR(255) NULL,\n                    meta_description TEXT NULL,\n                    meta_keywords VARCHAR(500) NULL,\n                    template VARCHAR(100) DEFAULT 'default',\n                    status ENUM('draft','published') DEFAULT 'draft',\n                    sort_order INT DEFAULT 0,\n                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP\n                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
-            );
-
-            if (!$this->columnExists('pages', 'status')) {
-                $this->db->query("ALTER TABLE {pages} ADD COLUMN status ENUM('draft','published') DEFAULT 'draft'");
-            }
-            if (!$this->columnExists('pages', 'sort_order')) {
-                $this->db->query("ALTER TABLE {pages} ADD COLUMN sort_order INT DEFAULT 0");
-            }
-            if (!$this->columnExists('pages', 'updated_at')) {
-                $this->db->query("ALTER TABLE {pages} ADD COLUMN updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP");
-            }
-        } catch (Throwable $e) {
-            // Схема может отличаться на старых установках.
-        }
-    }
-
-    private function columnExists(string $table, string $column): bool
-    {
-        try {
-            $row = $this->db->query(
-                "SHOW COLUMNS FROM {" . $table . "} LIKE ?",
-                [$column]
-            )->fetch();
-            return is_array($row) && !empty($row);
-        } catch (Throwable $e) {
-            return false;
-        }
     }
 
     private function slugify(string $text): string
