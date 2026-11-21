@@ -142,7 +142,7 @@ final class LayoutRegionRenderer
             $tracks[] = 'minmax(0,' . $before . 'fr)';
         }
         foreach ($rendered as $item) {
-            $tracks[] = 'minmax(0,' . $item['basis'] . 'fr)';
+            $tracks[] = $this->track((array)$item['column'], (int)$item['basis']);
         }
         if ($after > 0) {
             $tracks[] = 'minmax(0,' . $after . 'fr)';
@@ -150,10 +150,12 @@ final class LayoutRegionRenderer
         if (empty($tracks)) {
             $tracks[] = 'minmax(0,1fr)';
         }
+        $pack = ['start' => 'start', 'center' => 'center', 'end' => 'end', 'between' => 'space-between'][$this->pick($row, 'pack', ['start', 'center', 'end', 'between'], 'start')];
         $rowStyle = sprintf(
-            '--enix-row-gap:%dpx;--enix-row-align:%s;--enix-row-template-desktop:%s;',
+            '--enix-row-gap:%dpx;--enix-row-align:%s;--enix-row-pack:%s;--enix-row-template-desktop:%s;',
             max(0, min(80, (int)($row['gap'] ?? 20))),
             $rowAlign,
+            $pack,
             implode(' ', $tracks)
         );
 
@@ -266,6 +268,19 @@ final class LayoutRegionRenderer
                 return $open . $titleHtml . '<a class="enix-block-button enix-block-button--' . $style . '" href="' . $this->e($url) . '"' . $target . '>' . $this->e($label) . '</a></div>';
         }
         return '';
+    }
+
+    /** Desktop grid track of a column: share (fr), fixed pixels (shrinks on narrow screens) or content width. */
+    private function track(array $column, int $basis): string
+    {
+        $mode = $this->pick((array)($column['size'] ?? []), 'mode', ['fr', 'px', 'auto'], 'fr');
+        if ($mode === 'px') {
+            return 'minmax(0,' . max(40, min(1600, (int)($column['size']['px'] ?? 240))) . 'px)';
+        }
+        if ($mode === 'auto') {
+            return 'fit-content(100%)';
+        }
+        return 'minmax(0,' . $basis . 'fr)';
     }
 
     /** @param string[] $allowed */

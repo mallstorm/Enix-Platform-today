@@ -96,6 +96,22 @@ $expect(($normalized['blocks_data']['promo1']['title'] ?? '') === 'Акция д
 $expect(count($normalized['blocks_data']['menu01']['items'] ?? []) === 1, 'unsafe link survived in links block');
 $expect(($normalized['blocks_data']['t2x']['type'] ?? '') === 'text', 'own block data is not created for referenced token');
 
+// ---------------------------------------------------------------- column sizes and row packing
+$footerPacked = $engine->normalizeComposition(['sections' => [['id' => 'f', 'title' => 'F', 'rows' => [[
+    'id' => 'r', 'title' => 'R', 'gap' => 30, 'pack' => 'end', 'columns' => [
+        ['id' => 'brand', 'title' => 'B', 'blocks' => ['{footer_brand}']],
+        ['id' => 'c1', 'title' => '1', 'size' => ['mode' => 'px', 'px' => 154], 'blocks' => ['{text:aa11}']],
+        ['id' => 'c2', 'title' => '2', 'size' => ['mode' => 'auto'], 'blocks' => ['{text:bb22}']],
+        ['id' => 'c3', 'title' => '3', 'size' => ['mode' => 'weird', 'px' => 5], 'blocks' => ['{text:cc33}']],
+    ],
+]]]], 'blocks_data' => ['aa11' => ['text' => 'A'], 'bb22' => ['text' => 'B'], 'cc33' => ['text' => 'C']]], [], 'home', 'footer');
+$packedRow = $footerPacked['sections'][0]['rows'][0];
+$expect(($packedRow['pack'] ?? '') === 'end', 'row pack is not persisted');
+$expect(($packedRow['columns'][1]['size'] ?? []) === ['mode' => 'px', 'px' => 154], 'fixed column width is not persisted');
+$expect(($packedRow['columns'][3]['size'] ?? []) === ['mode' => 'fr', 'px' => 40], 'invalid column size is not normalized');
+$packedHtml = (new LayoutRegionRenderer())->render('footer', $footerPacked, static fn(string $token): string => $token === '{footer_brand}' ? 'BRAND' : '');
+$expect(str_contains($packedHtml, '--enix-row-pack:end;') && str_contains($packedHtml, 'minmax(0,154px) fit-content(100%)'), 'fixed/content column tracks or packing missing in render');
+
 // ---------------------------------------------------------------- lifecycle
 $headerDraft = $normalized;
 $pageComposition = ['sections' => [['id' => 'body', 'title' => 'Тело', 'rows' => [['id' => 'r', 'title' => 'Р', 'columns' => [
@@ -196,10 +212,10 @@ $expect(!is_file($sourceRoot . '/admin/views/templates/builder_classic.php'), 'c
 foreach (["'reset_layout_region'", "'layout_region'", 'decodeRegionsPayload', 'LayoutRegionRegistry::catalog', 'getFooterSectionsForBuilder'] as $needle) {
     $expect(str_contains($controller, $needle), 'controller misses ' . $needle);
 }
-foreach (['data-region-tab="header"', 'data-region-tab="main"', 'data-region-tab="footer"', 'id="layout-composer-regions-json"', 'id="layout-publish-regions-json"', 'composer-custom-drawer', "['twelve', "] as $needle) {
+foreach (['data-region-tab="header"', 'data-region-tab="main"', 'data-region-tab="footer"', 'id="layout-composer-regions-json"', 'id="layout-publish-regions-json"', 'composer-custom-drawer', "['twelve', ", "'footer-brand-columns'"] as $needle) {
     $expect(str_contains($studio, $needle), 'Studio view misses ' . $needle);
 }
-foreach (['function switchRegion(', 'function documentPayload(', 'function addCustomBlock(', 'function openCustomEditor(', 'regionsOutput.value'] as $needle) {
+foreach (['function switchRegion(', 'function documentPayload(', 'function addCustomBlock(', 'function openCustomEditor(', 'regionsOutput.value', "inspectorField('Ширина на компьютере'", "loc.row.pack"] as $needle) {
     $expect(str_contains($js, $needle), 'Studio JS misses ' . $needle);
 }
 

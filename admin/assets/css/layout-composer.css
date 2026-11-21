@@ -767,6 +767,7 @@
 .composer-columns-grid {
     display: grid;
     grid-template-columns: var(--composer-desktop-template, minmax(0, 1fr));
+    justify-content: var(--composer-row-pack, start);
     gap: 8px;
     min-width: 0;
 }

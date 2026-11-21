@@ -11,7 +11,7 @@ body.enix-main-composer .main{padding-top:var(--enix-composer-main-padding-y);pa
 .enix-composer-main{display:grid;gap:var(--enix-composer-main-gap)}
 .enix-composer-section{width:100%;padding-top:var(--enix-section-padding-y,16px);padding-bottom:var(--enix-section-padding-y,16px);min-height:var(--enix-section-min-height,0)}
 .enix-composer-container{width:100%;max-width:var(--enix-composer-max-width);margin-left:auto;margin-right:auto;padding-left:15px;padding-right:15px}
-.enix-composer-row{display:grid;grid-template-columns:var(--enix-row-template-desktop,minmax(0,1fr));gap:var(--enix-row-gap,20px);align-items:var(--enix-row-align,stretch);min-width:0}
+.enix-composer-row{display:grid;grid-template-columns:var(--enix-row-template-desktop,minmax(0,1fr));gap:var(--enix-row-gap,20px);align-items:var(--enix-row-align,stretch);justify-content:var(--enix-row-pack,start);min-width:0}
 .enix-composer-column{grid-column:auto;min-width:0;min-height:var(--enix-column-min-height,0);align-self:var(--enix-column-align,stretch);container-type:inline-size}
 .enix-composer-free-space{min-width:0;pointer-events:none}
 .layout-grid>.layout-column{container-type:inline-size}

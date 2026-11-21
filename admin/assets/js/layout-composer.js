@@ -338,10 +338,22 @@
         });
     }
 
+    function widthLabel(column) {
+        const size = column.size || {};
+        if (size.mode === 'px') return String(size.px) + ' px';
+        if (size.mode === 'auto') return 'по содержимому';
+        return percentLabel(column.basis.desktop);
+    }
+
     function desktopTrackTemplate(row) {
         const tracks = [];
         if (row.desktop_space.before > 0) tracks.push('minmax(0,' + row.desktop_space.before + 'fr)');
-        row.columns.forEach((column) => tracks.push('minmax(0,' + column.basis.desktop + 'fr)'));
+        row.columns.forEach((column) => {
+            const size = column.size || {};
+            if (size.mode === 'px') tracks.push('minmax(72px,' + Math.round(Number(size.px || 240) * 0.6) + 'px)');
+            else if (size.mode === 'auto') tracks.push('minmax(96px,max-content)');
+            else tracks.push('minmax(0,' + column.basis.desktop + 'fr)');
+        });
         if (row.desktop_space.after > 0) tracks.push('minmax(0,' + row.desktop_space.after + 'fr)');
         return tracks.join(' ');
     }
@@ -445,6 +457,7 @@
                 row.gap = clamp(row.gap ?? 20, 0, 80);
                 row.align = ['stretch', 'start', 'center', 'end'].includes(row.align) ? row.align : 'stretch';
                 row.desktop_space = Object.assign({before: 0, after: 0}, row.desktop_space || {});
+                row.pack = ['start', 'center', 'end', 'between'].includes(row.pack) ? row.pack : 'start';
                 if (!Array.isArray(row.columns) || !row.columns.length) row.columns = [makeColumn(12, regionFallbackBlocks())];
                 row.columns.forEach((column) => {
                     column.id = column.id || uid('column');
@@ -459,6 +472,9 @@
                     column.align = ['stretch', 'start', 'center', 'end'].includes(column.align) ? column.align : 'stretch';
                     column.justify = ['stretch', 'start', 'center', 'end'].includes(column.justify) ? column.justify : 'stretch';
                     column.direction = column.direction === 'row' ? 'row' : 'column';
+                    column.size = Object.assign({mode: 'fr', px: 240}, column.size || {});
+                    column.size.mode = ['fr', 'px', 'auto'].includes(column.size.mode) ? column.size.mode : 'fr';
+                    column.size.px = clamp(column.size.px, 40, 1600);
                     column.blocks = normalizeBlockList(column.blocks);
                 });
                 normalizeDesktopGeometry(row);
@@ -1156,6 +1172,7 @@
     function updateRowGeometryDom(grid, row) {
         if (!grid) return;
         grid.style.setProperty('--composer-desktop-template', desktopTrackTemplate(row));
+        grid.style.setProperty('--composer-row-pack', ({start: 'start', center: 'center', end: 'end', between: 'space-between'})[row.pack] || 'start');
         grid.querySelectorAll('[data-column-index]').forEach((card) => {
             const index = Number(card.dataset.columnIndex);
             const column = row.columns[index];
@@ -1283,7 +1300,7 @@
         head.className = 'composer-column-head';
         const title = document.createElement('div');
         title.className = 'composer-card-title';
-        title.innerHTML = '<strong>' + esc(column.title) + '</strong><small>' + column.blocks.length + ' блок(ов) · ' + esc(percentLabel(column.basis.desktop)) + '</small>';
+        title.innerHTML = '<strong>' + esc(column.title) + '</strong><small>' + column.blocks.length + ' блок(ов) · ' + esc(widthLabel(column)) + '</small>';
         head.appendChild(title);
         const tools = document.createElement('div');
         tools.className = 'composer-card-actions';
@@ -1306,7 +1323,7 @@
 
         const meter = document.createElement('div');
         meter.className = 'composer-span-meter';
-        meter.innerHTML = '<i style="width:' + (column.basis.desktop / 10) + '%"></i><span>Ширина ' + esc(percentLabel(column.basis.desktop)) + '</span>';
+        meter.innerHTML = '<i style="width:' + (column.basis.desktop / 10) + '%"></i><span>Ширина ' + esc(widthLabel(column)) + '</span>';
         card.appendChild(meter);
 
         const zone = document.createElement('div');
@@ -1367,8 +1384,10 @@
         zone.appendChild(dropLane);
         bindColumnDropTarget(card, zone, path);
         card.appendChild(zone);
+        const isShare = (item) => !item || !item.size || item.size.mode === 'fr';
+        if (!isShare(column)) return card;
         if (path.c === 0) card.appendChild(resizeHandle('Сдвинуть левый край', 'outer-left', row, path, grid));
-        if (path.c < row.columns.length - 1) card.appendChild(resizeHandle('Изменить ширину соседних колонок', 'inner-right', row, path, grid));
+        if (path.c < row.columns.length - 1 && isShare(row.columns[path.c + 1])) card.appendChild(resizeHandle('Изменить ширину соседних колонок', 'inner-right', row, path, grid));
         if (path.c === row.columns.length - 1) card.appendChild(resizeHandle('Сдвинуть правый край', 'outer-right', row, path, grid));
         return card;
     }
@@ -1427,6 +1446,7 @@
         const grid = document.createElement('div');
         grid.className = 'composer-columns-grid';
         grid.style.setProperty('--composer-desktop-template', desktopTrackTemplate(row));
+        grid.style.setProperty('--composer-row-pack', ({start: 'start', center: 'center', end: 'end', between: 'space-between'})[row.pack] || 'start');
         if (row.desktop_space.before >= MIN_BASIS) grid.appendChild(freeSpaceSlot(row, 'before', path));
         row.columns.forEach((column, c) => grid.appendChild(renderColumn(column, {s: path.s, r: path.r, c}, row, grid)));
         if (row.desktop_space.after >= MIN_BASIS) grid.appendChild(freeSpaceSlot(row, 'after', path));
@@ -1544,6 +1564,7 @@
             fields.appendChild(inspectorField('Название', loc.row.title, 'text', {maxlength: 80}, (value) => { loc.row.title = value; }));
             fields.appendChild(inspectorField('Интервал между колонками, px', loc.row.gap, 'number', {min: 0, max: 80}, (value) => { loc.row.gap = clamp(value, 0, 80); }));
             fields.appendChild(inspectorField('Вертикальное выравнивание', loc.row.align, 'select', {options: {stretch: 'Растянуть', start: 'Сверху', center: 'По центру', end: 'Снизу'}}, (value) => { loc.row.align = value; }));
+            fields.appendChild(inspectorField('Колонки фиксированной ширины', loc.row.pack || 'start', 'select', {options: {start: 'Прижать влево', center: 'По центру', end: 'Прижать вправо', between: 'Разнести по краям'}}, (value) => { loc.row.pack = value; }));
             const normalize = document.createElement('button');
             normalize.type = 'button';
             normalize.className = 'btn btn-secondary inspector-wide-button';
@@ -1554,11 +1575,15 @@
             inspectorTitle.textContent = loc.column ? loc.column.title : 'Колонка';
             inspectorBadge.textContent = 'Колонка';
             fields.appendChild(inspectorField('Название', loc.column.title, 'text', {maxlength: 80}, (value) => { loc.column.title = value; }));
-            fields.appendChild(inspectorField('Компьютер, ширина %', loc.column.basis.desktop / 10, 'number', {min: 2, max: 98, step: 0.1}, (value) => { setDesktopBasis({s: selection.s, r: selection.r, c: selection.c}, value); }));
+            if (!loc.column.size || loc.column.size.mode === 'fr') fields.appendChild(inspectorField('Компьютер, ширина %', loc.column.basis.desktop / 10, 'number', {min: 2, max: 98, step: 0.1}, (value) => { setDesktopBasis({s: selection.s, r: selection.r, c: selection.c}, value); }));
             fields.appendChild(inspectorField('Планшет, долей из 12', loc.column.span.tablet, 'number', {min: 1, max: 12}, (value) => { loc.column.span.tablet = clamp(value, 1, 12); }));
             fields.appendChild(inspectorField('Телефон, долей из 12', loc.column.span.mobile, 'number', {min: 1, max: 12}, (value) => { loc.column.span.mobile = clamp(value, 1, 12); }));
             fields.appendChild(inspectorField('Минимальная высота, px', loc.column.min_height, 'number', {min: 0, max: 1200}, (value) => { loc.column.min_height = clamp(value, 0, 1200); }));
             fields.appendChild(inspectorField('Выравнивание содержимого', loc.column.align, 'select', {options: {stretch: 'Растянуть', start: 'Сверху', center: 'По центру', end: 'Снизу'}}, (value) => { loc.column.align = value; }));
+            fields.appendChild(inspectorField('Ширина на компьютере', loc.column.size.mode, 'select', {options: {fr: 'Доля ряда (тянется)', px: 'Фиксированная, px', auto: 'По содержимому'}}, (value) => { loc.column.size.mode = ['fr', 'px', 'auto'].includes(value) ? value : 'fr'; renderInspector(); }));
+            if (loc.column.size.mode === 'px') {
+                fields.appendChild(inspectorField('Фиксированная ширина, px', loc.column.size.px, 'number', {min: 40, max: 1600}, (value) => { loc.column.size.px = clamp(value, 40, 1600); }));
+            }
             fields.appendChild(inspectorField('Блоки в колонке', loc.column.direction || 'column', 'select', {options: {column: 'Друг под другом', row: 'В одну строку'}}, (value) => { loc.column.direction = value === 'row' ? 'row' : 'column'; }));
             fields.appendChild(inspectorField('Размещение блоков по горизонтали', loc.column.justify || 'stretch', 'select', {options: {stretch: 'На всю ширину', start: 'Слева', center: 'По центру', end: 'Справа'}}, (value) => { loc.column.justify = value; }));
             const widthButton = document.createElement('button');
@@ -1616,6 +1641,27 @@
             six: [2, 2, 2, 2, 2, 2],
             'twelve-row': [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
         };
+        if (name === 'footer-brand-columns') {
+            const section = makeSection([4, 2, 2, 2, 2], []);
+            section.title = 'Подвал: эмблема и колонки';
+            const row = section.rows[0];
+            row.title = 'Эмблема слева, колонки справа';
+            row.gap = 30;
+            row.align = 'start';
+            row.pack = 'end';
+            row.columns.forEach((column, index) => {
+                if (index === 0) {
+                    column.title = 'Эмблема';
+                    column.blocks = activeRegion === 'footer' ? ['{footer_brand}'] : [];
+                    column.size = {mode: 'fr', px: 240};
+                } else {
+                    column.title = 'Колонка ' + index;
+                    column.size = {mode: 'px', px: 154};
+                    column.span = {desktop: 2, tablet: 6, mobile: 6};
+                }
+            });
+            return section;
+        }
         if (name === 'twelve') {
             const section = makeSection([2, 2, 2, 2, 2, 2], content);
             section.title = 'Сетка из двенадцати блоков';

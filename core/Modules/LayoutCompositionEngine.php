@@ -709,6 +709,11 @@ final class LayoutCompositionEngine
                         'justify' => $this->enum((string)($column['justify'] ?? 'stretch'), ['stretch', 'start', 'center', 'end'], 'stretch'),
                         // Blocks under each other (column) or in one line (row), e.g. search + user menu.
                         'direction' => $this->enum((string)($column['direction'] ?? 'column'), ['column', 'row'], 'column'),
+                        // Desktop width: share of the row (fr), fixed pixels or content width.
+                        'size' => [
+                            'mode' => $this->enum((string)($column['size']['mode'] ?? 'fr'), ['fr', 'px', 'auto'], 'fr'),
+                            'px' => $this->clampInt($column['size']['px'] ?? 240, 40, 1600),
+                        ],
                         'blocks' => $blocks,
                     ];
                 }
@@ -724,6 +729,8 @@ final class LayoutCompositionEngine
                     'title' => $this->text((string)($row['title'] ?? 'Ряд ' . ($rowIndex + 1)), 80),
                     'gap' => $this->clampInt($row['gap'] ?? 20, 0, 80),
                     'align' => $this->enum((string)($row['align'] ?? 'stretch'), ['stretch', 'start', 'center', 'end'], 'stretch'),
+                    // Where fixed/content-width columns sit when they do not fill the row.
+                    'pack' => $this->enum((string)($row['pack'] ?? 'start'), ['start', 'center', 'end', 'between'], 'start'),
                     'desktop_space' => $desktopSpace,
                     'columns' => $columns,
                 ];

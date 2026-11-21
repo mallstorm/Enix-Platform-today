@@ -44,9 +44,9 @@
             "mtime": 1793807754
         },
         "admin/assets/css/layout-composer.css": {
-            "sha256": "4032d69583a29f9b38501f8f5a039c5b468815ad3b4da1179fdd0d4b9f453b68",
-            "size": 48776,
-            "mtime": 1795293231
+            "sha256": "3c69cbc75eddd4391b11ee93041c62d7f74157b6b8411cd2f212962523310b09",
+            "size": 48830,
+            "mtime": 1795294942
         },
         "admin/assets/css/m3u-portal-admin.css": {
             "sha256": "d9098e4d8e030e39d4e4f5b203b94dc9e42cfbb4cbf7a33c6579ab9ed5d07186",
@@ -809,9 +809,9 @@
             "mtime": 1793807754
         },
         "admin/assets/js/layout-composer.js": {
-            "sha256": "7f8675ddf59e429b4252689061fe9ea8e9be87abee166b90c26ff17795772541",
-            "size": 101324,
-            "mtime": 1795293783
+            "sha256": "ae9830207c458beb734f93bb88fdcc18b91d3433d0a1e9bc9dd9d596a9e09042",
+            "size": 104683,
+            "mtime": 1795294952
         },
         "admin/assets/js/m3u-portal-admin.js": {
             "sha256": "9c86724916b74cc9460e11db7b27effee41d928202696088b8eb328cb40cb126",
@@ -2189,9 +2189,9 @@
             "mtime": 1795293231
         },
         "admin/views/templates/builder_studio.php": {
-            "sha256": "616b96d47b1824831f2c3ee60aa21c4dbf77fd65a41a53158b6802b68219e1ec",
-            "size": 41554,
-            "mtime": 1795293231
+            "sha256": "a13b35ec1e853e5285b5b054847f8423c00fa995c35df22407b399da881729cc",
+            "size": 41695,
+            "mtime": 1795294942
         },
         "admin/views/templates/emails.php": {
             "sha256": "f507439614bd3c1cf7876e272cd8f6410dff3a09000bae90ee7f34f7e797f6e7",
@@ -3219,9 +3219,9 @@
             "mtime": 1793807754
         },
         "core/Modules/LayoutCompositionEngine.php": {
-            "sha256": "0949b4c10c8d6f3bd78ac0e301a6be3221e3f13c2682d999676a0e77de150ffd",
-            "size": 57606,
-            "mtime": 1795294048
+            "sha256": "720e8cb15372a3c85fad5fc85e6c83e7712ccdcb6ee382b60cfb9502a4de3e4c",
+            "size": 58198,
+            "mtime": 1795294893
         },
         "core/Modules/LayoutContentSlotRegistry.php": {
             "sha256": "42f01054e724876d96a117310a0c5a59b81963c72321563f748f3a4d55fdd906",
@@ -3234,9 +3234,9 @@
             "mtime": 1795293434
         },
         "core/Modules/LayoutRegionRenderer.php": {
-            "sha256": "aa45031f9be95f23f44dfdb0ffa069328cfff1fde05089c48dd38b1c71fe320d",
-            "size": 14273,
-            "mtime": 1795293773
+            "sha256": "5b673cbf8841a16530168c22c5bbc05a02d89a37148ac906876cb5bcf98c50ad",
+            "size": 15064,
+            "mtime": 1795294893
         },
         "core/Modules/ModuleContractRegistry.php": {
             "sha256": "95ec1b577c3ddc74858cb888dd4662a3c629ac2de5affbc485f26b3ec3e53e93",
@@ -3906,7 +3906,7 @@
         "data/migrations/post_baseline.json": {
             "sha256": "e39a267bb81971a0317a9022d1fe2b68be6f954c921dd31ffaac1b6d8b1e4eea",
             "size": 871,
-            "mtime": 1795294307
+            "mtime": 1795295031
         },
         "install/index.php": {
             "sha256": "50da2ba97869d532f90ab294fbd4c320403e722ab7fae5ef335186b397c4b233",
@@ -3989,9 +3989,9 @@
             "mtime": 1795292931
         },
         "templates/_core/layout-composer.css": {
-            "sha256": "c7791b192bb03280a4ef2686d9663a0c100531271b9067413d0c4f6609818034",
-            "size": 20891,
-            "mtime": 1795294265
+            "sha256": "85c661aae636b47c57ddd3c8edcbf3899d0007e83d2dd2d7fb2b769d808a3e0c",
+            "size": 20934,
+            "mtime": 1795294893
         },
         "templates/_core/layout.php": {
             "sha256": "eb90957547e9b553a07036893eebdd99e7aab506a50e779ad15fc5a839674ae1",

@@ -94,8 +94,8 @@
         },
         {
             "path": "admin/assets/css/layout-composer.css",
-            "sha256": "4032d69583a29f9b38501f8f5a039c5b468815ad3b4da1179fdd0d4b9f453b68",
-            "size": 48776
+            "sha256": "3c69cbc75eddd4391b11ee93041c62d7f74157b6b8411cd2f212962523310b09",
+            "size": 48830
         },
         {
             "path": "admin/assets/css/m3u-portal-admin.css",
@@ -859,8 +859,8 @@
         },
         {
             "path": "admin/assets/js/layout-composer.js",
-            "sha256": "7f8675ddf59e429b4252689061fe9ea8e9be87abee166b90c26ff17795772541",
-            "size": 101324
+            "sha256": "ae9830207c458beb734f93bb88fdcc18b91d3433d0a1e9bc9dd9d596a9e09042",
+            "size": 104683
         },
         {
             "path": "admin/assets/js/m3u-portal-admin.js",
@@ -2254,8 +2254,8 @@
         },
         {
             "path": "admin/views/templates/builder_studio.php",
-            "sha256": "616b96d47b1824831f2c3ee60aa21c4dbf77fd65a41a53158b6802b68219e1ec",
-            "size": 41554
+            "sha256": "a13b35ec1e853e5285b5b054847f8423c00fa995c35df22407b399da881729cc",
+            "size": 41695
         },
         {
             "path": "admin/views/templates/emails.php",
@@ -3364,8 +3364,8 @@
         },
         {
             "path": "core/Modules/LayoutCompositionEngine.php",
-            "sha256": "0949b4c10c8d6f3bd78ac0e301a6be3221e3f13c2682d999676a0e77de150ffd",
-            "size": 57606
+            "sha256": "720e8cb15372a3c85fad5fc85e6c83e7712ccdcb6ee382b60cfb9502a4de3e4c",
+            "size": 58198
         },
         {
             "path": "core/Modules/LayoutContentSlotRegistry.php",
@@ -3379,8 +3379,8 @@
         },
         {
             "path": "core/Modules/LayoutRegionRenderer.php",
-            "sha256": "aa45031f9be95f23f44dfdb0ffa069328cfff1fde05089c48dd38b1c71fe320d",
-            "size": 14273
+            "sha256": "5b673cbf8841a16530168c22c5bbc05a02d89a37148ac906876cb5bcf98c50ad",
+            "size": 15064
         },
         {
             "path": "core/Modules/ModuleContractRegistry.php",
@@ -4169,7 +4169,7 @@
         },
         {
             "path": "data/security/antivirus_baseline.json",
-            "sha256": "33562a2b5c7b6763754ca0fd6b93c449a95b2730fb32d9853854a565a947f280",
+            "sha256": "44002c74e3e37eb088ab38903735357f3f079a21ff353f49d0b09bcdb257d605",
             "size": 336631
         },
         {
@@ -4239,12 +4239,12 @@
         },
         {
             "path": "docs/LAYOUT_CONSTRUCTOR_RU.md",
-            "sha256": "df160f2e9e9e849105ba5ca1fdae0ede4a3c76fbcb65ea3de33322cf97a49d57",
-            "size": 7214
+            "sha256": "659f8a09caeaf3317b2db557f0bfe689c6110855360abc98a0acc7f7abc3913a",
+            "size": 8251
         },
         {
             "path": "enix-release.json",
-            "sha256": "66350fc6098c153ccda0fefe622e08624ec4a578482dfab7367837ae0d379a29",
+            "sha256": "2e16abf65ae604c3c155d47cd519f82ee0f12daec27d15aae4da4cbf659d46b4",
             "size": 216464
         },
         {
@@ -4654,8 +4654,8 @@
         },
         {
             "path": "templates/_core/layout-composer.css",
-            "sha256": "c7791b192bb03280a4ef2686d9663a0c100531271b9067413d0c4f6609818034",
-            "size": 20891
+            "sha256": "85c661aae636b47c57ddd3c8edcbf3899d0007e83d2dd2d7fb2b769d808a3e0c",
+            "size": 20934
         },
         {
             "path": "templates/_core/layout.php",
