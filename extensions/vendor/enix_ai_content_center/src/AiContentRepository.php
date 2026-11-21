@@ -890,6 +890,7 @@ final class AiContentRepository
         return $this->db->findAll('ai_content_prompt_versions',['prompt_key'=>$key],['order'=>'version_no DESC','limit'=>$limit]);
     }
 
+    public function auditLog(int $limit=100): array { return $this->db->findAll('ai_content_audit_logs',[],['order'=>'id DESC','limit'=>max(1,min(500,$limit))]); }
     public function audit(string $action,array $context=[]): void
     {
         try { $this->db->insert('ai_content_audit_logs',[

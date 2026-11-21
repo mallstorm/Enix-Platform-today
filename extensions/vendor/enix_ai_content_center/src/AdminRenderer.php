@@ -20,7 +20,7 @@ final class AdminRenderer
         $this->handle();
         if ($this->repo->tablesReady()) { $this->repo->synchronizeActiveQueueStatuses(); }
         $view=$this->safe((string)($_GET['acc_view'] ?? 'dashboard'));
-        if (!in_array($view,['dashboard','new','project','queue','schedules','knowledge','settings','prompts','channels','topics','calendar','review'],true)) { $view='dashboard'; }
+        if (!in_array($view,['dashboard','new','project','queue','schedules','knowledge','settings','prompts','channels','topics','calendar','review','overview','agents','quality','budgets','log'],true)) { $view='dashboard'; }
         ob_start();
         ?>
         <div class="aicc" data-ai-content-center="1">
@@ -32,7 +32,7 @@ final class AdminRenderer
             <?php if ($this->message!==''): ?><div class="aicc-alert ok"><?= $this->h($this->message) ?></div><?php endif; ?>
             <?php if ($this->error!==''): ?><div class="aicc-alert error"><?= $this->h($this->error) ?></div><?php endif; ?>
             <nav class="aicc-tabs">
-                <?php if ((int)($_SESSION['admin_user']['group_id'] ?? 999)===1): ?><?= $this->tab('channels','Редакции') ?><?= $this->tab('topics','Банк тем') ?><?= $this->tab('calendar','Календарь и уведомления') ?><?= $this->tab('review','Модерация') ?><?php endif; ?>
+                <?php if ((int)($_SESSION['admin_user']['group_id'] ?? 999)===1): ?><?= $this->tab('overview','Обзор редакций') ?><?= $this->tab('channels','Редакции') ?><?= $this->tab('topics','Банк тем') ?><?= $this->tab('calendar','Календарь') ?><?= $this->tab('agents','Агенты и провайдеры') ?><?= $this->tab('quality','Качество и источники') ?><?= $this->tab('budgets','Бюджеты') ?><?= $this->tab('log','Журнал') ?><?= $this->tab('review','Модерация') ?><?php endif; ?>
                 <?= $this->tab('dashboard','Обзор') ?><?= $this->tab('new','Создать') ?><?= $this->tab('queue','Очередь') ?><?= $this->tab('schedules','Автопилот') ?><?= $this->tab('knowledge','База знаний') ?><?= $this->tab('prompts','Методика') ?><?= $this->tab('settings','AI-провайдеры') ?>
             </nav>
             <?php if (!$this->repo->tablesReady()): ?>
@@ -42,7 +42,7 @@ final class AdminRenderer
                     <section class="aicc-card danger"><h3>Проверьте схему очереди</h3><p>Таблицы heartbeat, этапов и управления входят в каноническую схему. Историческая миграция 130 больше не поставляется.</p><a class="aicc-btn primary" href="?page=migrations">Открыть миграции</a></section>
                 <?php endif; ?>
                 <?= match($view) {
-                    'channels','topics','calendar','review'=>(new EditorialRenderer($this->repo->editorial(),$this->repo))->render($view,$this->userId()),
+                    'channels','topics','calendar','review','overview','agents','quality','budgets','log'=>$this->editorialRenderer()->render($view,$this->userId()),
                     'new'=>$this->renderNew(), 'project'=>$this->renderProject(), 'queue'=>$this->renderQueue(), 'schedules'=>$this->renderSchedules(),
                     'knowledge'=>$this->renderKnowledge(), 'settings'=>$this->renderSettings(), 'prompts'=>$this->renderPrompts(),
                     default=>$this->renderDashboard(),
@@ -53,6 +53,16 @@ final class AdminRenderer
         return (string)ob_get_clean();
     }
 
+    private function editorialRenderer(): EditorialRenderer
+    {
+        $askFactory=function(int $channel): callable {
+            $settings=$this->vault->load();$policy=$this->repo->research()->policy($channel);
+            $automatic=($policy['automation']['mode'] ?? '')==='automatic';
+            $client=new EditorialRoleClient($settings,(array)($policy['providers'] ?? []),null,$automatic?$this->repo->budget():null,$channel,(array)($policy['automation'] ?? []),null,(array)($policy['models'] ?? []),0);
+            return static fn(string $prompt,array $options): array => $client->interact($prompt,$options);
+        };
+        return new EditorialRenderer($this->repo->editorial(),$this->repo,$askFactory);
+    }
     private function handle(): void
     {
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET')!=='POST' || isset($_POST['extension_action'])) { return; }
@@ -62,7 +72,7 @@ final class AdminRenderer
             $this->requireAuthenticated();
             $this->requireCsrf();
             if (str_starts_with($action,'editorial_')) {
-                $this->message=(new EditorialRenderer($this->repo->editorial(),$this->repo))->handle($action,$_POST,$this->userId());
+                $this->message=$this->editorialRenderer()->handle($action,$_POST,$this->userId());
                 return;
             }
             if (!empty($_POST['project_id']) && $this->repo->editorial()->itemForProject((int)$_POST['project_id'])) {

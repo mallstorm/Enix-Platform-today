@@ -48,10 +48,11 @@ final class AiContentWorker
                         $pipelineSettings[$enabledKey]=$runtime[$enabledKey];
                         $pipelineSettings[$role.'_model']=$runtime[$role.'_model'];
                     }
+                    if (!empty($policy['models'][$role])) { $pipelineSettings[$role.'_model']=(string)$policy['models'][$role]; }
                 }
 
             if ($automatic && (empty($pipelineSettings['writer_enabled']) || empty($pipelineSettings['critic_enabled']))) { throw new \RuntimeException('Для автоматического выпуска включите автора и проверяющего в выбранных профилях.'); }
-            $client=new EditorialRoleClient($settings,(array)($policy['providers'] ?? []),$this->clientFactory,$automatic?$this->repo->budget():null,$channel,(array)($policy['automation'] ?? []),function() use($projectId):void { $this->repo->assertNotStopped($projectId);$this->repo->automation()->assertRunnable($projectId); });
+            $client=new EditorialRoleClient($settings,(array)($policy['providers'] ?? []),$this->clientFactory,$automatic?$this->repo->budget():null,$channel,(array)($policy['automation'] ?? []),function() use($projectId):void { $this->repo->assertNotStopped($projectId);$this->repo->automation()->assertRunnable($projectId); },(array)($policy['models'] ?? []),$projectId);
             $ask=function(string $prompt,array $options) use($client,$settings,$projectId,$jobId):array {
                 $this->repo->assertNotStopped($projectId);
                 $budget=(float)($settings['monthly_budget'] ?? 0);
@@ -68,7 +69,7 @@ final class AiContentWorker
                 $this->repo->editorial()->markGenerated($projectId);
                 $this->repo->updateProject($projectId,['status'=>'needs_review','current_stage'=>'completed']);
             } else {
-                $pipeline=new ArticlePipeline($this->repo,$client,$pipelineSettings);
+                $pipeline=new ArticlePipeline($this->repo,$client,$pipelineSettings,$this->sourceReader);
                 $result=$pipeline->run($projectId,$wrappedProgress,$resume,$resumeFrom,$jobId);
                 $this->repo->editorial()->markGenerated($projectId);
             }

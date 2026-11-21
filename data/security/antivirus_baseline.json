@@ -1,7 +1,7 @@
 {
-    "generated_at": "2026-11-04T18:55:54Z",
+    "generated_at": "2026-11-21T18:30:00Z",
     "root": ".",
-    "release_version": "2.3.55",
+    "release_version": "2.3.56",
     "files": {
         "admin/assets/css/admin-media-picker.css": {
             "sha256": "eb6544698789d12fc9791e2b85dedb8962198fb38e1ec0775642b7108802e1b6",
@@ -3893,10 +3893,15 @@
             "size": 2104,
             "mtime": 1793807754
         },
+        "data/migrations/004_ai_editorial_agents.sql": {
+            "sha256": "7f51c824fad43a3d04e917c12c8df6d8e78f98a2fcc4f85050a769c55184c78f",
+            "size": 1256,
+            "mtime": 1795285914
+        },
         "data/migrations/post_baseline.json": {
-            "sha256": "20ab56d2499f98d1a0db97afb31a2ba42d6a0824763b358e33808cbd151f031c",
-            "size": 671,
-            "mtime": 1795285688
+            "sha256": "e39a267bb81971a0317a9022d1fe2b68be6f954c921dd31ffaac1b6d8b1e4eea",
+            "size": 871,
+            "mtime": 1795286667
         },
         "install/index.php": {
             "sha256": "50da2ba97869d532f90ab294fbd4c320403e722ab7fae5ef335186b397c4b233",
@@ -3904,9 +3909,9 @@
             "mtime": 1793807754
         },
         "install/schema.sql": {
-            "sha256": "19632db42d0e32e54f71517312ed99870b275002496beb291f647fbfde35354b",
-            "size": 382792,
-            "mtime": 1793807754
+            "sha256": "6334d460d69e8f9f5bafbaf2651661c128a4e392b94075642261bf8cdc2af3f3",
+            "size": 383992,
+            "mtime": 1795285914
         },
         "install/seed-footer-sections.sql": {
             "sha256": "4f829db32b5c76dad75fc44edcd548b4995eaa404e1ebc938dc16ffcbb5ed308",

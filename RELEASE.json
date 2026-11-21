@@ -1,27 +1,27 @@
 {
     "product": "Enix Platform",
-    "version": "2.3.55",
-    "revision": "ai-editorial-automation-dev",
-    "build": "source-ai-editorial-automation-dev",
+    "version": "2.3.56",
+    "revision": "acc-3.0-dev",
+    "build": "source-acc-3.0-dev",
     "package": null,
     "package_type": "full_clean_release",
     "type": "full_clean_release",
     "target_branch": "2.3",
     "branch": "main",
-    "channel": "stable",
+    "channel": "candidate",
     "target_versions": [
         "2.3",
-        "2.3.55"
+        "2.3.56"
     ],
-    "created_at": "2026-11-04T18:55:54Z",
+    "created_at": "2026-11-21T18:30:00Z",
     "database_changes": true,
     "destructive_changes": false,
     "clean_release": true,
-    "artifact_status": "verified_candidate",
+    "artifact_status": "development_candidate",
     "inventory_finalized": true,
-    "base_release_package": "enix-platform-2.3.55-clean.zip",
+    "base_release_package": "enix-platform-2.3.56-clean.zip",
     "document_root": "/",
     "public_subdirectory": false,
-    "summary": "AI Content Center: category editorials, controlled research, final-version evidence, automatic calendar publication, atomic budgets and worker fencing.",
+    "summary": "Stabilization of 2.3.55 (security fixes ported, test and release infrastructure restored) and AI Content Center 3.0: seven agents with per-agent routing and limits, spend ledger, source injection quarantine, cross-editorial de-duplication, calendar control and extended admin sections.",
     "source_commit": "dcea4c886841d0baa594ba6c65009d4fd6f553d7"
 }

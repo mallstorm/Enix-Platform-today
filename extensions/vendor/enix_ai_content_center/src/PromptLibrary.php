@@ -9,6 +9,8 @@ final class PromptLibrary
         $profile=(array)($input['editorial_profile'] ?? []);
         $editorial=$profile ? '\nРедакционный профиль автора: '.json_encode($profile,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)
             .'. Формат: '.($input['editorial_format'] ?? 'article').'. Не приписывай автору вымышленные биографию, опыт или выполненные эксперименты. Мнение отделяй от проверяемого факта.' : '';
+        if (!empty($input['editorial_update_of'])) { $editorial.='\nЭто ОБНОВЛЕНИЕ опубликованного материала CMS #'.(int)$input['editorial_update_of'].': не пересказывай его заново, добавь только новые проверяемые факты и явно укажи, что изменилось.'; }
+        if (!empty($profile['style']) && is_array($profile['style'])) { $editorial.='\nСтиль автора (соблюдай, но не выдумывай биографию): '.json_encode($profile['style'],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES); }
         if (!empty($input['editorial_revision_notes'])) { $editorial.='\nОбязательные замечания редактора к новой версии: '.Text::sub((string)$input['editorial_revision_notes'],0,8000); }
         return 'Ты работаешь внутри профессиональной редакционной системы. Пиши на языке: '.($project['language'] ?? 'ru').'. '
             .'Не выдумывай источники, цитаты, даты, статистику или свойства продуктов. Явно отмечай неопределённость. '

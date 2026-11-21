@@ -70,7 +70,10 @@ final class EditorialAutomation
                         $this->repo->research()->queueDiscovery($id,(int)$channel['created_by'],$channel['next_run_at']);return 0;
                     }
                     $repeat=$this->repo->research()->originality()->topicDuplicate($topic);
-                    if ($repeat!=='') { throw new RuntimeException($repeat); }
+                    $update=$chosen?EditorialResearch::updateOf($chosen):0;
+                    if ($repeat!=='' && !$update) { throw new RuntimeException($repeat); }
+                    $dup=(new EditorialDedupe($this->db,$this->repo))->check($topic,$id,['exclude_candidate'=>(int)($chosen['id'] ?? 0),'update_of'=>$update,'hook'=>$chosen?EditorialResearch::updateHook($chosen):'']);
+                    if ($dup['verdict']==='duplicate') { throw new RuntimeException($dup['reason']); }
                     $project=$service->createScheduledItem($channel,$channel['next_run_at'],$chosen);
                     $item=$service->itemForProject($project);
                     if ($this->db->findOne('ai_content_editorial_calendar',['item_id'=>(int)$item['id']])) { $this->db->update('ai_content_channels',['next_run_at'=>$service->nextRun($channel,max($now,$slot))],['id'=>$id]);return 0; }
@@ -142,6 +145,109 @@ final class EditorialAutomation
         $this->event((int)$row['channel_id'],(int)$row['item_id'],'needs_review',$reason);
     }
     private function setCalendar(int $item,array $data): void { $this->db->update('ai_content_editorial_calendar',$data+['updated_at'=>gmdate('Y-m-d H:i:s')],['item_id'=>$item]); }
+    // ---- ACC 3.0 calendar control. Every action is administrator-only, serialized, and idempotent.
+    private const MOVABLE=['preparing','waiting','revising','paused','needs_review'];
+    private function calendarRow(int $item): array
+    {
+        $row=$this->db->findOne('ai_content_editorial_calendar',['item_id'=>$item]);
+        if (!$row) { throw new RuntimeException('Выпуск не найден в календаре.'); }
+        return $row;
+    }
+    public static function parseSlot(string $value,?int $now=null): string
+    {
+        $now ??= time();
+        $date=\DateTimeImmutable::createFromFormat('!Y-m-d\TH:i',trim($value),new \DateTimeZone('UTC')) ?: \DateTimeImmutable::createFromFormat('!Y-m-d H:i',trim($value),new \DateTimeZone('UTC'));
+        if (!$date) { throw new RuntimeException('Укажите дату и время выхода в UTC.'); }
+        $t=$date->getTimestamp();
+        if ($t<=$now) { throw new RuntimeException('Время выхода должно быть в будущем.'); }
+        if ($t>$now+90*86400) { throw new RuntimeException('Выпуск можно перенести не дальше, чем на 90 дней.'); }
+        return $date->format('Y-m-d H:i:s');
+    }
+    /** Manual move of one release. Publication still requires the evidence gate and the lateness window of the new time. */
+    public function move(int $itemId,string $publishAt,int $actor,?int $now=null): void
+    {
+        $this->repo->editorial()->assertAdministrator($actor);
+        $slot=self::parseSlot($publishAt,$now);
+        $this->repo->editorial()->synchronized(function() use($itemId,$slot,$actor):void {
+            $row=$this->calendarRow($itemId);
+            if (!in_array($row['status'],self::MOVABLE,true)) { throw new RuntimeException('Выпуск в статусе «'.$row['status'].'» перенести нельзя; используйте повторную подготовку.'); }
+            $this->setCalendar($itemId,['publish_at'=>$slot,'status'=>$row['status']==='waiting'?'preparing':$row['status'],'last_error'=>null]);
+            $this->db->update('ai_content_editorial_items',['scheduled_at'=>$slot],['id'=>$itemId]);
+            $this->repo->audit('editorial_calendar_move',['item_id'=>$itemId,'publish_at'=>$slot,'user_id'=>$actor]);
+        });
+    }
+    public function pause(int $itemId,int $actor): void
+    {
+        $this->repo->editorial()->assertAdministrator($actor);
+        $this->repo->editorial()->synchronized(function() use($itemId,$actor):void {
+            $row=$this->calendarRow($itemId);
+            if ($row['status']==='paused') { return; }
+            if (!in_array($row['status'],['preparing','waiting','revising'],true)) { throw new RuntimeException('Приостановить можно только выпуск в подготовке или ожидании.'); }
+            $this->setCalendar($itemId,['status'=>'paused','last_error'=>'Приостановлено администратором.']);
+            $this->repo->audit('editorial_calendar_pause',['item_id'=>$itemId,'user_id'=>$actor]);
+        });
+    }
+    public function resume(int $itemId,int $actor,?int $now=null): void
+    {
+        $this->repo->editorial()->assertAdministrator($actor);
+        $this->repo->editorial()->synchronized(function() use($itemId,$actor,$now):void {
+            $row=$this->calendarRow($itemId);
+            if ($row['status']!=='paused') { return; }
+            $late=$this->repo->research()->policy((int)$row['channel_id'])['automation']['lateness_minutes'] ?? 360;
+            if (strtotime($row['publish_at'].' UTC')<($now ?? time())-(int)$late*60) { $this->setCalendar($itemId,['status'=>'missed']);throw new RuntimeException('Время выхода уже прошло; перенесите выпуск или подготовьте заново.'); }
+            $this->setCalendar($itemId,['status'=>'preparing','last_error'=>null]);
+            $this->repo->audit('editorial_calendar_resume',['item_id'=>$itemId,'user_id'=>$actor]);
+        });
+    }
+    public function cancel(int $itemId,int $actor,string $reason=''): void
+    {
+        $this->repo->editorial()->assertAdministrator($actor);
+        $this->repo->editorial()->synchronized(function() use($itemId,$actor,$reason):void {
+            $row=$this->calendarRow($itemId);$item=$this->repo->editorial()->item($itemId);
+            if ($row['status']==='cancelled' || $row['status']==='published' || ($item && $item['status']==='published')) { return; }
+            $this->setCalendar($itemId,['status'=>'cancelled','last_error'=>Text::sub(trim($reason)?:'Отменено администратором.',0,2000)]);
+            if ($item) { try { $this->repo->requestStop((int)$item['project_id'],$actor); } catch (\Throwable $e) { $this->repo->audit('editorial_calendar_cancel_stop_failed',['item_id'=>$itemId,'error'=>$e->getMessage()]); } }
+            $this->repo->audit('editorial_calendar_cancel',['item_id'=>$itemId,'user_id'=>$actor]);
+        });
+    }
+    /** Cancelled / missed / stopped release gets a fresh attempt budget. It never creates a second CMS post for the same item. */
+    public function reprepare(int $itemId,int $actor,?string $publishAt=null,?int $now=null): void
+    {
+        $this->repo->editorial()->assertAdministrator($actor);
+        $slot=$publishAt!==null && $publishAt!==''?self::parseSlot($publishAt,$now):null;
+        $this->repo->editorial()->synchronized(function() use($itemId,$actor,$slot,$now):void {
+            $row=$this->calendarRow($itemId);$item=$this->repo->editorial()->item($itemId);
+            if (!$item) { throw new RuntimeException('Материал не найден.'); }
+            if ($row['status']==='published' || $item['status']==='published' || !empty($item['post_id'])) { throw new RuntimeException('Материал уже опубликован; повторная подготовка запрещена.'); }
+            if (!in_array($row['status'],['cancelled','missed','needs_review','paused'],true)) { throw new RuntimeException('Повторная подготовка доступна для отменённых, пропущенных, остановленных и приостановленных выпусков.'); }
+            $late=$this->repo->research()->policy((int)$row['channel_id'])['automation']['lateness_minutes'] ?? 360;
+            $publish=$slot ?? $row['publish_at'];
+            if (strtotime($publish.' UTC')<($now ?? time())-(int)$late*60) { throw new RuntimeException('Укажите новое время выхода: прежнее уже вне допустимого окна.'); }
+            $projectId=(int)$item['project_id'];$this->repo->clearProjectControl($projectId);
+            $this->setCalendar($itemId,['status'=>'revising','publish_at'=>$publish,'revision_attempts'=>0,'last_error'=>null]);
+            $this->db->update('ai_content_editorial_items',['scheduled_at'=>$publish],['id'=>$itemId]);
+            $this->repo->updateProject($projectId,['status'=>'needs_review','current_stage'=>'completed','last_error'=>null]);
+            $this->repo->enqueue($projectId,$this->repo->latestArtifact($projectId,'final_article')?'editorial_verify':'pipeline',$actor);
+            $this->repo->audit('editorial_calendar_reprepare',['item_id'=>$itemId,'publish_at'=>$publish,'user_id'=>$actor]);
+        });
+    }
+    /** @return array<int,array{date:string,rows:array}> releases grouped by UTC date for day / week / month views. */
+    public function calendarView(string $range='week',?int $now=null): array
+    {
+        $now ??= time();$days=['day'=>1,'week'=>7,'month'=>31][$range] ?? 7;
+        $from=gmdate('Y-m-d 00:00:00',$now-86400);$to=gmdate('Y-m-d 23:59:59',$now+$days*86400);
+        $names=[];foreach ($this->repo->editorial()->channels() as $channel) { $names[(int)$channel['id']]=(string)$channel['name']; }
+        $out=[];
+        foreach ($this->calendar() as $row) {
+            if ($row['publish_at']<$from || $row['publish_at']>$to) { continue; }
+            $item=$this->repo->editorial()->item((int)$row['item_id']);$project=$item?$this->repo->project((int)$item['project_id']):null;
+            $row['channel_name']=$names[(int)$row['channel_id']] ?? ('#'.$row['channel_id']);$row['title']=(string)($project['name'] ?? 'Материал удалён');
+            $out[substr($row['publish_at'],0,10)][]=$row;
+        }
+        ksort($out);$result=[];
+        foreach ($out as $date=>$rows) { usort($rows,static fn($a,$b)=>strcmp($a['publish_at'],$b['publish_at']));$result[]=['date'=>$date,'rows'=>$rows]; }
+        return $result;
+    }
     public function assertRunnable(int $project): void
     {
         if (!$this->ready()) { return; }
@@ -157,7 +263,7 @@ final class EditorialAutomation
         $row=$this->db->findOne('ai_content_editorial_calendar',['item_id'=>(int)$item['id']]);
         if (!$row) { return; }
         $channel=$this->repo->editorial()->channel((int)$item['channel_id']);
-        if (!$channel || empty($channel['enabled']) || !$this->automatic((int)$channel['id']) || (int)$item['channel_version']!==(int)$channel['version_no'] || in_array($row['status'],['missed','needs_review','published'],true)) {
+        if (!$channel || empty($channel['enabled']) || !$this->automatic((int)$channel['id']) || (int)$item['channel_version']!==(int)$channel['version_no'] || in_array($row['status'],['missed','needs_review','published','paused','cancelled'],true)) {
             throw new AiPipelineControlException('cancelled','Календарный выпуск остановлен: пауза, изменение правил или ручное решение.');
         }
     }

@@ -1,10 +1,10 @@
 {
     "product": "Enix Platform",
-    "version": "2.3.55",
-    "build": "source-ai-editorial-automation-dev",
-    "generated_at": "2026-11-04T18:55:54Z",
+    "version": "2.3.56",
+    "build": "source-acc-3.0-dev",
+    "generated_at": "2026-11-21T18:30:00Z",
     "clean_release": true,
-    "file_count": 1792,
+    "file_count": 1799,
     "self_excluded": "meta/manifest.json",
     "files": [
         {
@@ -39,8 +39,8 @@
         },
         {
             "path": "RELEASE.json",
-            "sha256": "eef1bc67dbae464b355a41c42c61d2e4fcfbb22f5f9bf0621d3c38f143513f6c",
-            "size": 962
+            "sha256": "625db745a34dad66824e4cb1e215259b5a022249c7b6154b20f4b451faab121f",
+            "size": 1070
         },
         {
             "path": "admin/.enix_update_shape",
@@ -4128,14 +4128,19 @@
             "size": 2104
         },
         {
+            "path": "data/migrations/004_ai_editorial_agents.sql",
+            "sha256": "7f51c824fad43a3d04e917c12c8df6d8e78f98a2fcc4f85050a769c55184c78f",
+            "size": 1256
+        },
+        {
             "path": "data/migrations/README_RU.md",
             "sha256": "b432fc9cd521fef432f75cf2bfad21d715e6b7a521d76295d6d2e9b7f708b9ad",
             "size": 1538
         },
         {
             "path": "data/migrations/post_baseline.json",
-            "sha256": "20ab56d2499f98d1a0db97afb31a2ba42d6a0824763b358e33808cbd151f031c",
-            "size": 671
+            "sha256": "e39a267bb81971a0317a9022d1fe2b68be6f954c921dd31ffaac1b6d8b1e4eea",
+            "size": 871
         },
         {
             "path": "data/quarantine/.htaccess",
@@ -4159,8 +4164,8 @@
         },
         {
             "path": "data/security/antivirus_baseline.json",
-            "sha256": "6910ddcf275de0a8af555020c05101da35aea6e953b22ad23a1a3f4a78ea5060",
-            "size": 335794
+            "sha256": "23f8045ecff3999b4bb99e487e2079464838fa80288ddf2b2b6648754d519307",
+            "size": 336010
         },
         {
             "path": "data/sqlite/.htaccess",
@@ -4198,6 +4203,11 @@
             "size": 288
         },
         {
+            "path": "docs/ACC3_RU.md",
+            "sha256": "6f9376013d45b059683daf3b811808e1c513a6773bcc8a051dcb0045d7cedf98",
+            "size": 8532
+        },
+        {
             "path": "docs/ADMIN_GUIDE_RU.md",
             "sha256": "6770af373b98eb5cfb756c46caac1127eff430ece0e62dce438caac93ab58c86",
             "size": 8112
@@ -4224,8 +4234,8 @@
         },
         {
             "path": "enix-release.json",
-            "sha256": "584926ba888dd34b1b48587209c4c239ef6e67eef41a4212c45366b56f2688c8",
-            "size": 215065
+            "sha256": "ebf86a38737cbeac0b7eb37e665939c7932e3d6475dc15d162425640b8bb86d8",
+            "size": 216015
         },
         {
             "path": "extensions/.htaccess",
@@ -4249,8 +4259,8 @@
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/README_RU.md",
-            "sha256": "ee9d5f427cf31fb8f32cfe402bb06b88658a602bd55588723c95e979ad1d5c21",
-            "size": 22688
+            "sha256": "ae71a64c05475f66ce11f5e1a79f30a5820d1288a77a2c94faac620cffd02038",
+            "size": 23200
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/assets/icon.svg",
@@ -4259,18 +4269,18 @@
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/enix-extension.json",
-            "sha256": "aa3596aa9cd5eca9d3427d24a4441e7f729028d6b861c6bdac8aca5a8747d65c",
-            "size": 1748
+            "sha256": "e28d6a94de1a8d7af1f5e5b527587da51d3ec2ee92141518f286440da4b5e5c3",
+            "size": 1798
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/AdminRenderer.php",
-            "sha256": "dd677308e8478b4cb6674cbf164bb2081ebb9426b4079a87afa7a2dd812de8c0",
-            "size": 80626
+            "sha256": "20e79fe07b2f4ba181ad9036ae9aadb131b6003e0fd8c961ef606ffd8dfa242d",
+            "size": 81624
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/AiContentRepository.php",
-            "sha256": "4195ea01beea0d47245289febb12e9adc9010b342e21c973aabbab9b49080cff",
-            "size": 57797
+            "sha256": "b3cb228ca333fe786e5511df649614326cea21e955287bb9b8884b9ad60c640b",
+            "size": 57961
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/AiContentSecretVault.php",
@@ -4279,8 +4289,8 @@
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/AiContentWorker.php",
-            "sha256": "4a8cbef5e9c2bd8875cf032246e3b373ae76bd44f617e1696f8d10fe711f1ff8",
-            "size": 6878
+            "sha256": "9ca6a920f4dc7c6498b1457ae7afa2857d76f35da37a13eaef90725bdaf80d57",
+            "size": 7072
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/AiPipelineControlException.php",
@@ -4309,13 +4319,18 @@
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/ArticlePipeline.php",
-            "sha256": "3b1c3899fea7f1370f366cb443794ec6c92e7574ce87c2d042a835da5aab7e3a",
-            "size": 33585
+            "sha256": "81248b33538fe31ea5e4a1871307b9e547671af11424b3ef757590f99089b3f5",
+            "size": 33633
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/CohereClient.php",
             "sha256": "ddbba26fa97b8c3ecfa9a53e2a1431aaf7999d231fa94e579e1d42e9f3f8c1ba",
             "size": 8769
+        },
+        {
+            "path": "extensions/vendor/enix_ai_content_center/src/EditorialAgents.php",
+            "sha256": "86f71417fd59fdb9ec8a75b143dd156839dff0adcb9c58c40144ef66559b9999",
+            "size": 3776
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/EditorialArticle.php",
@@ -4324,18 +4339,28 @@
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/EditorialAutomation.php",
-            "sha256": "37d12425e4e529e0657e7c435d50cc53d1f3f447f4f885cdf12a289220bfd020",
-            "size": 14445
+            "sha256": "3e8120c5cd9cdc43c505ec8d2c181c8858fcbe0dc40ac8d64b6605d6a5c04a20",
+            "size": 23549
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/EditorialBudget.php",
-            "sha256": "f131bda7fde03652237c927bbe804c79987a7f1318a3c8f9056825829b13ee17",
-            "size": 4252
+            "sha256": "f4a2c7760cf8589597ca71ca89aaa14d0af302fb1adeb7236ab920f6875955f2",
+            "size": 10874
+        },
+        {
+            "path": "extensions/vendor/enix_ai_content_center/src/EditorialDashboard.php",
+            "sha256": "7c40bffa0337904171910a118277afbc0ae6ced51f80dc1523f27c1750cb971e",
+            "size": 18104
+        },
+        {
+            "path": "extensions/vendor/enix_ai_content_center/src/EditorialDedupe.php",
+            "sha256": "f38a549cc083dbf7c5b7205a583c0ba7da97f0538ce52aa658709e19c74b4261",
+            "size": 6382
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/EditorialEvidence.php",
-            "sha256": "e6d6e56062ab6e64f41b25fc55c8ad14b419050310a90b80841634f38395d0a1",
-            "size": 15423
+            "sha256": "a551bd7040d4daba7c6525afa74066e1414cc4487fc6f0c4fcc5af5effe29b73",
+            "size": 15722
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/EditorialOriginality.php",
@@ -4344,23 +4369,28 @@
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/EditorialRenderer.php",
-            "sha256": "41a5f5f3bfeff63cdf40b3086a3e80fd1e877a91781b765744d6064e7dd887da",
-            "size": 34975
+            "sha256": "7c2020632f0a3239eddc08e62ae3185a2eb12cd48b1b2b9a3d03992a7311c8a5",
+            "size": 39692
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/EditorialResearch.php",
-            "sha256": "84e99a1b653bcd7f885160a732f3217a0b98e23dbe5cb3e2e7cf089b140d39d6",
-            "size": 15188
+            "sha256": "2c40bb1fff8edf96297ee2a515a615d945d72b69bc1c833b39fce9d100c43789",
+            "size": 19023
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/EditorialRoleClient.php",
-            "sha256": "33c1b6219c3ad5407d6200c1ba2333ebbd72181c4185ceb2042d053569820597",
-            "size": 4113
+            "sha256": "f51887b5c09fb63b8e6b22d278dbf87996d8c0cbe7817410a0415130ef4e1adc",
+            "size": 5057
+        },
+        {
+            "path": "extensions/vendor/enix_ai_content_center/src/EditorialSanitizer.php",
+            "sha256": "e32351fd0828ea003c87a3a5ecd4a423048bf3072baaad0e2efa6ae59b8c81e1",
+            "size": 4774
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/EditorialService.php",
-            "sha256": "e51aeba2d7ebd44669843bf533d0ec5edb077124736e88b55aecc745e9910358",
-            "size": 36249
+            "sha256": "ecf6fd983036d72ac9f030a48472046ff67758e8d92bb7f349eeeac390a5d7f6",
+            "size": 36473
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/EditorialSourceReader.php",
@@ -4368,9 +4398,14 @@
             "size": 3408
         },
         {
+            "path": "extensions/vendor/enix_ai_content_center/src/EditorialStylePreview.php",
+            "sha256": "d8ddb193bedf159eb7279919ff99e9f74dd79b090053a363d525cd3e43a3167b",
+            "size": 2375
+        },
+        {
             "path": "extensions/vendor/enix_ai_content_center/src/EnixAiContentCenterExtension.php",
-            "sha256": "d510b84054bf4d8f41c02d835b597a9fa8309a4bfade6cde173f18e90ecc8335",
-            "size": 3531
+            "sha256": "e2fc4d10b4dbc369ad9e02e9649161cc862784f44567d21228fcaaa4aa9fb688",
+            "size": 3778
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/GeminiInteractionsClient.php",
@@ -4394,8 +4429,8 @@
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/PromptLibrary.php",
-            "sha256": "9ab63d57ba2a8e8215380302542f8c934d3601990a531056623a9cd9a87ac2a8",
-            "size": 8150
+            "sha256": "02eef2e62a10f4f98c7051c6fb87eaaedc9c1f83a17bbe71102e48ee030ca0c5",
+            "size": 8782
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/ProviderRegistry.php",
@@ -4484,8 +4519,8 @@
         },
         {
             "path": "filelist.txt",
-            "sha256": "95d2a9581e4a549a388f53e4c7e81a83cdbf0e11694a71f742361210bcf0f589",
-            "size": 71560
+            "sha256": "2021aec13690ec4c5b8eb2585ad4051b761748317e6af5b4188c14e42767ba25",
+            "size": 71957
         },
         {
             "path": "health-cron.php",
@@ -4514,8 +4549,8 @@
         },
         {
             "path": "install/schema.sql",
-            "sha256": "19632db42d0e32e54f71517312ed99870b275002496beb291f647fbfde35354b",
-            "size": 382792
+            "sha256": "6334d460d69e8f9f5bafbaf2651661c128a4e392b94075642261bf8cdc2af3f3",
+            "size": 383992
         },
         {
             "path": "install/seed-footer-sections.sql",
@@ -4529,8 +4564,8 @@
         },
         {
             "path": "meta/schema.json",
-            "sha256": "7325d9f83958bdc7968f4b814026715c7f16d520f2cf05f025f38273624d0492",
-            "size": 1345
+            "sha256": "b66e86c1325f212a95e26c79b107d2d2cd00fde67230dced51b7f925e27853cd",
+            "size": 1576
         },
         {
             "path": "robots.txt",

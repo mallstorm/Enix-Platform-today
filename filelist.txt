@@ -822,6 +822,7 @@ data/media_center/.htaccess
 data/migrations/001_ai_editorial_channels.sql
 data/migrations/002_ai_editorial_research.sql
 data/migrations/003_ai_editorial_automation.sql
+data/migrations/004_ai_editorial_agents.sql
 data/migrations/README_RU.md
 data/migrations/post_baseline.json
 data/quarantine/.htaccess
@@ -835,6 +836,7 @@ data/updates/history/.htaccess
 database/.htaccess
 database/sqlite/.htaccess
 docs/.htaccess
+docs/ACC3_RU.md
 docs/ADMIN_GUIDE_RU.md
 docs/ARCHITECTURE_RU.md
 docs/CRON_GUIDE_RU.md
@@ -859,16 +861,21 @@ extensions/vendor/enix_ai_content_center/src/AiProviderFactory.php
 extensions/vendor/enix_ai_content_center/src/AnthropicClient.php
 extensions/vendor/enix_ai_content_center/src/ArticlePipeline.php
 extensions/vendor/enix_ai_content_center/src/CohereClient.php
+extensions/vendor/enix_ai_content_center/src/EditorialAgents.php
 extensions/vendor/enix_ai_content_center/src/EditorialArticle.php
 extensions/vendor/enix_ai_content_center/src/EditorialAutomation.php
 extensions/vendor/enix_ai_content_center/src/EditorialBudget.php
+extensions/vendor/enix_ai_content_center/src/EditorialDashboard.php
+extensions/vendor/enix_ai_content_center/src/EditorialDedupe.php
 extensions/vendor/enix_ai_content_center/src/EditorialEvidence.php
 extensions/vendor/enix_ai_content_center/src/EditorialOriginality.php
 extensions/vendor/enix_ai_content_center/src/EditorialRenderer.php
 extensions/vendor/enix_ai_content_center/src/EditorialResearch.php
 extensions/vendor/enix_ai_content_center/src/EditorialRoleClient.php
+extensions/vendor/enix_ai_content_center/src/EditorialSanitizer.php
 extensions/vendor/enix_ai_content_center/src/EditorialService.php
 extensions/vendor/enix_ai_content_center/src/EditorialSourceReader.php
+extensions/vendor/enix_ai_content_center/src/EditorialStylePreview.php
 extensions/vendor/enix_ai_content_center/src/EnixAiContentCenterExtension.php
 extensions/vendor/enix_ai_content_center/src/GeminiInteractionsClient.php
 extensions/vendor/enix_ai_content_center/src/NativeClientSupport.php

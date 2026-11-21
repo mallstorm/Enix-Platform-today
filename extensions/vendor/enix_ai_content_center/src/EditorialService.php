@@ -343,7 +343,9 @@ final class EditorialService
             'target_audience'=>$channel['audience'],'tone'=>$channel['voice'],'article_goal'=>self::FORMATS[$format],
             'length_target'=>(int)$channel['length_target'],'research_enabled'=>(int)$channel['research_enabled'],
             'editorial_channel_id'=>(int)$channel['id'],'editorial_format'=>$format,
-            'editorial_profile'=>['author_name'=>(string)$author['name'],'direction'=>$channel['direction'],'voice'=>$channel['voice']],
+            'editorial_profile'=>['author_name'=>(string)$author['name'],'direction'=>$channel['direction'],'voice'=>$channel['voice']]
+                +(($style=(array)($this->repo->research()->policy((int)$channel['id'])['author_profile'] ?? []))?['style'=>$style]:[]),
+            'editorial_update_of'=>$candidate?EditorialResearch::updateOf($candidate):0,
         ],(int)$channel['created_by']);
         $this->db->insert('ai_content_editorial_items',[
             'channel_id'=>(int)$channel['id'],'project_id'=>$project,'slot_key'=>$key,'scheduled_at'=>$scheduled,

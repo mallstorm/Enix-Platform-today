@@ -2,8 +2,8 @@
   "type": "enix_extension",
   "id": "enix_ai_content_center",
   "title": "AI Content Center",
-  "description": "Редакции категорий с назначенными аккаунтами авторов, очередью тем, расписанием подготовки и обязательной модерацией.",
-  "version": "2.2.0",
+  "description": "Независимые редакции с назначенными авторами, семью агентами, банком тем, календарём, бюджетами и обязательным шлюзом проверок.",
+  "version": "3.0.0",
   "author": "ENIX PLATFORM",
   "cms_branch": "2.3",
   "cms_min": "2.3.0",
@@ -44,7 +44,8 @@
     "ai_content_editorial_calendar",
     "ai_content_editorial_events",
     "ai_content_editorial_budget_windows",
-    "ai_content_editorial_budget_reservations"
+    "ai_content_editorial_budget_reservations",
+    "ai_content_editorial_spend"
   ],
   "migrations": true,
   "uninstall": true,
