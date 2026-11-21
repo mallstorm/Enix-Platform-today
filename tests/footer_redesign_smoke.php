@@ -97,10 +97,12 @@ $expect(!str_contains($own, 'enix-footer-v2') && str_contains($own, 'footer-bran
 
 // ---------------------------------------------------------------- css and admin
 $css = (string)file_get_contents($sourceRoot . '/templates/_core/footer.css');
-foreach (['grid-template-columns:repeat(4,minmax(0,1fr))!important', 'border-right:1px solid var(--fx-line-soft)', '[data-region-default="1"] .footer-bottom', '@media (max-width:900px)', '@media (max-width:640px)', 'content:none!important'] as $needle) {
+foreach (['grid-template-columns:repeat(4,minmax(0,1fr))!important', '--fx-divider:rgba(140,180,235,.16)', '[data-region-default="1"] .footer-bottom', '@media (max-width:900px)', '@media (max-width:640px)', 'content:none!important'] as $needle) {
     $expect(str_contains($css, $needle), 'footer.css misses ' . $needle);
 }
 $expect(!preg_match('/(^|\})\s*(body|html|a|p|ul|li|h4|\.container)\s*\{/', $css), 'footer.css contains global rules');
+$expect(!str_contains($css, 'border-top:1px solid'), 'top/bottom horizontal footer lines must be removed');
+$expect(str_contains($css, '.footer-main:not(:has(.footer-grid)) .footer-brand::after{display:none!important}'), 'divider must hide when there are no columns');
 $controller = (string)file_get_contents($sourceRoot . '/admin/controllers/FooterController.php');
 $view = (string)file_get_contents($sourceRoot . '/admin/views/footer/index.php');
 foreach (["'save_brand'", "'seed_mockup_columns'", 'ConfigVault::save', 'FooterBrandSettings::normalize'] as $needle) {

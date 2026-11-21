@@ -4,7 +4,7 @@
     "build": "source-acc-3.0-dev+unified-layout-5",
     "generated_at": "2026-11-21T18:30:00Z",
     "clean_release": true,
-    "file_count": 1806,
+    "file_count": 1807,
     "self_excluded": "meta/manifest.json",
     "files": [
         {
@@ -4179,7 +4179,7 @@
         },
         {
             "path": "data/security/antivirus_baseline.json",
-            "sha256": "019c3a2eb444e600e0c762a17157df975e4aa761e5760f832de3a66a19e113d2",
+            "sha256": "42a916f8b3b2287edd17733744b5cedebe9115ac143f21aa603f73b5d8e7e6f8",
             "size": 337041
         },
         {
@@ -4254,8 +4254,8 @@
         },
         {
             "path": "enix-release.json",
-            "sha256": "181475b670f074f7b63540e89f2b0486f04d16865577874fcafb193cf52b9fd8",
-            "size": 216804
+            "sha256": "605ea7dd299f6fcf90f209c5b0e7bddabcbca8a3485a6f34cf117f02bed79c30",
+            "size": 216914
         },
         {
             "path": "extensions/.htaccess",
@@ -4539,8 +4539,8 @@
         },
         {
             "path": "filelist.txt",
-            "sha256": "50dc309dc62762d4eca3c6c7074b9b095418999d567d90b994d8c02058cd3e41",
-            "size": 72193
+            "sha256": "65ff915bd9b110099422905c03ebb0818c5bc2b89dbbe342ede0ff05c133828b",
+            "size": 72224
         },
         {
             "path": "health-cron.php",
@@ -4659,8 +4659,8 @@
         },
         {
             "path": "templates/_core/footer.css",
-            "sha256": "71a1f321e2a519b92f4dd65bbda1335ee46e6c81ff876d11c7844a6dae4ffbde",
-            "size": 12575
+            "sha256": "9e44a5920a8e98cf4cf480f8ea0e08625155bdaf2449636f399599e0fc3cd34c",
+            "size": 13276
         },
         {
             "path": "templates/_core/layout-blocks.php",
@@ -8561,6 +8561,11 @@
             "path": "tools/.htaccess",
             "sha256": "c804fa179183a6b18c0f1c24980389638c13616974bb1075e958b83a038ba449",
             "size": 290
+        },
+        {
+            "path": "tools/build_update_package.php",
+            "sha256": "0fead7888aefa0f58e96d0bb005b6c9377d7985be1a4eb243b9e8eb5e61214af",
+            "size": 7192
         },
         {
             "path": "tools/core_final_audit.php",

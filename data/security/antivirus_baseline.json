@@ -3911,7 +3911,7 @@
         "data/migrations/post_baseline.json": {
             "sha256": "e39a267bb81971a0317a9022d1fe2b68be6f954c921dd31ffaac1b6d8b1e4eea",
             "size": 871,
-            "mtime": 1795296806
+            "mtime": 1795298714
         },
         "install/index.php": {
             "sha256": "50da2ba97869d532f90ab294fbd4c320403e722ab7fae5ef335186b397c4b233",
@@ -3989,9 +3989,9 @@
             "mtime": 1795296269
         },
         "templates/_core/footer.css": {
-            "sha256": "71a1f321e2a519b92f4dd65bbda1335ee46e6c81ff876d11c7844a6dae4ffbde",
-            "size": 12575,
-            "mtime": 1795296643
+            "sha256": "9e44a5920a8e98cf4cf480f8ea0e08625155bdaf2449636f399599e0fc3cd34c",
+            "size": 13276,
+            "mtime": 1795298478
         },
         "templates/_core/layout-blocks.php": {
             "sha256": "c6da390258bfa049b6d003597dec7fbd3a63eb905e0f21adb3014a98bed86ece",

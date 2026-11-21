@@ -1708,6 +1708,7 @@ templates/warm_stories/user.php
 templates/warm_stories/user_agreement.php
 templates/warm_stories/user_messages.php
 tools/.htaccess
+tools/build_update_package.php
 tools/core_final_audit.php
 tools/core_release_smoke_check.php
 tools/core_release_validator.php

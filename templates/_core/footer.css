@@ -7,6 +7,7 @@
 html body footer.footer.enix-footer-v2{
   --fx-line:rgba(70,140,225,.62);
   --fx-line-soft:rgba(70,140,225,.42);
+  --fx-divider:rgba(140,180,235,.16);
   --fx-text:#c9d7ec;
   --fx-link:#b7cae6;
   --fx-head:#ffffff;
@@ -15,7 +16,7 @@ html body footer.footer.enix-footer-v2{
   --fx-chip-border:rgba(82,146,226,.48);
   position:relative;
   margin-top:18px;
-  padding:44px 0 34px;
+  padding:26px 0 24px;
   border-top:0;
   color:var(--fx-text);
   background:
@@ -36,8 +37,8 @@ html body footer.footer.enix-footer-v2[data-region-default="1"] .footer-main{
   align-items:center;
   gap:0;
   margin:0;
-  padding:30px 0 28px;
-  border-top:1px solid var(--fx-line);
+  padding:0 0 4px;
+  border-top:0;
 }
 
 html body footer.footer.enix-footer-v2 .footer-brand{
@@ -50,11 +51,14 @@ html body footer.footer.enix-footer-v2 .footer-brand{
   align-self:stretch;
   min-width:0;
   margin:0;
-  padding:24px 28px 24px 4px;
-  border-right:1px solid var(--fx-line-soft);
+  padding:14px 28px 14px 4px;
+  border-right:0;
   text-align:left;
 }
-html body footer.footer.enix-footer-v2 .footer-brand::before,html body footer.footer.enix-footer-v2 .footer-brand::after{content:none!important;display:none!important}
+html body footer.footer.enix-footer-v2 .footer-brand::before{content:none!important;display:none!important}
+/* Divider: present but neutral — 1 px, low contrast, fading towards both ends. */
+html body footer.footer.enix-footer-v2 .footer-brand::after{content:''!important;display:block!important;position:absolute;top:6px;bottom:6px;right:0;left:auto;width:1px;height:auto;margin:0;background:linear-gradient(180deg,transparent 0%,var(--fx-divider) 18%,var(--fx-divider) 82%,transparent 100%)!important;border:0;box-shadow:none;pointer-events:none}
+html body footer.footer.enix-footer-v2[data-region-default="1"] .footer-main:not(:has(.footer-grid)) .footer-brand::after{display:none!important}
 html body footer.footer.enix-footer-v2 .footer-brand-head{display:inline-flex;align-items:center;gap:12px;min-width:0;color:inherit;text-decoration:none}
 html body footer.footer.enix-footer-v2 .footer-brand-emblem{display:block;width:60px;height:auto;flex:0 0 auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
 html body footer.footer.enix-footer-v2 .footer-brand-title{
@@ -86,7 +90,7 @@ html body footer.footer.enix-footer-v2 .footer-grid{
   gap:28px;
   direction:ltr;
   margin:0;
-  padding:24px 0 24px clamp(36px,5vw,72px);
+  padding:14px 0 14px clamp(36px,5vw,72px);
   border:0;
   flex-direction:initial;
 }
@@ -99,12 +103,12 @@ html body footer.footer.enix-footer-v2 .footer-section{
 }
 html body footer.footer.enix-footer-v2 .footer-section::before,html body footer.footer.enix-footer-v2 .footer-section::after{content:none!important;display:none!important}
 html body footer.footer.enix-footer-v2 .footer-section h4{
-  margin:0 0 14px;padding:0;
+  margin:0 0 12px;padding:0;
   font-size:19px;line-height:24px;font-weight:700;letter-spacing:0;text-transform:none;
   color:var(--fx-head)!important;overflow-wrap:anywhere;
 }
 html body footer.footer.enix-footer-v2 .footer-section h4::before,html body footer.footer.enix-footer-v2 .footer-section h4::after{content:none!important;display:none!important}
-html body footer.footer.enix-footer-v2 .footer-section ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:inherit}
+html body footer.footer.enix-footer-v2 .footer-section ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:inherit}
 html body footer.footer.enix-footer-v2 .footer-section li{margin:0;padding:0;border:0;background:none;line-height:22px;font-size:inherit}
 html body footer.footer.enix-footer-v2 .footer-section li a::before,html body footer.footer.enix-footer-v2 .footer-section li a::after,html body footer.footer.enix-footer-v2 .footer-section ul a::before,html body footer.footer.enix-footer-v2 .footer-section ul a::after{content:none!important;display:none!important}
 html body footer.footer.enix-footer-v2 .footer-section a{
@@ -118,8 +122,8 @@ html body footer.footer.enix-footer-v2 .footer-section p{margin:0;color:var(--fx
 /* ---------------------------------------------------------------- bottom area */
 html body footer.footer.enix-footer-v2[data-region-default="1"] .footer-bottom{
   display:flex!important;flex-direction:row!important;flex-wrap:nowrap;align-items:center!important;justify-content:space-between!important;gap:16px 24px;text-align:left;
-  margin:0;padding:20px 0 0;
-  border-top:1px solid var(--fx-line);
+  margin:0;padding:18px 0 0;
+  border-top:0;
   background:none;color:var(--fx-text);font-size:17px;
 }
 html body footer.footer.enix-footer-v2 .footer-copy{margin:0;min-width:0;font-size:17px;line-height:1.4;color:var(--fx-text)}
@@ -165,17 +169,18 @@ html body footer.footer.enix-footer-v2[data-region-default="0"] .footer-brand{pa
   html body footer.footer.enix-footer-v2 .footer-metrics .metric-rect-btn,html body footer.footer.enix-footer-v2 .footer-metrics .metric-rect-placeholder,html body footer.footer.enix-footer-v2 .footer-metrics .footer-metric-code{width:108px;min-width:108px;height:38px;font-size:14px}
 }
 @media (max-width:640px){
-  html body footer.footer.enix-footer-v2{padding:26px 0 24px}
+  html body footer.footer.enix-footer-v2{padding:20px 0 20px}
   html body footer.footer.enix-footer-v2[data-region-default="1"] .footer-main{grid-template-columns:minmax(0,1fr);padding:0}
-  html body footer.footer.enix-footer-v2 .footer-brand{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 20px;border-right:0;border-bottom:1px solid var(--fx-line-soft)}
+  html body footer.footer.enix-footer-v2 .footer-brand{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:6px 0 20px;border-right:0;border-bottom:0}
+  html body footer.footer.enix-footer-v2 .footer-brand::after{top:auto;bottom:0;left:0;right:0;width:auto;height:1px;background:linear-gradient(90deg,transparent 0%,var(--fx-divider) 15%,var(--fx-divider) 85%,transparent 100%)!important}
   html body footer.footer.enix-footer-v2 .footer-brand-title{font-size:26px}
   html body footer.footer.enix-footer-v2 .footer-brand-emblem{width:50px}
   html body footer.footer.enix-footer-v2 .footer-socials{padding:0;gap:10px}
   html body footer.footer.enix-footer-v2 .footer-socials a{width:42px;height:38px}
-  html body footer.footer.enix-footer-v2 .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px 16px;padding:22px 0}
+  html body footer.footer.enix-footer-v2 .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px 16px;padding:20px 0 4px}
   html body footer.footer.enix-footer-v2 .footer-section{font-size:15px}
   html body footer.footer.enix-footer-v2 .footer-section h4{font-size:17px;margin-bottom:10px}
-  html body footer.footer.enix-footer-v2 .footer-section ul{gap:9px}
+  html body footer.footer.enix-footer-v2 .footer-section ul{gap:6px}
   html body footer.footer.enix-footer-v2[data-region-default="1"] .footer-bottom{flex-direction:column!important;align-items:flex-start!important;gap:14px;padding-top:18px}
   html body footer.footer.enix-footer-v2 .footer-copy{font-size:15px}
   html body footer.footer.enix-footer-v2 .footer-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px;margin:0;justify-content:stretch}
