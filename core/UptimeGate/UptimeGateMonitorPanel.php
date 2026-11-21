@@ -2562,16 +2562,7 @@ PHP;
     private function browserUserAgent(): string { return 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'; }
     private function siteBaseUrl(): string
     {
-        $https = false;
-        if (class_exists('\\Enix\\Security\\TrustedProxyResolver') && method_exists('\\Enix\\Security\\TrustedProxyResolver', 'isHttps')) {
-            try { $https = (bool)\Enix\Security\TrustedProxyResolver::isHttps($this->config); }
-            catch (Throwable $e) { $https = false; }
-        } else {
-            $httpsValue = strtolower((string)($_SERVER['HTTPS'] ?? ''));
-            $forwarded = strtolower(trim(explode(',', (string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''))[0] ?? ''));
-            $port = (int)($_SERVER['SERVER_PORT'] ?? 0);
-            $https = in_array($httpsValue, ['1', 'on', 'true'], true) || $forwarded === 'https' || $port === 443;
-        }
+        $https = (new \Enix\Security\ClientIpResolver((array)$this->config))->isHttps($_SERVER);
         $host = (string)($_SERVER['HTTP_HOST'] ?? 'localhost');
         $host = preg_replace('/[^A-Za-z0-9.\-:\[\]]/', '', $host) ?: 'localhost';
         return ($https ? 'https' : 'http') . '://' . $host;

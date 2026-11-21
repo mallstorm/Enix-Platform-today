@@ -4,7 +4,7 @@
     "build": "source-ai-editorial-automation-dev",
     "generated_at": "2026-11-04T18:55:54Z",
     "clean_release": true,
-    "file_count": 1790,
+    "file_count": 1792,
     "self_excluded": "meta/manifest.json",
     "files": [
         {
@@ -14,8 +14,8 @@
         },
         {
             "path": ".htaccess",
-            "sha256": "1bdbf0f85c8dbf3eea3c326e73233ebebd6413f4ee46b935adaa6d020eaf5390",
-            "size": 4439
+            "sha256": "633aa7954b4f1ac88f07a6d29121450b0e03cab318a6614748280865cd62d12a",
+            "size": 4515
         },
         {
             "path": "ADAPTIVE_BACKUP_POLICY.md",
@@ -1124,8 +1124,8 @@
         },
         {
             "path": "admin/controllers/MediaController.php",
-            "sha256": "79908e43a959deec711f1a8c18c3f65f92bd8d24827b715b4f7433cfedeb2086",
-            "size": 58013
+            "sha256": "51bd2ef3fce51b05a7aea9c3b1cb19ba5d4cea88612794da2afd9fb62311e95f",
+            "size": 58440
         },
         {
             "path": "admin/controllers/MedicalClinicController.php",
@@ -1169,8 +1169,8 @@
         },
         {
             "path": "admin/controllers/PostsController.php",
-            "sha256": "e95289c3a76191464689432e6556d88a807251d1c25a66e9bf1195bcfd344de9",
-            "size": 77875
+            "sha256": "ea5b7005a9950c06ecbd559a8da46c52c28e2afa604f52c2346f8f7124f66f00",
+            "size": 76912
         },
         {
             "path": "admin/controllers/ProductVerticalsController.php",
@@ -1359,8 +1359,8 @@
         },
         {
             "path": "admin/index.php",
-            "sha256": "2773b50b94ea88c3221de939640efe43ffabad636b2c4b94d8a122ca9093f3e6",
-            "size": 101303
+            "sha256": "eaa09e7638cc3d3b9a6605d30bfec0786a397c5fb953844e5e75f0833ea1eb6a",
+            "size": 101547
         },
         {
             "path": "admin/migrate.php",
@@ -1394,8 +1394,8 @@
         },
         {
             "path": "admin/services/AdminToolBaseService.php",
-            "sha256": "a466331db7eae6a75798352c6a1730058b1157524e89238e6d7777fa64aa21a0",
-            "size": 7656
+            "sha256": "51ab78e922fdd2efa3590bdef218d6e28f24c49d2f60348802b0b3a1d67dec3e",
+            "size": 7828
         },
         {
             "path": "admin/services/AdminToolsService.php",
@@ -1444,8 +1444,8 @@
         },
         {
             "path": "admin/services/CloudflareAutoPurgeService.php",
-            "sha256": "e518b517b8d985e68b7706df5f3a1479b3cb702b83d3035f8780c37d22585e14",
-            "size": 18641
+            "sha256": "5c6f73aed3cf4aee2addf4106ad64af4d64e32bd65693b822326d75082307dbb",
+            "size": 18779
         },
         {
             "path": "admin/services/MarketplaceAdminService.php",
@@ -1471,11 +1471,6 @@
             "path": "admin/telegram-notifications.php",
             "sha256": "0ddb42fdae8ebb0aa387b9c5d3368f849a84476d359d5d2bb15b4a086cef487f",
             "size": 666
-        },
-        {
-            "path": "admin/template-apply-direct.php",
-            "sha256": "51ed4deaa1ee0d6706ae930f704f3f0354f4ca61ee51c47560f23d4eb0d02f3c",
-            "size": 16918
         },
         {
             "path": "admin/views/.htaccess",
@@ -2734,8 +2729,8 @@
         },
         {
             "path": "core/Controllers/AuthController.php",
-            "sha256": "e38852e0a528c07abb4c0f8666462e7b57b48c25769b4e94451acea54c73c23e",
-            "size": 74693
+            "sha256": "8b785c2618bcbce769cbdb711d6b19b931d1fe3f0e5372e9a7a5c7bf2565e841",
+            "size": 76422
         },
         {
             "path": "core/Controllers/AutoDealerController.php",
@@ -2839,13 +2834,13 @@
         },
         {
             "path": "core/Controllers/M3uPortalController.php",
-            "sha256": "7b5d1b2e5f8c9acd2e1ea10eb3e6252b22425bbeff36de1ce827826e497674f7",
-            "size": 5658
+            "sha256": "c1b96362cded1ab62be9f3dc3782caaa3011740c3cf9aa80bc7d6ff38a5cdde3",
+            "size": 5450
         },
         {
             "path": "core/Controllers/MarketplaceController.php",
-            "sha256": "7309795bacd8a6a7bc01dfb8b5e50972a1c2352696baedae45c281faa1599100",
-            "size": 144556
+            "sha256": "1cf5235ecfff2a1160007bf241b01886d1d404e725a72be9268db373a9032edf",
+            "size": 145951
         },
         {
             "path": "core/Controllers/MedicalClinicController.php",
@@ -2919,8 +2914,8 @@
         },
         {
             "path": "core/Controllers/SupportController.php",
-            "sha256": "2af8a73f1a6161fa3504db1648d80f90c9ea0487f70ddd80134c6283a25c6528",
-            "size": 3892
+            "sha256": "69e4beb0ca3710186871751dbf1a02fc6412ba2540649466ccf06ea527ecc907",
+            "size": 4485
         },
         {
             "path": "core/Controllers/TagController.php",
@@ -2989,8 +2984,8 @@
         },
         {
             "path": "core/Core/Application.php",
-            "sha256": "48f14ef4ad5eb8b352c5b16377f5500d534ed83474abfe3a5a8ff5b71fc59a61",
-            "size": 9624
+            "sha256": "8a3a9184d560bcccc2454934f4aff3a63246d156dfb2bbfdaf68b91463f6a247",
+            "size": 9491
         },
         {
             "path": "core/Core/ApplicationServiceProvider.php",
@@ -3004,8 +2999,8 @@
         },
         {
             "path": "core/Core/ConfigVault.php",
-            "sha256": "8b01a1c76f3fd531c2baea1616723a71ba5a1373e68af1ca5c09f79f85cc90d2",
-            "size": 14636
+            "sha256": "56c66c3b8868e13ddf01b602ab6ef357308fa1fe122fad862397482c777ba6bf",
+            "size": 16100
         },
         {
             "path": "core/Core/PlatformRelease.php",
@@ -3084,8 +3079,8 @@
         },
         {
             "path": "core/Database/FailoverVault.php",
-            "sha256": "22c6ab9dcaffa048d95d39cd495061731921e7bcfc34ed2c06e13adae126bf03",
-            "size": 16345
+            "sha256": "6631b3256705eebb8e4c1b8054a06e44b358fe55f59cdd1bd48da5f5f237cb9b",
+            "size": 18024
         },
         {
             "path": "core/Database/FileDatabase.php",
@@ -3114,8 +3109,8 @@
         },
         {
             "path": "core/Database/MySQLDatabase.php",
-            "sha256": "0433f9f708b557874ea0cec94548550337ac10d560b65beafd133f1d16984d34",
-            "size": 16613
+            "sha256": "19de8cee6a7ac3c31275b70eb8ccef2bb701d24aa4a3050c9463d108a5cc5e6b",
+            "size": 16298
         },
         {
             "path": "core/Database/SQLiteDatabase.php",
@@ -3129,8 +3124,13 @@
         },
         {
             "path": "core/Database/SQLiteSqlCompat.php",
-            "sha256": "14f06a39bf2fad6054649e636c01141e641ff99de329cac8c6951338511695e9",
-            "size": 40767
+            "sha256": "412e7eab09db7420adac8371834efd476e5477e516e6c5772180733eef7bbd65",
+            "size": 40437
+        },
+        {
+            "path": "core/Database/SqlPlaceholderBinder.php",
+            "sha256": "78575431b5c531e982470b025b4fd7927169442f68253320ced84a1c5c609dfa",
+            "size": 3378
         },
         {
             "path": "core/Diagnostics/CmsDiagnosticsService.php",
@@ -3464,8 +3464,8 @@
         },
         {
             "path": "core/Security/AdminRouteRegistry.php",
-            "sha256": "32dab8378e62ffcd182bcaa42fc67c0e604e5e3b50ad0d63e1519c9765cf93ce",
-            "size": 6662
+            "sha256": "a3a895e1e8a499b4c73e9c88c7a193994b9c818cd77259c8c040f94665d4ab61",
+            "size": 6912
         },
         {
             "path": "core/Security/ArchiveEntryValidator.php",
@@ -3474,13 +3474,13 @@
         },
         {
             "path": "core/Security/ClientIpResolver.php",
-            "sha256": "46bae5fb91a4aa166fdac02fc98421aa3d6034b579fdb323fcb5e2d1eec72587",
-            "size": 3978
+            "sha256": "43abe27723f8907699ff5e7a0cba7a60bd628114fde1572cee5867aa53e537f8",
+            "size": 4900
         },
         {
             "path": "core/Security/FileSecurityService.php",
-            "sha256": "3ad7a77b662ec7f99f3f0ad5e087250b80ab57b3af6a8451b94d3d63a2da5c1a",
-            "size": 14680
+            "sha256": "ffd8eff0ee9f0f7742a9f720812d2c4a0c283fe5b600fa1503ae9a5a0c97420f",
+            "size": 14950
         },
         {
             "path": "core/Security/ImageUploadService.php",
@@ -3493,9 +3493,14 @@
             "size": 6379
         },
         {
+            "path": "core/Security/OutboundUrlGuard.php",
+            "sha256": "79500287f347a08254ecd7bae69fb7071095ffc2cdd033c49d6eeeab32d24c6c",
+            "size": 10106
+        },
+        {
             "path": "core/Security/RateLimitingService.php",
-            "sha256": "a08a36b8581181081c769772d3142f9387a5563dde960cc75ed767a2277e81e9",
-            "size": 15370
+            "sha256": "658d934a2b92c8c8ed10163bc40326e43bc505d20ed13b522152a7785e10e9b2",
+            "size": 15455
         },
         {
             "path": "core/Services/AdminOperationPolicyService.php",
@@ -3669,8 +3674,8 @@
         },
         {
             "path": "core/Services/Marketplace/MarketplaceStorageService.php",
-            "sha256": "36b26c0e72ddaf9f2726a78c3ae48a566bfced2789752dc0cacde933f12fa039",
-            "size": 67917
+            "sha256": "aae9d22cef465cd255d3ba76bb2066ef7656af6e0e8868709008d8398e0c4c2f",
+            "size": 68574
         },
         {
             "path": "core/Services/MediaCenterService.php",
@@ -3734,8 +3739,8 @@
         },
         {
             "path": "core/Services/RssInboundCenterService.php",
-            "sha256": "c482e1738a602b58b2660c49ccbe6c0a85dfa6fb1587d49e6efb67b4ffdabd0e",
-            "size": 164130
+            "sha256": "eed555c668f262280571956baaa02e38544f97fe9b55aa64d4ff62a17c63dbb7",
+            "size": 162511
         },
         {
             "path": "core/Services/RssInboundReadinessService.php",
@@ -3749,8 +3754,8 @@
         },
         {
             "path": "core/Services/RssWidgetService.php",
-            "sha256": "438a8b30217086b43bb7b36ee6a39981781914d74737d2caec2dfb6a54565f7d",
-            "size": 6065
+            "sha256": "e2cc2d41aaef8ae3ef99414d3461627b8cccb9e0ecb52f271d489ce6f6570f10",
+            "size": 5687
         },
         {
             "path": "core/Services/ShowcaseBusinessVerticalService.php",
@@ -3959,8 +3964,8 @@
         },
         {
             "path": "core/UptimeGate/UptimeGateMonitorPanel.php",
-            "sha256": "9176e697e2337071823298e93285c8fb3b11c6f01f86c85ac0a944d1b35004ff",
-            "size": 199169
+            "sha256": "7edb76ee793f70c9e6ba6b3d7ad96d3ac0c36ee9a957a5c813fc5383001f8857",
+            "size": 198564
         },
         {
             "path": "core/UptimeMonitorRuntimePolicy.php",
@@ -3969,8 +3974,8 @@
         },
         {
             "path": "core/helpers/functions.php",
-            "sha256": "679137b1a490fb2314d3935e09aafa2f19c2b2fe703e29e4f176068ea4d338c8",
-            "size": 12299
+            "sha256": "b95ea9d41db65d7aacee83bfe8f5017b4c5967c5c0692b16495a8cc297458dfc",
+            "size": 13139
         },
         {
             "path": "cron-center-run.php",
@@ -4129,8 +4134,8 @@
         },
         {
             "path": "data/migrations/post_baseline.json",
-            "sha256": "5a6e4cb0e33f5e4049e2e12d270242d733bd93333e7d12698dc30ba762f32b0b",
-            "size": 587
+            "sha256": "20ab56d2499f98d1a0db97afb31a2ba42d6a0824763b358e33808cbd151f031c",
+            "size": 671
         },
         {
             "path": "data/quarantine/.htaccess",
@@ -4154,8 +4159,8 @@
         },
         {
             "path": "data/security/antivirus_baseline.json",
-            "sha256": "52eaadca1728fc3afb348597047e04a3eb860e0db0411223033ee708b3b2dc4e",
-            "size": 335580
+            "sha256": "6910ddcf275de0a8af555020c05101da35aea6e953b22ad23a1a3f4a78ea5060",
+            "size": 335794
         },
         {
             "path": "data/sqlite/.htaccess",
@@ -4219,8 +4224,8 @@
         },
         {
             "path": "enix-release.json",
-            "sha256": "f6547eeaa0d6d6b4999dc63936d562424595b4a2566b59c4f415f29393961927",
-            "size": 214829
+            "sha256": "584926ba888dd34b1b48587209c4c239ef6e67eef41a4212c45366b56f2688c8",
+            "size": 215065
         },
         {
             "path": "extensions/.htaccess",
@@ -4479,8 +4484,8 @@
         },
         {
             "path": "filelist.txt",
-            "sha256": "b1569d8ba6952c0bed9b8bc79ae20056d47d03e8cc3a01bc19b1c178be312dce",
-            "size": 71482
+            "sha256": "95d2a9581e4a549a388f53e4c7e81a83cdbf0e11694a71f742361210bcf0f589",
+            "size": 71560
         },
         {
             "path": "health-cron.php",
@@ -4489,8 +4494,8 @@
         },
         {
             "path": "index.php",
-            "sha256": "f7210792c3768945b1c43b64bc7cda0e9715216cfbdb9abc9a906c13d82bd625",
-            "size": 10620
+            "sha256": "528a3cac047238a59d33e29fab75591a313e005f7db890b662cf7a60c2bb4b88",
+            "size": 10961
         },
         {
             "path": "install/.htaccess",
@@ -8516,6 +8521,11 @@
             "path": "tools/recover_interrupted_operation.php",
             "sha256": "df61bbf19d660417a3a624f12128aea74184e3036c84fafcd86ee4f63e863cd6",
             "size": 2774
+        },
+        {
+            "path": "tools/refresh_release_inventory.php",
+            "sha256": "4319c6a8137c06b3110992a18f1396aa0a310774157d62c4be675482abfabda9",
+            "size": 9098
         },
         {
             "path": "tools/release_gate.php",

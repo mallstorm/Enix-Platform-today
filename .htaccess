@@ -22,7 +22,7 @@ AddDefaultCharset UTF-8
 # Запрет доступа к служебным файлам в корне и подпапках.
 # JSON глобально не блокируем: у шаблонов есть template.json,
 # но служебные JSON закрываются правилами папок data/meta/docs/install/templates.
-<FilesMatch "(^\.|composer\.(json|lock)$|package(-lock)?\.json$|yarn\.lock$|README(\..*)?$|CHANGELOG(\..*)?$|LICENSE(\..*)?$|RELEASE\.json$|enix-release\.json$)">
+<FilesMatch "(^\.|composer\.(json|lock)$|package(-lock)?\.json$|yarn\.lock$|README(\..*)?$|CHANGELOG(\..*)?$|LICENSE(\..*)?$|RELEASE\.json$|enix-release\.json$|filelist\.txt$|RELEASE_SOURCE\.sha256$|[A-Z0-9_]+\.md$)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
@@ -47,7 +47,7 @@ AddDefaultCharset UTF-8
     RewriteBase /
 
     # Служебные зоны ENIX PLATFORM не должны открываться напрямую из браузера.
-    RewriteRule ^(data|core|database|docs|meta|cron|tools|workers|agents|tests|cache)(/|$) - [F,L,NC]
+    RewriteRule ^(data|core|database|docs|meta|cron|tools|workers|agents|tests|cache|ops|scripts|examples)(/|$) - [F,L,NC]
     RewriteRule ^admin/(controllers|services|views)(/|$) - [F,L,NC]
 
     # Запрет прямого запуска PHP/скриптов из пользовательских и runtime-папок.

@@ -1,20 +1,20 @@
 {
-  "baseline_version": "2.3.53",
-  "migrations": [
-    {
-      "file": "001_ai_editorial_channels.sql",
-      "introduced_in": "2.3.54",
-      "sha256": "912b2ef9e8d70468ab6e5a9a496a80b5a79ec462847971defa6fad13a76eba4b"
-    },
-    {
-      "file": "002_ai_editorial_research.sql",
-      "introduced_in": "2.3.55",
-      "sha256": "993d9512f51f39db12c39ccbc2759efca6363963b8d4be1b2ff68c91716ac7d4"
-    },
-    {
-      "file": "003_ai_editorial_automation.sql",
-      "introduced_in": "2.3.55",
-      "sha256": "3a06f8199ca626fe75d3beba5db29daa8af77613b8723e5fe3a56010660f1d74"
-    }
-  ]
+    "baseline_version": "2.3.53",
+    "migrations": [
+        {
+            "file": "001_ai_editorial_channels.sql",
+            "introduced_in": "2.3.54",
+            "sha256": "912b2ef9e8d70468ab6e5a9a496a80b5a79ec462847971defa6fad13a76eba4b"
+        },
+        {
+            "file": "002_ai_editorial_research.sql",
+            "introduced_in": "2.3.55",
+            "sha256": "993d9512f51f39db12c39ccbc2759efca6363963b8d4be1b2ff68c91716ac7d4"
+        },
+        {
+            "file": "003_ai_editorial_automation.sql",
+            "introduced_in": "2.3.55",
+            "sha256": "3a06f8199ca626fe75d3beba5db29daa8af77613b8723e5fe3a56010660f1d74"
+        }
+    ]
 }

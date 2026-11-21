@@ -223,9 +223,7 @@ class Application
             }
         }
 
-        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-            || ((int)($_SERVER['SERVER_PORT'] ?? 0) === 443)
-            || (strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
+        $isHttps = (new \Enix\Security\ClientIpResolver((array)$this->config))->isHttps($_SERVER);
         $protocol = $isHttps ? 'https' : 'http';
 
         $host = (string)($_SERVER['HTTP_HOST'] ?? ($_SERVER['SERVER_NAME'] ?? 'localhost'));

@@ -441,17 +441,7 @@ final class SQLiteSqlCompat
     private function replacePlaceholders(string $sql, array $params): string
     {
         $sql = preg_replace_callback('/\{([a-z_][a-z0-9_]*)\}/i', fn(array $m): string => '`' . $this->prefix . $m[1] . '`', $sql) ?? $sql;
-        foreach ($params as $key => $value) {
-            $literal = $this->literal($value);
-            if (is_int($key)) {
-                $pos = $this->strposOutside($sql, '?');
-                if ($pos !== false) {
-                    $sql = substr_replace($sql, $literal, $pos, 1);
-                }
-            } else {
-                $sql = str_replace(':' . ltrim((string)$key, ':'), $literal, $sql);
-            }
-        }
+        $sql = SqlPlaceholderBinder::bind($sql, $params, fn($value): string => $this->literal($value));
         $sql = preg_replace('/DATE_SUB\s*\(\s*NOW\s*\(\s*\)\s*,\s*INTERVAL\s+(\d+)\s+SECOND\s*\)/i', "datetime('now','-$1 seconds')", $sql) ?? $sql;
         $sql = preg_replace('/\bNOW\s*\(\s*\)/i', "'" . date('Y-m-d H:i:s') . "'", $sql) ?? $sql;
         return $sql;

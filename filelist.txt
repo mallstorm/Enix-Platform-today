@@ -291,7 +291,6 @@ admin/services/NofollowAdminService.php
 admin/services/RobotsAdminService.php
 admin/services/SitemapAdminService.php
 admin/telegram-notifications.php
-admin/template-apply-direct.php
 admin/views/.htaccess
 admin/views/_structured_vertical/index.php
 admin/views/antispam/create.php
@@ -623,6 +622,7 @@ core/Database/MySQLDatabase.php
 core/Database/SQLiteDatabase.php
 core/Database/SQLiteQueryResult.php
 core/Database/SQLiteSqlCompat.php
+core/Database/SqlPlaceholderBinder.php
 core/Diagnostics/CmsDiagnosticsService.php
 core/Diagnostics/DiagnosticsStorage.php
 core/Diagnostics/QuarantineManager.php
@@ -695,6 +695,7 @@ core/Security/ClientIpResolver.php
 core/Security/FileSecurityService.php
 core/Security/ImageUploadService.php
 core/Security/MediaUploadService.php
+core/Security/OutboundUrlGuard.php
 core/Security/RateLimitingService.php
 core/Services/AdminOperationPolicyService.php
 core/Services/AntiSpamService.php
@@ -1699,6 +1700,7 @@ tools/core_release_validator.php
 tools/diagnose-runtime.php
 tools/install_self_test.php
 tools/recover_interrupted_operation.php
+tools/refresh_release_inventory.php
 tools/release_gate.php
 tools/seed_cinema_demo.php
 tools/validate_release.php

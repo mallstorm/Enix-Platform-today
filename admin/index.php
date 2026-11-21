@@ -45,14 +45,21 @@ try {
     enix_admin_bootstrap_fail('Не удалось загрузить конфигурацию: ' . $configError->getMessage());
 }
 
+// Автозагрузчик раньше сессии: HTTPS определяется только через доверенные прокси.
+require_once CORE_DIR . '/Autoloader.php';
+\Enix\Core\Autoloader::register();
+$GLOBALS['config'] = $config;
+$isHttps = (new \Enix\Security\ClientIpResolver((array)$config))->isHttps($_SERVER);
+
 // Принудительный HTTPS для админки (если включено в конфигурации).
-$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-    || ((int)($_SERVER['SERVER_PORT'] ?? 0) === 443)
-    || (strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
 if (!empty($config['force_https']) && !$isHttps && PHP_SAPI !== 'cli') {
-    $host = (string)($_SERVER['HTTP_HOST'] ?? ($_SERVER['SERVER_NAME'] ?? 'localhost'));
+    $configuredHost = (string)parse_url((string)($config['site_url'] ?? ''), PHP_URL_HOST);
+    $host = $configuredHost !== '' ? $configuredHost : (string)($_SERVER['HTTP_HOST'] ?? ($_SERVER['SERVER_NAME'] ?? 'localhost'));
     $host = preg_replace('/[^A-Za-z0-9.\-:\[\]]/', '', $host) ?: 'localhost';
     $uri = (string)($_SERVER['REQUEST_URI'] ?? '/admin/');
+    if ($uri === '' || $uri[0] !== '/' || str_starts_with($uri, '//')) {
+        $uri = '/admin/';
+    }
     header('Location: https://' . $host . $uri, true, 301);
     exit;
 }
@@ -69,9 +76,6 @@ header('X-Frame-Options: SAMEORIGIN', true);
 header('Referrer-Policy: strict-origin-when-cross-origin', true);
 header("Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()", true);
 header("Content-Security-Policy: default-src 'self'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'; object-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'", true);
-
-require_once CORE_DIR . '/Autoloader.php';
-\Enix\Core\Autoloader::register();
 
 // Standard template or one profile vertical, never several runtime worlds.
 $config = \Enix\Modules\SiteModeIsolation::repairPersistedConfig((array)$config, DATA_DIR);
@@ -230,7 +234,7 @@ class AdminDb
 
 session_start([
     'cookie_httponly' => true,
-    'cookie_secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+    'cookie_secure' => $isHttps,
     'cookie_samesite' => 'Lax',
     'cookie_path' => '/',
     'use_strict_mode' => true,

@@ -326,8 +326,13 @@ Options -Indexes
 </IfModule>
 
 # Отключаем прямое открытие исполняемых сценариев
-<FilesMatch "\.(php|php3|php4|php5|phtml|phps|phar|pht|cgi|pl|py|jsp|asp|aspx|sh|bat|cmd|exe|js|vbs)$">
-    Deny from all
+<FilesMatch "\.(php|php3|php4|php5|phtml|phps|phar|pht|cgi|pl|py|jsp|asp|aspx|sh|bat|cmd|exe|js|vbs|html|htm|svg)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Deny from all
+    </IfModule>
     <IfModule mod_headers.c>
         Header set Content-Type text/plain
     </IfModule>
@@ -335,7 +340,12 @@ Options -Indexes
 
 # Разрешаем безопасные публичные медиа, документы и скачиваемые файлы
 <FilesMatch "\.(jpg|jpeg|png|gif|webp|bmp|tiff|pdf|doc|docx|xls|xlsx|csv|ppt|pptx|zip|gz|rar|7z|txt|json|mp4|webm|ogg|mp3|wav|m4a|mq4|mq5|ex4|ex5)$">
-    Allow from all
+    <IfModule mod_authz_core.c>
+        Require all granted
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Allow from all
+    </IfModule>
 </FilesMatch>
 
 # Безопасность заголовков

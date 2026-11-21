@@ -1007,14 +1007,25 @@ class MarketplaceStorageService
         $wasPaid = in_array((string)($order['status'] ?? ''), ['paid', 'completed', 'manual_access'], true);
         $now = date('Y-m-d H:i:s');
         $finalStatus = in_array($finalStatus, ['paid', 'completed', 'manual_access'], true) ? $finalStatus : 'paid';
-        $updated = $this->db->update('marketplace_orders', [
+        $update = [
             'status' => $finalStatus,
             'payment_status' => 'paid',
             'paid_at' => !empty($order['paid_at']) ? $order['paid_at'] : $now,
             'updated_at' => $now,
-        ], ['id' => $orderId]) > 0;
+        ];
+        if ($wasPaid) {
+            $updated = $this->db->update('marketplace_orders', $update, ['id' => $orderId]) > 0;
+        } else {
+            // Compare-and-set on the previous status: only the caller whose UPDATE actually flips
+            // the row issues licenses and counters, so concurrent callbacks cannot double-issue.
+            $updated = $this->db->update('marketplace_orders', $update, ['id' => $orderId, 'status' => (string)($order['status'] ?? '')]) > 0;
+            if (!$updated) {
+                $fresh = $this->findOrder($orderId);
+                $wasPaid = $fresh && in_array((string)($fresh['status'] ?? ''), ['paid', 'completed', 'manual_access'], true);
+            }
+        }
 
-        if (!$wasPaid) {
+        if (!$wasPaid && $updated) {
             foreach ($this->orderItems($orderId) as $item) {
                 $productId = (int)($item['product_id'] ?? 0);
                 if ($productId > 0) {
