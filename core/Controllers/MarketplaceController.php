@@ -393,9 +393,7 @@ class MarketplaceController extends BaseController
 
         $gateway = strtolower(trim((string)$this->param('gateway', '')));
         $payload = array_merge($_GET, $_POST);
-        $label = (string)($payload['label'] ?? '');
-        $labelOrderId = preg_match('/(\d+)$/', $label, $m) ? (int)$m[1] : 0;
-        $orderId = (int)($payload['InvId'] ?? $payload['LMI_PAYMENT_NO'] ?? $payload['MERCHANT_ORDER_ID'] ?? $payload['m_orderid'] ?? $payload['account'] ?? $payload['invoiceId'] ?? $payload['order_id'] ?? $payload['OrderId'] ?? $payload['id'] ?? $labelOrderId);
+        $orderId = $this->orderIdFromSignedFields($gateway, $payload);
 
         $storage = $this->marketplaceStorage();
         $order = $orderId > 0 ? $storage->findOrder($orderId) : null;
@@ -2912,12 +2910,45 @@ class MarketplaceController extends BaseController
         return $this->app->verifyCsrfToken($token);
     }
 
+    /**
+     * Order id is taken ONLY from the field that the gateway's signature covers. Reading it from any
+     * parameter would let one valid signed callback be replayed against other orders.
+     */
+    private function orderIdFromSignedFields(string $gateway, array $payload): int
+    {
+        $params = isset($payload['params']) && is_array($payload['params']) ? $payload['params'] : [];
+        switch ($gateway) {
+            case 'robokassa':
+                return (int)($payload['InvId'] ?? 0);
+            case 'webmoney':
+                return (int)($payload['LMI_PAYMENT_NO'] ?? 0);
+            case 'yoomoney':
+                return preg_match('/(\d+)$/', (string)($payload['label'] ?? ''), $m) ? (int)$m[1] : 0;
+            case 'freekassa':
+                return (int)($payload['MERCHANT_ORDER_ID'] ?? 0);
+            case 'payeer':
+                return (int)($payload['m_orderid'] ?? 0);
+            case 'perfectmoney':
+                return (int)($payload['PAYMENT_ID'] ?? 0);
+            case 'unitpay':
+                return (int)($params['account'] ?? $payload['account'] ?? 0);
+            case 'cloudpayments':
+                return (int)($payload['InvoiceId'] ?? $payload['AccountId'] ?? $payload['invoiceId'] ?? 0);
+            default:
+                return (int)($payload['order_id'] ?? $payload['OrderId'] ?? $payload['id'] ?? 0);
+        }
+    }
+
     private function validatePaymentPayload(array $order, array $payload): array
     {
         $expectedAmount = round((float)($order['amount'] ?? 0), 2);
         $expectedCurrency = strtoupper((string)($order['currency'] ?? ''));
 
-        $amountValue = $payload['OutSum'] ?? $payload['out_sum'] ?? $payload['amount'] ?? $payload['AMOUNT'] ?? $payload['m_amount'] ?? $payload['LMI_PAYMENT_AMOUNT'] ?? $payload['sum'] ?? $payload['Amount'] ?? null;
+        $amountValue = $payload['OutSum'] ?? $payload['out_sum'] ?? $payload['amount'] ?? $payload['AMOUNT'] ?? $payload['m_amount'] ?? $payload['LMI_PAYMENT_AMOUNT'] ?? $payload['PAYMENT_AMOUNT'] ?? $payload['sum'] ?? $payload['Amount'] ?? $payload['orderSum'] ?? ($payload['params']['orderSum'] ?? null);
+        if ($expectedAmount > 0 && $amountValue === null) {
+            // A confirmation that does not state the paid amount can never complete a priced order.
+            return ['ok' => false, 'error' => 'amount_missing'];
+        }
         if ($amountValue !== null && $expectedAmount > 0) {
             $actualAmount = round((float)str_replace(',', '.', (string)$amountValue), 2);
             if (abs($actualAmount - $expectedAmount) > 0.01) {

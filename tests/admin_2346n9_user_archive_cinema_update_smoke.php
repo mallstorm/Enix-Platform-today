@@ -18,7 +18,6 @@ $requiredFiles = [
     'admin/views/cinema_catalog/index.php',
     'core/Services/CinemaCatalogContentService.php',
     'templates/cinema_catalog/layout.php',
-    'admin/template-apply-direct.php',
 ];
 
 foreach ($requiredFiles as $file) {

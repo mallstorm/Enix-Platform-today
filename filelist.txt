@@ -1,5 +1,6 @@
 .env.example
 .github/workflows/stabilization.yml
+.gitignore
 .htaccess
 ADAPTIVE_BACKUP_POLICY.md
 AUDIT_REPORT_RU.md
@@ -7,6 +8,7 @@ LICENSE
 README.md
 README_RU.md
 RELEASE.json
+RELEASE_SOURCE.sha256
 admin/.enix_update_shape
 admin/.htaccess
 admin/assets/css/admin-media-picker.css
@@ -293,7 +295,6 @@ admin/services/NofollowAdminService.php
 admin/services/RobotsAdminService.php
 admin/services/SitemapAdminService.php
 admin/telegram-notifications.php
-admin/template-apply-direct.php
 admin/views/.htaccess
 admin/views/_structured_vertical/index.php
 admin/views/antispam/create.php
@@ -623,6 +624,7 @@ core/Database/MySQLDatabase.php
 core/Database/SQLiteDatabase.php
 core/Database/SQLiteQueryResult.php
 core/Database/SQLiteSqlCompat.php
+core/Database/SqlPlaceholderBinder.php
 core/Diagnostics/CmsDiagnosticsService.php
 core/Diagnostics/DiagnosticsStorage.php
 core/Diagnostics/QuarantineManager.php
@@ -686,6 +688,7 @@ core/Security/ClientIpResolver.php
 core/Security/FileSecurityService.php
 core/Security/ImageUploadService.php
 core/Security/MediaUploadService.php
+core/Security/OutboundUrlGuard.php
 core/Security/RateLimitingService.php
 core/Services/AdminOperationPolicyService.php
 core/Services/AntiSpamService.php
@@ -916,6 +919,7 @@ data/migrations/127_rss_source_taxonomy_clean.sql
 data/migrations/128_host_intermediate_cleanup.php
 data/migrations/129_ai_content_center.php
 data/migrations/130_ai_content_pipeline_control.php
+data/migrations/131_posts_material_columns.php
 data/migrations/README_RU.md
 data/migrations/add_footer_styles_columns.sql
 data/quarantine/.htaccess
@@ -1910,6 +1914,7 @@ tests/modern_portal_seo_links_smoke.php
 tests/modern_portal_template_2333_static_smoke.php
 tests/mt5_read_only_diagnostics_static_smoke.php
 tests/native_specialized_templates_static_smoke.php
+tests/outbound_url_guard_smoke.php
 tests/profile_first_frame_static_smoke.php
 tests/profile_root_home_static_smoke.php
 tests/profile_sidebar_compact_static_smoke.php
@@ -1932,6 +1937,7 @@ tests/showcase_templates_static_smoke.php
 tests/site_mode_exclusive_isolation_smoke.php
 tests/sitemap_ui_static_smoke.php
 tests/sql_dump_import_smoke.php
+tests/sql_placeholder_binder_smoke.php
 tests/sqlite_logical_table_catalog_smoke.php
 tests/stabilization_0125_admin_render_static_smoke.php
 tests/stabilization_0125_admin_security_static_smoke.php
@@ -2001,6 +2007,7 @@ tools/diagnose_editor_post_ux_assets.php
 tools/diagnose_editor_post_ux_overlay.php
 tools/diagnose_frontend_restore_from_clean_234.php
 tools/install_self_test.php
+tools/refresh_release_inventory.php
 tools/seed_cinema_demo.php
 tools/validate_release.php
 uploads/.htaccess

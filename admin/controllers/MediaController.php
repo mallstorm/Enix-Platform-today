@@ -641,9 +641,17 @@ class MediaController
             $postData[$apiKeyField] = $apiKey;
         }
 
+        try {
+            $guarded = \Enix\Security\OutboundUrlGuard::validate($normalizedEndpoint);
+        } catch (\Throwable $e) {
+            return ['error' => 'Endpoint внешнего сервиса отклонён: ' . $e->getMessage()];
+        }
         $ch = curl_init($normalizedEndpoint);
         if ($ch === false) {
             return ['error' => 'Не удалось инициализировать cURL'];
+        }
+        if (filter_var($guarded['host'], FILTER_VALIDATE_IP) === false) {
+            curl_setopt($ch, CURLOPT_RESOLVE, [$guarded['host'] . ':' . $guarded['port'] . ':' . $guarded['ips'][0]]);
         }
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
@@ -651,8 +659,7 @@ class MediaController
             CURLOPT_POSTFIELDS => $postData,
             CURLOPT_CONNECTTIMEOUT => 15,
             CURLOPT_TIMEOUT => 60,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_MAXREDIRS => 3,
+            CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_SSL_VERIFYHOST => 2,
         ]);

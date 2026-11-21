@@ -1,7 +1,7 @@
 {
     "product": "Enix Platform",
     "release_version": "2.3.46n16",
-    "generated_at": "2026-10-10 07:41:47",
+    "generated_at": "2026-11-21 17:56:22",
     "install_strategy": "install/schema_1_8_00.sql + bundled migration ledger baseline",
     "mysql_base_schemas": [
         "install/schema_1_8_00.sql"
@@ -666,9 +666,15 @@
             "file": "data/migrations/130_ai_content_pipeline_control.php",
             "type": "php",
             "sha256": "0cfb04317799efa4b23397776151a82df0fcf47e6e48774b2b4eb3a554150ca2"
+        },
+        {
+            "sequence": 131,
+            "file": "data/migrations/131_posts_material_columns.php",
+            "type": "php",
+            "sha256": "964f6bc473a293e9846005391dcc6ea061761c05bfdcf41329e40d2b5f84f461"
         }
     ],
-    "latest_sequence": 130,
-    "merged_migrations_count": 110,
+    "latest_sequence": 131,
+    "merged_migrations_count": 111,
     "note_ru": "Чистый установщик применяет слитую schema_1_8_00.sql и регистрирует поставляемые миграции в ledger без повторного выполнения. После установки pending_count=0 и changed_count=0."
 }

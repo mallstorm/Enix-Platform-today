@@ -392,27 +392,57 @@ class FailoverVault
     {
         $dataDir = defined('DATA_DIR') ? DATA_DIR : dirname(__DIR__, 2) . '/data';
         $keysDir = rtrim($dataDir, '/\\') . '/keys';
-        if (!is_dir($keysDir) && !@mkdir($keysDir, 0700, true)) {
-            throw new RuntimeException('Не удалось создать директорию ключей failover.');
-        }
-
         $configKey = $keysDir . '/config.key';
         $failoverKey = $keysDir . '/failover.key';
+
+        // Compatibility: key files that already protect existing failover data keep priority.
         if (is_file($configKey)) {
             $material = (string)file_get_contents($configKey);
             $kid = 'config.key';
-        } else {
-            if (!is_file($failoverKey)) {
-                $raw = random_bytes(32);
-                if (@file_put_contents($failoverKey, base64_encode($raw), LOCK_EX) === false) {
-                    throw new RuntimeException('Не удалось создать ключ failover.');
-                }
-                if (function_exists('chmod')) {
-                    @chmod($failoverKey, 0600);
-                }
-            }
+        } elseif (is_file($failoverKey)) {
             $material = (string)file_get_contents($failoverKey);
             $kid = 'failover.key';
+        } else {
+            // External key sources (recommended for production: keys outside the web root).
+            $material = '';
+            $kid = '';
+            foreach (['ENIX_FAILOVER_KEY' => false, 'ENIX_CONFIG_KEY' => false, 'ENIX_FAILOVER_KEY_FILE' => true, 'ENIX_CONFIG_KEY_FILE' => true] as $name => $isFile) {
+                $value = trim((string)(getenv($name) ?: ''));
+                if ($value === '') {
+                    continue;
+                }
+                if ($isFile) {
+                    $value = is_file($value) ? trim((string)file_get_contents($value)) : '';
+                    if ($value === '') {
+                        continue;
+                    }
+                }
+                $material = $value;
+                $kid = 'env:' . $name;
+                break;
+            }
+
+            if ($material === '') {
+                $requireExternal = in_array(strtolower((string)(getenv('ENIX_REQUIRE_EXTERNAL_KEYS') ?: '')), ['1', 'true', 'yes', 'on'], true);
+                if ($requireExternal) {
+                    throw new RuntimeException('Ключ failover не найден во внешнем источнике (ENIX_FAILOVER_KEY / ENIX_CONFIG_KEY[_FILE]).');
+                }
+                if (!is_dir($keysDir) && !@mkdir($keysDir, 0700, true) && !is_dir($keysDir)) {
+                    throw new RuntimeException('Не удалось создать директорию ключей failover.');
+                }
+                $raw = random_bytes(32);
+                $tmp = $failoverKey . '.' . bin2hex(random_bytes(4)) . '.tmp';
+                if (@file_put_contents($tmp, base64_encode($raw), LOCK_EX) === false) {
+                    throw new RuntimeException('Не удалось создать ключ failover.');
+                }
+                @chmod($tmp, 0600);
+                if (!@rename($tmp, $failoverKey)) {
+                    @unlink($tmp);
+                    throw new RuntimeException('Не удалось сохранить ключ failover.');
+                }
+                $material = (string)file_get_contents($failoverKey);
+                $kid = 'failover.key';
+            }
         }
 
         $decoded = base64_decode(trim($material), true);

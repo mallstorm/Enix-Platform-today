@@ -81,5 +81,5 @@ final class M3uPortalController extends BaseController
         $this->privateHeaders(); header('Content-Type: audio/x-mpegurl; charset=UTF-8'); header('Content-Disposition: attachment; filename="'.$filename.'"'); echo $body; exit;
     }
     private function privateHeaders(): void { header('X-Robots-Tag: noindex,nofollow,noarchive', true); header('Cache-Control: no-store, private'); header('Pragma: no-cache'); header('Referrer-Policy: no-referrer'); }
-    private function clientIp(): string { foreach ([(string)($_SERVER['HTTP_CF_CONNECTING_IP']??''),(string)($_SERVER['HTTP_X_REAL_IP']??''),(string)($_SERVER['REMOTE_ADDR']??'127.0.0.1')] as $ip) { if(filter_var($ip,FILTER_VALIDATE_IP)){return $ip;} } return '127.0.0.1'; }
+    private function clientIp(): string { return \get_user_ip(); }
 }

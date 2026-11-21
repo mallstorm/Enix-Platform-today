@@ -991,6 +991,15 @@
       "type": "php",
       "sha256": "0cfb04317799efa4b23397776151a82df0fcf47e6e48774b2b4eb3a554150ca2",
       "clean_install_policy": "registered_applied_without_execution"
+    },
+    {
+      "sequence": 131,
+      "version": "131",
+      "name": "posts_material_columns",
+      "file": "data/migrations/131_posts_material_columns.php",
+      "type": "php",
+      "sha256": "964f6bc473a293e9846005391dcc6ea061761c05bfdcf41329e40d2b5f84f461",
+      "clean_install_policy": "registered_applied_without_execution"
     }
   ]
 }

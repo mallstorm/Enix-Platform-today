@@ -315,13 +315,7 @@ final class ProductVerticalCatalogService
 
     private function clientIp(): string
     {
-        foreach (['HTTP_CF_CONNECTING_IP','HTTP_X_REAL_IP','REMOTE_ADDR'] as $key) {
-            $ip = (string)($_SERVER[$key] ?? '');
-            if (filter_var($ip, FILTER_VALIDATE_IP)) {
-                return $ip;
-            }
-        }
-        return '';
+        return \get_user_ip();
     }
 
     /** @return array<string,array<string,mixed>> */

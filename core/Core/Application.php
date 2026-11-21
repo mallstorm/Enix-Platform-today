@@ -109,25 +109,8 @@ class Application
      */
     private function ensurePostMaterialSchema(): void
     {
-        $dbConfig = (array)($this->config['database'] ?? []);
-        $type = strtolower((string)($dbConfig['type'] ?? ($dbConfig['driver'] ?? 'mysql')));
-        if (!in_array($type, ['mysql', 'mysqli'], true)) {
-            return;
-        }
-
-        try {
-            $result = $this->db->query("SHOW COLUMNS FROM {posts} LIKE 'content_type'");
-            if (!is_object($result) || !property_exists($result, 'num_rows') || (int)$result->num_rows === 0) {
-                $this->db->query("ALTER TABLE {posts} ADD COLUMN content_type ENUM('post','page') NOT NULL DEFAULT 'post' AFTER slug");
-            }
-
-            $result = $this->db->query("SHOW COLUMNS FROM {posts} LIKE 'show_on_home'");
-            if (!is_object($result) || !property_exists($result, 'num_rows') || (int)$result->num_rows === 0) {
-                $this->db->query("ALTER TABLE {posts} ADD COLUMN show_on_home TINYINT(1) NOT NULL DEFAULT 1 AFTER content_type");
-            }
-        } catch (\Throwable $e) {
-            // Если MySQL недоступен или включился failover в JSON, не прерываем запуск сайта.
-        }
+        // Intentionally empty: posts.content_type/show_on_home/gallery are created by the installer
+        // schema and by data/migrations/131_posts_material_columns.php. Requests never run DDL.
     }
 
     /**
@@ -277,31 +260,7 @@ class Application
 
     private function resolveCurrentIp(): string
     {
-        $header = strtolower(trim((string)($this->config['security_ip_header'] ?? 'auto')));
-        $candidates = [];
-
-        if ($header === 'auto' || $header === 'x-forwarded-for') {
-            $forwarded = (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
-            if ($forwarded !== '') {
-                $parts = explode(',', $forwarded);
-                $candidates[] = trim((string)($parts[0] ?? ''));
-            }
-        }
-        if ($header === 'auto' || $header === 'cf-connecting-ip') {
-            $candidates[] = (string)($_SERVER['HTTP_CF_CONNECTING_IP'] ?? '');
-        }
-        if ($header === 'auto' || $header === 'x-real-ip') {
-            $candidates[] = (string)($_SERVER['HTTP_X_REAL_IP'] ?? '');
-        }
-        $candidates[] = (string)($_SERVER['REMOTE_ADDR'] ?? '');
-
-        foreach ($candidates as $candidate) {
-            if (filter_var($candidate, FILTER_VALIDATE_IP)) {
-                return $candidate;
-            }
-        }
-
-        return '0.0.0.0';
+        return (new \Enix\Security\ClientIpResolver((array)$this->config))->resolve($_SERVER);
     }
 
     private function runScheduledMaintenance(): void
@@ -442,9 +401,7 @@ class Application
             }
         }
 
-        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-            || ((int)($_SERVER['SERVER_PORT'] ?? 0) === 443)
-            || (strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
+        $isHttps = (new \Enix\Security\ClientIpResolver((array)$this->config))->isHttps($_SERVER);
         $protocol = $isHttps ? 'https' : 'http';
 
         $host = (string)($_SERVER['HTTP_HOST'] ?? ($_SERVER['SERVER_NAME'] ?? 'localhost'));

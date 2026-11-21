@@ -1,9 +1,9 @@
 {
   "product": "Enix Platform",
   "version": "2.3.46n16",
-  "revision": "enix-platform-rebrand-20261010",
-  "build": "production-enix-platform-20261010",
-  "package": "enix-platform-2.3.46n16-clean-20261010.zip",
+  "revision": "enix-platform-production-hardening-20261121",
+  "build": "production-enix-platform-20261121",
+  "package": "enix-platform-2.3.46n16-production-20261121.zip",
   "package_type": "full_clean_release",
   "type": "clean_release",
   "target_branch": "2.3",
@@ -13,11 +13,11 @@
     "2.3",
     "2.3.46n16"
   ],
-  "created_at": "2026-10-10T00:00:00Z",
+  "created_at": "2026-11-21T00:00:00Z",
   "database_changes": false,
   "destructive_changes": false,
   "clean_release": true,
   "document_root": "/",
   "public_subdirectory": false,
-  "summary": "Чистый релиз Enix Platform с адаптивными проверенными точками отката."
+  "summary": "Production-hardened релиз Enix Platform: исправлены SQL-инъекция, обход авторизации, доверие заголовкам IP, управление ключами, SSRF, платежи и ограничители."
 }

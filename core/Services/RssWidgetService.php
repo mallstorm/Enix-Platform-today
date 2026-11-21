@@ -131,20 +131,13 @@ class RssWidgetService
 
     private function httpGet(string $url): string
     {
-        if (function_exists('curl_init')) {
-            $ch = curl_init($url);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 15);
-            curl_setopt($ch, CURLOPT_USERAGENT, 'Enix Platform-RSSWidget/2.1.0');
-            $raw = curl_exec($ch);
-            curl_close($ch);
-            return is_string($raw) ? $raw : '';
+        try {
+            $res = \Enix\Security\OutboundUrlGuard::fetch($url, ['User-Agent: Enix Platform-RSSWidget/2.1.0'], 15, 2097152, 3);
+        } catch (\Throwable $e) {
+            return '';
         }
 
-        $ctx = stream_context_create(['http' => ['timeout' => 15, 'user_agent' => 'Enix Platform-RSSWidget/2.1.0']]);
-        $raw = @file_get_contents($url, false, $ctx);
-        return is_string($raw) ? $raw : '';
+        return ($res['error'] === '' && $res['status'] < 400) ? $res['body'] : '';
     }
 
     private function persistFetchResult(int $widgetId, array $result): void

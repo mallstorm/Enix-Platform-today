@@ -66,6 +66,30 @@ final class ClientIpResolver
         return $remote;
     }
 
+    /**
+     * HTTPS detection that honours forwarded-proto headers only when the
+     * immediate peer is a configured trusted proxy.
+     */
+    public function isHttps(array $server): bool
+    {
+        $https = strtolower((string)($server['HTTPS'] ?? ''));
+        if ($https !== '' && $https !== 'off' && $https !== '0') {
+            return true;
+        }
+        if ((int)($server['SERVER_PORT'] ?? 0) === 443) {
+            return true;
+        }
+        $remote = $this->validIp((string)($server['REMOTE_ADDR'] ?? '')) ?: '';
+        if ($remote === '' || !$this->isTrustedProxy($remote)) {
+            return false;
+        }
+        if (strtolower(trim(explode(',', (string)($server['HTTP_X_FORWARDED_PROTO'] ?? ''))[0])) === 'https') {
+            return true;
+        }
+        $cf = (string)($server['HTTP_CF_VISITOR'] ?? '');
+        return $cf !== '' && stripos($cf, '"scheme":"https"') !== false;
+    }
+
     private function validIp(string $value): ?string
     {
         return filter_var($value, FILTER_VALIDATE_IP) ? $value : null;

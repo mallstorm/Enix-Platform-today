@@ -97,4 +97,19 @@ sh scripts/run-stabilization-tests.sh
 
 Пользовательское и релизное имя продукта — **Enix Platform**. Исторические SQL-миграции и несколько внутренних legacy-идентификаторов не переписываются, если их изменение способно нарушить checksum ledger или совместимость уже установленных экземпляров. Это слой обратной совместимости, а не актуальное продуктовое имя.
 
-Старый архив `cms_clean_20261010_snapshot_policy.zip` сохранён в репозитории как исходная точка до ребрендинга. Актуальный clean-release: `enix-platform-2.3.46n16-clean-20261010.zip`.
+Исторические архивы релизов в репозитории не хранятся: готовые сборки публикуются как артефакты GitHub Release. Метаданные сборки пересобираются командой `php tools/refresh_release_inventory.php`.
+
+## Production: обязательные настройки
+
+1. **Ключи вне webroot.** Передайте `ENIX_CONFIG_KEY_FILE` (и при необходимости `ENIX_FAILOVER_KEY_FILE`, `ENIX_FILEDB_KEY_FILE`) через окружение PHP-FPM/systemd; `ENIX_REQUIRE_EXTERNAL_KEYS=1` запрещает генерировать ключи в `data/keys/`. Ключи не коммитятся (`.gitignore`).
+2. **Доверенные прокси.** За CDN/балансировщиком укажите `trusted_proxies` в конфиге; иначе заголовки `X-Forwarded-*`/`CF-Connecting-IP` игнорируются и берётся `REMOTE_ADDR`.
+3. **Веб-сервер.** Nginx: `deploy/nginx.conf.example` (allowlist исполняемых PHP-файлов, uploads без исполнения). Apache 2.4: поставляемые `.htaccess`.
+4. **PHP.** `deploy/php-production.ini` (display_errors=Off, secure-cookie, allow_url_include=Off).
+5. **Миграции** выполняются вручную из админки/CLI (`data/migrations/`), публичные запросы схему не меняют.
+6. **Cron:** `cron-center-run.php`, `health-cron.php`, `uptime-monitor-run.php`, `cloud-backup-cron.php`.
+
+## Проверка перед выкладкой
+
+```sh
+sh scripts/run-stabilization-tests.sh   # lint + все tests/*.php + валидаторы
+```

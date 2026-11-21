@@ -155,18 +155,21 @@ class AuthController extends BaseController
 
         $ip = get_user_ip();
         
-        // Проверка rate limiting (новая система)
+        // Rate limiting: per (ip, login) pair so one victim account cannot be locked out from anywhere,
+        // plus a per-IP ceiling against password spraying across many accounts.
         $rateLimiter = new \Enix\Security\RateLimitingService($this->db);
-        $result = $rateLimiter->checkLoginAttempts($login);
-        
-        if (!$result['allowed']) {
-            $this->flash('error', 'Слишком много попыток входа. Повторите попытку через ' . $result['reset_in'] . ' сек.');
+        $loginKey = hash('sha256', $ip . '|' . mb_strtolower($login));
+        $result = $rateLimiter->checkLoginAttempts($loginKey);
+        $ipResult = $result['allowed'] ? $rateLimiter->checkLimit('login_ip', $ip, 30, 900) : $result;
+        if (!$result['allowed'] || !$ipResult['allowed']) {
+            $retry = (int)max($result['reset_in'] ?? 0, $ipResult['reset_in'] ?? 0);
+            $this->flash('error', 'Слишком много попыток входа. Повторите попытку через ' . $retry . ' сек.');
             if (!empty($this->app->getConfig('security_full_audit'))) {
                 security_log_action('login_rate_limit_exceeded', ['login' => $login, 'ip' => $ip]);
             }
             $this->redirect(url('login'));
         }
-        
+
         // Резервная проверка (старая система для совместимости)
         $maxAttempts = (int)$this->app->getConfig('login_max_attempts', 5);
         $lockoutTime = (int)$this->app->getConfig('login_lockout_time', 1800);
@@ -227,7 +230,8 @@ class AuthController extends BaseController
             $this->redirect(url('login'));
         }
 
-        $this->clearFailedAttempts($ip);
+        $this->clearFailedAttempts($ip, $login);
+        $rateLimiter->reset('login_attempt', $loginKey);
         $this->createSession($user);
         $this->syncAdminSessionForPrivilegedUser($user);
 
@@ -271,6 +275,16 @@ class AuthController extends BaseController
             $this->redirect(url('login'));
         }
 
+        // The code is short-lived but low-entropy: cap guesses per challenge and per user/IP.
+        $twoFaLimiter = new \Enix\Security\RateLimitingService($this->db);
+        $twoFaKey = hash('sha256', (int)$pending['user_id'] . '|' . get_user_ip());
+        $twoFaState = $twoFaLimiter->checkLimit('two_factor_verify', $twoFaKey, 5, 900);
+        if (!$twoFaState['allowed']) {
+            unset($_SESSION['two_factor_pending'], $_SESSION['two_factor_user_label']);
+            $this->flash('error', 'Слишком много попыток ввода кода. Войдите заново позже.');
+            $this->redirect(url('login'));
+        }
+
         if (!password_verify($code, (string)$pending['code_hash'])) {
             if (!empty($this->app->getConfig('security_full_audit'))) {
                 security_log_action('two_factor_failed', ['user_id' => (int)$pending['user_id']]);
@@ -278,6 +292,7 @@ class AuthController extends BaseController
             $this->flash('error', 'Неверный код подтверждения.');
             $this->redirect(url('login'));
         }
+        $twoFaLimiter->reset('two_factor_verify', $twoFaKey);
 
         $user = $this->db->findOne('users', ['id' => (int)$pending['user_id']]);
         if (!$user) {
@@ -292,7 +307,7 @@ class AuthController extends BaseController
             $this->redirect(url('login'));
         }
 
-        $this->clearFailedAttempts($ip);
+        $this->clearFailedAttempts($ip, (string)($user['username'] ?? ''));
         $this->createSession($user);
         $this->syncAdminSessionForPrivilegedUser($user);
         $this->db->update('users', [
@@ -1167,8 +1182,12 @@ class AuthController extends BaseController
         if (function_exists('curl_init')) {
             $ch = curl_init($url);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
             curl_setopt($ch, CURLOPT_TIMEOUT, 20);
+            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 8);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+            curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTPS);
             if (!empty($headers)) {
                 curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
             }
@@ -1534,9 +1553,14 @@ class AuthController extends BaseController
         return $ts > 0 ? max(0, ($ts + $lockoutTime) - time()) : 0;
     }
 
-    private function clearFailedAttempts(string $ip): void
+    private function clearFailedAttempts(string $ip, string $username = ''): void
     {
-        $this->db->delete('login_attempts', ['ip_address' => $ip]);
+        // Only forget failures for the account that actually authenticated; failures against other
+        // accounts from the same IP must keep counting toward the IP lockout.
+        if ($username === '') {
+            return;
+        }
+        $this->db->delete('login_attempts', ['ip_address' => $ip, 'username' => $username]);
     }
 
     private function getRegistrationMode(): string

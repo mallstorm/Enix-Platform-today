@@ -64,7 +64,10 @@ final class AdminRouteRegistry
         // `cleanup` is a read-only diagnostics page in another controller, but
         // in RSS Inbound it is a destructive maintenance command and must be
         // POST-only. Controller scoping prevents the two meanings colliding.
-        'RssInboundController' => ['cleanup'],
+        'RssInboundController' => ['cleanup', 'notifications_read', 'notifications_clear'],
+        // State-changing commands that previously ran on a plain GET (CSRF-able via <img>/link).
+        'SupportController' => ['assign'],
+        'TelegramNotificationsController' => ['test', 'flush'],
     ];
 
     private const MUTATION_ONLY = [
