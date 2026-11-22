@@ -1,6 +1,6 @@
 <?php
 try {
-    $service = new \Enix\Services\StructuredVerticalService($app->getDatabase(), $verticalSlug);
+    $service = new \Enix\Services\StructuredVerticalService(($app ?? app())->getDatabase(), $verticalSlug);
     $structured_module = $service->spec();
     $structured_snapshot = $service->publicSnapshot();
 } catch (\Throwable $e) {

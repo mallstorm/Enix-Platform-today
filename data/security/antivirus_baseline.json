@@ -3926,7 +3926,7 @@
         "data/migrations/post_baseline.json": {
             "sha256": "e39a267bb81971a0317a9022d1fe2b68be6f954c921dd31ffaac1b6d8b1e4eea",
             "size": 871,
-            "mtime": 1795351002
+            "mtime": 1795351077
         },
         "install/index.php": {
             "sha256": "50da2ba97869d532f90ab294fbd4c320403e722ab7fae5ef335186b397c4b233",
@@ -4094,9 +4094,9 @@
             "mtime": 1795351002
         },
         "templates/_structured_vertical/home.php": {
-            "sha256": "6f5e1c5ce51ef98c9474f25e609b09dea9171bb93dc25cf7247b26166a35ae47",
-            "size": 621,
-            "mtime": 1793807754
+            "sha256": "fab4c6ba339cc30d8117b80b24d3a498ac3322f2f680943c908bba542cd0f6fe",
+            "size": 632,
+            "mtime": 1795351077
         },
         "templates/_structured_vertical/landing.php": {
             "sha256": "d504d05ca42b4ae5c91ba5675fd8bed52b05aebf064467b1253e04cd7578ab2d",
@@ -4219,9 +4219,9 @@
             "mtime": 1793807754
         },
         "templates/algo_portfolio/home/index.php": {
-            "sha256": "c6e5e34e8eb421341a9445ca994879abc1e4b0cb9fd2c3ff5d61219e81c8f021",
-            "size": 217,
-            "mtime": 1793807754
+            "sha256": "7fe4ca45273aa4ba1e977941b0f8ad6e35f415547ccf5359c868056f190251f9",
+            "size": 228,
+            "mtime": 1795351077
         },
         "templates/algo_portfolio/layout.php": {
             "sha256": "971902892e148c52804511e5cb53c1518cacdddd5f59f697967821ed4ef551a9",
@@ -5469,9 +5469,9 @@
             "mtime": 1793807754
         },
         "templates/edu_academy/home/index.php": {
-            "sha256": "3fe19c202a7c53d0e54c252455efe750d7c850a3f66845f989abf2af89dcdcf6",
-            "size": 272,
-            "mtime": 1793807754
+            "sha256": "14cd1f8907b2a6750751519e8fd50eb3ebb308fb14f06348b88499a322504ac8",
+            "size": 283,
+            "mtime": 1795351077
         },
         "templates/edu_academy/layout.php": {
             "sha256": "8cf5facd7cd7217816e5468fba5f11f5c225036d2deba9af6f7a89d0df25ea97",
@@ -5614,9 +5614,9 @@
             "mtime": 1793807754
         },
         "templates/hotel_residence/home/index.php": {
-            "sha256": "d481449a68b3a7b843ae3b1f033b68a97840921f9445df9fdc432343ebdec66e",
-            "size": 288,
-            "mtime": 1793807754
+            "sha256": "5d3dce5e166ae1498f77b5dc7d0eb23d04f386a52cef4f6322196b059b77d810",
+            "size": 299,
+            "mtime": 1795351077
         },
         "templates/hotel_residence/hotel/booking.php": {
             "sha256": "0b6a6cbcb0e21cb11ce5ad3ba6e28f9d2f21595213ff894525b530b75b5e3bee",
@@ -5964,9 +5964,9 @@
             "mtime": 1793807754
         },
         "templates/medical_clinic/home/index.php": {
-            "sha256": "b96e9f39579ea915841fbdb1f14ebb5434a26d6bdbeca3cbf6c5419e12dc4005",
-            "size": 323,
-            "mtime": 1793807754
+            "sha256": "b7d832b9938afe260bcbc4b82b4b3a6d26889ef4e80593ca26f8c1cd778ead78",
+            "size": 334,
+            "mtime": 1795351077
         },
         "templates/medical_clinic/layout.php": {
             "sha256": "77ffd8631cc6d47bdf653006d34c683aefb0e01a995fe2aa88cacb44ce43ecaf",
@@ -6749,9 +6749,9 @@
             "mtime": 1793807754
         },
         "templates/restaurant_delivery/home/index.php": {
-            "sha256": "33c4b4c5f233e4b0565c7d687f1269aa70afe6f1857bfa54e731cee868508e53",
-            "size": 369,
-            "mtime": 1793807754
+            "sha256": "f195cbd3f521f7f90d4c8f659fb492f8c3b957860eb07fb9f11bb1f3dc3e887f",
+            "size": 380,
+            "mtime": 1795351077
         },
         "templates/restaurant_delivery/layout.php": {
             "sha256": "3747bbfd0d0925395a46cf7f7ac6ce5e3db664bafaa031496c071103db830c86",
