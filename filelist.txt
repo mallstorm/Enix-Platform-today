@@ -518,6 +518,13 @@ assets/showcase/ai_nova.css
 assets/showcase/algo_portfolio.css
 assets/showcase/aurea_architecture.css
 assets/showcase/aurea_architecture.js
+assets/showcase/business/auto-dealer.webp
+assets/showcase/business/clinic.webp
+assets/showcase/business/hotel.webp
+assets/showcase/business/public.css
+assets/showcase/business/restaurant.webp
+assets/showcase/business/services.css
+assets/showcase/business/showcase.css
 assets/showcase/creative_festival.css
 assets/showcase/eco_artisan.css
 assets/showcase/edu_academy.css
@@ -943,9 +950,12 @@ templates/_hotel/landing.php
 templates/_restaurant/landing.php
 templates/_showcase/helpers.php
 templates/_showcase/support_widget.php
+templates/_structured_vertical/catalog-card.php
+templates/_structured_vertical/detail.php
 templates/_structured_vertical/home.php
 templates/_structured_vertical/landing.php
 templates/_structured_vertical/native-home.php
+templates/_structured_vertical/token.php
 templates/_trading/account-private.php
 templates/_trading/account.php
 templates/_trading/accounts-connect.php
@@ -961,6 +971,7 @@ templates/_trading/signal-subscription-real-setup.php
 templates/_trading/signal-subscriptions.php
 templates/_trading/signal.php
 templates/_trading/signals.php
+templates/_vertical/business-hero.php
 templates/_vertical/home.php
 templates/_vertical/layout.php
 templates/ai_nova/home/index.php

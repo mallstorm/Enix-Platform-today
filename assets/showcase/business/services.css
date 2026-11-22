@@ -1,0 +1,49 @@
+.business-hero {
+  --business-ink: #153d36;
+  --business-muted: #41615b;
+  --business-paper: #edf5ef;
+  --business-accent: #185343;
+  display: grid;
+  grid-template-columns: minmax(0, 53fr) minmax(0, 47fr);
+  width: min(1180px, calc(100% - 32px));
+  margin: clamp(16px, 3vw, 34px) auto;
+  border-radius: 22px;
+  overflow: hidden;
+  color: var(--business-ink);
+  background: var(--business-paper);
+  font-family: system-ui, sans-serif;
+}
+.business-domain .business-hero { width: 100%; }
+.business-hero--hotel { --business-ink: #3b2d21; --business-muted: #594838; --business-paper: #f3ebe0; --business-accent: #6c4b2d; }
+.business-hero--restaurant { --business-ink: #fff4e5; --business-muted: #e7cbb5; --business-paper: #372019; --business-accent: #934e31; }
+.business-hero__copy { align-self: center; padding: clamp(24px, 5.5vw, 64px); }
+.business-hero__copy > span { display: block; margin-bottom: 12px; color: var(--business-muted); font-size: .8rem; font-weight: 730; text-transform: uppercase; letter-spacing: .11em; }
+.business-hero .business-hero__copy h1 { margin: 0 0 .3em; color: var(--business-ink); font-size: clamp(2rem, 4.7vw, 4rem); line-height: 1.05; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.business-hero--hotel h1, .business-hero--restaurant h1 { font-family: Georgia, serif; font-weight: 500; }
+.business-hero .business-hero__copy p { max-width: 45ch; margin: 0; color: var(--business-muted); line-height: 1.65; }
+.business-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 23px; }
+.business-hero .business-hero__actions a {
+  display: inline-flex; min-height: 44px; align-items: center; padding: 8px 15px; border: 1px solid var(--business-accent);
+  border-radius: 9px; color: #fff; background: var(--business-accent); text-decoration: none; font-weight: 680;
+}
+.business-hero .business-hero__actions a + a { color: var(--business-ink); background: transparent; }
+.business-hero .business-hero__actions a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.business-hero img { display: block; width: 100%; height: 100%; min-height: 320px; object-fit: cover; object-position: 68% center; }
+.business-domain { --domain-ink: #382d22; --domain-line: #e4d8c9; --domain-accent: #704a2c; }
+.business-domain--restaurant { --domain-ink: #41291f; --domain-line: #ead8cc; --domain-accent: #874326; }
+.business-domain .vertical-card, .business-domain .vertical-panel, .business-domain .vertical-form { min-width: 0; border-color: var(--domain-line); }
+.business-domain .vertical-panel, .business-domain form.vertical-form { padding: clamp(16px, 3vw, 30px); }
+.business-domain .vertical-panel { margin-top: 20px; }
+.business-domain .vertical-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); }
+.business-domain .vertical-card { display: flex; flex-direction: column; gap: 8px; color: var(--domain-ink); overflow-wrap: anywhere; }
+.business-domain .vertical-card :is(h2, h3, p) { margin: 0; color: inherit; }
+.business-domain .vertical-card img { height: auto; aspect-ratio: 16 / 10; background: #f4eee8; }
+.business-domain .vertical-card .vertical-btn { align-self: start; margin-top: auto; }
+.business-domain .vertical-btn { background: var(--domain-accent); color: #fff; }
+.business-domain .vertical-search label { display: grid; min-width: 0; gap: 5px; }
+.business-domain input:not([type=checkbox]), .business-domain select, .business-domain textarea { min-width: 0; max-width: 100%; }
+.business-domain .vertical-card input[type=number] { width: 75px; min-height: 38px; padding: 6px; border: 1px solid var(--domain-line); border-radius: 7px; }
+@media (max-width: 720px) {
+  .business-hero { grid-template-columns: 1fr; border-radius: 15px; }
+  .business-hero img { height: auto; min-height: 0; max-height: 280px; aspect-ratio: 16 / 9; }
+}

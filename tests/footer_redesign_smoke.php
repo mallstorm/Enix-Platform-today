@@ -101,7 +101,10 @@ foreach (['grid-template-columns:repeat(4,minmax(0,1fr))!important', '--fx-divid
     $expect(str_contains($css, $needle), 'footer.css misses ' . $needle);
 }
 $expect(!preg_match('/(^|\})\s*(body|html|a|p|ul|li|h4|\.container)\s*\{/', $css), 'footer.css contains global rules');
-$expect(!str_contains($css, 'border-top:1px solid'), 'top/bottom horizontal footer lines must be removed');
+$expect(!str_contains($css, 'border-top:1px solid'), 'solid horizontal borders must stay removed');
+$expect(str_contains($css, '[data-region-default="1"] .footer-bottom::before')
+    && str_contains($css, 'linear-gradient(90deg,transparent,var(--fx-divider) 14%,var(--fx-divider) 86%,transparent)'),
+    'footer must separate copyright and metrics with a low-contrast fading line');
 $expect(str_contains($css, '.footer-main:not(:has(.footer-grid)) .footer-brand::after{display:none!important}'), 'divider must hide when there are no columns');
 $controller = (string)file_get_contents($sourceRoot . '/admin/controllers/FooterController.php');
 $view = (string)file_get_contents($sourceRoot . '/admin/views/footer/index.php');

@@ -15,4 +15,17 @@ $navMap=[
  'saas_status'=>[['Главная','/'],['Сервисы и инциденты','/status']],
 ];
 $navigation=(array)($navMap[$verticalSlug]??[['Главная','/']]);
-?><!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?=$site?></title><link rel="stylesheet" href="<?=$base?>/assets/showcase/vertical_hub.css?v=2.1.0"><style>:root{--vertical-accent:<?=$verticalAccent?>}.v-header{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.v-header nav{display:flex;gap:12px;flex-wrap:wrap}.v-header nav a{text-decoration:none}</style><link rel="stylesheet" href="<?=$base?>/assets/showcase/vertical_forms.css?v=2.3.47b"></head><body class="vertical-template vertical-<?=$h($verticalSlug)?>"><header class="v-header"><a href="<?=$base?>/"><?=$site?></a><span><?=$h($verticalTitle)?></span><nav><?php foreach($navigation as $item):?><a href="<?=$base?><?=$h($item[1])?>"><?=$h($item[0])?></a><?php endforeach;?></nav></header><main><?=$content??''?></main><footer class="v-footer">Профильный модуль Enix Platform · <?=$h($verticalTitle)?></footer></body></html>
+?><!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?=$site?></title><link rel="stylesheet" href="<?=$base?>/assets/showcase/vertical_hub.css?v=2.3.56"><style>:root{--vertical-accent:<?=$verticalAccent?>}.v-header{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.v-header nav{display:flex;gap:12px;flex-wrap:wrap}.v-header nav a{text-decoration:none}</style><link rel="stylesheet" href="<?=$base?>/assets/showcase/vertical_forms.css?v=2.3.47b"></head><body class="vertical-template vertical-<?=$h($verticalSlug)?>"><header class="v-header">
+    <div class="v-header__inner">
+        <div class="v-brand"><a href="<?=$h($base)?>/"><?=$site?></a><span><?=$h($verticalTitle)?></span></div>
+        <nav aria-label="Основная навигация">
+            <?php foreach ($navigation as [$label, $path]): ?>
+                <?php $active = ($path === '/' && ($current_page ?? '') === 'home') || ($path !== '/' && ($current_page ?? '') === $verticalSlug); ?>
+                <a href="<?=$h($base . $path)?>"<?= $active ? ' aria-current="page"' : '' ?>><?=$h($label)?></a>
+            <?php endforeach; ?>
+        </nav>
+    </div>
+</header>
+<main><?=$content ?? ''?></main>
+<footer class="v-footer"><div class="v-footer__inner"><strong><?=$site?></strong><span><?=$h($verticalTitle)?></span></div></footer>
+</body></html>
