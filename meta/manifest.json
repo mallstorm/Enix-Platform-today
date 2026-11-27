@@ -4,7 +4,7 @@
     "build": "2.3.56-business-pack-rc1",
     "generated_at": "2026-11-21T18:30:00Z",
     "clean_release": true,
-    "file_count": 1818,
+    "file_count": 1863,
     "self_excluded": "meta/manifest.json",
     "files": [
         {
@@ -2718,6 +2718,76 @@
             "size": 14
         },
         {
+            "path": "assets/verticals/algo_portfolio.css",
+            "sha256": "4715dce38aac4ffe47cd1c7a65a6bf38a5bde4928f79d7c8d18c7b525c100a9f",
+            "size": 5980
+        },
+        {
+            "path": "assets/verticals/auto_dealer.css",
+            "sha256": "29689d28d4591fb65f4b953c98c5a81e3b59b75e71dfb6bdfca7ff1da253c06a",
+            "size": 8963
+        },
+        {
+            "path": "assets/verticals/charity_foundation.css",
+            "sha256": "0b636565e5342ed3935a05d0846b081d1083acbd081996956170b573d21bc8e1",
+            "size": 8259
+        },
+        {
+            "path": "assets/verticals/company_directory.css",
+            "sha256": "3e1720c8c89d3cb4c991c2aa5b356621d26a83de21cce91ffbde8e1d1a054f96",
+            "size": 6775
+        },
+        {
+            "path": "assets/verticals/crypto_portfolio.css",
+            "sha256": "4f5b56d916de138e6f5aefd5c18811b03e746be90c5e3ab6ae9e958019bbbdc4",
+            "size": 6501
+        },
+        {
+            "path": "assets/verticals/edu_academy.css",
+            "sha256": "9cfb429d054f54be2a2e77a59876321e7cd7bf2ab1b25468a746798e05beda09",
+            "size": 7758
+        },
+        {
+            "path": "assets/verticals/hotel_residence.css",
+            "sha256": "7f9baa06e4a1cc3e5fe6ebc76ec99f1d5a497d9d547bf989f5e98f1dd58e4eb8",
+            "size": 7988
+        },
+        {
+            "path": "assets/verticals/job_board.css",
+            "sha256": "51023c1d1064e8bcbda1a0bc62e6a0ef679dd682587a638c978a4362af54d5c1",
+            "size": 7660
+        },
+        {
+            "path": "assets/verticals/knowledge_base.css",
+            "sha256": "617933ec487e29bcb94dd80dee3d0a17797547b84bbb71d9b2f03aeb66b82003",
+            "size": 8245
+        },
+        {
+            "path": "assets/verticals/m3u_portal.css",
+            "sha256": "b1496256ed0626cbcce13a92fe6026d4d9518ae7f39c89f6ee7bea7511f24409",
+            "size": 9980
+        },
+        {
+            "path": "assets/verticals/medical_clinic.css",
+            "sha256": "8183dd83bcec683708875d77e18d3a0c4e36f7993c2ec2b5bd993a9e3d020c4f",
+            "size": 8883
+        },
+        {
+            "path": "assets/verticals/restaurant_delivery.css",
+            "sha256": "4d3ec5d86ae9250ffdfd9ff6c5508c90322d0269d8bf1ee69c2f944c16bf983f",
+            "size": 8279
+        },
+        {
+            "path": "assets/verticals/saas_status.css",
+            "sha256": "522c1d679cd355bd1c22972631faac2366d042c82c54d8085146a866638f05fd",
+            "size": 5791
+        },
+        {
+            "path": "assets/verticals/sports_league.css",
+            "sha256": "7d1d053e47a14aa4ae7f587c736e5a09b3d1423f9f13fcf5486874f1dedc6527",
+            "size": 9552
+        },
+        {
             "path": "cache/data/.gitkeep",
             "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
             "size": 0
@@ -4214,8 +4284,8 @@
         },
         {
             "path": "data/security/antivirus_baseline.json",
-            "sha256": "bb00733e2a3ddb33144741bd608e4662a288507ccf12604c979f3c97007f5768",
-            "size": 338497
+            "sha256": "81f78e28001142c6342ca2770c814267ee03a30cc5994c9e4089be89b66db8ef",
+            "size": 347884
         },
         {
             "path": "data/sqlite/.htaccess",
@@ -4288,9 +4358,14 @@
             "size": 10781
         },
         {
+            "path": "docs/VERTICAL_FACES_RU.md",
+            "sha256": "d31adc25320129f5fb288adc886e815575efc9f38a0eee2760446689455adda4",
+            "size": 5392
+        },
+        {
             "path": "enix-release.json",
-            "sha256": "92789e6c0d88c5407c736b690c6c91f27c24e2f1a1a809535a0b3d2c321f6205",
-            "size": 218433
+            "sha256": "1b941a08d5d75e0b25d13ff646909fcae3de266b8e0d263b737436398ec113bc",
+            "size": 223847
         },
         {
             "path": "extensions/.htaccess",
@@ -4574,8 +4649,8 @@
         },
         {
             "path": "filelist.txt",
-            "sha256": "9af57402c96c62ed4b487b2fbd59baa95d60eb9836fcbcaa7e8e812185da9476",
-            "size": 72661
+            "sha256": "e31497559fc96fc2690e022f70e1cf1750c925b22e34f20f50c2c2f3256303ec",
+            "size": 74520
         },
         {
             "path": "health-cron.php",
@@ -4648,14 +4723,9 @@
             "size": 2866
         },
         {
-            "path": "templates/_academy/landing.php",
-            "sha256": "711b28acad06846061d2aec51622b7424a47ae9ca037bb774b3bc519227a0ab3",
-            "size": 2891
-        },
-        {
             "path": "templates/_academy/layout.php",
-            "sha256": "677c6e5e79b22b1d056cbcb5b7cb3463388e7588d263894522d2a05f7dea1b99",
-            "size": 1070
+            "sha256": "ec01411a7c4fcd490ad41c4bd42945e3f8d2597192c7c06dd5a97493d830a60c",
+            "size": 1563
         },
         {
             "path": "templates/_academy/student.php",
@@ -4678,14 +4748,9 @@
             "size": 4103
         },
         {
-            "path": "templates/_clinic/landing.php",
-            "sha256": "63b33ec85dc9781dcf8bba06e13b6bebad23935759e32c90846334541c156ba1",
-            "size": 2220
-        },
-        {
             "path": "templates/_clinic/layout.php",
-            "sha256": "b7f374dc03e96036ce53c0e5479e258d5957b4391f001c028c135e70052e61ca",
-            "size": 1125
+            "sha256": "e0cb65028822cff3975723b323a218b0e6c504dcaff4913eda67cacbcf2880e4",
+            "size": 2033
         },
         {
             "path": "templates/_core/footer-section.php",
@@ -4753,16 +4818,6 @@
             "size": 27933
         },
         {
-            "path": "templates/_hotel/landing.php",
-            "sha256": "799ac2802de110d8aada035f4ee5e481c298192dcc128abbab625f16ca6afaca",
-            "size": 2775
-        },
-        {
-            "path": "templates/_restaurant/landing.php",
-            "sha256": "2dea31f7372e2a2f54bfdd6d2a50ce2785540d840786193dc40fda1ff97b7368",
-            "size": 2201
-        },
-        {
             "path": "templates/_showcase/helpers.php",
             "sha256": "746e3d631362b1492ee015a648cb907a0bc1657037e355e05b4ee38f4a43ff31",
             "size": 11292
@@ -4778,14 +4833,19 @@
             "size": 3140
         },
         {
+            "path": "templates/_structured_vertical/data.php",
+            "sha256": "7b0694f479337bbfd8a4adfe23dba9979c429b14d6749ada4d65b809b839dd0c",
+            "size": 1959
+        },
+        {
             "path": "templates/_structured_vertical/detail.php",
             "sha256": "8103ca5d571e922b9299b518f9617288443b5e97f62f32e7e02b539eb67e40e4",
             "size": 8969
         },
         {
             "path": "templates/_structured_vertical/home.php",
-            "sha256": "fab4c6ba339cc30d8117b80b24d3a498ac3322f2f680943c908bba542cd0f6fe",
-            "size": 632
+            "sha256": "7ed69f884346dfcf4c0fc58f333ac1acd86cb66d27f7bea99a36c48cde38d450",
+            "size": 153
         },
         {
             "path": "templates/_structured_vertical/landing.php",
@@ -4831,11 +4891,6 @@
             "path": "templates/_trading/home.php",
             "sha256": "a2dcc9759a42cf82999144d209f2ea4f797a50b5104abb3962be5f4d2a81dc70",
             "size": 5799
-        },
-        {
-            "path": "templates/_trading/landing.php",
-            "sha256": "9d45ad5c86c8ecb11e5bedfb36a75181945e602198e827f692b418acc3f3752d",
-            "size": 1862
         },
         {
             "path": "templates/_trading/portfolio.php",
@@ -4889,8 +4944,8 @@
         },
         {
             "path": "templates/_vertical/layout.php",
-            "sha256": "0c50e87680310cbe4d3d1d6e9a4ac99e7ccaa94f6dbab7f4be02cc39915640cf",
-            "size": 2523
+            "sha256": "c46c8748f582b04b481b06719a49e9b2b9b5af0208e107244a40d959c4025693",
+            "size": 3669
         },
         {
             "path": "templates/ai_nova/home/index.php",
@@ -4913,14 +4968,19 @@
             "size": 1366
         },
         {
+            "path": "templates/algo_portfolio/home/face.php",
+            "sha256": "fd8e3941fcce2d202b2d0eb146d44cca6f86356882ddde505fbe6f5085832a9f",
+            "size": 5306
+        },
+        {
             "path": "templates/algo_portfolio/home/index.php",
-            "sha256": "7fe4ca45273aa4ba1e977941b0f8ad6e35f415547ccf5359c868056f190251f9",
-            "size": 228
+            "sha256": "4359aa663d5a1ec901ef029938cfe348e338fc5698087eb053d2ebde8e9e2f65",
+            "size": 304
         },
         {
             "path": "templates/algo_portfolio/layout.php",
-            "sha256": "971902892e148c52804511e5cb53c1518cacdddd5f59f697967821ed4ef551a9",
-            "size": 1232
+            "sha256": "0c6a481dce45746f276a92efe4824e0759c15bc960d099b9352e1c8bab1be7f4",
+            "size": 1822
         },
         {
             "path": "templates/algo_portfolio/preview.jpg",
@@ -5128,14 +5188,29 @@
             "size": 1388
         },
         {
+            "path": "templates/auto_dealer/home/face.php",
+            "sha256": "d15f1b89a5c38a7b90c26d47f55400a8888257ed045e65c2a316bfad13221b77",
+            "size": 4997
+        },
+        {
             "path": "templates/auto_dealer/home/index.php",
-            "sha256": "0fe00298dcacc06fca95df3ecece6ffe3c0ec4fb40fee1de01048cb0fc7dc9b2",
-            "size": 94
+            "sha256": "f72a893e7d7ff2e9d9cc56c82a4ed64164c87b3a9c9be25a0200644a7db447d5",
+            "size": 132
         },
         {
             "path": "templates/auto_dealer/layout.php",
             "sha256": "ea5df80fbc36a289436c8763aa740810760f3f9f30bc052c6a4d78c2ffcb1c52",
             "size": 145
+        },
+        {
+            "path": "templates/auto_dealer/partials/footer.php",
+            "sha256": "2430e707b14f866b9539b6fe3510c095dccd6ea45fd96393fbbbf5b26ba254d1",
+            "size": 778
+        },
+        {
+            "path": "templates/auto_dealer/partials/header.php",
+            "sha256": "c71fe3814a6a3c8b09ef0142a2433b4df717a88fc2a9b69b00a50cb2f50f5efe",
+            "size": 562
         },
         {
             "path": "templates/auto_dealer/preview.jpg",
@@ -5653,14 +5728,29 @@
             "size": 7664
         },
         {
+            "path": "templates/charity_foundation/home/face.php",
+            "sha256": "c681c547ed3e6407b33de87ab7097acbc1c84051285b2b6b8dd2b76bd7984447",
+            "size": 6080
+        },
+        {
             "path": "templates/charity_foundation/home/index.php",
-            "sha256": "459265c178db692a8bacee569ae51ab73467f056d597df6ea3fc54ec9e572a43",
-            "size": 101
+            "sha256": "e5308e0896df3b858cb216e561f2f53a0c62cefb68c673b00743cf98d1d6e09e",
+            "size": 139
         },
         {
             "path": "templates/charity_foundation/layout.php",
             "sha256": "275cdaf6f4c2230862ca661f2fc49275029bd200b520015182d2728aedfadde7",
             "size": 177
+        },
+        {
+            "path": "templates/charity_foundation/partials/footer.php",
+            "sha256": "ce768801ebb2cffb4920a76baa30826506a03026aa13d323a2966387462b7d09",
+            "size": 470
+        },
+        {
+            "path": "templates/charity_foundation/partials/header.php",
+            "sha256": "affff5084cc1f8a880465492d1580f28f49867c1fe176cde8c648be5e15e9036",
+            "size": 504
         },
         {
             "path": "templates/charity_foundation/preview.jpg",
@@ -5733,14 +5823,29 @@
             "size": 104
         },
         {
+            "path": "templates/company_directory/home/face.php",
+            "sha256": "50b057ce6275b4abab229eb708badcb1faec8d9274967537b7b3c46e6eb72075",
+            "size": 5800
+        },
+        {
             "path": "templates/company_directory/home/index.php",
-            "sha256": "ac8317f4ec1e70c6965371cb4ccd7830aa3c1f9c101f4ffb32a837b6c5d003ee",
-            "size": 100
+            "sha256": "2006c01c6f02b18e58453548c45f2aa3d408772a42696668daf726bba0334831",
+            "size": 138
         },
         {
             "path": "templates/company_directory/layout.php",
             "sha256": "378b8998aa349b073bd203f6d69aa5c4dae50a1ac34f052a9c67c503562a164d",
             "size": 164
+        },
+        {
+            "path": "templates/company_directory/partials/footer.php",
+            "sha256": "bef0269ead6daf5ae4e81ee6fb3337d47c10602fe6aac0c4f7a2898616f69bf1",
+            "size": 369
+        },
+        {
+            "path": "templates/company_directory/partials/header.php",
+            "sha256": "503a9d26a29c0eca3d7e28f92cb613752ec83ea495c77651abd2ecce527e8c71",
+            "size": 612
         },
         {
             "path": "templates/company_directory/preview.jpg",
@@ -5773,14 +5878,29 @@
             "size": 1383
         },
         {
+            "path": "templates/crypto_portfolio/home/face.php",
+            "sha256": "d749238a91070957f377a3238fd63a73b6b41be0432bcdb17b35cf1d9bbf55f5",
+            "size": 6007
+        },
+        {
             "path": "templates/crypto_portfolio/home/index.php",
-            "sha256": "e65b1a896afc97522fc36cb33468dc265c2e12b900ca962de6639b64c7b72ea3",
-            "size": 99
+            "sha256": "cedfc2df2a26b1da40a0621c4b640b05e632d129dc8510c5773fc31d55fb8cd8",
+            "size": 137
         },
         {
             "path": "templates/crypto_portfolio/layout.php",
             "sha256": "44f5bc373cf51b7bb1948c5c3935b0f5b1926c441908c6e450dba125a8179616",
             "size": 161
+        },
+        {
+            "path": "templates/crypto_portfolio/partials/footer.php",
+            "sha256": "87842344fb6cd6f73903e0a70290fd753e8cbc1f40844b6497abebd74f36ca16",
+            "size": 363
+        },
+        {
+            "path": "templates/crypto_portfolio/partials/header.php",
+            "sha256": "a475e4d575bbfb4faac95871d6560cde68046079d0bed38a1c97b98c2bd63db7",
+            "size": 506
         },
         {
             "path": "templates/crypto_portfolio/preview.jpg",
@@ -6243,9 +6363,14 @@
             "size": 58
         },
         {
+            "path": "templates/edu_academy/home/face.php",
+            "sha256": "3cf31760d9fd6f92e2fb9a34969adc409796d07e2b817fa2355a5b52a2f4840b",
+            "size": 4662
+        },
+        {
             "path": "templates/edu_academy/home/index.php",
-            "sha256": "14cd1f8907b2a6750751519e8fd50eb3ebb308fb14f06348b88499a322504ac8",
-            "size": 283
+            "sha256": "7dffd920c6a5f7f930c7cd1e225a5f349237e50d1e1348a1901827a59048d265",
+            "size": 259
         },
         {
             "path": "templates/edu_academy/layout.php",
@@ -6398,9 +6523,14 @@
             "size": 15220
         },
         {
+            "path": "templates/hotel_residence/home/face.php",
+            "sha256": "3c5d77f9d3d6f7455cae0a40eb411c1258e3d4aa690292ec22a511c162fd0549",
+            "size": 4263
+        },
+        {
             "path": "templates/hotel_residence/home/index.php",
-            "sha256": "5d3dce5e166ae1498f77b5dc7d0eb23d04f386a52cef4f6322196b059b77d810",
-            "size": 299
+            "sha256": "831f292532c6e388258358379491b7323ef41194d5f11163153188aad9f1ce3f",
+            "size": 277
         },
         {
             "path": "templates/hotel_residence/hotel/booking.php",
@@ -6423,6 +6553,16 @@
             "size": 167
         },
         {
+            "path": "templates/hotel_residence/partials/footer.php",
+            "sha256": "e6eab702fb9b3a4ee09556728feca738e8fff3dae2b7a3201a26d5098b3ac2c0",
+            "size": 382
+        },
+        {
+            "path": "templates/hotel_residence/partials/header.php",
+            "sha256": "6cf258b3d8408e81772635c3a5cf99bec35ed7517c4b8bcd0bff5632f5aa8820",
+            "size": 520
+        },
+        {
             "path": "templates/hotel_residence/preview.jpg",
             "sha256": "fc5f44efa0b2bdc9b2f9d527819b97890aa98f66bea8cad4bd3493f37f11102b",
             "size": 188009
@@ -6433,14 +6573,29 @@
             "size": 1401
         },
         {
+            "path": "templates/job_board/home/face.php",
+            "sha256": "686ddba24def562d4b135fa64e96a6d794b20e9e1fc6ea64cdf94f8ab0eea844",
+            "size": 6893
+        },
+        {
             "path": "templates/job_board/home/index.php",
-            "sha256": "caad8574c86acfb9f5e6e9735077c5ff6c04af2b611fc53bf88a6b0c74441f54",
-            "size": 92
+            "sha256": "13fd59f0838ba602328d03660d18e3c3013d0740489ce96baa2080591ce54adf",
+            "size": 130
         },
         {
             "path": "templates/job_board/layout.php",
             "sha256": "50c3c323b7ba558687e489abb545426ee458fefcaa8c042331b422e80213de62",
             "size": 157
+        },
+        {
+            "path": "templates/job_board/partials/footer.php",
+            "sha256": "461a4a9b435ab14add1a1889d4425103b74ebd80e7cd4c902b34c526779892b5",
+            "size": 643
+        },
+        {
+            "path": "templates/job_board/partials/header.php",
+            "sha256": "80aabe4347e146db77fad4d386cbb602f7b405100bce363853c85a78ebc3a3bf",
+            "size": 574
         },
         {
             "path": "templates/job_board/preview.jpg",
@@ -6453,14 +6608,29 @@
             "size": 1419
         },
         {
+            "path": "templates/knowledge_base/home/face.php",
+            "sha256": "1864a0caddebf192fe65a10e56eeabd1d324f16a1bfb78bed8f40b15759ad8b2",
+            "size": 5710
+        },
+        {
             "path": "templates/knowledge_base/home/index.php",
-            "sha256": "e650bb0393627aa17dead7c6697b408bfa7ab31ef5e2c04db3e7a94413320e54",
-            "size": 97
+            "sha256": "dd1070ff670a6c2e3edcd5678402df68023c262824515313555057126d848bf9",
+            "size": 135
         },
         {
             "path": "templates/knowledge_base/layout.php",
             "sha256": "8c2734af4803d6c5e9e355f5083dd67b89f30961d7193e73d7f9be36f6d7038c",
             "size": 151
+        },
+        {
+            "path": "templates/knowledge_base/partials/footer.php",
+            "sha256": "559d4e26647f6db88a22b18d091fcc02976cc7afa813964b7df85534fc019178",
+            "size": 237
+        },
+        {
+            "path": "templates/knowledge_base/partials/header.php",
+            "sha256": "dd1bd73d47ef7b4cfb6d320457e82bb3600d9af9a1a98dd6e58c9d3ff2064e99",
+            "size": 868
         },
         {
             "path": "templates/knowledge_base/preview.jpg",
@@ -6473,14 +6643,19 @@
             "size": 1357
         },
         {
+            "path": "templates/m3u_portal/home/face.php",
+            "sha256": "5a140b1ecc7916be50b1d38feb38d9ac5774076c0fb97266b636035aaf74376b",
+            "size": 5190
+        },
+        {
             "path": "templates/m3u_portal/home/index.php",
-            "sha256": "9717869797b706a016b6c722e38d4d41b4fabd637622241e59c9c85f4946ddc6",
-            "size": 711
+            "sha256": "cefd0fa5951e673c3d2dc855cd59cad9bf652ad0fe344c1d8c5e3d848ffefa55",
+            "size": 690
         },
         {
             "path": "templates/m3u_portal/layout.php",
-            "sha256": "ae09120fc58b410cbc866d96366e24fa317d025c010bf5b4f644a8fd3cf81e69",
-            "size": 1374
+            "sha256": "f8980de36d1a2f4669837a20e975898b9e77367d1fa738a5076a7ac06a2d8aec",
+            "size": 1768
         },
         {
             "path": "templates/m3u_portal/m3u_portal/builder.php",
@@ -6778,9 +6953,14 @@
             "size": 54
         },
         {
+            "path": "templates/medical_clinic/home/face.php",
+            "sha256": "005796e15ab2ec8975babcf62d683357a0f4aefea544256471efe220a237c457",
+            "size": 6104
+        },
+        {
             "path": "templates/medical_clinic/home/index.php",
-            "sha256": "b7d832b9938afe260bcbc4b82b4b3a6d26889ef4e80593ca26f8c1cd778ead78",
-            "size": 334
+            "sha256": "e92b2a49dc4d1c672de209208acc0c81ddf8df2b840946a4e2a86cae5b675b16",
+            "size": 311
         },
         {
             "path": "templates/medical_clinic/layout.php",
@@ -7593,14 +7773,29 @@
             "size": 1389
         },
         {
+            "path": "templates/restaurant_delivery/home/face.php",
+            "sha256": "5cde74c376e0c2ef872c0fcd8d0a56a02514a6d3f69fe17da23fd141baf68555",
+            "size": 4616
+        },
+        {
             "path": "templates/restaurant_delivery/home/index.php",
-            "sha256": "f195cbd3f521f7f90d4c8f659fb492f8c3b957860eb07fb9f11bb1f3dc3e887f",
-            "size": 380
+            "sha256": "2a0d622c352612e0992799e63ac10e1a6fb095b92336ab682c8c896200c68e92",
+            "size": 353
         },
         {
             "path": "templates/restaurant_delivery/layout.php",
             "sha256": "3747bbfd0d0925395a46cf7f7ac6ce5e3db664bafaa031496c071103db830c86",
             "size": 171
+        },
+        {
+            "path": "templates/restaurant_delivery/partials/footer.php",
+            "sha256": "2850b93f7edc39aae9eb39e91c0e1a9afd590b4e325e4fb38c0e2d4316635076",
+            "size": 342
+        },
+        {
+            "path": "templates/restaurant_delivery/partials/header.php",
+            "sha256": "cb3c5742d01015659fb7506561b46795b7646a8a4f4f1e00e58a618dfca127be",
+            "size": 614
         },
         {
             "path": "templates/restaurant_delivery/preview.jpg",
@@ -8013,14 +8208,29 @@
             "size": 7664
         },
         {
+            "path": "templates/saas_status/home/face.php",
+            "sha256": "dd067b64352619760bc472d68e223c03101e1f98ba8e12aeb7163507568e5c86",
+            "size": 6248
+        },
+        {
             "path": "templates/saas_status/home/index.php",
-            "sha256": "c41af07ebccd5cb85fcd6774bfd80d6502bda1ba3edab82afd321530cce645ac",
-            "size": 94
+            "sha256": "c40b2e2cd92f2eb49622fb3640602c295100c2005aacfc95b42f1afe8b325e80",
+            "size": 132
         },
         {
             "path": "templates/saas_status/layout.php",
             "sha256": "c51e25e7d2cb1a753d46601f629c7587c3ffc6d036c7d6897268c1ec83f84993",
             "size": 163
+        },
+        {
+            "path": "templates/saas_status/partials/footer.php",
+            "sha256": "402a394465d0f60fddc4506ea67177d90ee1c8de99716cae9f0b2a08286e76b2",
+            "size": 195
+        },
+        {
+            "path": "templates/saas_status/partials/header.php",
+            "sha256": "3a44980f2896cd2aaee14b1f36f2a78446e2adc1099b1bd26b97903fd92a3d3a",
+            "size": 526
         },
         {
             "path": "templates/saas_status/preview.jpg",
@@ -8153,14 +8363,29 @@
             "size": 7664
         },
         {
+            "path": "templates/sports_league/home/face.php",
+            "sha256": "bf66314d1b380113a2de48272efca7ff2ceb97f83925caefceac111f18399604",
+            "size": 6881
+        },
+        {
             "path": "templates/sports_league/home/index.php",
-            "sha256": "2f0b7621afb14cb95183afb38387ed0c07eb76f83812da08a5eaabccc00584d4",
-            "size": 96
+            "sha256": "317a51758843ade17a917888e57e5f9f004474dc06c58b1b88fb2f029045ef15",
+            "size": 134
         },
         {
             "path": "templates/sports_league/layout.php",
             "sha256": "ad32d4cf07bad55c7f3ae950c00c06719cc248dae6657f434d43b29ffc7069bb",
             "size": 158
+        },
+        {
+            "path": "templates/sports_league/partials/footer.php",
+            "sha256": "6b4224b6a2b936fd1c0383885658b7b173540a844d7c88a41a4701aba599ea22",
+            "size": 305
+        },
+        {
+            "path": "templates/sports_league/partials/header.php",
+            "sha256": "30641fb204dc6bd1cfbf9ed2d8ccdd7bc4a538d9c51c28365ecfb572b2942a6d",
+            "size": 543
         },
         {
             "path": "templates/sports_league/preview.jpg",

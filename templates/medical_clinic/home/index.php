@@ -5,4 +5,4 @@ try {
     error_log('[profile-home:medical_clinic] ' . $e->getMessage());
     $clinic = ['services' => [], 'doctors' => [], 'slots' => []];
 }
-require dirname(__DIR__, 2) . '/_clinic/landing.php';
+require __DIR__ . '/face.php';
