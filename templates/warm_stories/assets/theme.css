@@ -2104,7 +2104,7 @@ body.theme-warm_stories .warm-post-card__meta {
 body.theme-warm_stories .warm-post-card__meta i { width: 3px; height: 3px; border-radius: 50%; background: #a18d75; }
 body.theme-warm_stories .warm-empty-state {
     padding: 42px 28px;
-    border: 1px dashed rgba(111,86,62,.25);
+    border: 1px solid rgba(111,86,62,.14);
     border-radius: 10px;
     background: rgba(255,250,242,.72);
     text-align: center;
@@ -2291,7 +2291,7 @@ body.theme-warm_stories .footer-bottom { border-color: rgba(111,86,62,.13); }
 }
 
 /* Режимы смартфона ENIX PLATFORM: сохраняем desktop topology без ломки сетки. */
-body.theme-warm_stories.mobile-layout-desktop-parity .warm-shell,
-body.theme-warm_stories.mobile-layout-compact-desktop .warm-shell { grid-template-columns: minmax(0,2.82fr) minmax(300px,1fr); }
+body.theme-warm_stories.mobile-layout-desktop-parity .warm-shell { grid-template-columns: minmax(0,2.82fr) minmax(300px,1fr); }
+body.theme-warm_stories.mobile-layout-compact-desktop .warm-shell { grid-template-columns: minmax(0,2.82fr) minmax(var(--enix-mobile-side-min, 90px),1fr); }
 body.theme-warm_stories.mobile-layout-desktop-parity .warm-post-grid,
 body.theme-warm_stories.mobile-layout-compact-desktop .warm-post-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }

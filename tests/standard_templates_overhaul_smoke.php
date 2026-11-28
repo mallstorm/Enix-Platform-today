@@ -24,7 +24,7 @@ $assert(str_contains($engine, "['{site_nav}', '{nav_tiles}']"), 'default header 
 $layout = $read('templates/_core/layout.php');
 $assert(str_contains($layout, 'standard/chrome.css') && str_contains($layout, 'standard/chrome.js'), 'chrome assets linked by the core layout');
 $assert(str_contains($layout, '--enix-header-text') && str_contains($layout, '--enix-accent:'), 'palette exposed as CSS variables');
-$assert(!str_contains($layout, 'idleTimer') && str_contains($layout, "document.querySelectorAll('.search-form')"), 'search no longer collapses and works for every search block');
+$assert(str_contains($layout, 'searchInput.focus()') && !str_contains($layout, "searchShell.classList.add('is-open')"), 'an empty submit focuses each search field without submitting');
 $assert(str_contains($layout, 'widget-list--tree') && str_contains($layout, 'is-child'), 'sidebar shows sections as a tree');
 $chrome = $read('templates/_core/standard/chrome.css');
 $assert(str_contains($chrome, '.header .logo{') && str_contains($chrome, 'visibility:visible'), 'logo visible in every standard template');

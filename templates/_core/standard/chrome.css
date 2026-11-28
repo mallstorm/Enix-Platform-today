@@ -1,6 +1,6 @@
 /*
  * Enix Platform — public chrome for templates rendered by templates/_core/layout.php
- * (standard and extended themes): visible logo, inline search with a real icon, profile
+ * (standard and extended themes): visible logo, left-expanding search, profile
  * pill with a reliable dropdown, and the {site_nav} menu with subsections.
  * Loaded last in <head>, so it wins over the historical inline header rules.
  * Colours come from the theme palette variables (--enix-*) set per template.
@@ -23,36 +23,118 @@ body.standard-template .header .logo{
 }
 body.standard-template .header .logo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
 body.standard-template .header .logo-mark{display:inline-block;flex:0 0 auto;width:36px;height:36px;object-fit:contain;border-radius:10px;background:color-mix(in srgb,var(--chrome-text) 10%,transparent);padding:4px;box-sizing:border-box}
-body.standard-template .header-top .container{display:flex;align-items:center;gap:14px}
+/* The built-in header shares a single row at every viewport width. */
+body.standard-template .header[data-region-default="1"] .header-top > .container {
+  display: flex !important;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  column-gap: clamp(8px, 1.2vw, 14px) !important;
+}
+body.standard-template .header[data-region-default="1"] .logo {
+  flex: 1 1 0;
+  min-width: 36px;
+}
 
-/* ---------- Search ---------- */
-body.standard-template .header .search-form,
-body.standard-template .header .search-form.is-open{
-  position:relative;z-index:2;display:flex;align-items:center;gap:6px;
-  width:260px;min-width:0;height:40px;margin-left:auto;padding:0 4px 0 14px;overflow:visible;
-  border:1px solid color-mix(in srgb,var(--chrome-text) 20%,transparent);border-radius:999px;
-  background:color-mix(in srgb,var(--chrome-text) 9%,transparent);backdrop-filter:none;box-shadow:none;
-  transition:width .22s ease,background .2s ease,border-color .2s ease
+/* The form gives space back to the logo as it closes. The submit button and
+   profile stay on the same right edge while the input grows to the left.
+   The theme stylesheets still contain important sizing rules for older headers. */
+body.standard-template .header .search-form {
+  position: relative;
+  z-index: 2;
+  display: flex !important;
+  flex: 0 1 auto !important;
+  align-items: center;
+  justify-content: flex-end !important;
+  order: 0;
+  width: var(--chrome-search-width, 42px) !important;
+  min-width: min(100%, 42px) !important;
+  max-width: 100%;
+  height: 42px !important;
+  margin: 0 !important;
+  padding: 0 4px 0 var(--chrome-search-padding, 4px) !important;
+  overflow: hidden !important;
+  border: 1px solid color-mix(in srgb, var(--chrome-text) 25%, transparent) !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--chrome-text) 10%, transparent) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: width .22s ease, padding .22s ease !important;
 }
-body.standard-template .header .search-form:focus-within{width:340px;background:color-mix(in srgb,var(--chrome-text) 15%,transparent);border-color:color-mix(in srgb,var(--chrome-text) 40%,transparent)}
-body.standard-template .header .search-form input,
-body.standard-template .header .search-form.is-open input{
-  flex:1 1 auto;width:auto;min-width:0;height:100%;padding:0;opacity:1;border:0;background:transparent;box-shadow:none;outline:0;
-  color:var(--chrome-text);font-size:.92rem;line-height:1;-webkit-appearance:none;appearance:none
+body.standard-template .header[data-region-default="1"] .search-form {
+  margin-inline-start: auto !important;
 }
-body.standard-template .header .search-form input::placeholder{color:color-mix(in srgb,var(--chrome-text) 70%,transparent);opacity:1}
-body.standard-template .header .search-form input::-webkit-search-cancel-button{-webkit-appearance:none}
-body.standard-template .header .search-form button{
-  display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;padding:0;margin:0;
-  border:0;border-radius:50%;background:var(--chrome-accent);color:#fff;font-size:0;line-height:1;cursor:pointer;box-shadow:none
+body.standard-template .header .search-form:has(input:focus, button:focus-visible, input:not(:placeholder-shown)) {
+  --chrome-search-width: 340px;
+  --chrome-search-padding: 12px;
 }
-body.standard-template .header .search-form button:hover{filter:brightness(1.1)}
-body.standard-template .search-form__icon{display:block;width:16px;height:16px}
-body.standard-template:not(.theme-warm_stories) .header .search-form button::before,body.standard-template:not(.theme-warm_stories) .header .search-form button::after{content:none!important;display:none!important}
-body.theme-warm_stories .search-form__icon{display:none}
+@media (hover: hover) {
+  body.standard-template .header .search-form:hover {
+    --chrome-search-width: 340px;
+    --chrome-search-padding: 12px;
+  }
+}
+body.standard-template .header .search-form:focus-within {
+  border-color: color-mix(in srgb, var(--chrome-text) 62%, transparent) !important;
+}
+body.standard-template .header .search-form input {
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  height: 100%;
+  padding: 0 !important;
+  opacity: 1 !important;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: 0;
+  color: var(--chrome-text) !important;
+  font-size: 16px !important;
+  line-height: 1;
+  appearance: none;
+}
+body.standard-template .header .search-form input::placeholder {
+  color: color-mix(in srgb, var(--chrome-text) 70%, transparent) !important;
+}
+body.standard-template .header .search-form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  min-width: 0 !important;
+  height: 32px !important;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--chrome-accent) !important;
+  color: #fff !important;
+  cursor: pointer;
+}
+body.standard-template .header .search-form button:hover { filter: brightness(1.1); }
+body.standard-template .search-form__icon { display: block; width: 16px; height: 16px; }
+body.standard-template .header .search-form button::before,
+body.standard-template .header .search-form button::after { content: none !important; }
 
 /* ---------- Profile pill & dropdown ---------- */
-body.standard-template .header .header-actions{position:relative;z-index:30;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+body.standard-template .header .header-actions {
+  position: relative;
+  z-index: 9800 !important;
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  order: 1;
+}
+body.standard-template .header .header-actions:has(.user-dropdown) {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+}
 body.standard-template .header .user-dropdown{position:relative}
 body.standard-template .header .user-dropdown-toggle{
   display:inline-flex;align-items:center;gap:8px;max-width:220px;min-height:40px;padding:0 12px 0 4px;
@@ -67,16 +149,15 @@ body.standard-template .header .user-dropdown-name{min-width:0;overflow:hidden;t
 body.standard-template .header .user-dropdown-caret{flex:0 0 auto;opacity:.75;transition:transform .2s ease}
 body.standard-template .header .user-dropdown.open .user-dropdown-caret{transform:rotate(180deg)}
 body.standard-template .header .user-dropdown-menu{
-  position:absolute;right:0;left:auto;top:calc(100% + 8px);z-index:4000;min-width:240px;max-width:calc(100vw - 24px);
+  position:absolute;right:var(--chrome-menu-shift,0px)!important;left:auto;top:calc(100% + 8px);z-index:4000;
+  width:min(18rem,calc(100vw - 24px))!important;min-width:0!important;max-width:none!important;
   padding:6px;border:1px solid var(--chrome-border);border-radius:14px;background:var(--chrome-surface);color:var(--chrome-ink);
   box-shadow:0 18px 40px rgba(15,23,42,.22);backdrop-filter:none;overflow:visible;
   opacity:0;visibility:hidden;transform:translateY(6px);pointer-events:none;transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s
 }
 body.standard-template .header .user-dropdown.open .user-dropdown-menu{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .16s ease,transform .16s ease}
-body.standard-template .header .user-dropdown:hover .user-dropdown-menu{opacity:0;visibility:hidden;pointer-events:none}
-body.standard-template .header .user-dropdown.open:hover .user-dropdown-menu{opacity:1;visibility:visible;pointer-events:auto}
 body.standard-template .user-dropdown-head{display:flex;flex-direction:column;gap:2px;padding:10px 12px 10px;margin-bottom:4px;border-bottom:1px solid var(--chrome-border)}
-body.standard-template .user-dropdown-head strong{font-size:.95rem;color:var(--chrome-ink)}
+body.standard-template .user-dropdown-head strong{font-size:.95rem;color:var(--chrome-ink);overflow-wrap:anywhere}
 body.standard-template .user-dropdown-head small{font-size:.78rem;color:var(--chrome-muted);overflow:hidden;text-overflow:ellipsis}
 body.standard-template .header .user-dropdown-menu a{display:block;padding:9px 12px;border-radius:9px;color:var(--chrome-ink);font-size:.9rem;line-height:1.25;text-decoration:none;background:transparent}
 body.standard-template .header .user-dropdown-menu a:hover,
@@ -93,6 +174,9 @@ body.standard-template .site-nav__link{
   display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:0;background:transparent;
   color:inherit;font:inherit;font-size:.92rem;font-weight:600;white-space:nowrap;text-decoration:none;cursor:pointer;
   box-shadow:inset 0 -3px 0 transparent;transition:box-shadow .15s ease,color .15s ease
+}
+body.standard-template .header .site-nav__list > .site-nav__item > :is(.site-nav__link, .site-nav__toggle) {
+  color: var(--chrome-text);
 }
 body.standard-template .site-nav__link:hover{box-shadow:inset 0 -3px 0 color-mix(in srgb,currentColor 35%,transparent)}
 body.standard-template .site-nav__link.is-active{box-shadow:inset 0 -3px 0 var(--chrome-accent)}
@@ -122,16 +206,12 @@ body.standard-template .site-nav__more-list .site-nav__toggle,body.standard-temp
 
 /* ---------- Mobile ---------- */
 @media (max-width:760px){
-  body.standard-template .header-top .container{flex-wrap:wrap;gap:10px}
-  body.standard-template .header .logo span{max-width:40vw}
-  body.standard-template .header .auth-link{min-height:34px;padding:0 12px;font-size:.84rem}
-  body.standard-template .header .auth-link-secondary{margin-left:0}
-  body.standard-template .header .search-form,
-  body.standard-template .header .search-form.is-open,
-  body.standard-template .header .search-form:focus-within{order:5;flex:1 1 100%;width:100%;margin-left:0}
-  body.standard-template .header .user-dropdown-toggle{max-width:52vw;min-height:36px}
-  body.standard-template .header .user-dropdown-avatar{flex-basis:28px;width:28px;height:28px}
-  body.standard-template .header .user-dropdown-menu{position:absolute;top:calc(100% + 8px);left:auto;right:var(--chrome-menu-shift,0px);width:calc(100vw - 24px);min-width:0;max-width:none}
+  body.standard-template .header .logo { gap: 8px; }
+  body.standard-template .header .logo-mark { width: 30px; height: 30px; }
+  body.standard-template .header .auth-link { min-height: 34px; padding: 0 9px; font-size: .84rem; }
+  body.standard-template .header .auth-link-secondary { margin-left: 0; }
+  body.standard-template .header .user-dropdown-toggle { max-width: clamp(76px, 29vw, 160px); min-height: 36px; }
+  body.standard-template .header .user-dropdown-avatar { flex-basis: 28px; width: 28px; height: 28px; }
   body.standard-template .site-nav{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   body.standard-template .site-nav::-webkit-scrollbar{display:none}
   body.standard-template .site-nav__link{min-height:42px;padding:0 12px;font-size:.9rem}
@@ -141,7 +221,7 @@ body.standard-template .site-nav__more-list .site-nav__toggle,body.standard-temp
   body.standard-template .site-nav__more{display:none!important}
 }
 @media (prefers-reduced-motion:reduce){
-  body.standard-template .header .search-form,body.standard-template .site-nav__sub,body.standard-template .header .user-dropdown-menu{transition:none}
+  body.standard-template .header .search-form,body.standard-template .site-nav__sub,body.standard-template .header .user-dropdown-menu{transition:none!important}
 }
 
 /* ---------- Search results page ---------- */
@@ -156,9 +236,14 @@ body.standard-template .std-search-item{display:grid;grid-template-columns:150px
 body.standard-template .std-search-thumb{display:block;border-radius:12px;overflow:hidden}
 @media (max-width:620px){body.standard-template .std-search-item{grid-template-columns:96px minmax(0,1fr);gap:12px}}
 
-/* Modern portal ships !important stacking for its search; keep the profile menu above it. */
-body.theme-modern_portal .header .search-form,body.theme-modern_portal .header .search-form.is-open,body.theme-modern_portal .header .search-form:focus-within{z-index:9400!important}
-body.theme-modern_portal .header .header-actions{z-index:9800!important}
-@media (max-width:760px){
-  body.theme-modern_portal .header .search-form,body.theme-modern_portal .header .search-form.is-open,body.theme-modern_portal .header .search-form:focus-within{order:5!important;flex:1 1 100%!important;width:100%!important;margin-left:0!important}
+/* Column wrappers only carry the grid; actual content and widgets own their frames. */
+body.standard-template .main .layout-column:is(
+  .content:has(.enix-home-fragment, .std-home, .modern-home, .std-archive, .std-page-content, .story-surface),
+  .sidebar:has(> .widget)
+),
+body.standard-template .main :is(.std-feed-section, .modern-feed) > .std-empty-card {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }

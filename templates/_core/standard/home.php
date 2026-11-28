@@ -143,7 +143,7 @@ $getPostCardMode = static function (int $index, string $layout, bool $showHero):
     <?php endif; ?>
 
     <!-- ENIX-HOME-FRAGMENT:news:START -->
-    <section class="std-feed-section<?= (($homeNewsLayout === 'auto') && enix_sig_signature_for($templateId) !== '') ? ' std-feed-section--signature' : '' ?> std-news-layout-<?= enix_standard_html($resolvedHomeNewsLayout) ?>" data-news-layout="<?= enix_standard_html($resolvedHomeNewsLayout) ?>">
+    <section class="std-feed-section<?= (($homeNewsLayout === 'auto') && !empty($allListPosts) && enix_sig_signature_for($templateId) !== '') ? ' std-feed-section--signature' : '' ?> std-news-layout-<?= enix_standard_html($resolvedHomeNewsLayout) ?>" data-news-layout="<?= enix_standard_html($resolvedHomeNewsLayout) ?>">
         <?php $signaturePreview = $homeNewsLayout === 'auto' && enix_sig_signature_for($templateId) !== '' && !empty($allListPosts); ?>
         <?php if (!$signaturePreview): ?>
         <div class="std-section-head">

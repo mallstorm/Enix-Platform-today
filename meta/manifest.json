@@ -4289,7 +4289,7 @@
         },
         {
             "path": "data/security/antivirus_baseline.json",
-            "sha256": "924d88f60c812a18e3e7cfa1c7973694b15b4905d33060b877d8b613b322a182",
+            "sha256": "2b631af95f36ab2af6d989827d3c32345dfb5c5c791cbe66997b086c8a83789f",
             "size": 353221
         },
         {
@@ -4369,7 +4369,7 @@
         },
         {
             "path": "enix-release.json",
-            "sha256": "a75d346982462eb7d2082633daae6793fc208aeeaca0697ee13ba0c2e2031dfa",
+            "sha256": "300b6912011aff850fd5e8d38a4d9b996edc199ddb6c3d1e5beb08f721042fc2",
             "size": 226944
         },
         {
@@ -4774,13 +4774,13 @@
         },
         {
             "path": "templates/_core/layout-composer.css",
-            "sha256": "85c661aae636b47c57ddd3c8edcbf3899d0007e83d2dd2d7fb2b769d808a3e0c",
-            "size": 20934
+            "sha256": "538adc8da904cbdd80e6af8c9a6d64a6f959ac181f3dce51cbc4d0260f1cd2b5",
+            "size": 20998
         },
         {
             "path": "templates/_core/layout.php",
-            "sha256": "87d952bbf6645d05feb1bae00f384a6e8cdedf8f2230021d172884dfb6ce298a",
-            "size": 169186
+            "sha256": "93efa23c54ae55a39686039895d3ae506c679fb2257edc87c5748a3777facb3b",
+            "size": 166140
         },
         {
             "path": "templates/_core/mobile-display-modes.css",
@@ -4794,13 +4794,13 @@
         },
         {
             "path": "templates/_core/standard/chrome.css",
-            "sha256": "9f4facc0c43cb25c2574069fb44e487ffc258a0168b6d735362394b51420b5d0",
-            "size": 14323
+            "sha256": "4949f9e00ae26482edbfa95968d56b62b6d9b139d7a0d60e4f34f9da06461b3c",
+            "size": 15254
         },
         {
             "path": "templates/_core/standard/chrome.js",
-            "sha256": "d8ccce95b452631b43c798d7a1b25a3f9d6f61810bcb290e1c2eb85157b4088d",
-            "size": 4951
+            "sha256": "7a85ca2de66e3070d4132e8e77631d3788aec8304743a421eb530998180c6bfc",
+            "size": 6457
         },
         {
             "path": "templates/_core/standard/gallery.php",
@@ -4824,8 +4824,8 @@
         },
         {
             "path": "templates/_core/standard/home.php",
-            "sha256": "58f754b181557a624b32f42f7664f2fea81f166da6bb7782788a9ca64b3e12a3",
-            "size": 12394
+            "sha256": "46fbc027afa882edc2cc8814fe84ca60ebaf8980bfc3cc7de80f4b5154315aa7",
+            "size": 12419
         },
         {
             "path": "templates/_core/standard/page.php",
@@ -7954,8 +7954,8 @@
         },
         {
             "path": "templates/rukopis/assets/theme.css",
-            "sha256": "71a015e21d5848fc8b28ad1ff98e3a8dce22a230887d8c6ded72ba69c171839c",
-            "size": 54742
+            "sha256": "89a6a574d62c1291e0cb24b1c3df4350fba7c1162e85281aee64a5cfb6816801",
+            "size": 54794
         },
         {
             "path": "templates/rukopis/auth_telegram.php",
@@ -8574,8 +8574,8 @@
         },
         {
             "path": "templates/warm_stories/assets/theme.css",
-            "sha256": "b728e4752ef6cbea89b74362ae3af2192c3890f32f82efff5bb656877eaa0785",
-            "size": 93109
+            "sha256": "1df12631d3c8cdc4fe35664b07627b4d7c95d65f21f17ef7f525ed045cf661e4",
+            "size": 93198
         },
         {
             "path": "templates/warm_stories/assets/warm-fallback.svg",
@@ -8709,8 +8709,8 @@
         },
         {
             "path": "templates/warm_stories/layout.php",
-            "sha256": "002e3dcf7f08d3559afec156252f4d4fa9d25642c1a3ec77054d1de02c235c7c",
-            "size": 19852
+            "sha256": "395fd8d1d9e137e5c03626f85da27eb5232b9dc12d2e68311564ff22f19b8f44",
+            "size": 17016
         },
         {
             "path": "templates/warm_stories/login.php",

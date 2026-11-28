@@ -4079,14 +4079,14 @@
             "mtime": 1795851710
         },
         "templates/_core/layout-composer.css": {
-            "sha256": "85c661aae636b47c57ddd3c8edcbf3899d0007e83d2dd2d7fb2b769d808a3e0c",
-            "size": 20934,
-            "mtime": 1795294893
+            "sha256": "538adc8da904cbdd80e6af8c9a6d64a6f959ac181f3dce51cbc4d0260f1cd2b5",
+            "size": 20998,
+            "mtime": 1795861257
         },
         "templates/_core/layout.php": {
-            "sha256": "87d952bbf6645d05feb1bae00f384a6e8cdedf8f2230021d172884dfb6ce298a",
-            "size": 169186,
-            "mtime": 1795852565
+            "sha256": "93efa23c54ae55a39686039895d3ae506c679fb2257edc87c5748a3777facb3b",
+            "size": 166140,
+            "mtime": 1795860777
         },
         "templates/_core/mobile-display-modes.css": {
             "sha256": "52da45ab047705e78222603130c280cc3a1285d0cda269e2541bb76e3009bae6",
@@ -4099,14 +4099,14 @@
             "mtime": 1793807754
         },
         "templates/_core/standard/chrome.css": {
-            "sha256": "9f4facc0c43cb25c2574069fb44e487ffc258a0168b6d735362394b51420b5d0",
-            "size": 14323,
-            "mtime": 1795852409
+            "sha256": "4949f9e00ae26482edbfa95968d56b62b6d9b139d7a0d60e4f34f9da06461b3c",
+            "size": 15254,
+            "mtime": 1795861181
         },
         "templates/_core/standard/chrome.js": {
-            "sha256": "d8ccce95b452631b43c798d7a1b25a3f9d6f61810bcb290e1c2eb85157b4088d",
-            "size": 4951,
-            "mtime": 1795852037
+            "sha256": "7a85ca2de66e3070d4132e8e77631d3788aec8304743a421eb530998180c6bfc",
+            "size": 6457,
+            "mtime": 1795861181
         },
         "templates/_core/standard/gallery.php": {
             "sha256": "4f3244073ff00f9fad3c75bcafd0c0531c7f9d7e948aaa7ae69e254a94d51658",
@@ -4129,9 +4129,9 @@
             "mtime": 1795852037
         },
         "templates/_core/standard/home.php": {
-            "sha256": "58f754b181557a624b32f42f7664f2fea81f166da6bb7782788a9ca64b3e12a3",
-            "size": 12394,
-            "mtime": 1795852177
+            "sha256": "46fbc027afa882edc2cc8814fe84ca60ebaf8980bfc3cc7de80f4b5154315aa7",
+            "size": 12419,
+            "mtime": 1795861027
         },
         "templates/_core/standard/page.php": {
             "sha256": "814d7ced847f56570c9d967035b5726f6fdaef327b8719a8db2bd3f85ce40a11",
@@ -7099,9 +7099,9 @@
             "mtime": 1793807754
         },
         "templates/rukopis/assets/theme.css": {
-            "sha256": "71a015e21d5848fc8b28ad1ff98e3a8dce22a230887d8c6ded72ba69c171839c",
-            "size": 54742,
-            "mtime": 1793807754
+            "sha256": "89a6a574d62c1291e0cb24b1c3df4350fba7c1162e85281aee64a5cfb6816801",
+            "size": 54794,
+            "mtime": 1795860777
         },
         "templates/rukopis/auth_telegram.php": {
             "sha256": "68c6a2f3936ef9fcbd09ee22f410c6d3af72fb7c459780b5149eec1a2ddea56c",
@@ -7694,9 +7694,9 @@
             "mtime": 1793807754
         },
         "templates/warm_stories/assets/theme.css": {
-            "sha256": "b728e4752ef6cbea89b74362ae3af2192c3890f32f82efff5bb656877eaa0785",
-            "size": 93109,
-            "mtime": 1793807754
+            "sha256": "1df12631d3c8cdc4fe35664b07627b4d7c95d65f21f17ef7f525ed045cf661e4",
+            "size": 93198,
+            "mtime": 1795861132
         },
         "templates/warm_stories/assets/warm-fallback.svg": {
             "sha256": "d463d59de5191ab5cf61504bcbea679fdb39623b20a98ebf31e2859c429a72cc",
@@ -7829,9 +7829,9 @@
             "mtime": 1793807754
         },
         "templates/warm_stories/layout.php": {
-            "sha256": "002e3dcf7f08d3559afec156252f4d4fa9d25642c1a3ec77054d1de02c235c7c",
-            "size": 19852,
-            "mtime": 1795852271
+            "sha256": "395fd8d1d9e137e5c03626f85da27eb5232b9dc12d2e68311564ff22f19b8f44",
+            "size": 17016,
+            "mtime": 1795861027
         },
         "templates/warm_stories/login.php": {
             "sha256": "67da3ef9915619dd8af8a67593e2343bf7c501496132365a329052a5fef92655",
