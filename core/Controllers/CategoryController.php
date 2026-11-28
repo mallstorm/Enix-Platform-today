@@ -63,6 +63,7 @@ class CategoryController extends BaseController
         ], [
             'order' => 'sort_order ASC'
         ]);
+        $subcategories = array_values(array_filter((array)$subcategories, static fn($c): bool => is_array($c) && (string)($c['status'] ?? 'active') !== 'hidden'));
         $categoryIds = [(int)$category['id']];
         if (!empty($this->app->getConfig('news_show_subcategory_posts', false))) {
             foreach ($subcategories as $subcategory) {
@@ -110,9 +111,9 @@ class CategoryController extends BaseController
         
         // Мета-теги
         $this->setMeta($this->buildSeoMeta('category', [
-            'title' => $category['meta_title'] ?: $category['name'],
-            'description' => $category['meta_description'] ?: $category['description'],
-            'keywords' => $category['meta_keywords'] ?: '',
+            'title' => ($category['meta_title'] ?? '') ?: $category['name'],
+            'description' => ($category['meta_description'] ?? '') ?: ($category['description'] ?? ''),
+            'keywords' => ($category['meta_keywords'] ?? '') ?: '',
             'canonical' => category_url((string)($category['slug'] ?? '')),
             'og_type' => 'website',
             'og_image' => (string)($category['image'] ?? ''),

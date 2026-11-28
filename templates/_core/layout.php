@@ -231,6 +231,15 @@ if (isset($enixTemplatePalettes[$enixTemplateId])) {
         body.$themeClass {
             background: {$p['bg']};
             color: {$p['text']};
+            --enix-header-bg: {$p['header']};
+            --enix-header-text: {$p['headerText']};
+            --enix-accent: {$p['accent']};
+            --enix-accent2: {$p['accent2']};
+            --enix-surface: {$p['surface']};
+            --enix-text: {$p['text']};
+            --enix-muted: {$p['muted']};
+            --enix-border: {$p['border']};
+            --enix-soft: {$p['soft']};
             --auth-surface: {$p['surface']};
             --auth-body-bg: {$p['surface']};
             --auth-soft: {$p['soft']};
@@ -988,14 +997,35 @@ $renderLayoutToken = static function (string $token, array $ctx = []) use ($site
         <div class="widget">
             <div class="widget-header">Категории</div>
             <div class="widget-body">
-                <ul class="widget-list">
-                    <?php foreach ($categories as $cat): ?>
+                <?php
+                // Sections first, their subsections right below and indented.
+                $widgetCatTree = [];
+                $widgetCatChildren = [];
+                foreach ((array)$categories as $cat) {
+                    if (!is_array($cat)) { continue; }
+                    if ((int)($cat['parent_id'] ?? 0) > 0) { $widgetCatChildren[(int)$cat['parent_id']][] = $cat; } else { $widgetCatTree[] = $cat; }
+                }
+                $widgetCatKnown = array_flip(array_map(static fn($c) => (int)($c['id'] ?? 0), $widgetCatTree));
+                foreach ($widgetCatChildren as $parentId => $orphans) {
+                    if (!isset($widgetCatKnown[$parentId])) { foreach ($orphans as $orphan) { $widgetCatTree[] = $orphan; } unset($widgetCatChildren[$parentId]); }
+                }
+                ?>
+                <ul class="widget-list widget-list--tree">
+                    <?php foreach ($widgetCatTree as $cat): ?>
                     <li>
                         <a href="<?= htmlspecialchars(category_url((string)($cat['slug'] ?? ''))) ?>">
                             <span><?= htmlspecialchars((string)($cat['name'] ?? '')) ?></span>
                             <span class="count"><?= (int)($cat['posts_count'] ?? 0) ?></span>
                         </a>
                     </li>
+                    <?php foreach ($widgetCatChildren[(int)($cat['id'] ?? 0)] ?? [] as $child): ?>
+                    <li class="is-child">
+                        <a href="<?= htmlspecialchars(category_url((string)($child['slug'] ?? ''))) ?>">
+                            <span><?= htmlspecialchars((string)($child['name'] ?? '')) ?></span>
+                            <span class="count"><?= (int)($child['posts_count'] ?? 0) ?></span>
+                        </a>
+                    </li>
+                    <?php endforeach; ?>
                     <?php endforeach; ?>
                 </ul>
             </div>
@@ -1036,7 +1066,9 @@ $renderLayoutToken = static function (string $token, array $ctx = []) use ($site
                     'hint_enabled' => true,
                     'href_builder' => static fn(array $tag): string => $siteUrlFor('tag/' . (string)($tag['slug'] ?? '')),
                 ];
-                require __DIR__ . '/tag-navigator.php';
+                // The tag navigator view lives in each template (identical copies); the core has none of its own.
+                $tagNavigatorView = dirname(__DIR__) . '/' . preg_replace('/[^a-z0-9_-]/i', '', (string)($config['template'] ?? $config['theme'] ?? 'default')) . '/tag-navigator.php';
+                require is_file($tagNavigatorView) ? $tagNavigatorView : dirname(__DIR__) . '/default/tag-navigator.php';
                 ?>
             </div>
         </div>
@@ -3455,6 +3487,12 @@ $renderLayoutToken = static function (string $token, array $ctx = []) use ($site
     }
     </style>
 
+    <?php $enixSignatureCssPath = __DIR__ . '/standard/home-signatures.css'; if ($layoutContext === 'home' && is_file($enixSignatureCssPath)): ?>
+    <link rel="stylesheet" href="<?= htmlspecialchars($siteUrlFor('templates/_core/standard/home-signatures.css') . '?v=' . (string)filemtime($enixSignatureCssPath), ENT_QUOTES, 'UTF-8') ?>">
+    <?php endif; ?>
+    <?php $enixChromeCssPath = __DIR__ . '/standard/chrome.css'; if (is_file($enixChromeCssPath)): ?>
+    <link rel="stylesheet" href="<?= htmlspecialchars($siteUrlFor('templates/_core/standard/chrome.css') . '?v=' . (string)filemtime($enixChromeCssPath), ENT_QUOTES, 'UTF-8') ?>">
+    <?php endif; ?>
 </head>
 
 <?php
@@ -4102,67 +4140,26 @@ $renderRegionToken = static function (string $token, array $meta = []) use (&$la
         })();
 
         (function () {
-            const searchShell = document.querySelector('.search-form');
-            if (!searchShell) {
-                return;
-            }
-
-            const searchInput = searchShell.querySelector('input[name="q"]');
-            const searchTrigger = searchShell.querySelector('button[type="submit"]');
-            if (!searchInput || !searchTrigger) {
-                return;
-            }
-
-            let idleTimer = null;
-
-            const clearIdleTimer = function () {
-                if (idleTimer) {
-                    clearTimeout(idleTimer);
-                    idleTimer = null;
-                }
-            };
-
-            const collapseSearch = function () {
-                if ((searchInput.value || '').trim() !== '') {
+            // Header search: the field is always visible; an empty query never submits,
+            // it focuses the field instead. Works for every search block on the page.
+            document.querySelectorAll('.search-form').forEach(function (searchShell) {
+                const searchInput = searchShell.querySelector('input[name="q"]');
+                if (!searchInput) {
                     return;
                 }
-                searchShell.classList.remove('is-open');
-            };
-
-            const armCollapse = function () {
-                clearIdleTimer();
-                idleTimer = setTimeout(collapseSearch, 5000);
-            };
-
-            searchTrigger.addEventListener('click', function (event) {
-                const query = (searchInput.value || '').trim();
-
-                if (!searchShell.classList.contains('is-open')) {
-                    event.preventDefault();
+                // Themes with an expanding search (warm_stories) open it on focus instead.
+                if (!document.body.classList.contains('theme-warm_stories')) {
                     searchShell.classList.add('is-open');
-                    searchInput.focus();
-                    armCollapse();
-                    return;
                 }
-
-                if (query === '') {
-                    event.preventDefault();
-                    searchInput.focus();
-                    armCollapse();
-                }
-            });
-
-            searchInput.addEventListener('input', function () {
-                clearIdleTimer();
-                if ((searchInput.value || '').trim() === '') {
-                    armCollapse();
-                }
-            });
-
-            searchInput.addEventListener('blur', function () {
-                if ((searchInput.value || '').trim() === '') {
-                    armCollapse();
-                }
+                searchShell.addEventListener('submit', function (event) {
+                    const query = (searchInput.value || '').trim();
+                    if (query === '') {
+                        event.preventDefault();
+                        searchInput.focus();
+                        return;
+                    }
+                    searchInput.value = query;
+                });
             });
         })();
     </script>
@@ -4184,5 +4181,8 @@ $renderRegionToken = static function (string $token, array $meta = []) use (&$la
 <?php if ($layoutComposerPreview): ?>
 <div class="enix-composer-preview-ribbon">Предпросмотр черновика · <?= htmlspecialchars($layoutContext, ENT_QUOTES, 'UTF-8') ?></div>
 <?php endif; ?>
+    <?php $enixChromeJsPath = __DIR__ . '/standard/chrome.js'; if (is_file($enixChromeJsPath)): ?>
+    <script src="<?= htmlspecialchars($siteUrlFor('templates/_core/standard/chrome.js') . '?v=' . (string)filemtime($enixChromeJsPath), ENT_QUOTES, 'UTF-8') ?>" defer></script>
+    <?php endif; ?>
 </body>
 </html>

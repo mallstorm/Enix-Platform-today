@@ -54,7 +54,7 @@ $engine = new LayoutCompositionEngine($tmp);
 $runtime = $engine->runtime('default', 'home');
 $expect(($runtime['source'] ?? '') === 'legacy', 'unpublished page body is not rendered from classic columns');
 $expect(!empty($runtime['use_composer']), 'unified runtime does not always resolve a composition');
-$expect($tokens($runtime['header']) === ['{site_logo}', '{site_search}', '{user_menu}', '{nav_tiles}'], 'default header does not reproduce the template shell');
+$expect($tokens($runtime['header']) === ['{site_logo}', '{site_search}', '{user_menu}', '{site_nav}', '{nav_tiles}'], 'default header does not reproduce the template shell');
 $expect($tokens($runtime['footer']) === ['{footer_brand}', '{footer_sections}', '{footer_copyright}', '{footer_metrics}'], 'default footer does not reproduce the template shell');
 $expect(($runtime['header']['schema'] ?? 0) === 5 && ($runtime['header']['region'] ?? '') === 'header', 'header region schema marker missing');
 
@@ -121,7 +121,7 @@ $pageComposition = ['sections' => [['id' => 'body', 'title' => 'Тело', 'rows
 $result = $engine->saveDraft('default', 'home', $pageComposition, $engine->defaultShell(), ['header' => $headerDraft]);
 $expect(!empty($result['success']), 'document draft save failed');
 $live = $engine->runtime('default', 'home');
-$expect($tokens($live['header'])[0] === '{site_logo}' && count($tokens($live['header'])) === 4, 'header draft leaked to the public site before publish');
+$expect($tokens($live['header'])[0] === '{site_logo}' && count($tokens($live['header'])) === 5, 'header draft leaked to the public site before publish');
 $preview = $engine->runtime('default', 'home', true);
 $expect(in_array('{button:cta01}', $tokens($preview['header']), true), 'admin preview does not show the header draft');
 

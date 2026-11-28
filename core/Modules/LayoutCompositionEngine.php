@@ -429,9 +429,9 @@ final class LayoutCompositionEngine
                         $column('header_actions', 'Поиск и пользователь', 500, ['{site_search}', '{user_menu}'], 'center', 12, 'end', 'row'),
                     ], 'center'),
                 ]),
-                $section('header_nav', 'Навигация', 'category-tiles-row', [
-                    $row('header_nav_row', 'Плитки разделов', [
-                        $column('header_tiles', 'Плитки', 1000, ['{nav_tiles}']),
+                $section('header_nav', 'Навигация', 'category-tiles-row site-nav-row', [
+                    $row('header_nav_row', 'Меню и плитки разделов', [
+                        $column('header_tiles', 'Меню разделов', 1000, ['{site_nav}', '{nav_tiles}']),
                     ]),
                 ]),
             ];

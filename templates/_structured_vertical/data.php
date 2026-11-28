@@ -19,9 +19,10 @@ try {
     $structured_snapshot = ['module' => $structured_module, 'entities' => [], 'profile_unavailable' => true];
 }
 $structured_flash = $structured_flash ?? [];
-$vfLookup = static function (string $table, array $conditions = [], string $order = 'id ASC', int $limit = 100) use ($app): array {
+$vfApp = $app ?? app();
+$vfLookup = static function (string $table, array $conditions = [], string $order = 'id ASC', int $limit = 100) use ($vfApp): array {
     try {
-        $rows = (($app ?? app())->getDatabase())->findAll($table, $conditions, ['order' => $order, 'limit' => $limit]);
+        $rows = $vfApp->getDatabase()->findAll($table, $conditions, ['order' => $order, 'limit' => $limit]);
         return is_array($rows) ? $rows : [];
     } catch (\Throwable $e) {
         return [];

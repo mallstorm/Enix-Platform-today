@@ -16,7 +16,7 @@ class SearchController extends BaseController
             $this->app->getConfig('posts_per_page', 10)
         );
         $perPage = max(1, $perPage);
-        $configuredMinChars = max(1, (int)$this->app->getConfig('search_min_chars', 4));
+        $configuredMinChars = max(1, (int)$this->app->getConfig('search_min_chars', 3));
         $minChars = $this->resolveMinChars($query, $configuredMinChars);
         $offset = ($page - 1) * $perPage;
         $fastSearchEnabled = (bool)$this->app->getConfig('fast_search_enabled', false);
@@ -35,7 +35,8 @@ class SearchController extends BaseController
 
         if ($query !== '' && mb_strlen($query) >= $minChars) {
             if ($this->db->getType() === 'mysql') {
-                $like = '%' . $query . '%';
+                // Escape LIKE wildcards so «50%» or «snake_case» are searched literally.
+                $like = '%' . addcslashes($query, '%_\\') . '%';
                 $searchColumns = $fastSearchEnabled
                     ? '(title LIKE ? OR short_content LIKE ?)'
                     : '(title LIKE ? OR short_content LIKE ? OR full_content LIKE ?)';

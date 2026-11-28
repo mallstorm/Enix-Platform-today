@@ -486,7 +486,9 @@ abstract class BaseController
         $disableHeavyWidgets = !empty($this->app->getConfig('mobile_disable_heavy_widgets')) && \is_mobile();
 
         try {
-            $categories = $this->db->findAll('categories', [], ['order' => 'id ASC', 'limit' => 20]);
+            $categories = $this->db->findAll('categories', [], ['order' => 'sort_order ASC, id ASC', 'limit' => 60]);
+            // Hidden sections never reach public navigation, sidebars or tiles.
+            $categories = array_values(array_filter((array)$categories, static fn($c): bool => is_array($c) && (string)($c['status'] ?? 'active') !== 'hidden'));
         } catch (\Throwable $e) {
             $categories = [];
         }
