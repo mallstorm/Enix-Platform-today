@@ -21,7 +21,13 @@ $remote = count(array_filter($vacancies, static fn($v) => !empty($v['remote_allo
 ?>
 <section class="jb-search">
     <div class="jb-search__in">
-        <h1>Найдите работу, <span>которая вам подходит</span></h1>
+        <?php if ($vfCatalog): ?>
+            <p class="jb-crumbs"><a href="<?=$vfH($vfBase)?>/">Главная</a> / Вакансии</p>
+            <h1>Все вакансии <span><?=count($vacancies)?></span></h1>
+            <?php require dirname(__DIR__, 2) . '/_structured_vertical/flash.php'; ?>
+        <?php else: ?>
+            <h1>Найдите работу, <span>которая вам подходит</span></h1>
+        <?php endif; ?>
         <form class="jb-search__form" role="search" onsubmit="return false">
             <label class="jb-field"><span>Должность или навык</span><input type="search" id="jb-q" placeholder="Например, PHP-разработчик" autocomplete="off"></label>
             <label class="jb-field jb-field--city"><span>Город</span>
@@ -47,7 +53,7 @@ $remote = count(array_filter($vacancies, static fn($v) => !empty($v['remote_allo
     </aside>
 
     <section class="jb-list" id="jb-list">
-        <header><h2>Свежие вакансии</h2><span id="jb-found"><?=count($vacancies)?> найдено</span></header>
+        <header><h2><?= $vfCatalog ? 'Подходящие вакансии' : 'Свежие вакансии' ?></h2><span id="jb-found"><?=count($vacancies)?> найдено</span></header>
         <?php if ($vacancies): ?>
             <ol class="jb-rows">
                 <?php foreach ($vacancies as $v): $emp = $employers[(int)($v['employer_id'] ?? 0)] ?? []; $name = (string)($emp['name'] ?? 'Работодатель'); ?>

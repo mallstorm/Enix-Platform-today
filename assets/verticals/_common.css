@@ -1,0 +1,18 @@
+/* Shared structure for vertical faces: request forms, flash notices, page heads.
+   Colours come from variables each vertical sets on body.vf-<slug>. */
+.vf-forms{--_s:var(--vf-surface,#fff);--_i:var(--vf-ink,#1b1f24);--_m:var(--vf-mute,#6b7280);--_l:var(--vf-line,#e5e7eb);--_a:var(--vf-accent,#2563eb);--_at:var(--vf-accent-ink,#fff);--_r:var(--vf-radius,12px)}
+.vf-forms .bp-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.vf-forms .bp-detail{background:var(--_s);color:var(--_i);border:1px solid var(--_l);border-radius:var(--_r);padding:24px;scroll-margin-top:90px}
+.vf-forms .bp-detail h2{margin:0 0 16px;font-size:20px;line-height:1.2;color:var(--_i)}
+.vf-forms .bp-form{display:flex;flex-direction:column;gap:12px}
+.vf-forms .bp-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--_m);text-transform:none;letter-spacing:0}
+body main .vf-forms .bp-form input:not([type=checkbox]):not([type=hidden]),body main .vf-forms .bp-form select,body main .vf-forms .bp-form textarea{width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid var(--_l);border-radius:calc(var(--_r) * .6);background:var(--vf-field,transparent);color:var(--_i);font:inherit;font-size:15px;font-weight:400;box-shadow:none;min-height:0;outline:0}
+body main .vf-forms .bp-form textarea{min-height:96px;resize:vertical}
+body main .vf-forms .bp-form input:focus,body main .vf-forms .bp-form select:focus,body main .vf-forms .bp-form textarea:focus{border-color:var(--_a);box-shadow:0 0 0 3px color-mix(in srgb,var(--_a) 22%,transparent)}
+.vf-forms .bp-form .bp-check{flex-direction:row;align-items:center;gap:8px;font-weight:500}
+.vf-forms .bp-form .bp-check input{accent-color:var(--_a);width:16px;height:16px}
+body main .vf-forms .bp-form button,body main .vf-forms .bp-button{align-self:flex-start;border:0;border-radius:calc(var(--_r) * .6);background:var(--_a);color:var(--_at);padding:12px 22px;font:inherit;font-weight:700;cursor:pointer;box-shadow:none;text-decoration:none;display:inline-block}
+body main .vf-forms .bp-form button:hover{filter:brightness(1.08)}
+.vf-flash{margin:0 0 16px;padding:12px 16px;border-radius:10px;border:1px solid #9bd3b0;background:#e9f8ef;color:#145c34;font-weight:600}
+.vf-flash--error{border-color:#f2b0b0;background:#fdecec;color:#8a1c1c}
+@media (max-width:620px){.vf-forms .bp-form-grid{grid-template-columns:1fr}.vf-forms .bp-detail{padding:18px}}

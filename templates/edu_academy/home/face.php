@@ -13,7 +13,15 @@ foreach ($list as $c) { $byLevel[(string)($c['level'] ?? 'beginner')][] = $c; }
 $hours = static fn($min): string => ($m = (int)$min) >= 60 ? round($m / 60) . ' ч' : $m . ' мин';
 $totalLessons = array_sum(array_map(static fn($c) => (int)($c['lessons_count'] ?? 0), $list));
 $emoji = ['📘', '🧪', '🎨', '💡', '🚀', '🧩', '📊', '🛠'];
+$eaCatalog = !empty($eaCatalog);
 ?>
+<?php if ($eaCatalog): ?>
+<section class="ea-pagehead">
+    <p class="ea-pill"><a href="<?=$h($base)?>/">Главная</a> / Каталог</p>
+    <h1>Все курсы <mark><?=count($list)?></mark></h1>
+    <p class="ea-lead">Выберите уровень и откройте программу — уроки, длительность и формат видны до записи.</p>
+</section>
+<?php else: ?>
 <section class="ea-hero">
     <div class="ea-hero__text">
         <p class="ea-pill">Набор открыт · учитесь в своём темпе</p>
@@ -30,6 +38,7 @@ $emoji = ['📘', '🧪', '🎨', '💡', '🚀', '🧩', '📊', '🛠'];
         <span class="ea-blob ea-blob--c">QR<small>сертификат</small></span>
     </div>
 </section>
+<?php endif; ?>
 
 <section class="ea-tracks">
     <?php foreach ($levels as $key => [$label, $cls]): if (empty($byLevel[$key])) { continue; } ?>

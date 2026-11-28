@@ -71,3 +71,32 @@ body.vf-company_directory main .cd-rubrics button.is-on{font-weight:700;backgrou
   .vf-company_directory .cd-rubrics{position:static}
   .vf-company_directory .cd-listing{column-count:1}
 }
+
+/* --- Inner pages: index and organisation card --- */
+body.vf-company_directory{--vf-surface:#fff;--vf-ink:#111;--vf-mute:#5b5544;--vf-line:#1a1a1a;--vf-accent:#111;--vf-accent-ink:#f7d117;--vf-radius:0px}
+.vf-company_directory .cd-hero__ed a{text-decoration:none;border-bottom:2px solid}
+.vf-company_directory .cd-hero--card h1{font-size:clamp(40px,5.4vw,72px)}
+.vf-company_directory .cd-rating{justify-self:end;display:flex;flex-direction:column;align-items:flex-end;padding:16px 22px;border:3px solid var(--cd-ink);background:#fff;box-shadow:6px 6px 0 var(--cd-ink)}
+.vf-company_directory .cd-rating b{font:900 48px/1 Georgia,serif}
+.vf-company_directory .cd-rating span{font-size:20px;letter-spacing:2px}
+.vf-company_directory .cd-rating small{font:700 11px/1.6 Arial,sans-serif;text-transform:uppercase;letter-spacing:.14em}
+.vf-company_directory .cd-facts dl{margin:0 0 14px}
+.vf-company_directory .cd-facts dl div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dotted #7c7458}
+.vf-company_directory .cd-facts dt{font:700 11px/1.6 Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--cd-mute)}
+.vf-company_directory .cd-facts dd{margin:0;text-align:right;font-weight:700}
+.vf-company_directory .cd-facts ol{margin:0;padding-left:20px}
+.vf-company_directory .cd-facts li{padding:3px 0}
+.vf-company_directory .cd-article{min-width:0}
+.vf-company_directory .cd-lead{font-size:20px;line-height:1.5;margin:0 0 26px;padding-bottom:20px;border-bottom:4px solid var(--cd-ink)}
+.vf-company_directory .cd-sub{margin:0 0 12px;font:900 28px/1 Georgia,serif;text-transform:uppercase}
+.vf-company_directory .cd-review{padding:14px 0;border-bottom:1px solid #d9cf9c}
+.vf-company_directory .cd-review header{display:flex;justify-content:space-between;gap:10px}
+.vf-company_directory .cd-review header span{letter-spacing:2px}
+.vf-company_directory .cd-review p{margin:6px 0 0}
+.vf-company_directory .cd-forms{margin-top:26px}
+.vf-company_directory .cd-forms .bp-detail{border-width:3px;box-shadow:6px 6px 0 var(--cd-yellow)}
+.vf-company_directory .cd-forms .bp-detail h2{font:900 22px/1 Georgia,serif;text-transform:uppercase}
+@media (max-width:860px){.vf-company_directory .cd-rating{justify-self:start;align-items:flex-start}}
+
+/* Platform form system (vertical_forms.css) mapped to this face */
+body.vf-company_directory{--auth-surface:#ffffff;--auth-soft:#fffbea;--auth-border:#1a1a1a;--auth-text:#111111;--auth-muted:#5b5544;--auth-accent:#111111;--auth-accent-2:#111111;--auth-head-bg:#111111;--auth-button-bg:#111111;--auth-button-text:#fff;--auth-label:#5b5544;--auth-shadow:none}

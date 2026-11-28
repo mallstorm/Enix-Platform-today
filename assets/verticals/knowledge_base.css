@@ -81,3 +81,26 @@ body.vf-knowledge_base .kb-top__search input{width:100%;box-sizing:border-box;pa
   .vf-knowledge_base .kb-quick{grid-template-columns:1fr}
   .vf-knowledge_base .kb-articles li{grid-template-columns:1fr;gap:2px}
 }
+
+/* --- Inner pages: all articles and article --- */
+body.vf-knowledge_base{--vf-surface:#fff;--vf-ink:#1d1b26;--vf-mute:#6b6880;--vf-line:#ebe9f2;--vf-accent:#6d4aff;--vf-radius:10px}
+.vf-knowledge_base .kb-crumbs a{color:var(--kb-mute);text-decoration:none}
+.vf-knowledge_base .kb-tree li a[aria-current=page]{background:var(--kb-violet-soft);color:var(--kb-violet);font-weight:600}
+.vf-knowledge_base .kb-meta{display:flex;align-items:center;gap:10px;margin:0 0 18px;color:var(--kb-mute);font-size:13px}
+.vf-knowledge_base .kb-badge{padding:2px 9px;border-radius:999px;background:var(--kb-violet-soft);color:var(--kb-violet);font:600 12px/1.6 ui-monospace,Menlo,monospace}
+.vf-knowledge_base .kb-doc{max-width:860px}
+.vf-knowledge_base .kb-body{font-size:16.5px;line-height:1.75}
+.vf-knowledge_base .kb-body h2{margin:28px 0 10px;border:0;padding:0;font-size:22px}
+.vf-knowledge_base .kb-body ul{padding-left:22px}
+.vf-knowledge_base .kb-body li{margin:4px 0}
+.vf-knowledge_base .kb-pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:36px 0 28px}
+.vf-knowledge_base .kb-pager a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid var(--kb-line);border-radius:10px;text-decoration:none;font-weight:600;background:#fff}
+.vf-knowledge_base .kb-pager a:hover{border-color:var(--kb-violet)}
+.vf-knowledge_base .kb-pager a.is-next{text-align:right;grid-column:2}
+.vf-knowledge_base .kb-pager small{color:var(--kb-mute);font-weight:500}
+.vf-knowledge_base .kb-forms .bp-form-grid{grid-template-columns:1fr}
+.vf-knowledge_base .kb-forms .bp-detail{background:#faf9fe}
+@media (max-width:760px){.vf-knowledge_base .kb-pager{grid-template-columns:1fr}.vf-knowledge_base .kb-pager a.is-next{grid-column:auto}}
+
+/* Platform form system (vertical_forms.css) mapped to this face */
+body.vf-knowledge_base{--auth-surface:#ffffff;--auth-soft:#f5f4f9;--auth-border:#ebe9f2;--auth-text:#1d1b26;--auth-muted:#6b6880;--auth-accent:#6d4aff;--auth-accent-2:#6d4aff;--auth-head-bg:#6d4aff;--auth-button-bg:#6d4aff;--auth-button-text:#fff;--auth-label:#6b6880;--auth-shadow:none}

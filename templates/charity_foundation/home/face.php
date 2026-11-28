@@ -29,8 +29,9 @@ $ruDate = static function ($date): string {
 ?>
 <section class="cf-hero">
     <div class="cf-hero__text">
-        <p class="cf-eyebrow">Благотворительный фонд</p>
-        <h1>Помощь, которая <em>доходит</em> до каждого</h1>
+        <p class="cf-eyebrow"><?= $vfCatalog ? 'Проекты и сборы' : 'Благотворительный фонд' ?></p>
+        <h1><?php if ($vfCatalog): ?>Все <em>открытые</em> сборы<?php else: ?>Помощь, которая <em>доходит</em> до каждого<?php endif; ?></h1>
+        <?php require dirname(__DIR__, 2) . '/_structured_vertical/flash.php'; ?>
         <p class="cf-lead">Мы собираем средства адресно: у каждого сбора есть цель, срок и публичный отчёт. Вы видите, куда пошёл каждый рубль.</p>
         <div class="cf-hero__nums">
             <div><b><?=count($campaigns)?></b><span>открытых сборов</span></div>

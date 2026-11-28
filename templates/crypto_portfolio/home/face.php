@@ -41,6 +41,7 @@ $spark = static function (array $series, bool $up, string $id): string {
 ?>
 <section class="cp-hero">
     <div class="cp-hero__glow" aria-hidden="true"></div>
+    <?php if ($vfCatalog): ?><p class="cp-hero__crumbs"><a href="<?=$vfH($vfBase)?>/">Главная</a> / Все портфели</p><?php require dirname(__DIR__, 2) . '/_structured_vertical/flash.php'; ?><?php endif; ?>
     <p class="cp-hero__label">Совокупная стоимость публичных портфелей</p>
     <h1><?=$vfH($fmt($grandNow, $baseCurrency))?></h1>
     <p class="cp-delta <?=$grandChange >= 0 ? 'up' : 'down'?>"><?=$grandChange >= 0 ? '▲' : '▼'?> <?=number_format(abs($grandChange), 2, ',', ' ')?>% за период наблюдения</p>

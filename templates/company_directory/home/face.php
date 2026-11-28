@@ -22,7 +22,9 @@ foreach ($companies as $c) { $perCategory[(int)($c['category_id'] ?? 0)] = ($per
     <div class="cd-hero__in">
         <div>
             <p class="cd-hero__ed">Издание <?=date('Y')?> · <?=count($companies)?> организаций · <?=count($cities)?> городов</p>
-            <h1>Справочник<br>организаций</h1>
+            <?php if ($vfCatalog): ?><p class="cd-hero__ed"><a href="<?=$vfH($vfBase)?>/">Главная</a> / Полный указатель</p><?php endif; ?>
+            <h1><?= $vfCatalog ? 'Полный<br>указатель' : 'Справочник<br>организаций' ?></h1>
+            <?php require dirname(__DIR__, 2) . '/_structured_vertical/flash.php'; ?>
         </div>
         <form class="cd-find" role="search" onsubmit="return false">
             <label for="cd-q">Поиск по названию, рубрике, городу</label>

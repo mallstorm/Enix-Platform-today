@@ -74,3 +74,24 @@ body.vf-edu_academy.vf-home main{padding:0;max-width:none;margin:0}
   .vf-edu_academy .ea-path ol{grid-template-columns:1fr;gap:28px}
   .vf-edu_academy .ea-foot{padding:22px 16px}
 }
+
+/* --- Inner pages: catalog, course, student cabinet, certificate --- */
+.vf-edu_academy .ea-pagehead{max-width:1200px;margin:0 auto;padding:44px 32px 8px}
+.vf-edu_academy .ea-pagehead a{color:inherit;text-decoration:none}
+.vf-edu_academy .ea-pagehead h1{margin:0;font:900 clamp(40px,5vw,64px)/1.02 "Nunito","Trebuchet MS",Arial,sans-serif}
+.vf-edu_academy .ea-pagehead mark{background:var(--ea-yellow);border:3px solid var(--ea-ink);border-radius:16px;padding:0 12px;box-shadow:4px 4px 0 var(--ea-ink)}
+body.vf-edu_academy:not(.vf-home){background:var(--ea-paper);color:var(--ea-ink);font-family:"Nunito","Trebuchet MS",Arial,sans-serif}
+.vf-edu_academy:not(.vf-home) .academy-course{padding-top:40px}
+.vf-edu_academy:not(.vf-home) .academy-back{padding:6px 14px;border:2px solid var(--ea-ink);border-radius:999px;background:#fff;color:var(--ea-ink);font-weight:800}
+.vf-edu_academy:not(.vf-home) .academy-eyebrow{color:var(--ea-blue)}
+.vf-edu_academy:not(.vf-home) .academy-pill{border:2px solid var(--ea-ink);background:var(--ea-yellow);color:var(--ea-ink)}
+.vf-edu_academy:not(.vf-home) :is(.academy-card,.academy-step,.academy-note,.academy-empty,.academy-certificate-box,.academy-lesson-list>*){border:3px solid var(--ea-ink);border-radius:20px;background:#fff;box-shadow:5px 5px 0 var(--ea-ink)}
+.vf-edu_academy:not(.vf-home) .academy-lesson-list{display:flex;flex-direction:column;gap:14px}
+.vf-edu_academy:not(.vf-home) :is(.academy-course h1,.academy-portal h1){font-weight:900;letter-spacing:-.02em}
+body.vf-edu_academy:not(.vf-home) main .academy-button{border:3px solid var(--ea-ink);border-radius:14px;background:var(--ea-pink);color:#fff;box-shadow:4px 4px 0 var(--ea-ink);font-weight:900}
+.vf-edu_academy:not(.vf-home) .academy-hero{background:var(--ea-paper);border-bottom:3px solid var(--ea-ink)}
+.vf-edu_academy:not(.vf-home) .academy-hero aside{background:var(--ea-blue);border:3px solid var(--ea-ink);box-shadow:6px 6px 0 var(--ea-ink)}
+@media (max-width:860px){.vf-edu_academy .ea-pagehead{padding:30px 16px 4px}}
+
+/* Platform form system (vertical_forms.css) mapped to this face */
+body.vf-edu_academy{--auth-surface:#ffffff;--auth-soft:#fffaf0;--auth-border:#1b1340;--auth-text:#1b1340;--auth-muted:#5a5285;--auth-accent:#3d5afe;--auth-accent-2:#3d5afe;--auth-head-bg:#3d5afe;--auth-button-bg:#3d5afe;--auth-button-text:#fff;--auth-label:#5a5285;--auth-shadow:none}

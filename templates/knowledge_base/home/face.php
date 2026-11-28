@@ -27,8 +27,9 @@ $quick = array_slice($articles, 0, 3);
     </aside>
 
     <div class="kb-content">
-        <p class="kb-crumbs">Документация <span>/</span> Обзор</p>
-        <h1>Документация</h1>
+        <p class="kb-crumbs">Документация <span>/</span> <?= $vfCatalog ? 'Все статьи' : 'Обзор' ?></p>
+        <h1><?= $vfCatalog ? 'Все статьи' : 'Документация' ?></h1>
+        <?php require dirname(__DIR__, 2) . '/_structured_vertical/flash.php'; ?>
         <p class="kb-lead">Руководства, ответы на частые вопросы и заметки к версиям. Начните с быстрого старта или найдите нужную тему через поиск — нажмите <kbd>/</kbd>.</p>
 
         <?php if ($quick): ?>

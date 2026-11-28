@@ -58,3 +58,27 @@ body.vf-crypto_portfolio a{color:inherit}
   .vf-crypto_portfolio .cp-how{grid-template-columns:1fr;padding:0 16px 48px}
   .vf-crypto_portfolio .cp-foot{flex-direction:column;gap:8px;padding:20px 16px 32px}
 }
+
+/* --- Inner pages: all portfolios and portfolio --- */
+.vf-crypto_portfolio .cp-hero__crumbs{margin:0 0 18px;color:var(--cp-mute);font-size:13px}
+.vf-crypto_portfolio .cp-hero__crumbs a,.vf-crypto_portfolio .cp-hero__label a{color:#b9b2ff;text-decoration:none}
+.vf-crypto_portfolio .cp-hero--detail{padding-bottom:28px}
+.vf-crypto_portfolio .cp-detail{max-width:1240px;margin:0 auto;padding:0 20px 64px;display:grid;grid-template-columns:2fr 1fr;gap:18px}
+.vf-crypto_portfolio .cp-panel{padding:22px;border-radius:22px;border:1px solid var(--cp-edge);background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));min-width:0}
+.vf-crypto_portfolio .cp-panel--wide{grid-column:1/-1}
+.vf-crypto_portfolio .cp-panel header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.vf-crypto_portfolio .cp-panel h2{margin:0;font-size:17px}
+.vf-crypto_portfolio .cp-panel header span{color:var(--cp-mute);font-size:13px}
+.vf-crypto_portfolio .cp-chart{display:block;width:100%;height:240px}
+.vf-crypto_portfolio .cp-legend--col{flex-direction:column;align-items:flex-start;gap:8px}
+.vf-crypto_portfolio .cp-scroll{overflow-x:auto}
+.vf-crypto_portfolio .cp-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.vf-crypto_portfolio .cp-table th{text-align:left;padding:10px 12px;font-size:12px;color:var(--cp-mute);font-weight:600;border-bottom:1px solid var(--cp-edge)}
+.vf-crypto_portfolio .cp-table td{padding:12px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap}
+.vf-crypto_portfolio .cp-table td.up{color:var(--cp-up)}.vf-crypto_portfolio .cp-table td.down{color:var(--cp-down)}
+.vf-crypto_portfolio .cp-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.vf-crypto_portfolio .cp-muted{color:var(--cp-mute)}
+@media (max-width:860px){.vf-crypto_portfolio .cp-detail{grid-template-columns:1fr;padding:0 16px 48px}.vf-crypto_portfolio .cp-chart{height:180px}}
+
+/* Platform form system (vertical_forms.css) mapped to this face */
+body.vf-crypto_portfolio{--auth-surface:#14121f;--auth-soft:#0d0b17;--auth-border:#2a2740;--auth-text:#f2f0ff;--auth-muted:#9a96b8;--auth-accent:#7a5cff;--auth-accent-2:#7a5cff;--auth-head-bg:#7a5cff;--auth-button-bg:#7a5cff;--auth-button-text:#fff;--auth-label:#9a96b8;--auth-shadow:none}
