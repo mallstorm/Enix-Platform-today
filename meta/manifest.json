@@ -4289,7 +4289,7 @@
         },
         {
             "path": "data/security/antivirus_baseline.json",
-            "sha256": "2b631af95f36ab2af6d989827d3c32345dfb5c5c791cbe66997b086c8a83789f",
+            "sha256": "80beb7338089fe65c80e1a040eb1cf31931acf16f7f2501c6d63e2e4db483226",
             "size": 353221
         },
         {
@@ -4369,7 +4369,7 @@
         },
         {
             "path": "enix-release.json",
-            "sha256": "300b6912011aff850fd5e8d38a4d9b996edc199ddb6c3d1e5beb08f721042fc2",
+            "sha256": "20b2cc569aa3ca2997b662507cda7adf0e363b9e079fecda5c50ed3024c374c7",
             "size": 226944
         },
         {
@@ -4779,8 +4779,8 @@
         },
         {
             "path": "templates/_core/layout.php",
-            "sha256": "93efa23c54ae55a39686039895d3ae506c679fb2257edc87c5748a3777facb3b",
-            "size": 166140
+            "sha256": "4beec3913bf0f7d603680fbed783b74657499564631c2b4fbb1087787ba08dc6",
+            "size": 166163
         },
         {
             "path": "templates/_core/mobile-display-modes.css",
@@ -4794,8 +4794,8 @@
         },
         {
             "path": "templates/_core/standard/chrome.css",
-            "sha256": "4949f9e00ae26482edbfa95968d56b62b6d9b139d7a0d60e4f34f9da06461b3c",
-            "size": 15254
+            "sha256": "4132648519467de4d8907059c5878a0af04d577576e8235731faeca40954716e",
+            "size": 15613
         },
         {
             "path": "templates/_core/standard/chrome.js",

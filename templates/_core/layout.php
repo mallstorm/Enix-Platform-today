@@ -992,7 +992,7 @@ $renderLayoutToken = static function (string $token, array $ctx = []) use ($site
 
     ob_start();
 
-    if ($token === '{categories}') {
+    if ($token === '{categories}' && !empty($categories)) {
         ?>
         <div class="widget">
             <div class="widget-header">Категории</div>

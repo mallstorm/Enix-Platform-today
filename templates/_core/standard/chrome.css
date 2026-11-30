@@ -175,9 +175,12 @@ body.standard-template .site-nav__link{
   color:inherit;font:inherit;font-size:.92rem;font-weight:600;white-space:nowrap;text-decoration:none;cursor:pointer;
   box-shadow:inset 0 -3px 0 transparent;transition:box-shadow .15s ease,color .15s ease
 }
+/* The menu row sits on the palette's soft surface, so it uses the palette text colour;
+   themes that paint the row like the header (rukopis) switch to the header text. */
 body.standard-template .header .site-nav__list > .site-nav__item > :is(.site-nav__link, .site-nav__toggle) {
-  color: var(--chrome-text);
+  color: var(--chrome-nav-text, var(--chrome-ink));
 }
+body.theme-rukopis{--chrome-nav-text:var(--enix-header-text,#fff3d6)}
 body.standard-template .site-nav__link:hover{box-shadow:inset 0 -3px 0 color-mix(in srgb,currentColor 35%,transparent)}
 body.standard-template .site-nav__link.is-active{box-shadow:inset 0 -3px 0 var(--chrome-accent)}
 body.standard-template .site-nav__item.has-sub>.site-nav__link{padding-right:4px}
@@ -247,3 +250,5 @@ body.standard-template .main :is(.std-feed-section, .modern-feed) > .std-empty-c
   border-radius: 0 !important;
   box-shadow: none !important;
 }
+
+@media (max-width:430px){body.standard-template .header .auth-link-secondary{display:none}}

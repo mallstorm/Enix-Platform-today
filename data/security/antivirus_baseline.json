@@ -4001,7 +4001,7 @@
         "data/migrations/post_baseline.json": {
             "sha256": "e39a267bb81971a0317a9022d1fe2b68be6f954c921dd31ffaac1b6d8b1e4eea",
             "size": 871,
-            "mtime": 1795852572
+            "mtime": 1796063414
         },
         "install/index.php": {
             "sha256": "50da2ba97869d532f90ab294fbd4c320403e722ab7fae5ef335186b397c4b233",
@@ -4081,12 +4081,12 @@
         "templates/_core/layout-composer.css": {
             "sha256": "538adc8da904cbdd80e6af8c9a6d64a6f959ac181f3dce51cbc4d0260f1cd2b5",
             "size": 20998,
-            "mtime": 1795861257
+            "mtime": 1796063310
         },
         "templates/_core/layout.php": {
-            "sha256": "93efa23c54ae55a39686039895d3ae506c679fb2257edc87c5748a3777facb3b",
-            "size": 166140,
-            "mtime": 1795860777
+            "sha256": "4beec3913bf0f7d603680fbed783b74657499564631c2b4fbb1087787ba08dc6",
+            "size": 166163,
+            "mtime": 1796063382
         },
         "templates/_core/mobile-display-modes.css": {
             "sha256": "52da45ab047705e78222603130c280cc3a1285d0cda269e2541bb76e3009bae6",
@@ -4099,14 +4099,14 @@
             "mtime": 1793807754
         },
         "templates/_core/standard/chrome.css": {
-            "sha256": "4949f9e00ae26482edbfa95968d56b62b6d9b139d7a0d60e4f34f9da06461b3c",
-            "size": 15254,
-            "mtime": 1795861181
+            "sha256": "4132648519467de4d8907059c5878a0af04d577576e8235731faeca40954716e",
+            "size": 15613,
+            "mtime": 1796063382
         },
         "templates/_core/standard/chrome.js": {
             "sha256": "7a85ca2de66e3070d4132e8e77631d3788aec8304743a421eb530998180c6bfc",
             "size": 6457,
-            "mtime": 1795861181
+            "mtime": 1796063310
         },
         "templates/_core/standard/gallery.php": {
             "sha256": "4f3244073ff00f9fad3c75bcafd0c0531c7f9d7e948aaa7ae69e254a94d51658",
@@ -4131,7 +4131,7 @@
         "templates/_core/standard/home.php": {
             "sha256": "46fbc027afa882edc2cc8814fe84ca60ebaf8980bfc3cc7de80f4b5154315aa7",
             "size": 12419,
-            "mtime": 1795861027
+            "mtime": 1796063310
         },
         "templates/_core/standard/page.php": {
             "sha256": "814d7ced847f56570c9d967035b5726f6fdaef327b8719a8db2bd3f85ce40a11",
@@ -7101,7 +7101,7 @@
         "templates/rukopis/assets/theme.css": {
             "sha256": "89a6a574d62c1291e0cb24b1c3df4350fba7c1162e85281aee64a5cfb6816801",
             "size": 54794,
-            "mtime": 1795860777
+            "mtime": 1796063310
         },
         "templates/rukopis/auth_telegram.php": {
             "sha256": "68c6a2f3936ef9fcbd09ee22f410c6d3af72fb7c459780b5149eec1a2ddea56c",
@@ -7696,7 +7696,7 @@
         "templates/warm_stories/assets/theme.css": {
             "sha256": "1df12631d3c8cdc4fe35664b07627b4d7c95d65f21f17ef7f525ed045cf661e4",
             "size": 93198,
-            "mtime": 1795861132
+            "mtime": 1796063310
         },
         "templates/warm_stories/assets/warm-fallback.svg": {
             "sha256": "d463d59de5191ab5cf61504bcbea679fdb39623b20a98ebf31e2859c429a72cc",
@@ -7831,7 +7831,7 @@
         "templates/warm_stories/layout.php": {
             "sha256": "395fd8d1d9e137e5c03626f85da27eb5232b9dc12d2e68311564ff22f19b8f44",
             "size": 17016,
-            "mtime": 1795861027
+            "mtime": 1796063310
         },
         "templates/warm_stories/login.php": {
             "sha256": "67da3ef9915619dd8af8a67593e2343bf7c501496132365a329052a5fef92655",
