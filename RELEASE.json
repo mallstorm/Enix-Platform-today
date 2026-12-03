@@ -1,9 +1,9 @@
 {
     "product": "Enix Platform",
     "version": "2.3.56",
-    "revision": "acc-3.0-dev+unified-layout-5",
-    "build": "source-acc-3.0-dev+unified-layout-5",
-    "package": null,
+    "revision": "acc-3.0-dev+unified-layout-5+business-pack",
+    "build": "2.3.56-business-pack-rc1",
+    "package": "enix-platform-2.3.56-business-pack-rc1-clean.zip",
     "package_type": "full_clean_release",
     "type": "full_clean_release",
     "target_branch": "2.3",
@@ -22,6 +22,5 @@
     "base_release_package": "enix-platform-2.3.56-clean.zip",
     "document_root": "/",
     "public_subdirectory": false,
-    "summary": "Stabilization of 2.3.55 (security fixes ported, test and release infrastructure restored) and AI Content Center 3.0: seven agents with per-agent routing and limits, spend ledger, source injection quarantine, cross-editorial de-duplication, calendar control and extended admin sections. Unified template constructor (layout schema 5): header, page body and footer are one document of sections/rows/columns/blocks with draft, preview, publish and rollback; the classic column editor and the separate footer layout were merged into it.",
-    "source_commit": "dcea4c886841d0baa594ba6c65009d4fd6f553d7"
+    "summary": "Stabilization of 2.3.55 (security fixes ported, test and release infrastructure restored) and AI Content Center 3.0: seven agents with per-agent routing and limits, spend ledger, source injection quarantine, cross-editorial de-duplication, calendar control and extended admin sections. Unified template constructor (layout schema 5): header, page body and footer are one document of sections/rows/columns/blocks with draft, preview, publish and rollback; the classic column editor and the separate footer layout were merged into it. Refreshed the public layouts for the 20 Business Pack verticals and restored the soft footer divider."
 }

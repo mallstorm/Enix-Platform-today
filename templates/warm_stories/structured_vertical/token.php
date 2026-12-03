@@ -1,1 +1,2 @@
-<?php $h=static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');$m=(array)($structured_module??[]);$payload=(array)($structured_private??[]);$row=(array)($payload['row']??[]);?><div style="max-width:760px;margin:32px auto;padding:22px;border:1px solid #e5e7eb;border-radius:18px"><h1><?=$h((string)($m['title']??'Статус заявки'))?></h1><?php if(!empty($structured_error)):?><p><?=$h((string)$structured_error)?></p><?php else:?><p>Приватная ссылка активна. Текущий статус: <strong><?=$h((string)($row['status']??$row['confirmation_status']??'new'))?></strong>.</p><p>Номер заявки: <?=(int)($row['id']??0)?></p><?php endif;?></div>
+<?php
+require dirname(__DIR__, 2) . '/_structured_vertical/token.php';

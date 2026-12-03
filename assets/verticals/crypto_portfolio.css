@@ -1,0 +1,60 @@
+/* Crypto portfolio — neo-fintech glass: near-black violet, mint/rose deltas, glowing gradients, rounded glass tiles. */
+body.vf-crypto_portfolio{--cp-bg:#07060f;--cp-glass:rgba(255,255,255,.05);--cp-edge:rgba(255,255,255,.10);--cp-text:#f2f0ff;--cp-mute:#9a96b8;--cp-up:#3dffa8;--cp-down:#ff5f7e;
+  margin:0;background:var(--cp-bg);color:var(--cp-text);font:400 15px/1.55 "SF Pro Display",-apple-system,"Segoe UI",Roboto,sans-serif;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(120,80,255,.28),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(0,220,170,.14),transparent 60%)}
+body.vf-crypto_portfolio main{padding:0;max-width:none}
+body.vf-crypto_portfolio a{color:inherit}
+.vf-crypto_portfolio .cp-top{display:flex;align-items:center;gap:24px;max-width:1240px;margin:16px auto 0;padding:12px 20px;border:1px solid var(--cp-edge);border-radius:18px;background:var(--cp-glass);backdrop-filter:blur(14px)}
+.vf-crypto_portfolio .cp-logo{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;letter-spacing:-.01em}
+.vf-crypto_portfolio .cp-logo span{width:26px;height:26px;border-radius:8px;background:conic-gradient(from 210deg,#7a5cff,#00e0b0,#ff5fd2,#7a5cff)}
+.vf-crypto_portfolio .cp-nav{display:flex;gap:6px}
+.vf-crypto_portfolio .cp-nav a{padding:7px 14px;border-radius:999px;text-decoration:none;color:var(--cp-mute);font-weight:500}
+.vf-crypto_portfolio .cp-nav a[aria-current=page]{background:rgba(255,255,255,.08);color:var(--cp-text)}
+.vf-crypto_portfolio .cp-top__note{margin-left:auto;font-size:12px;color:var(--cp-mute)}
+
+.vf-crypto_portfolio .cp-hero{position:relative;overflow:hidden;max-width:1240px;margin:0 auto;padding:72px 20px 48px;text-align:center}
+.vf-crypto_portfolio .cp-hero__glow{position:absolute;left:50%;top:40px;width:420px;height:200px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(122,92,255,.45),transparent);filter:blur(30px);z-index:-1}
+.vf-crypto_portfolio .cp-hero__label{margin:0;color:var(--cp-mute);font-size:14px}
+.vf-crypto_portfolio .cp-hero h1{margin:8px 0 6px;font-size:clamp(48px,8vw,104px);font-weight:700;letter-spacing:-.045em;line-height:1;background:linear-gradient(180deg,#fff 30%,#b9b2ff);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.vf-crypto_portfolio .cp-delta{font-weight:600;font-variant-numeric:tabular-nums}
+.vf-crypto_portfolio .cp-delta.up{color:var(--cp-up)}.vf-crypto_portfolio .cp-delta.down{color:var(--cp-down)}
+.vf-crypto_portfolio .cp-hero>.cp-delta{display:inline-block;margin:0 0 36px;padding:6px 14px;border-radius:999px;background:rgba(61,255,168,.08)}
+.vf-crypto_portfolio .cp-hero>.cp-delta.down{background:rgba(255,95,126,.1)}
+.vf-crypto_portfolio .cp-alloc{display:flex;gap:4px;height:14px;max-width:720px;margin:0 auto;border-radius:999px;overflow:hidden}
+.vf-crypto_portfolio .cp-alloc i{min-width:4px}
+.vf-crypto_portfolio .cp-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;list-style:none;margin:16px 0 0;padding:0;color:var(--cp-mute);font-size:14px}
+.vf-crypto_portfolio .cp-legend li{display:flex;align-items:center;gap:6px}
+.vf-crypto_portfolio .cp-legend span{width:10px;height:10px;border-radius:3px}
+.vf-crypto_portfolio .cp-legend b{color:var(--cp-text)}
+
+.vf-crypto_portfolio .cp-tiles{max-width:1240px;margin:0 auto;padding:12px 20px 56px;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+.vf-crypto_portfolio .cp-tile{position:relative;display:flex;flex-direction:column;padding:22px 22px 18px;border-radius:22px;border:1px solid var(--cp-edge);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));backdrop-filter:blur(10px);text-decoration:none;overflow:hidden;transition:transform .2s,border-color .2s}
+.vf-crypto_portfolio .cp-tile:hover{transform:translateY(-4px);border-color:rgba(160,140,255,.45)}
+.vf-crypto_portfolio .cp-tile header{display:flex;justify-content:space-between;font-size:13px}
+.vf-crypto_portfolio .cp-tile__cur{padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--cp-mute);font-weight:600;letter-spacing:.06em}
+.vf-crypto_portfolio .cp-tile h2{margin:14px 0 2px;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.vf-crypto_portfolio .cp-tile__value{margin:0 0 6px;font-size:34px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.vf-crypto_portfolio .cp-spark{display:block;width:calc(100% + 44px);height:74px;margin:0 -22px 10px}
+.vf-crypto_portfolio .cp-tile__assets{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.vf-crypto_portfolio .cp-tile__assets span{--c:#999;padding:3px 9px;border-radius:8px;font:600 12px/1.4 ui-monospace,Menlo,monospace;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.vf-crypto_portfolio .cp-tile__assets em{color:var(--cp-mute);font-size:13px}
+.vf-crypto_portfolio .cp-empty{grid-column:1/-1;padding:30px;border-radius:22px;border:1px dashed var(--cp-edge);color:var(--cp-mute);text-align:center}
+
+.vf-crypto_portfolio .cp-how{max-width:1240px;margin:0 auto;padding:0 20px 64px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.vf-crypto_portfolio .cp-how div{padding:22px;border-radius:20px;background:var(--cp-glass);border:1px solid var(--cp-edge)}
+.vf-crypto_portfolio .cp-how b{font:600 13px/1 ui-monospace,Menlo,monospace;background:linear-gradient(90deg,#7a5cff,#00e0b0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vf-crypto_portfolio .cp-how h3{margin:10px 0 6px;font-size:17px}
+.vf-crypto_portfolio .cp-how p{margin:0;color:var(--cp-mute);font-size:14px}
+
+.vf-crypto_portfolio .cp-foot{max-width:1240px;margin:0 auto;padding:24px 20px 40px;border-top:1px solid var(--cp-edge);display:flex;gap:24px;align-items:baseline;color:var(--cp-mute);font-size:13px}
+.vf-crypto_portfolio .cp-foot b{color:var(--cp-text);white-space:nowrap}
+.vf-crypto_portfolio .cp-foot p{margin:0}
+
+@media (max-width:860px){
+  .vf-crypto_portfolio .cp-top{margin:10px 10px 0;flex-wrap:wrap;gap:10px;padding:10px 14px}
+  .vf-crypto_portfolio .cp-top__note{display:none}
+  .vf-crypto_portfolio .cp-hero{padding:48px 16px 32px}
+  .vf-crypto_portfolio .cp-tiles{grid-template-columns:1fr;padding:8px 16px 40px}
+  .vf-crypto_portfolio .cp-how{grid-template-columns:1fr;padding:0 16px 48px}
+  .vf-crypto_portfolio .cp-foot{flex-direction:column;gap:8px;padding:20px 16px 32px}
+}
