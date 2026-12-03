@@ -23,6 +23,15 @@ $tileSourcesJson = json_encode($builderTileSources, JSON_UNESCAPED_UNICODE | JSO
 $csrf = htmlspecialchars((string)($csrf_token ?? ''));
 $hasDraft = !empty($layoutComposerDraft['sections']);
 $publishedVersion = $layoutComposerVersions[0] ?? null;
+$layoutRegions = is_array($layoutRegions ?? null) ? $layoutRegions : ['header' => ['sections' => []], 'footer' => ['sections' => []]];
+$layoutRegionDefaults = is_array($layoutRegionDefaults ?? null) ? $layoutRegionDefaults : [];
+$layoutRegionStates = is_array($layoutRegionStates ?? null) ? $layoutRegionStates : [];
+$builderCustomBlockTypes = is_array($builderCustomBlockTypes ?? null) ? $builderCustomBlockTypes : [];
+$layoutBodyIsLegacy = !empty($layoutBodyIsLegacy);
+$regionsJson = json_encode($layoutRegions, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+$regionDefaultsJson = json_encode($layoutRegionDefaults, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+$customTypesJson = json_encode($builderCustomBlockTypes, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+$regionLabels = ['header' => 'Шапка сайта', 'main' => 'Страница: ' . $contextLabel, 'footer' => 'Подвал сайта'];
 $presets = [
     ['single', 'Одна область', '100%', [12]],
     ['9-3', 'Очень широкая и боковая', '75 / 25', [9, 3]],
@@ -41,15 +50,19 @@ $presets = [
     ['3-3-6', 'Две узкие и широкая', '25 / 25 / 50', [3, 3, 6]],
     ['quarters', 'Четыре равные', '25 / 25 / 25 / 25', [3, 3, 3, 3]],
     ['eight', 'Сетка из восьми блоков', '4 × 2', [3, 3, 3, 3]],
+    ['six', 'Шесть равных', '6 × 17%', [2, 2, 2, 2, 2, 2]],
+    ['twelve', 'Сетка из двенадцати блоков', '6 × 2', [2, 2, 2, 2, 2, 2]],
+    ['twelve-row', 'Двенадцать в ряд', '12 × 8%', [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
+    ['footer-brand-columns', 'Эмблема и колонки рядом', 'эмблема · 4 × 154 px, шаг 30 px', [4, 2, 2, 2, 2]],
 ];
 ?>
 
 <div class="layout-composer-page" id="layout-composer-page" data-mobile-step="1">
     <header class="layout-builder-header">
         <div class="layout-builder-heading">
-            <span class="layout-composer-kicker">Layout Builder · Расширенный режим R56</span>
-            <h2>Расширенный Layout Builder</h2>
-            <p>Соберите страницу из секций, свободно изменяемых колонок и точных блоков выбранного контекста. Край колонки можно тянуть мышью с шагом до 0,1%.</p>
+            <span class="layout-composer-kicker">Единый конструктор · схема 5</span>
+            <h2>Конструктор шаблона</h2>
+            <p>Вся страница стандартного шаблона в одном редакторе: шапка, страница и подвал собираются из секций, рядов, колонок (до 12) и блоков. Шапка и подвал общие для всего сайта, страница настраивается для каждого типа отдельно. Изменения живут в черновике до публикации.</p>
         </div>
         <div class="layout-builder-current">
             <div>
@@ -57,14 +70,14 @@ $presets = [
                 <strong><?= htmlspecialchars($currentTemplateLabel) ?></strong>
                 <span><?= htmlspecialchars($contextLabel) ?></span>
             </div>
-            <span class="layout-current-mode <?= $activeLayoutMode === 'composer' ? 'is-composer' : 'is-classic' ?>">
-                <?= $activeLayoutMode === 'composer' ? 'Свободный макет включён' : 'Классический макет включён' ?>
+            <span class="layout-current-mode <?= $layoutBodyIsLegacy ? 'is-classic' : 'is-composer' ?>">
+                <?= $layoutBodyIsLegacy ? 'Страница: исходный вид шаблона' : 'Страница: опубликованный макет' ?>
             </span>
         </div>
     </header>
 
     <nav class="mobile-builder-steps" aria-label="Шаги конструктора">
-        <button type="button" data-builder-step="1" class="is-active"><span>1</span>Режим</button>
+        <button type="button" data-builder-step="1" class="is-active"><span>1</span>Область</button>
         <button type="button" data-builder-step="2"><span>2</span>Структура</button>
         <button type="button" data-builder-step="3"><span>3</span>Блоки</button>
         <button type="button" data-builder-step="4"><span>4</span>Настройки</button>
@@ -83,6 +96,7 @@ $presets = [
         <input type="hidden" name="builder_context" value="<?= htmlspecialchars($builderContext) ?>">
         <input type="hidden" name="composer_json" id="layout-composer-json">
         <input type="hidden" name="shell_json" id="layout-composer-shell-json">
+        <input type="hidden" name="regions_json" id="layout-composer-regions-json">
     </form>
 
     <section class="builder-region builder-step-panel builder-mode-region is-active" data-builder-panel="1">
@@ -100,38 +114,21 @@ $presets = [
                 </form>
             </div>
 
-            <div class="layout-mode-switch" aria-label="Режим макета">
-                <form method="post" class="layout-mode-option <?= $activeLayoutMode === 'classic' ? 'is-active' : '' ?>">
-                    <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
-                    <input type="hidden" name="templates_action" value="switch_layout_mode">
-                    <input type="hidden" name="builder_context" value="<?= htmlspecialchars($builderContext) ?>">
-                    <input type="hidden" name="layout_mode" value="classic">
-                    <button type="submit" <?= $activeLayoutMode === 'classic' ? 'disabled' : '' ?>>
-                        <span>Классический макет</span>
-                        <small>Текущий вид шаблона</small>
-                    </button>
-                </form>
-                <form method="post" class="layout-mode-option <?= $activeLayoutMode === 'composer' ? 'is-active' : '' ?>">
-                    <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
-                    <input type="hidden" name="templates_action" value="switch_layout_mode">
-                    <input type="hidden" name="builder_context" value="<?= htmlspecialchars($builderContext) ?>">
-                    <input type="hidden" name="layout_mode" value="composer">
-                    <button type="submit" <?= $activeLayoutMode === 'composer' ? 'disabled' : '' ?>>
-                        <span>Свободная композиция</span>
-                        <small>Опубликованная версия Builder</small>
-                    </button>
-                </form>
+            <div class="composer-region-tabs" role="tablist" aria-label="Область страницы">
+                <button type="button" role="tab" data-region-tab="header"><span>Шапка</span><small>общая для всего сайта</small></button>
+                <button type="button" role="tab" data-region-tab="main" class="is-active"><span>Страница</span><small><?= htmlspecialchars($contextLabel) ?></small></button>
+                <button type="button" role="tab" data-region-tab="footer"><span>Подвал</span><small>общий для всего сайта</small></button>
             </div>
 
-            <form method="post" class="layout-import-form" onsubmit="return confirm('Создать новый черновик из текущего классического вида? Несохранённая структура будет заменена.');">
+            <form method="post" class="layout-import-form" onsubmit="return confirm('Заменить черновик страницы исходной схемой шаблона? Несохранённая структура будет заменена.');">
                 <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                 <input type="hidden" name="templates_action" value="import_classic_layout">
                 <input type="hidden" name="builder_context" value="<?= htmlspecialchars($builderContext) ?>">
-                <button class="btn btn-secondary" type="submit"><?= $hasDraft ? 'Взять текущий вид заново' : 'Начать с текущего вида' ?></button>
+                <button class="btn btn-secondary" type="submit">Страница: взять исходный вид шаблона</button>
             </form>
         </div>
         <div class="mobile-step-actions">
-            <button class="btn btn-primary" type="button" data-go-step="2">Дальше: выбрать структуру</button>
+            <button class="btn btn-primary" type="button" data-go-step="2">Дальше: структура</button>
         </div>
     </section>
 
@@ -165,7 +162,7 @@ $presets = [
 
                 <div class="studio-library-tools">
                 <details class="inspector-group studio-menu-row-settings">
-                    <summary><span><strong>Строка категорий / плиток</strong><small>функция основного редактора внутри Studio</small></span><b>Настроить</b></summary>
+                    <summary><span><strong>Строка категорий / плиток</strong><small>состав блока «Строка плиток»</small></span><b>Настроить</b></summary>
                     <form method="post" id="studio-menu-row-form" class="studio-menu-row-form">
                         <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                         <input type="hidden" name="templates_action" value="save_composer_menu_row">
@@ -229,7 +226,7 @@ $presets = [
             <section class="studio-panel studio-canvas-panel">
                 <header class="studio-panel-header canvas-toolbar">
                     <div>
-                        <div><span class="studio-step-index">02</span><h3>Холст страницы</h3></div>
+                        <div><span class="studio-step-index">02</span><h3 id="composer-canvas-title">Холст: <?= htmlspecialchars($regionLabels['main']) ?></h3></div>
                         <p id="composer-selection-breadcrumb">Секция 1 · Ряд 1 · Колонка 1</p>
                     </div>
                     <div class="canvas-toolbar-actions">
@@ -238,10 +235,15 @@ $presets = [
                             <button type="button" data-preview-device="tablet" title="Планшет">Планшет</button>
                             <button type="button" data-preview-device="mobile" title="Телефон">Телефон</button>
                         </div>
-                        <button type="button" class="btn btn-secondary" id="composer-reset-context">Сбросить к схеме раздела</button>
+                        <button type="button" class="btn btn-secondary" id="composer-reset-context">Сбросить к схеме шаблона</button>
                         <button type="button" class="btn btn-secondary composer-mobile-add-block" id="composer-open-palette">+ Блок</button>
                     </div>
                 </header>
+                <div class="composer-region-tabs composer-region-tabs--canvas" role="tablist" aria-label="Область на холсте">
+                    <button type="button" role="tab" data-region-tab="header"><span>Шапка</span></button>
+                    <button type="button" role="tab" data-region-tab="main" class="is-active"><span>Страница</span></button>
+                    <button type="button" role="tab" data-region-tab="footer"><span>Подвал</span></button>
+                </div>
                 <div class="composer-stage-shell">
                     <div class="composer-stage-viewport" id="composer-stage-viewport" data-device="desktop">
                         <div class="composer-canvas" id="composer-canvas"></div>
@@ -274,12 +276,12 @@ $presets = [
                 </section>
 
                 <details class="inspector-group shell-settings-group" open>
-                    <summary><span><strong>Шапка, полотно и подвал</strong><small>общая геометрия страницы</small></span><b>Настроить</b></summary>
+                    <summary><span><strong>Геометрия шапки, полотна и подвала</strong><small>высота, ширина, отступы, закрепление</small></span><b>Настроить</b></summary>
                     <div class="shell-geometry-grid">
                         <details class="shell-panel" open>
                             <summary><span><strong>Header</strong><small>Высота, ширина, закрепление</small></span><b>Открыть</b></summary>
                             <fieldset>
-                                <label>Режим<select data-shell="header.mode" class="form-control"><option value="classic">Классический</option><option value="composer">Управляемая геометрия</option></select></label>
+                                <label>Режим<select data-shell="header.mode" class="form-control"><option value="classic">Как в шаблоне</option><option value="composer">Своя геометрия</option></select></label>
                                 <label>Высота<select data-shell="header.height" class="form-control"><option value="compact">Компактный</option><option value="normal">Обычный</option><option value="high">Высокий</option><option value="custom">Произвольный</option></select></label>
                                 <label>Минимальная высота, px<input data-shell="header.min_height" type="number" min="44" max="420" class="form-control"></label>
                                 <label>Ширина<select data-shell="header.width" class="form-control"><option value="boxed">В контейнере</option><option value="wide">Широкая</option><option value="full">На всю ширину</option></select></label>
@@ -300,7 +302,7 @@ $presets = [
                         <details class="shell-panel">
                             <summary><span><strong>Footer</strong><small>Высота и сетка до восьми колонок</small></span><b>Открыть</b></summary>
                             <fieldset>
-                                <label>Режим<select data-shell="footer.mode" class="form-control"><option value="classic">Классический</option><option value="composer">Управляемая геометрия</option></select></label>
+                                <label>Режим<select data-shell="footer.mode" class="form-control"><option value="classic">Как в шаблоне</option><option value="composer">Своя геометрия</option></select></label>
                                 <label>Высота<select data-shell="footer.height" class="form-control"><option value="compact">Узкий</option><option value="normal">Обычный</option><option value="high">Высокий</option><option value="custom">Произвольный</option></select></label>
                                 <label>Минимальная высота, px<input data-shell="footer.min_height" type="number" min="0" max="640" class="form-control"></label>
                                 <label>Ширина<select data-shell="footer.width" class="form-control"><option value="boxed">В контейнере</option><option value="wide">Широкая</option><option value="full">На всю ширину</option></select></label>
@@ -310,7 +312,7 @@ $presets = [
                             </fieldset>
                         </details>
                     </div>
-                    <a class="inspector-link" href="?page=footer">Редактировать содержимое Footer</a>
+                    <a class="inspector-link" href="?page=footer">Библиотека секций подвала (тексты и ссылки для блоков «Секция подвала»)</a>
                 </details>
 
                 <div class="mobile-step-actions">
@@ -324,7 +326,7 @@ $presets = [
             <section class="studio-panel studio-publish-panel">
                 <header class="studio-panel-header">
                     <div><span class="studio-step-index">04</span><h3>Публикация</h3></div>
-                    <p>Черновик не меняет публичный сайт. Публикация включает эту композицию для выбранной страницы.</p>
+                    <p>Черновик не меняет публичный сайт. Публикация применяет страницу «<?= htmlspecialchars($contextLabel) ?>», а также шапку и подвал сайта, если они изменены.</p>
                 </header>
 
                 <div class="publish-preview-card">
@@ -342,6 +344,7 @@ $presets = [
                     <input type="hidden" name="builder_context" value="<?= htmlspecialchars($builderContext) ?>">
                     <input type="hidden" name="composer_json" id="layout-publish-json">
                     <input type="hidden" name="shell_json" id="layout-publish-shell-json">
+                    <input type="hidden" name="regions_json" id="layout-publish-regions-json">
                     <label>Название версии
                         <input class="form-control" id="composer-version-label" type="text" name="version_label" maxlength="100" placeholder="Например: Главная 5-5-2">
                     </label>
@@ -350,7 +353,8 @@ $presets = [
 
                 <div class="publish-state-card">
                     <small>Сейчас на сайте</small>
-                    <strong><?= $activeLayoutMode === 'composer' ? 'Свободная композиция' : 'Классический макет' ?></strong>
+                    <strong>Страница: <?= $layoutBodyIsLegacy ? 'исходный вид шаблона' : 'опубликованный макет' ?></strong>
+                    <span>Шапка: <?= !empty($layoutRegionStates['header']['is_default']) ? 'вид шаблона' : 'свой макет' ?> · Подвал: <?= !empty($layoutRegionStates['footer']['is_default']) ? 'вид шаблона' : 'свой макет' ?></span>
                     <?php if (is_array($publishedVersion)): ?>
                         <span>Последняя версия: <?= htmlspecialchars((string)($publishedVersion['label'] ?? 'Без названия')) ?></span>
                     <?php else: ?>
@@ -360,13 +364,14 @@ $presets = [
 
                 <?php if (!empty($layoutComposerVersions)): ?>
                     <details class="composer-versions" open>
-                        <summary>История версий <span><?= count($layoutComposerVersions) ?></span></summary>
+                        <summary>Версии страницы <span><?= count($layoutComposerVersions) ?></span></summary>
                         <div>
                             <?php foreach ($layoutComposerVersions as $version): ?>
                                 <form method="post" class="composer-version-row" onsubmit="return confirm('Восстановить эту версию? Текущий черновик и опубликованный макет будут заменены.');">
                                     <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
                                     <input type="hidden" name="templates_action" value="rollback_composer_version">
                                     <input type="hidden" name="builder_context" value="<?= htmlspecialchars($builderContext) ?>">
+                                    <input type="hidden" name="layout_region" value="main">
                                     <input type="hidden" name="version_id" value="<?= htmlspecialchars((string)($version['id'] ?? '')) ?>">
                                     <div><strong><?= htmlspecialchars((string)($version['label'] ?? 'Версия')) ?></strong><small><?= htmlspecialchars((string)($version['created_at'] ?? '')) ?></small></div>
                                     <button class="btn btn-secondary" type="submit">Восстановить</button>
@@ -375,6 +380,37 @@ $presets = [
                         </div>
                     </details>
                 <?php endif; ?>
+
+                <?php foreach (['header' => 'шапки', 'footer' => 'подвала'] as $regionKey => $regionGenitive): ?>
+                    <?php $regionVersions = (array)($layoutRegionStates[$regionKey]['versions'] ?? []); ?>
+                    <details class="composer-versions composer-region-versions" data-region-versions="<?= $regionKey ?>">
+                        <summary>Версии <?= $regionGenitive ?> <span><?= count($regionVersions) ?></span></summary>
+                        <div>
+                            <?php foreach ($regionVersions as $version): ?>
+                                <form method="post" class="composer-version-row" onsubmit="return confirm('Восстановить эту версию <?= $regionGenitive ?>? Она сразу появится на всём сайте.');">
+                                    <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                                    <input type="hidden" name="templates_action" value="rollback_composer_version">
+                                    <input type="hidden" name="builder_context" value="<?= htmlspecialchars($builderContext) ?>">
+                                    <input type="hidden" name="layout_region" value="<?= $regionKey ?>">
+                                    <input type="hidden" name="version_id" value="<?= htmlspecialchars((string)($version['id'] ?? '')) ?>">
+                                    <div><strong><?= htmlspecialchars((string)($version['label'] ?? 'Версия')) ?></strong><small><?= htmlspecialchars((string)($version['created_at'] ?? '')) ?></small></div>
+                                    <button class="btn btn-secondary" type="submit">Восстановить</button>
+                                </form>
+                            <?php endforeach; ?>
+                            <?php if (empty($regionVersions)): ?><p class="composer-no-results">Опубликованных версий пока нет.</p><?php endif; ?>
+                            <?php if (empty($layoutRegionStates[$regionKey]['is_default'])): ?>
+                                <form method="post" class="composer-version-row" onsubmit="return confirm('Вернуть <?= $regionGenitive === 'шапки' ? 'шапку' : 'подвал' ?> к виду шаблона на всём сайте?');">
+                                    <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+                                    <input type="hidden" name="templates_action" value="reset_layout_region">
+                                    <input type="hidden" name="builder_context" value="<?= htmlspecialchars($builderContext) ?>">
+                                    <input type="hidden" name="layout_region" value="<?= $regionKey ?>">
+                                    <div><strong>Вид шаблона</strong><small>Версии сохранятся</small></div>
+                                    <button class="btn btn-secondary" type="submit">Сбросить</button>
+                                </form>
+                            <?php endif; ?>
+                        </div>
+                    </details>
+                <?php endforeach; ?>
 
                 <div class="mobile-step-actions">
                     <button type="button" class="btn btn-secondary" data-go-step="4">Назад</button>
@@ -412,6 +448,15 @@ $presets = [
         </section>
     </div>
 
+    <div class="composer-drawer" id="composer-custom-drawer" hidden aria-hidden="true">
+        <button type="button" class="composer-drawer-backdrop" data-close-drawer aria-label="Закрыть"></button>
+        <section class="composer-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="composer-custom-title">
+            <header><div><h3 id="composer-custom-title">Свой блок</h3><p id="composer-custom-hint">Содержимое хранится в макете</p></div><button type="button" class="drawer-close" data-close-drawer>×</button></header>
+            <div id="composer-custom-fields" class="composer-custom-fields"></div>
+            <button type="button" class="btn btn-primary" id="composer-custom-apply">Применить</button>
+        </section>
+    </div>
+
     <div class="composer-drawer" id="composer-width-drawer" hidden aria-hidden="true">
         <button type="button" class="composer-drawer-backdrop" data-close-drawer aria-label="Закрыть"></button>
         <section class="composer-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="composer-width-title">
@@ -433,8 +478,12 @@ window.ENIX_LAYOUT_COMPOSER = {
     tokens: <?= $tokensJson ?: '[]' ?>,
     menuRow: <?= $menuRowJson ?: '{}' ?>,
     tileSources: <?= $tileSourcesJson ?: '{"system":[],"categories":[],"pages":[]}' ?>,
+    regions: <?= $regionsJson ?: '{}' ?>,
+    regionDefaults: <?= $regionDefaultsJson ?: '{}' ?>,
+    regionLabels: <?= json_encode($regionLabels, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
+    customTypes: <?= $customTypesJson ?: '{}' ?>,
     context: <?= json_encode($builderContext, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
     template: <?= json_encode($selectedTemplate, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>
 };
 </script>
-<script src="assets/js/layout-composer.js?v=R59F1"></script>
+<script src="assets/js/layout-composer.js?v=U5"></script>

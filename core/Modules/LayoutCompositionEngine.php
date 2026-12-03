@@ -7,18 +7,26 @@ use Throwable;
 if (!class_exists(LayoutContentSlotRegistry::class, false)) {
     require_once __DIR__ . '/LayoutContentSlotRegistry.php';
 }
+if (!class_exists(LayoutRegionRegistry::class, false)) {
+    require_once __DIR__ . '/LayoutRegionRegistry.php';
+}
 
 /**
  * ENIX PLATFORM dynamic layout composition layer.
  *
- * The engine deliberately does not replace templates. It stores a reversible
- * geometry state next to the legacy column builder and resolves classic vs
- * composer at runtime. Storage stays file-based to preserve shared-hosting and
- * operational SQLite compatibility.
+ * Schema 5 (unified constructor): a standard template page is one document
+ * of three regions with the same composition schema:
+ *   header — site-wide, stored in templates[tpl][regions][header];
+ *   main   — per context, stored in templates[tpl][contexts][ctx][composer];
+ *   footer — site-wide, stored in templates[tpl][regions][footer].
+ * Every region has draft → preview → publish → rollback. Legacy classic
+ * columns are never lost: until the first unified publish the page body is
+ * rendered from them through compositionFromLegacy(). Storage stays
+ * file-based to preserve shared-hosting and operational SQLite compatibility.
  */
 final class LayoutCompositionEngine
 {
-    public const SCHEMA_VERSION = 4;
+    public const SCHEMA_VERSION = 5;
     public const MAX_VERSIONS = 12;
     public const MAX_SECTIONS = 24;
     public const MAX_ROWS = 24;
@@ -112,6 +120,56 @@ final class LayoutCompositionEngine
             'published_version' => (string)($composer['published_version'] ?? ''),
             'versions' => $versions,
             'updated_at' => (string)($composer['updated_at'] ?? $contextRow['updated_at'] ?? $theme['updated_at'] ?? ''),
+            'regions' => [
+                'header' => $this->regionStateFromTheme($theme, 'header'),
+                'footer' => $this->regionStateFromTheme($theme, 'footer'),
+            ],
+        ];
+    }
+
+    /**
+     * Site-wide region (header/footer) state of a template.
+     *
+     * @return array<string,mixed>
+     */
+    public function regionState(string $template, string $region): array
+    {
+        $data = $this->load();
+        $template = $this->slug($template, 'default');
+        $theme = is_array($data['templates'][$template] ?? null) ? $data['templates'][$template] : [];
+        return $this->regionStateFromTheme($theme, $this->shellRegion($region));
+    }
+
+    /** @return array<string,mixed> */
+    private function regionStateFromTheme(array $theme, string $region): array
+    {
+        $row = is_array($theme['regions'][$region] ?? null) ? $theme['regions'][$region] : [];
+        $publishedRaw = is_array($row['published'] ?? null) ? $row['published'] : [];
+        $published = !empty($publishedRaw['sections']) ? $this->normalizeComposition($publishedRaw, [], 'home', $region) : null;
+        $draftRaw = is_array($row['draft'] ?? null) ? $row['draft'] : [];
+        $draft = !empty($draftRaw['sections'])
+            ? $this->normalizeComposition($draftRaw, [], 'home', $region)
+            : ($published ?? $this->defaultRegionComposition($region));
+        $versions = [];
+        foreach (array_slice((array)($row['versions'] ?? []), 0, self::MAX_VERSIONS) as $version) {
+            if (!is_array($version) || empty($version['id']) || !is_array($version['composition'] ?? null)) {
+                continue;
+            }
+            $versions[] = [
+                'id' => $this->slug((string)$version['id'], 'version'),
+                'created_at' => (string)($version['created_at'] ?? ''),
+                'label' => trim((string)($version['label'] ?? 'Версия')),
+                'composition' => $this->normalizeComposition((array)$version['composition'], [], 'home', $region),
+            ];
+        }
+        return [
+            'region' => $region,
+            'draft' => $draft,
+            'published' => $published,
+            'published_version' => (string)($row['published_version'] ?? ''),
+            'versions' => $versions,
+            'is_default' => $published === null,
+            'updated_at' => (string)($row['updated_at'] ?? ''),
         ];
     }
 
@@ -135,18 +193,43 @@ final class LayoutCompositionEngine
             $source = 'published';
         }
 
+        // Unified constructor: the page body is always rendered by the region
+        // renderer. Pages that were never published in the constructor keep
+        // their historical classic columns through a lossless conversion.
+        if (!is_array($composition)) {
+            $composition = $this->compositionFromLegacy((array)$state['legacy_columns'], (string)$state['context'], false);
+            $source = 'legacy';
+        }
+
+        $regions = [];
+        foreach (LayoutRegionRegistry::SHELL_REGIONS as $region) {
+            $regionState = (array)($state['regions'][$region] ?? []);
+            if ($previewDraft) {
+                $regions[$region] = (array)($regionState['draft'] ?? $this->defaultRegionComposition($region));
+            } else {
+                $regions[$region] = is_array($regionState['published'] ?? null)
+                    ? $regionState['published']
+                    : $this->defaultRegionComposition($region);
+            }
+        }
+
         // array_replace is deliberate: the old array-union operator could not override `shell`.
         return array_replace($state, [
             'shell' => $this->normalizeShell($shell),
-            'use_composer' => is_array($composition),
+            'use_composer' => true,
             'composition' => $composition,
             'source' => $source,
+            'header' => $regions['header'],
+            'footer' => $regions['footer'],
         ]);
     }
 
-    public function saveDraft(string $template, string $context, array $composition, array $shell): array
+    /**
+     * @param array<string,array>|null $regions optional header/footer drafts saved atomically with the page body
+     */
+    public function saveDraft(string $template, string $context, array $composition, array $shell, ?array $regions = null): array
     {
-        return $this->mutate(function (array &$data) use ($template, $context, $composition, $shell): void {
+        return $this->mutate(function (array &$data) use ($template, $context, $composition, $shell, $regions): void {
             $template = $this->slug($template, 'default');
             $context = $this->context($context);
             $theme = $this->ensureTheme($data, $template);
@@ -160,8 +243,225 @@ final class LayoutCompositionEngine
             // Draft geometry is isolated from the public face until publish().
             $theme['contexts'][$context] = $contextRow;
             $theme['updated_at'] = $contextRow['composer']['updated_at'];
+            foreach ($this->regionPayload($regions) as $region => $regionComposition) {
+                $this->applyRegionDraft($theme, $region, $regionComposition);
+            }
             $data['templates'][$template] = $theme;
         });
+    }
+
+    public function saveRegionDraft(string $template, string $region, array $composition): array
+    {
+        $region = $this->shellRegion($region);
+        return $this->mutate(function (array &$data) use ($template, $region, $composition): void {
+            $template = $this->slug($template, 'default');
+            $theme = $this->ensureTheme($data, $template);
+            $this->applyRegionDraft($theme, $region, $composition);
+            $data['templates'][$template] = $theme;
+        });
+    }
+
+    public function publishRegion(string $template, string $region, string $label = '', ?array $composition = null): array
+    {
+        $region = $this->shellRegion($region);
+        return $this->mutate(function (array &$data) use ($template, $region, $label, $composition): void {
+            $template = $this->slug($template, 'default');
+            $theme = $this->ensureTheme($data, $template);
+            $this->applyRegionPublish($theme, $region, $label, $composition, true);
+            $data['templates'][$template] = $theme;
+        });
+    }
+
+    public function rollbackRegion(string $template, string $region, string $versionId): array
+    {
+        $region = $this->shellRegion($region);
+        $versionId = $this->slug($versionId, '');
+        if ($versionId === '') {
+            return ['success' => false, 'error' => 'Не выбрана версия для отката.'];
+        }
+        return $this->mutate(function (array &$data) use ($template, $region, $versionId): void {
+            $template = $this->slug($template, 'default');
+            $theme = $this->ensureTheme($data, $template);
+            $row = is_array($theme['regions'][$region] ?? null) ? $theme['regions'][$region] : [];
+            $found = null;
+            foreach ((array)($row['versions'] ?? []) as $version) {
+                if (is_array($version) && (string)($version['id'] ?? '') === $versionId) {
+                    $found = $version;
+                    break;
+                }
+            }
+            if (!$found) {
+                throw new RuntimeException('Версия области не найдена.');
+            }
+            $restored = $this->normalizeComposition((array)($found['composition'] ?? []), [], 'home', $region);
+            $row['draft'] = $restored;
+            $row['published'] = $restored;
+            $row['published_version'] = $versionId;
+            $row['updated_at'] = date('Y-m-d H:i:s');
+            $theme['regions'][$region] = $row;
+            $theme['updated_at'] = $row['updated_at'];
+            $data['templates'][$template] = $theme;
+        });
+    }
+
+    /**
+     * Returns a site-wide region to the template default. Versions are kept,
+     * so the previous custom layout can be restored with rollbackRegion().
+     */
+    public function resetRegion(string $template, string $region): array
+    {
+        $region = $this->shellRegion($region);
+        return $this->mutate(function (array &$data) use ($template, $region): void {
+            $template = $this->slug($template, 'default');
+            $theme = $this->ensureTheme($data, $template);
+            $row = is_array($theme['regions'][$region] ?? null) ? $theme['regions'][$region] : [];
+            $row['draft'] = $this->defaultRegionComposition($region);
+            $row['published'] = null;
+            $row['published_version'] = '';
+            $row['updated_at'] = date('Y-m-d H:i:s');
+            $theme['regions'][$region] = $row;
+            $theme['updated_at'] = $row['updated_at'];
+            $data['templates'][$template] = $theme;
+        });
+    }
+
+    /** @return array<string,array> */
+    private function regionPayload(?array $regions): array
+    {
+        $payload = [];
+        foreach (LayoutRegionRegistry::SHELL_REGIONS as $region) {
+            if (is_array($regions[$region] ?? null)) {
+                $payload[$region] = (array)$regions[$region];
+            }
+        }
+        return $payload;
+    }
+
+    private function applyRegionDraft(array &$theme, string $region, array $composition): void
+    {
+        $row = is_array($theme['regions'][$region] ?? null) ? $theme['regions'][$region] : [];
+        $row['draft'] = $this->normalizeComposition($composition, [], 'home', $region);
+        $row['updated_at'] = date('Y-m-d H:i:s');
+        $theme['regions'][$region] = $row;
+        $theme['updated_at'] = $row['updated_at'];
+    }
+
+    /**
+     * Publishes a region. With $force=true a version is always written; the
+     * document publish passes false to avoid identical versions.
+     */
+    private function applyRegionPublish(array &$theme, string $region, string $label, ?array $composition, bool $force): void
+    {
+        $row = is_array($theme['regions'][$region] ?? null) ? $theme['regions'][$region] : [];
+        $source = $composition ?? (is_array($row['draft'] ?? null) && !empty($row['draft']['sections']) ? $row['draft'] : $this->defaultRegionComposition($region));
+        $draft = $this->normalizeComposition((array)$source, [], 'home', $region);
+        $current = is_array($row['published'] ?? null) && !empty($row['published']['sections'])
+            ? $this->normalizeComposition((array)$row['published'], [], 'home', $region)
+            : null;
+        $row['draft'] = $draft;
+        if (!$force) {
+            $baseline = $current ?? $this->defaultRegionComposition($region);
+            if (json_encode($baseline) === json_encode($draft)) {
+                $theme['regions'][$region] = $row;
+                return;
+            }
+        }
+        $versionId = 'v_' . gmdate('Ymd_His') . '_' . substr(hash('sha256', $region . json_encode($draft)), 0, 8);
+        $versions = array_values(array_filter((array)($row['versions'] ?? []), static fn($item): bool => is_array($item)));
+        array_unshift($versions, [
+            'id' => $versionId,
+            'created_at' => date('Y-m-d H:i:s'),
+            'label' => trim($label) !== '' ? trim($label) : 'Публикация ' . date('d.m.Y H:i'),
+            'composition' => $draft,
+        ]);
+        $row['versions'] = array_slice($versions, 0, self::MAX_VERSIONS);
+        $row['published'] = $draft;
+        $row['published_version'] = $versionId;
+        $row['updated_at'] = date('Y-m-d H:i:s');
+        $theme['regions'][$region] = $row;
+        $theme['updated_at'] = $row['updated_at'];
+    }
+
+    /**
+     * Default site-wide regions reproduce the historical template shell:
+     * logo · search · user menu, then the navigation tiles row; footer brand ·
+     * footer sections, then copyright · metrics.
+     *
+     * @return array<string,mixed>
+     */
+    public function defaultRegionComposition(string $region): array
+    {
+        $region = $this->shellRegion($region);
+        $column = static fn(string $id, string $title, int $basis, array $blocks, string $align = 'stretch', int $tablet = 12, string $justify = 'stretch', string $direction = 'column'): array => [
+            'id' => $id,
+            'title' => $title,
+            'span' => ['desktop' => max(1, min(12, (int)round($basis / 1000 * 12))), 'tablet' => $tablet, 'mobile' => 12],
+            'basis' => ['desktop' => $basis],
+            'min_height' => 0,
+            'align' => $align,
+            'justify' => $justify,
+            'direction' => $direction,
+            'blocks' => $blocks,
+        ];
+        $row = static fn(string $id, string $title, array $columns, string $align = 'stretch', int $gap = 20): array => [
+            'id' => $id,
+            'title' => $title,
+            'gap' => $gap,
+            'align' => $align,
+            'desktop_space' => ['before' => 0, 'after' => 0],
+            'columns' => $columns,
+        ];
+        $section = static fn(string $id, string $title, string $class, array $rows, int $padding = 0): array => [
+            'id' => $id,
+            'title' => $title,
+            'width' => 'boxed',
+            'padding_y' => $padding,
+            'min_height' => 0,
+            'css_class' => $class,
+            'rows' => $rows,
+        ];
+
+        if ($region === 'header') {
+            $sections = [
+                $section('header_main', 'Верхняя строка', 'header-top', [
+                    $row('header_row', 'Логотип, поиск, пользователь', [
+                        $column('header_brand', 'Логотип', 500, ['{site_logo}'], 'center', 12, 'start'),
+                        $column('header_actions', 'Поиск и пользователь', 500, ['{site_search}', '{user_menu}'], 'center', 12, 'end', 'row'),
+                    ], 'center'),
+                ]),
+                $section('header_nav', 'Навигация', 'category-tiles-row', [
+                    $row('header_nav_row', 'Плитки разделов', [
+                        $column('header_tiles', 'Плитки', 1000, ['{nav_tiles}']),
+                    ]),
+                ]),
+            ];
+        } else {
+            $sections = [
+                $section('footer_main', 'Основная часть подвала', 'footer-main', [
+                    $row('footer_main_row', 'Бренд и секции', [
+                        $column('footer_brand_column', 'Бренд', 216, ['{footer_brand}'], 'stretch', 12),
+                        $column('footer_sections_column', 'Секции подвала', 784, ['{footer_sections}'], 'stretch', 12),
+                    ], 'start', 44),
+                ]),
+                $section('footer_bottom', 'Нижняя строка', 'footer-bottom footer-bottom-inner', [
+                    $row('footer_bottom_row', 'Копирайт и счётчики', [
+                        $column('footer_copy_column', 'Копирайт', 600, ['{footer_copyright}'], 'center'),
+                        $column('footer_metrics_column', 'Счётчики', 400, ['{footer_metrics}'], 'center', 12, 'end'),
+                    ], 'center'),
+                ]),
+            ];
+        }
+
+        return $this->normalizeComposition(['sections' => $sections], [], 'home', $region);
+    }
+
+    private function shellRegion(string $region): string
+    {
+        $region = strtolower(trim($region));
+        if (!in_array($region, LayoutRegionRegistry::SHELL_REGIONS, true)) {
+            throw new \InvalidArgumentException('Неизвестная область макета: ' . $region);
+        }
+        return $region;
     }
 
     public function importClassic(string $template, string $context, array $legacyColumns): array
@@ -172,9 +472,14 @@ final class LayoutCompositionEngine
         return $this->saveDraft($template, $context, $composition, (array)($state['draft_shell'] ?? $state['shell']));
     }
 
-    public function publish(string $template, string $context, string $label = '', ?array $composition = null, ?array $shell = null): array
+    /**
+     * Publishes the page body of a context. When $regions is given, header and
+     * footer are published in the same atomic write (a region gets a new
+     * version only if it differs from what is live).
+     */
+    public function publish(string $template, string $context, string $label = '', ?array $composition = null, ?array $shell = null, ?array $regions = null): array
     {
-        return $this->mutate(function (array &$data) use ($template, $context, $label, $composition, $shell): void {
+        return $this->mutate(function (array &$data) use ($template, $context, $label, $composition, $shell, $regions): void {
             $template = $this->slug($template, 'default');
             $context = $this->context($context);
             $theme = $this->ensureTheme($data, $template);
@@ -210,6 +515,9 @@ final class LayoutCompositionEngine
                 $theme['layout_mode'] = 'composer';
             }
             $theme['updated_at'] = $composer['updated_at'];
+            foreach ($this->regionPayload($regions) as $region => $regionComposition) {
+                $this->applyRegionPublish($theme, $region, $label, $regionComposition, false);
+            }
             $data['templates'][$template] = $theme;
         });
     }
@@ -357,9 +665,11 @@ final class LayoutCompositionEngine
         ];
     }
 
-    public function normalizeComposition(array $composition, array $legacyColumns = [], string $context = 'home'): array
+    public function normalizeComposition(array $composition, array $legacyColumns = [], string $context = 'home', string $region = 'main'): array
     {
         $context = $this->context($context);
+        $region = LayoutRegionRegistry::region($region);
+        $isMain = $region === 'main';
         $sections = [];
         foreach (array_slice((array)($composition['sections'] ?? []), 0, self::MAX_SECTIONS) as $sectionIndex => $section) {
             if (!is_array($section)) {
@@ -377,7 +687,8 @@ final class LayoutCompositionEngine
                     }
                     $blocks = $this->normalizeComposerBlocks(
                         array_slice((array)($column['blocks'] ?? []), 0, self::MAX_BLOCKS_PER_COLUMN),
-                        $context
+                        $context,
+                        $region
                     );
                     $columns[] = [
                         'id' => $this->slug((string)($column['id'] ?? 'column_' . ($columnIndex + 1)), 'column_' . ($columnIndex + 1)),
@@ -394,11 +705,20 @@ final class LayoutCompositionEngine
                         ],
                         'min_height' => $this->clampInt($column['min_height'] ?? 0, 0, 1200),
                         'align' => $this->enum((string)($column['align'] ?? 'stretch'), ['stretch', 'start', 'center', 'end'], 'stretch'),
+                        // Horizontal placement of blocks inside the column (header/footer navigation, buttons).
+                        'justify' => $this->enum((string)($column['justify'] ?? 'stretch'), ['stretch', 'start', 'center', 'end'], 'stretch'),
+                        // Blocks under each other (column) or in one line (row), e.g. search + user menu.
+                        'direction' => $this->enum((string)($column['direction'] ?? 'column'), ['column', 'row'], 'column'),
+                        // Desktop width: share of the row (fr), fixed pixels or content width.
+                        'size' => [
+                            'mode' => $this->enum((string)($column['size']['mode'] ?? 'fr'), ['fr', 'px', 'auto'], 'fr'),
+                            'px' => $this->clampInt($column['size']['px'] ?? 240, 40, 1600),
+                        ],
                         'blocks' => $blocks,
                     ];
                 }
                 if (empty($columns)) {
-                    $columns[] = $this->defaultComposerColumn(0, LayoutContentSlotRegistry::presetTokens($context));
+                    $columns[] = $this->defaultComposerColumn(0, $isMain ? LayoutContentSlotRegistry::presetTokens($context) : []);
                 }
                 [$columns, $desktopSpace] = $this->normalizeDesktopTrackGeometry(
                     $columns,
@@ -409,12 +729,14 @@ final class LayoutCompositionEngine
                     'title' => $this->text((string)($row['title'] ?? 'Ряд ' . ($rowIndex + 1)), 80),
                     'gap' => $this->clampInt($row['gap'] ?? 20, 0, 80),
                     'align' => $this->enum((string)($row['align'] ?? 'stretch'), ['stretch', 'start', 'center', 'end'], 'stretch'),
+                    // Where fixed/content-width columns sit when they do not fill the row.
+                    'pack' => $this->enum((string)($row['pack'] ?? 'start'), ['start', 'center', 'end', 'between'], 'start'),
                     'desktop_space' => $desktopSpace,
                     'columns' => $columns,
                 ];
             }
             if (empty($rows)) {
-                $rows[] = ['id' => 'row_1', 'title' => 'Основной ряд', 'gap' => 20, 'align' => 'stretch', 'desktop_space' => ['before' => 0, 'after' => 0], 'columns' => [$this->defaultComposerColumn(0, LayoutContentSlotRegistry::presetTokens($context))]];
+                $rows[] = ['id' => 'row_1', 'title' => 'Основной ряд', 'gap' => 20, 'align' => 'stretch', 'desktop_space' => ['before' => 0, 'after' => 0], 'columns' => [$this->defaultComposerColumn(0, $isMain ? LayoutContentSlotRegistry::presetTokens($context) : [])]];
             }
             $sections[] = [
                 'id' => $this->slug((string)($section['id'] ?? 'section_' . ($sectionIndex + 1)), 'section_' . ($sectionIndex + 1)),
@@ -428,7 +750,34 @@ final class LayoutCompositionEngine
         }
 
         if (empty($sections)) {
+            if (!$isMain) {
+                return $this->defaultRegionComposition($region);
+            }
             return $this->compositionFromLegacy($this->normalizeLegacyColumns($legacyColumns, $context), $context);
+        }
+
+        $allTokens = [];
+        foreach ($sections as $tokenSection) {
+            foreach ($tokenSection['rows'] as $tokenRow) {
+                foreach ($tokenRow['columns'] as $tokenColumn) {
+                    foreach ((array)$tokenColumn['blocks'] as $tokenValue) {
+                        $allTokens[] = (string)$tokenValue;
+                    }
+                }
+            }
+        }
+        $blocksData = LayoutRegionRegistry::normalizeBlocksData(
+            is_array($composition['blocks_data'] ?? null) ? (array)$composition['blocks_data'] : [],
+            $allTokens
+        );
+
+        if (!$isMain) {
+            return [
+                'schema' => self::SCHEMA_VERSION,
+                'region' => $region,
+                'sections' => $sections,
+                'blocks_data' => $blocksData,
+            ];
         }
 
         // Dynamic content slots belong to one route context and are singletons.
@@ -462,12 +811,19 @@ final class LayoutCompositionEngine
 
         return [
             'schema' => self::SCHEMA_VERSION,
+            'region' => 'main',
             'context' => $context,
             'sections' => $sections,
+            'blocks_data' => $blocksData,
         ];
     }
 
-    public function compositionFromLegacy(array $columns, string $context = 'home'): array
+    /**
+     * Lossless conversion of classic columns. With $expandContent=false the
+     * historical {content} token is kept as-is, so templates whose home page
+     * does not emit semantic fragments still render their full content.
+     */
+    public function compositionFromLegacy(array $columns, string $context = 'home', bool $expandContent = true): array
     {
         $columns = $this->normalizeLegacyColumns($columns, $context);
         $count = max(1, count($columns));
@@ -506,14 +862,23 @@ final class LayoutCompositionEngine
                     'desktop' => max(1, (int)round(($weights[$index] / max(.1, $weightTotal)) * 1000)),
                 ],
                 'min_height' => 0,
-                'align' => 'stretch',
-                'blocks' => $this->normalizeComposerBlocks((array)($column['blocks'] ?? []), $context),
+                'align' => 'start',
+                'justify' => 'stretch',
+                'direction' => 'column',
+                'blocks' => $expandContent
+                    ? $this->normalizeComposerBlocks((array)($column['blocks'] ?? []), $context)
+                    : array_values(array_filter(
+                        (array)($column['blocks'] ?? []),
+                        fn($token): bool => $this->validToken((string)$token) && LayoutRegionRegistry::isAllowed((string)$token, 'main', $context)
+                    )),
             ];
         }
 
         return [
             'schema' => self::SCHEMA_VERSION,
+            'region' => 'main',
             'context' => $this->context($context),
+            'blocks_data' => [],
             'sections' => [[
                 'id' => 'classic_structure',
                 'title' => 'Классическая структура',
@@ -525,7 +890,8 @@ final class LayoutCompositionEngine
                     'id' => 'classic_row',
                     'title' => 'Основной ряд',
                     'gap' => 24,
-                    'align' => 'stretch',
+                    // The classic grid aligned columns to the top.
+                    'align' => 'start',
                     'desktop_space' => ['before' => 0, 'after' => 0],
                     'columns' => $this->normalizeDesktopTrackGeometry($composerColumns, [])[0],
                 ]],
@@ -684,16 +1050,17 @@ final class LayoutCompositionEngine
     }
 
     /** @return string[] */
-    private function normalizeComposerBlocks(array $rawBlocks, string $context): array
+    private function normalizeComposerBlocks(array $rawBlocks, string $context, string $region = 'main'): array
     {
         $blocks = [];
         foreach ($rawBlocks as $block) {
             $token = trim((string)$block);
-            foreach (LayoutContentSlotRegistry::expandLegacyToken($token, $context) as $expandedToken) {
-                if (!LayoutContentSlotRegistry::isAllowed($expandedToken, $context)) { continue; }
-                if ($this->validToken($expandedToken) && !in_array($expandedToken, $blocks, true)) {
-                    $blocks[] = $expandedToken;
-                }
+            $expanded = $region === 'main' ? LayoutContentSlotRegistry::expandLegacyToken($token, $context) : [$token];
+            foreach ($expanded as $expandedToken) {
+                if (!$this->validToken($expandedToken)) { continue; }
+                if (!LayoutRegionRegistry::isAllowed($expandedToken, $region, $context)) { continue; }
+                if (in_array($expandedToken, $blocks, true) && !LayoutRegionRegistry::isRepeatable($expandedToken)) { continue; }
+                $blocks[] = $expandedToken;
             }
         }
         return $blocks;
@@ -708,6 +1075,8 @@ final class LayoutCompositionEngine
             'basis' => ['desktop' => 1000],
             'min_height' => 0,
             'align' => 'stretch',
+            'justify' => 'stretch',
+            'direction' => 'column',
             'blocks' => $blocks,
         ];
     }

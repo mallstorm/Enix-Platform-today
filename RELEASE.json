@@ -1,8 +1,8 @@
 {
     "product": "Enix Platform",
     "version": "2.3.56",
-    "revision": "acc-3.0-dev",
-    "build": "source-acc-3.0-dev",
+    "revision": "acc-3.0-dev+unified-layout-5",
+    "build": "source-acc-3.0-dev+unified-layout-5",
     "package": null,
     "package_type": "full_clean_release",
     "type": "full_clean_release",
@@ -22,6 +22,6 @@
     "base_release_package": "enix-platform-2.3.56-clean.zip",
     "document_root": "/",
     "public_subdirectory": false,
-    "summary": "Stabilization of 2.3.55 (security fixes ported, test and release infrastructure restored) and AI Content Center 3.0: seven agents with per-agent routing and limits, spend ledger, source injection quarantine, cross-editorial de-duplication, calendar control and extended admin sections.",
+    "summary": "Stabilization of 2.3.55 (security fixes ported, test and release infrastructure restored) and AI Content Center 3.0: seven agents with per-agent routing and limits, spend ledger, source injection quarantine, cross-editorial de-duplication, calendar control and extended admin sections. Unified template constructor (layout schema 5): header, page body and footer are one document of sections/rows/columns/blocks with draft, preview, publish and rollback; the classic column editor and the separate footer layout were merged into it.",
     "source_commit": "dcea4c886841d0baa594ba6c65009d4fd6f553d7"
 }

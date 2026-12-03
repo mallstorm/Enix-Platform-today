@@ -13,7 +13,7 @@ $css = $read($root . '/admin/assets/css/layout-composer.css');
 $js = $read($root . '/admin/assets/js/layout-composer.js');
 
 $checks = [
-    [$view, 'Layout Builder · Расширенный режим R56', 'R51 advanced studio marker missing'],
+    [$view, 'Единый конструктор · схема 5', 'unified constructor marker missing'],
     [$view, 'class="composer-studio"', 'studio shell missing'],
     [$view, 'builder-library-region', 'library region missing'],
     [$view, 'builder-canvas-region', 'canvas region missing'],
@@ -23,9 +23,8 @@ $checks = [
     [$view, 'data-preview-device="tablet"', 'tablet preview button missing'],
     [$view, 'data-preview-device="mobile"', 'mobile preview button missing'],
     [$view, 'Сохранить черновик', 'unified draft action missing'],
-    [$wrapper, "include __DIR__ . '/builder_classic.php'", 'classic editor is not the default editor'],
-    [$wrapper, 'advanced-builder-bridge', 'advanced studio bridge missing'],
-    [$wrapper, "include __DIR__ . '/builder_studio.php'", 'studio is not mounted inside advanced mode'],
+    [$wrapper, "include __DIR__ . '/builder_studio.php'", 'unified constructor is not mounted'],
+    [$view, 'data-region-tab="footer"', 'footer region tab missing'],
     [$css, 'grid-template-columns: minmax(520px, 1fr) minmax(285px, 330px)', 'desktop canvas and inspector grid missing'],
     [$css, 'grid-template-areas:', 'studio grid areas missing'],
     [$css, '.builder-step-panel{display:none}', 'mobile region isolation missing'],

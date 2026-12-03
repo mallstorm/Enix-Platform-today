@@ -680,6 +680,11 @@ try {
         $layoutComposerEngine = new \Enix\Modules\LayoutCompositionEngine(defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 2));
         $layoutComposerRuntime = $layoutComposerEngine->runtime($activeTemplate, $layoutContext, $layoutComposerPreview, $layoutColumns);
         $layoutComposerActive = !empty($layoutComposerRuntime['use_composer']);
+        // A template/page that renders standalone (no sidebar) keeps that face
+        // until a constructor layout is explicitly published for the context.
+        if ($isStandalonePage && ($layoutComposerRuntime['source'] ?? '') === 'legacy') {
+            $layoutComposerActive = false;
+        }
         $layoutComposerComposition = $layoutComposerRuntime['composition'] ?? null;
         if (is_array($layoutComposerRuntime['shell'] ?? null)) {
             $layoutComposerShell = $layoutComposerRuntime['shell'];
@@ -694,6 +699,47 @@ try {
         $logDir = (defined('DATA_DIR') ? DATA_DIR : dirname(__DIR__, 2) . '/data') . '/logs';
         if (!is_dir($logDir)) { @mkdir($logDir, 0750, true); }
         @file_put_contents($logDir . '/layout_composer_errors.log', '[' . date('c') . '] ' . $layoutComposerError->getMessage() . "\n", FILE_APPEND | LOCK_EX);
+    } catch (Throwable $ignored) {
+    }
+}
+
+// Unified constructor: site-wide header and footer regions apply to every
+// page of a standard template, including module and auth pages.
+$layoutRegions = ['header' => ['sections' => []], 'footer' => ['sections' => []]];
+$layoutRegionIsDefault = ['header' => true, 'footer' => true];
+try {
+    if (!class_exists('\\Enix\\Modules\\LayoutCompositionEngine')) {
+        require_once dirname(__DIR__, 2) . '/core/Modules/LayoutCompositionEngine.php';
+    }
+    $layoutRegionEngine = isset($layoutComposerEngine) && $layoutComposerEngine instanceof \Enix\Modules\LayoutCompositionEngine
+        ? $layoutComposerEngine
+        : new \Enix\Modules\LayoutCompositionEngine(defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 2));
+    foreach (['header', 'footer'] as $layoutRegionName) {
+        if (is_array($layoutComposerRuntime[$layoutRegionName] ?? null)) {
+            $layoutRegions[$layoutRegionName] = $layoutComposerRuntime[$layoutRegionName];
+            continue;
+        }
+        $layoutRegionState = $layoutRegionEngine->regionState($activeTemplate, $layoutRegionName);
+        $layoutRegions[$layoutRegionName] = $layoutComposerPreview
+            ? (array)$layoutRegionState['draft']
+            : (is_array($layoutRegionState['published'] ?? null) ? $layoutRegionState['published'] : $layoutRegionEngine->defaultRegionComposition($layoutRegionName));
+    }
+    // A region is "default" when it equals the template shell: then the theme's
+    // own header/footer CSS lays the blocks out exactly as before.
+    foreach (['header', 'footer'] as $layoutRegionName) {
+        $layoutRegionIsDefault[$layoutRegionName] = json_encode($layoutRegions[$layoutRegionName])
+            === json_encode($layoutRegionEngine->defaultRegionComposition($layoutRegionName));
+    }
+    if (!is_array($layoutComposerRuntime) && class_exists('\\Enix\\Modules\\LayoutCompositionEngine')) {
+        $layoutComposerShell = $layoutRegionEngine->state($activeTemplate, 'home')['published_shell'] ?? $layoutComposerShell;
+    }
+} catch (Throwable $layoutRegionError) {
+    try {
+        $layoutRegionFallback = new \Enix\Modules\LayoutCompositionEngine(sys_get_temp_dir());
+        $layoutRegions = [
+            'header' => $layoutRegionFallback->defaultRegionComposition('header'),
+            'footer' => $layoutRegionFallback->defaultRegionComposition('footer'),
+        ];
     } catch (Throwable $ignored) {
     }
 }
@@ -3403,11 +3449,11 @@ if (!in_array($enixSiteZoomPercent, ['60', '70', '80', '85', '90', '100'], true)
 $composerHeader = (array)($layoutComposerShell['header'] ?? []);
 $composerMainShell = (array)($layoutComposerShell['main'] ?? []);
 $composerFooter = (array)($layoutComposerShell['footer'] ?? []);
-$layoutComposerShellManaged = $layoutComposerActive
-    || (($composerHeader['mode'] ?? 'classic') === 'composer')
-    || (($composerFooter['mode'] ?? 'classic') === 'composer');
+// Unified constructor: header and footer of every standard-template page are
+// region-managed, the page body is region-managed on constructor contexts.
+$layoutComposerShellManaged = true;
 $composerMainWidth = in_array((string)($composerMainShell['width'] ?? 'boxed'), ['boxed', 'wide', 'full'], true) ? (string)$composerMainShell['width'] : 'boxed';
-$composerBodyClass = $layoutComposerShellManaged ? ' enix-layout-composer enix-composer-main-width-' . $composerMainWidth : '';
+$composerBodyClass = ' enix-layout-composer enix-unified-layout enix-composer-main-width-' . $composerMainWidth;
 if ($layoutComposerActive) {
     $composerBodyClass .= ' enix-main-composer';
 }
@@ -3425,6 +3471,8 @@ $composerStyleVars = sprintf(
     max(0, min(80, (int)($composerFooter['gap'] ?? 24))),
     max(0, min(140, (int)($composerFooter['padding_y'] ?? 28)))
 );
+// Shell geometry: "classic" keeps the template's own header/footer metrics,
+// "composer" applies the constructor geometry (height, width, padding, sticky).
 $headerShellClasses = [];
 if (($composerHeader['mode'] ?? 'classic') === 'composer') {
     $headerShellClasses[] = 'enix-shell-header-composer';
@@ -3432,219 +3480,101 @@ if (($composerHeader['mode'] ?? 'classic') === 'composer') {
     $headerShellClasses[] = 'enix-shell-width-' . preg_replace('/[^a-z]/', '', (string)($composerHeader['width'] ?? 'boxed'));
     if (!empty($composerHeader['sticky'])) { $headerShellClasses[] = 'enix-shell-header-sticky'; }
 }
+$footerShellClasses = [];
+if (($composerFooter['mode'] ?? 'classic') === 'composer') {
+    $footerShellClasses[] = 'enix-shell-footer-composer';
+    $footerShellClasses[] = 'enix-shell-footer-' . preg_replace('/[^a-z]/', '', (string)($composerFooter['height'] ?? 'normal'));
+    $footerShellClasses[] = 'enix-shell-width-' . preg_replace('/[^a-z]/', '', (string)($composerFooter['width'] ?? 'boxed'));
+}
+$footerColumnCount = (string)($composerFooter['columns'] ?? 'auto');
+if (!in_array($footerColumnCount, ['auto', '1', '2', '3', '4', '5', '6', '8'], true)) { $footerColumnCount = 'auto'; }
+
+// Footer content library (Footer generator): each active DB row is one section block.
+$footerSections = [];
+try {
+    global $app;
+    if (isset($app) && method_exists($app, 'getDatabase')) {
+        $footerSections = $app->getDatabase()->findAll('footer_sections', ['is_active' => 1], ['order' => 'position ASC, id ASC']);
+    }
+} catch (Throwable $e) {
+    $footerSections = [];
+}
+$footerSections = is_array($footerSections) ? $footerSections : [];
+
+$normalizeFooterUrl = static function (string $href): string {
+    $href = trim($href);
+    if ($href === '') {
+        return '#';
+    }
+    if (preg_match('#^(https?:)?//#i', $href) || preg_match('#^(mailto:|tel:)#i', $href) || str_starts_with($href, '#')) {
+        return $href;
+    }
+    return function_exists('url') ? url($href) : ('/' . ltrim($href, '/'));
+};
+
+$footerPageExcerpt = static function (array $item) use ($config): string {
+    $slug = trim((string)($item['page_slug'] ?? ''));
+    if ($slug === '') {
+        return '';
+    }
+
+    try {
+        global $app;
+        if (!isset($app) || !method_exists($app, 'getDatabase')) {
+            return '';
+        }
+        $page = $app->getDatabase()->findOne('pages', ['slug' => $slug, 'status' => 'published']);
+        if (!$page) {
+            return '';
+        }
+        $text = trim(strip_tags((string)($page['meta_description'] ?? '')));
+        if ($text === '') {
+            $text = trim(strip_tags((string)($page['content'] ?? '')));
+        }
+        if (function_exists('mb_strimwidth')) {
+            return mb_strimwidth($text, 0, 180, '...', 'UTF-8');
+        }
+        return strlen($text) > 180 ? substr($text, 0, 177) . '...' : $text;
+    } catch (Throwable $e) {
+        return '';
+    }
+};
+
+
+if (!class_exists('\\Enix\\Modules\\LayoutRegionRenderer')) {
+    require_once dirname(__DIR__, 2) . '/core/Modules/LayoutRegionRenderer.php';
+}
+$layoutRegionRenderer = new \Enix\Modules\LayoutRegionRenderer();
+// Block renderer for all three regions. The layout scope is snapshotted once
+// so block markup can use every variable prepared above.
+$layoutRegionScope = get_defined_vars();
+unset($layoutRegionScope['GLOBALS'], $layoutRegionScope['this'], $layoutRegionScope['layoutRegionScope']);
+$renderRegionToken = static function (string $token, array $meta = []) use (&$layoutRegionScope): string {
+    extract($layoutRegionScope, EXTR_SKIP);
+    ob_start();
+    try {
+        include __DIR__ . '/layout-blocks.php';
+    } catch (Throwable $blockError) {
+        ob_end_clean();
+        return '';
+    }
+    return (string)ob_get_clean();
+};
 ?>
 <body style="zoom:<?= (int)$enixSiteZoomPercent ?>%;<?= htmlspecialchars($composerStyleVars, ENT_QUOTES, 'UTF-8') ?>" data-enix-site-zoom="<?= (int)$enixSiteZoomPercent ?>" class="theme-<?= htmlspecialchars($enixTemplateId, ENT_QUOTES, 'UTF-8') ?> standard-template standard-template-<?= htmlspecialchars($enixTemplateId, ENT_QUOTES, 'UTF-8') ?> <?= $isAuthPage ? 'is-auth-page' : '' ?><?= htmlspecialchars($enixMobileLayoutClass, ENT_QUOTES, 'UTF-8') ?> public-spacing-<?= htmlspecialchars($enixSiteSpacingMode, ENT_QUOTES, 'UTF-8') ?><?= htmlspecialchars($homeAppearanceClass, ENT_QUOTES, 'UTF-8') ?><?= htmlspecialchars($composerBodyClass, ENT_QUOTES, 'UTF-8') ?>">
-    <header class="header <?= htmlspecialchars(implode(' ', $headerShellClasses), ENT_QUOTES, 'UTF-8') ?>">
-        <div class="header-top">
-            <div class="container">
-                <a href="<?= htmlspecialchars($siteUrlFor('')) ?>" class="logo">
-                    <img src="<?= htmlspecialchars($brandLogo) ?>" alt="Enix Platform" class="logo-mark">
-                    <span><?= htmlspecialchars($config['site_title'] ?? 'Enix Platform') ?></span>
-                </a>
-
-                <form class="search-form" action="<?= htmlspecialchars($siteUrlFor('search')) ?>" method="get">
-                    <input type="text" name="q" placeholder="Поиск по сайту">
-                    <button type="submit" aria-label="Поиск по сайту">?</button>
-                </form>
-
-                <div class="header-actions">
-                    <?php if (!empty($user)): ?>
-                        <div class="user-dropdown" id="site-user-dropdown">
-                            <button type="button" class="user-dropdown-toggle">
-                                <span class="user-dropdown-avatar">
-                                    <?php if ($currentUserAvatar !== ''): ?>
-                                    <img src="<?= htmlspecialchars($currentUserAvatar) ?>" alt="">
-                                    <?php else: ?>
-                                    <?= htmlspecialchars($currentUserInitial) ?>
-                                    <?php endif; ?>
-                                </span>
-                                <?= htmlspecialchars($currentUserName) ?>
-                            </button>
-                            <div class="user-dropdown-menu">
-                                <a href="<?= htmlspecialchars($siteUrlFor('profile')) ?>">Карточка пользователя</a>
-                                <?php if ($currentUserCanPublish): ?>
-                                <a href="<?= htmlspecialchars($siteUrlFor('admin/?page=posts&action=create')) ?>">Создать новую статью</a>
-                                <?php endif; ?>
-                                <a href="<?= htmlspecialchars($siteUrlFor('login')) ?>?switch=1">Сменить пользователя</a>
-                                <a href="<?= htmlspecialchars($siteUrlFor('logout')) ?>">Выход из системы</a>
-                            </div>
-                        </div>
-                    <?php else: ?>
-                        <a class="auth-link auth-link-primary" href="<?= htmlspecialchars($siteUrlFor('login')) ?>">Вход</a>
-                        <a class="auth-link auth-link-secondary" href="<?= htmlspecialchars($siteUrlFor('register')) ?>">Регистрация</a>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
-
-        <?php if ($showCategoryTilesRow): ?>
-        <div class="category-tiles-row">
-            <div class="container">
-                <div class="category-tiles-grid" style="--category-tile-count: <?= max(1, $categoryTilesTotal) ?>;">
-                    <?php if (!empty($manualTiles)): ?>
-                    <?php foreach ($manualTiles as $tile): ?>
-                    <a class="category-tile <?= !empty($tile['active']) ? 'is-active' : '' ?>" href="<?= htmlspecialchars((string)($tile['url'] ?? '#')) ?>">
-                        <span><?= htmlspecialchars((string)($tile['label'] ?? 'Раздел')) ?></span>
-                        <small><?= htmlspecialchars((string)($tile['caption'] ?? '')) ?></small>
-                    </a>
-                    <?php endforeach; ?>
-                    <?php else: ?>
-                    <a class="category-tile" href="<?= htmlspecialchars($siteUrlFor('')) ?>">
-                        <span>Главная</span>
-                        <small><?= $homePostsTotal ?> материалов</small>
-                    </a>
-                    <?php if ($forumEnabled): ?>
-                    <a class="category-tile <?= $currentPage === 'forum' ? 'is-active' : '' ?>" href="<?= htmlspecialchars($siteUrlFor('forum')) ?>">
-                        <span>Форум</span>
-                        <small>Сообщество и обсуждения</small>
-                    </a>
-                    <?php endif; ?>
-                    <?php if ($marketplaceEnabled): ?>
-                    <a class="category-tile <?= $currentPage === 'marketplace' ? 'is-active' : '' ?>" href="<?= htmlspecialchars($siteUrlFor('marketplace')) ?>">
-                        <span>Маркетплейс</span>
-                        <small>Каталог товаров</small>
-                    </a>
-                    <?php endif; ?>
-                    <?php foreach ($categoryTiles as $cat): ?>
-                    <?php
-                        $catName = trim((string)($cat['name'] ?? 'Раздел'));
-                        $catSlug = (string)($cat['slug'] ?? '');
-                        $catCount = (int)($cat['posts_count'] ?? $cat['post_count'] ?? 0);
-                    ?>
-                    <a class="category-tile" href="<?= htmlspecialchars(category_url($catSlug)) ?>">
-                        <span><?= htmlspecialchars($catName !== '' ? $catName : 'Раздел') ?></span>
-                        <small><?= $catCount ?> материалов</small>
-                    </a>
-                    <?php endforeach; ?>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
-        <?php endif; ?>
+    <header class="header enix-region enix-region-header <?= htmlspecialchars(implode(' ', $headerShellClasses), ENT_QUOTES, 'UTF-8') ?>" data-region="header" data-region-default="<?= !empty($layoutRegionIsDefault['header']) ? '1' : '0' ?>">
+        <?= $layoutRegionRenderer->render('header', $layoutRegions['header'], $renderRegionToken, ['context' => $layoutContext, 'url' => $siteUrlFor, 'container_class' => 'container']) ?>
     </header>
 
     <main class="main">
         <?php if ($layoutComposerActive && is_array($layoutComposerComposition)): ?>
-        <div class="enix-composer-main" data-layout-context="<?= htmlspecialchars($layoutContext, ENT_QUOTES, 'UTF-8') ?>">
-            <?php foreach ((array)($layoutComposerComposition['sections'] ?? []) as $section): ?>
-            <?php
-                $sectionWidth = in_array((string)($section['width'] ?? 'boxed'), ['boxed', 'wide', 'full'], true) ? (string)$section['width'] : 'boxed';
-                $sectionClass = trim((string)($section['css_class'] ?? ''));
-                $sectionStyle = sprintf(
-                    '--enix-section-padding-y:%dpx;--enix-section-min-height:%dpx;',
-                    max(0, min(140, (int)($section['padding_y'] ?? 16))),
-                    max(0, min(1600, (int)($section['min_height'] ?? 0)))
-                );
-            ?>
-            <section class="enix-composer-section enix-composer-section--<?= htmlspecialchars($sectionWidth, ENT_QUOTES, 'UTF-8') ?> <?= htmlspecialchars($sectionClass, ENT_QUOTES, 'UTF-8') ?>" style="<?= htmlspecialchars($sectionStyle, ENT_QUOTES, 'UTF-8') ?>" data-section="<?= htmlspecialchars((string)($section['id'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
-                <div class="enix-composer-container">
-                    <?php foreach ((array)($section['rows'] ?? []) as $row): ?>
-                    <?php
-                        $rowAlign = in_array((string)($row['align'] ?? 'stretch'), ['stretch', 'start', 'center', 'end'], true) ? (string)$row['align'] : 'stretch';
-                        $rowColumns = array_values(array_filter((array)($row['columns'] ?? []), static fn($item): bool => is_array($item)));
-                        $desktopSpace = is_array($row['desktop_space'] ?? null) ? (array)$row['desktop_space'] : [];
-                        $desktopBefore = max(0, min(1000, (int)($desktopSpace['before'] ?? 0)));
-                        $desktopAfter = max(0, min(1000, (int)($desktopSpace['after'] ?? 0)));
-                        $desktopTracks = [];
-                        if ($desktopBefore > 0) {
-                            $desktopTracks[] = 'minmax(0,' . $desktopBefore . 'fr)';
-                        }
-                        foreach ($rowColumns as $trackColumn) {
-                            $trackBasis = max(20, min(1000, (int)($trackColumn['basis']['desktop'] ?? 0)));
-                            if ($trackBasis <= 20 && empty($trackColumn['basis']['desktop'])) {
-                                $trackBasis = max(20, (int)round((max(1, min(12, (int)($trackColumn['span']['desktop'] ?? 12))) / 12) * 1000));
-                            }
-                            $desktopTracks[] = 'minmax(0,' . $trackBasis . 'fr)';
-                        }
-                        if ($desktopAfter > 0) {
-                            $desktopTracks[] = 'minmax(0,' . $desktopAfter . 'fr)';
-                        }
-                        if (empty($desktopTracks)) {
-                            $desktopTracks[] = 'minmax(0,1fr)';
-                        }
-                        $rowStyle = sprintf(
-                            '--enix-row-gap:%dpx;--enix-row-align:%s;--enix-row-template-desktop:%s;',
-                            max(0, min(80, (int)($row['gap'] ?? 20))),
-                            $rowAlign,
-                            implode(' ', $desktopTracks)
-                        );
-                    ?>
-                    <div class="enix-composer-row" style="<?= htmlspecialchars($rowStyle, ENT_QUOTES, 'UTF-8') ?>" data-row="<?= htmlspecialchars((string)($row['id'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
-                        <?php if ($desktopBefore > 0): ?><div class="enix-composer-free-space enix-composer-free-space--before" aria-hidden="true"></div><?php endif; ?>
-                        <?php foreach ($rowColumns as $column): ?>
-                        <?php
-                            $columnBlocks = (array)($column['blocks'] ?? []);
-                            $semanticHomeBlocks = ['{home_hero}', '{home_pinned}', '{home_quick_topics}', '{home_news}', '{home_categories}'];
-                            $contentSlotBlocks = array_merge(['{content}'], $semanticHomeBlocks, $allContextContentTokens);
-                            $isContentColumn = !empty(array_intersect($contentSlotBlocks, $columnBlocks));
-                            $columnAlign = in_array((string)($column['align'] ?? 'stretch'), ['stretch', 'start', 'center', 'end'], true) ? (string)$column['align'] : 'stretch';
-                            $desktopBasis = max(20, min(1000, (int)($column['basis']['desktop'] ?? 0)));
-                            $desktopSpan = max(1, min(12, (int)($column['span']['desktop'] ?? 12)));
-                            if ($desktopBasis <= 20 && empty($column['basis']['desktop'])) {
-                                $desktopBasis = max(20, (int)round(($desktopSpan / 12) * 1000));
-                            }
-                            $columnStyle = sprintf(
-                                '--enix-basis-desktop:%d;--enix-span-desktop:%d;--enix-span-tablet:%d;--enix-span-mobile:%d;--enix-column-min-height:%dpx;--enix-column-align:%s;',
-                                $desktopBasis,
-                                $desktopSpan,
-                                max(1, min(12, (int)($column['span']['tablet'] ?? 12))),
-                                max(1, min(12, (int)($column['span']['mobile'] ?? 12))),
-                                max(0, min(1200, (int)($column['min_height'] ?? 0))),
-                                $columnAlign
-                            );
-                            $tokenWidth = $desktopBasis >= 650 ? '3fr' : ($desktopBasis >= 400 ? '2fr' : '1fr');
-                            $columnTag = $isContentColumn ? 'div' : 'aside';
-                        ?>
-                        <<?= $columnTag ?> class="enix-composer-column <?= $isContentColumn ? 'content layout-column layout-column-main' : 'sidebar layout-column' ?>" style="<?= htmlspecialchars($columnStyle, ENT_QUOTES, 'UTF-8') ?>" data-column="<?= htmlspecialchars((string)($column['id'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" data-enix-span-desktop="<?= $desktopSpan ?>" data-enix-basis-desktop="<?= $desktopBasis ?>">
-                            <?php foreach ($columnBlocks as $token): ?>
-                                <?php $isExactContextContent = $token === '{content}' || ($layoutContextContentToken !== '' && $token === $layoutContextContentToken); ?>
-                                <?php if ($isExactContextContent): ?>
-                                    <?php if (!empty($breadcrumbs) && is_array($breadcrumbs)): ?>
-                                    <nav class="breadcrumbs" aria-label="Хлебные крошки">
-                                        <?php
-                                        $separator = trim((string)($config['speedbar_separator'] ?? '›'));
-                                        $separator = $separator !== '' ? html_entity_decode($separator, ENT_QUOTES | ENT_HTML5, 'UTF-8') : '›';
-                                        $lastIndex = count($breadcrumbs) - 1;
-                                        ?>
-                                        <?php foreach ($breadcrumbs as $index => $crumb): ?>
-                                            <?php if ($index > 0): ?><span><?= htmlspecialchars($separator) ?></span><?php endif; ?>
-                                            <?php if (!empty($crumb['url']) && $index !== $lastIndex): ?>
-                                                <a href="<?= htmlspecialchars((string)$crumb['url']) ?>"><?= htmlspecialchars((string)($crumb['title'] ?? '')) ?></a>
-                                            <?php else: ?>
-                                                <span><?= htmlspecialchars((string)($crumb['title'] ?? '')) ?></span>
-                                            <?php endif; ?>
-                                        <?php endforeach; ?>
-                                    </nav>
-                                    <?php endif; ?>
-                                    <div class="enix-context-content enix-context-content--<?= htmlspecialchars($layoutContext, ENT_QUOTES, 'UTF-8') ?>" data-content-slot="<?= htmlspecialchars(trim((string)$token, '{}'), ENT_QUOTES, 'UTF-8') ?>">
-                                        <?= $content ?? '' ?>
-                                    </div>
-                                <?php else: ?>
-                                    <?= $renderLayoutToken((string)$token, [
-                                        'config' => $config ?? [],
-                                        'content_html' => $content ?? '',
-                                        'layout_context' => $layoutContext,
-                                        'categories' => $categories ?? [],
-                                        'popular_posts' => $popular_posts ?? [],
-                                        'tags' => $tags ?? [],
-                                        'rss_widgets' => $rss_widgets ?? [],
-                                        'sidebar_banner' => $sidebar_banner ?? '',
-                                        'user' => $user ?? null,
-                                        'marketplace_enabled' => $marketplaceEnabled,
-                                        'forum_enabled' => $forumEnabled,
-                                        'layout_column_width' => $tokenWidth,
-                                    ]) ?>
-                                <?php endif; ?>
-                            <?php endforeach; ?>
-                        </<?= $columnTag ?>>
-                        <?php endforeach; ?>
-                        <?php if ($desktopAfter > 0): ?><div class="enix-composer-free-space enix-composer-free-space--after" aria-hidden="true"></div><?php endif; ?>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-            </section>
-            <?php endforeach; ?>
-        </div>
+        <?= $layoutRegionRenderer->render('main', $layoutComposerComposition, $renderRegionToken, [
+            'context' => $layoutContext,
+            'url' => $siteUrlFor,
+            'drop_empty' => false,
+            // Unpublished pages keep the template container width of the classic grid.
+            'container_class' => ($layoutComposerRuntime['source'] ?? '') === 'legacy' ? 'container' : '',
+        ]) ?>
         <?php elseif ($isStandalonePage): ?>
         <div class="container layout-grid layout-grid--module <?= $isAuthPage ? 'layout-grid--auth' : '' ?>" style="--layout-columns: minmax(0, 1fr);">
             <div class="content layout-column layout-column-main layout-column-module <?= $isAuthPage ? 'layout-column-auth' : '' ?>" data-column="module-main">
@@ -3739,179 +3669,20 @@ if (($composerHeader['mode'] ?? 'classic') === 'composer') {
         </div>
         <?php endif; ?>
     </main>
-    <!-- Enix Platform shared generator footer: content stays in Footer Generator, geometry comes from Layout Composition Engine. -->
-    <?php
-    $footerShellClasses = [];
-    if (($composerFooter['mode'] ?? 'classic') === 'composer') {
-        $footerShellClasses[] = 'enix-shell-footer-composer';
-        $footerShellClasses[] = 'enix-shell-footer-' . preg_replace('/[^a-z]/', '', (string)($composerFooter['height'] ?? 'normal'));
-        $footerShellClasses[] = 'enix-shell-width-' . preg_replace('/[^a-z]/', '', (string)($composerFooter['width'] ?? 'boxed'));
-    }
-    $footerColumnCount = (string)($composerFooter['columns'] ?? 'auto');
-    if (!in_array($footerColumnCount, ['auto', '1', '2', '3', '4', '5', '6', '8'], true)) { $footerColumnCount = 'auto'; }
-    ?>
-    <footer class="footer <?= htmlspecialchars(implode(' ', $footerShellClasses), ENT_QUOTES, 'UTF-8') ?>" data-enix-footer-columns="<?= htmlspecialchars($footerColumnCount, ENT_QUOTES, 'UTF-8') ?>">
-        <div class="container">
+    <!-- Enix Platform unified constructor footer: geometry and blocks come from the Layout Composition Engine, section content from the footer library. -->
+    <footer class="footer enix-region enix-region-footer <?= htmlspecialchars(implode(' ', $footerShellClasses), ENT_QUOTES, 'UTF-8') ?>" data-region="footer" data-region-default="<?= !empty($layoutRegionIsDefault['footer']) ? '1' : '0' ?>" data-enix-footer-columns="<?= htmlspecialchars($footerColumnCount, ENT_QUOTES, 'UTF-8') ?>">
+        <?php if (!empty($layoutRegionIsDefault['footer'])): ?>
+        <div class="container enix-region-classic-frame">
             <div class="footer-seal" aria-hidden="true"></div>
-            <div class="footer-main">
-                <div class="footer-brand">
-                    <div class="footer-brand-logo" aria-hidden="true"></div>
-                    <strong class="footer-brand-title">ENIX<span>CMS</span></strong>
-                    <p class="footer-brand-kicker">Строгий редакционный шаблон</p>
-                    <p class="footer-brand-text">Универсальная синяя тема для публикаций, страниц, категорий и модулей Enix Platform.</p>
-                    <div class="footer-socials" aria-label="Социальные ссылки">
-                        <a href="<?= htmlspecialchars($siteUrlFor('/page/contacts'), ENT_QUOTES, 'UTF-8') ?>" aria-label="Telegram">✈</a>
-                        <a href="<?= htmlspecialchars($siteUrlFor('/forum'), ENT_QUOTES, 'UTF-8') ?>" aria-label="Сообщество">●</a>
-                        <a href="<?= htmlspecialchars($siteUrlFor('/page/contacts'), ENT_QUOTES, 'UTF-8') ?>" aria-label="LinkedIn">in</a>
-                    </div>
-                </div>
-                <div class="footer-grid">
-                <?php
-                // Load all active footer sections from database. Each DB row is one separate footer column.
-                $footerSections = [];
-                try {
-                    global $app;
-                    if (isset($app) && method_exists($app, 'getDatabase')) {
-                        $footerSections = $app->getDatabase()->findAll('footer_sections', ['is_active' => 1], ['order' => 'position ASC, id ASC']);
-                    }
-                } catch (Throwable $e) {
-                    $footerSections = [];
-                }
-
-                
-                if (false && empty($footerSections)) {
-                    try {
-                        global $app;
-                        if (isset($app) && method_exists($app, 'getDatabase')) {
-                            $db = $app->getDatabase();
-                            
-                            // Проверяем все секции без фильтра
-                            $allSections = $db->findAll('footer_sections', [], []);
-                            
-                            if (!empty($allSections)) {
-                                foreach ($allSections as $sec) {
-                                }
-                            }
-                        } else {
-                        }
-                    } catch (Throwable $dbErr) {
-                    }
-                }
-
-                $normalizeFooterUrl = static function (string $href): string {
-                    $href = trim($href);
-                    if ($href === '') {
-                        return '#';
-                    }
-                    if (preg_match('#^(https?:)?//#i', $href) || preg_match('#^(mailto:|tel:)#i', $href) || str_starts_with($href, '#')) {
-                        return $href;
-                    }
-                    return function_exists('url') ? url($href) : ('/' . ltrim($href, '/'));
-                };
-
-                $footerPageExcerpt = static function (array $item) use ($config): string {
-                    $slug = trim((string)($item['page_slug'] ?? ''));
-                    if ($slug === '') {
-                        return '';
-                    }
-
-                    try {
-                        global $app;
-                        if (!isset($app) || !method_exists($app, 'getDatabase')) {
-                            return '';
-                        }
-                        $page = $app->getDatabase()->findOne('pages', ['slug' => $slug, 'status' => 'published']);
-                        if (!$page) {
-                            return '';
-                        }
-                        $text = trim(strip_tags((string)($page['meta_description'] ?? '')));
-                        if ($text === '') {
-                            $text = trim(strip_tags((string)($page['content'] ?? '')));
-                        }
-                        if (function_exists('mb_strimwidth')) {
-                            return mb_strimwidth($text, 0, 180, '...', 'UTF-8');
-                        }
-                        return strlen($text) > 180 ? substr($text, 0, 177) . '...' : $text;
-                    } catch (Throwable $e) {
-                        return '';
-                    }
-                };
-
-                foreach ($footerSections as $section):
-                    // Position is an open-ended sort order. Classic templates keep their
-                    // historical right-to-left flex flow; composer geometry can place the
-                    // same sections into 1–8 responsive columns without rewriting content.
-                    $sectionPosition = max(0, (int)($section['position'] ?? 0));
-                    $sectionTitle = (string)($section['title'] ?? '');
-                    $sectionType = (string)($section['content_type'] ?? 'text');
-                    $sectionConfig = (string)($section['config'] ?? '[]');
-
-                    // Extract style parameters
-                    $fontSize = htmlspecialchars((string)($section['font_size'] ?? '14px'), ENT_QUOTES, 'UTF-8');
-                    $paddingV = htmlspecialchars((string)($section['padding_vertical'] ?? '8px'), ENT_QUOTES, 'UTF-8');
-                    $paddingH = htmlspecialchars((string)($section['padding_horizontal'] ?? '0px'), ENT_QUOTES, 'UTF-8');
-                    $lineHeight = htmlspecialchars((string)($section['line_height'] ?? '1.6'), ENT_QUOTES, 'UTF-8');
-                    $textColor = htmlspecialchars((string)($section['text_color'] ?? '#333333'), ENT_QUOTES, 'UTF-8');
-                    $linkColor = htmlspecialchars((string)($section['link_color'] ?? '#0066cc'), ENT_QUOTES, 'UTF-8');
-                    
-                    // Build style string
-                    $sectionStyle = sprintf(
-                        'font-size: %s; padding: %s %s; line-height: %s; color: %s;',
-                        $fontSize,
-                        $paddingV,
-                        $paddingH,
-                        $lineHeight,
-                        $textColor
-                    );
-
-                    $configData = json_decode($sectionConfig, true);
-                    if (!is_array($configData)) {
-                        $configData = [];
-                    }
-                    if (!empty($configData) && !isset($configData[0])) {
-                        $configData = [$configData];
-                    }
-                ?>
-                <div class="footer-section footer-section-<?= htmlspecialchars((string)($section['key'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" data-footer-position="<?= $sectionPosition ?>" style="<?= $sectionStyle ?>">
-                    <?php if ($sectionTitle !== ''): ?>
-                    <h4><?= htmlspecialchars($sectionTitle, ENT_QUOTES, 'UTF-8') ?></h4>
-                    <?php endif; ?>
-
-                    <?php if ($sectionType === 'links'): ?>
-                        <?php if (!empty($configData)): ?>
-                        <ul style="color: <?= $linkColor ?>;">
-                            <?php foreach ($configData as $item): ?>
-                                <?php
-                                $itemTitle = trim((string)($item['title'] ?? ''));
-                                $itemUrl = trim((string)($item['url'] ?? ''));
-                                ?>
-                                <?php if ($itemTitle !== ''): ?>
-                                <li><a href="<?= htmlspecialchars($normalizeFooterUrl($itemUrl), ENT_QUOTES, 'UTF-8') ?>" style="color: <?= $linkColor ?>;"><?= htmlspecialchars($itemTitle, ENT_QUOTES, 'UTF-8') ?></a></li>
-                                <?php endif; ?>
-                            <?php endforeach; ?>
-                        </ul>
-                        <?php endif; ?>
-                    <?php elseif ($sectionType === 'text'): ?>
-                        <?php
-                        $text = trim((string)($configData[0]['text'] ?? ''));
-                        if ($text === '') {
-                            $text = $footerPageExcerpt((array)($configData[0] ?? []));
-                        }
-                        ?>
-                        <?php if ($text !== ''): ?>
-                        <p><?= nl2br(htmlspecialchars($text, ENT_QUOTES, 'UTF-8')) ?></p>
-                        <?php endif; ?>
-                    <?php elseif ($sectionType === 'custom'): ?>
-                        <?php if (!empty($configData[0]['html'])): ?>
-                        <?= (string)$configData[0]['html'] ?>
-                        <?php endif; ?>
-                    <?php endif; ?>
-                </div>
-                <?php endforeach; ?>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <?php if (function_exists('support_center_enabled') && support_center_enabled()): ?>
+            <?= $layoutRegionRenderer->render('footer', $layoutRegions['footer'], $renderRegionToken, ['context' => $layoutContext, 'url' => $siteUrlFor]) ?>
+        </div>
+        <?php else: ?>
+        <?php if (str_contains((string)json_encode($layoutRegions['footer']), '{footer_brand}')): ?>
+        <div class="container enix-footer-seal-frame" aria-hidden="true"><div class="footer-seal"></div></div>
+        <?php endif; ?>
+        <?= $layoutRegionRenderer->render('footer', $layoutRegions['footer'], $renderRegionToken, ['context' => $layoutContext, 'url' => $siteUrlFor, 'container_class' => 'container']) ?>
+        <?php endif; ?>
+        <?php if (function_exists('support_center_enabled') && support_center_enabled()): ?>
                 <div class="enix-support-widget <?= (!array_key_exists('operators_online', (array)($config['support_center'] ?? [])) || !empty($config['support_center']['operators_online'])) ? 'is-online' : 'is-offline' ?>" data-enix-support-widget data-api="<?= e($siteUrlFor('api/support')) ?>" data-poll="<?= (int)($config['support_center']['poll_interval_ms'] ?? 4000) ?>">
                   <div class="enix-support-panel" data-support-panel aria-hidden="true">
                     <div class="enix-support-header">
@@ -3952,25 +3723,6 @@ if (($composerHeader['mode'] ?? 'classic') === 'composer') {
                   <button class="enix-support-toggle" type="button" data-support-toggle aria-label="Открыть чат поддержки" title="Поддержка"><span class="enix-support-status-dot" data-support-status-dot aria-hidden="true"></span><span class="enix-support-toggle-label"><?= e((string)($config['support_center']['button_text'] ?? 'Написать нам')) ?></span></button>
                 </div>
                 <?php endif; ?>
-                <div class="footer-bottom-inner">
-                    <p class="footer-copy">&copy; <?= date('Y') ?> <?= htmlspecialchars($config['site_title'] ?? 'Enix Platform') ?>. Работает на <a href="#">Enix Platform</a></p>
-                    <?php if (!empty($footerMetricSlots) || !empty($metricButtons)): ?>
-                    <div class="footer-metrics" aria-label="Метрики сайта">
-                        <?php foreach ($footerMetricSlots as $metricSlot): ?>
-                            <?php if (!empty($metricSlot['placeholder'])): ?>
-                                <span class="metric-rect-btn metric-rect-placeholder"><?= htmlspecialchars((string)$metricSlot['label'], ENT_QUOTES, 'UTF-8') ?></span>
-                            <?php else: ?>
-                                <span class="footer-metric-code"><?= (string)$metricSlot['code'] ?></span>
-                            <?php endif; ?>
-                        <?php endforeach; ?>
-                        <?php foreach ($metricButtons as $metricButton): ?>
-                            <a class="metric-rect-btn" href="<?= htmlspecialchars($metricButton['url'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="nofollow noopener noreferrer"><?= htmlspecialchars($metricButton['text'], ENT_QUOTES, 'UTF-8') ?></a>
-                        <?php endforeach; ?>
-                    </div>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
     </footer>
 
     <?php

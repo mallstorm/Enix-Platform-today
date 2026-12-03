@@ -124,8 +124,11 @@ final class FinalIntegrationAuditService
         $checks = [];
         $checks['core_layout'] = is_file($this->rootDir . '/templates/_core/layout.php');
         $checks['standard_core'] = is_file($this->rootDir . '/templates/_core/standard/helpers.php') && is_file($this->rootDir . '/templates/_core/standard/standard.css');
+        // Unified constructor (schema 5): one editor for header, page body and footer.
         $builder = $this->readFile($this->rootDir . '/admin/views/templates/builder.php')
-            . $this->readFile($this->rootDir . '/admin/views/templates/builder_classic.php');
+            . $this->readFile($this->rootDir . '/admin/views/templates/builder_studio.php')
+            . $this->readFile($this->rootDir . '/admin/controllers/TemplatesController.php')
+            . $this->readFile($this->rootDir . '/core/Modules/LayoutRegionRegistry.php');
         foreach ($this->builderContexts as $ctx) {
             $checks['context_' . $ctx] = str_contains($builder, "'" . $ctx . "'") || str_contains($builder, '"' . $ctx . '"') || str_contains($builder, $ctx);
         }

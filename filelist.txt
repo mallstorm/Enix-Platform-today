@@ -447,7 +447,6 @@ admin/views/telegram_notifications/settings.php
 admin/views/template_modules/form.php
 admin/views/template_modules/index.php
 admin/views/templates/builder.php
-admin/views/templates/builder_classic.php
 admin/views/templates/builder_studio.php
 admin/views/templates/emails.php
 admin/views/templates/index.php
@@ -672,6 +671,8 @@ core/Modules/CinemaCatalogAdminProfile.php
 core/Modules/FeatureRegistry.php
 core/Modules/LayoutCompositionEngine.php
 core/Modules/LayoutContentSlotRegistry.php
+core/Modules/LayoutRegionRegistry.php
+core/Modules/LayoutRegionRenderer.php
 core/Modules/ModuleContractRegistry.php
 core/Modules/SiteModeIsolation.php
 core/Modules/StructuredVerticalCatalog.php
@@ -842,6 +843,7 @@ docs/ARCHITECTURE_RU.md
 docs/CRON_GUIDE_RU.md
 docs/DEPLOYMENT_RU.md
 docs/INTERRUPTED_OPERATIONS_RU.md
+docs/LAYOUT_CONSTRUCTOR_RU.md
 enix-release.json
 extensions/.htaccess
 extensions/README_RU.md
@@ -922,6 +924,8 @@ templates/_clinic/doctor.php
 templates/_clinic/home.php
 templates/_clinic/landing.php
 templates/_clinic/layout.php
+templates/_core/footer-section.php
+templates/_core/layout-blocks.php
 templates/_core/layout-composer.css
 templates/_core/layout.php
 templates/_core/mobile-display-modes.css
