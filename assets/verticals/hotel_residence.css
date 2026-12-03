@@ -1,0 +1,83 @@
+/* Hotel & residence — quiet luxury: ivory, sand, bronze, high-contrast didone serif, generous whitespace. */
+body.vf-hotel_residence{--hr-ivory:#f7f2ea;--hr-sand:#e9dfcf;--hr-bronze:#a07a45;--hr-ink:#2a241d;--hr-mute:#857a6b;
+  margin:0;background:var(--hr-ivory);color:var(--hr-ink);font:400 16px/1.7 "Cormorant Garamond","Didot","Bodoni 72",Georgia,serif}
+body.vf-hotel_residence main{padding:0;max-width:none}
+body.vf-hotel_residence a{color:inherit}
+.vf-hotel_residence .hr-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:20px 40px;border-bottom:1px solid var(--hr-sand);background:var(--hr-ivory)}
+.vf-hotel_residence .hr-nav{display:flex;gap:26px}
+.vf-hotel_residence .hr-nav a{text-decoration:none;font:500 12px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--hr-mute)}
+.vf-hotel_residence .hr-nav a[aria-current=page]{color:var(--hr-ink)}
+.vf-hotel_residence .hr-logo{text-align:center;text-decoration:none}
+.vf-hotel_residence .hr-logo small{display:block;font:500 10px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.4em;text-transform:uppercase;color:var(--hr-bronze);margin-bottom:6px}
+.vf-hotel_residence .hr-logo b{font:400 30px/1 Didot,"Bodoni 72",Georgia,serif;letter-spacing:.08em;text-transform:uppercase}
+.vf-hotel_residence .hr-book{justify-self:end;padding:12px 24px;border:1px solid var(--hr-ink);text-decoration:none;font:500 12px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.vf-hotel_residence .hr-book:hover{background:var(--hr-ink);color:var(--hr-ivory)}
+
+.vf-hotel_residence .hr-hero{position:relative;height:min(78vh,720px);min-height:460px;background:#3a3128 center/cover no-repeat;display:flex;align-items:flex-end}
+.vf-hotel_residence .hr-hero__veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(30,24,18,.55),transparent 65%),linear-gradient(0deg,rgba(30,24,18,.75),rgba(30,24,18,.05) 60%)}
+.vf-hotel_residence .hr-hero__text{position:relative;padding:0 40px 120px;color:#fbf6ee;max-width:900px}
+.vf-hotel_residence .hr-hero__text p{margin:0 0 14px;font:500 12px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.3em;text-transform:uppercase;opacity:.85}
+.vf-hotel_residence .hr-hero h1{margin:0;font:400 clamp(44px,6.4vw,92px)/1 Didot,"Bodoni 72",Georgia,serif;letter-spacing:-.01em}
+.vf-hotel_residence .hr-hero h1 em{font-style:italic;color:#e6cfa5}
+
+.vf-hotel_residence .hr-booking{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr) auto;max-width:1080px;margin:-54px auto 0;background:#fff;box-shadow:0 24px 50px rgba(42,36,29,.14)}
+.vf-hotel_residence .hr-booking label{display:flex;flex-direction:column;padding:18px 22px;border-right:1px solid var(--hr-sand)}
+.vf-hotel_residence .hr-booking span{font:500 10px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--hr-bronze);margin-bottom:8px}
+body.vf-hotel_residence .hr-booking input,body.vf-hotel_residence .hr-booking select{border:0;background:transparent;font:400 20px/1.2 Georgia,serif;color:var(--hr-ink);padding:0;outline:0;box-shadow:none;min-height:0}
+body.vf-hotel_residence main .hr-booking button{border:0;border-radius:0;background:var(--hr-ink);color:var(--hr-ivory);padding:0 34px;font:500 12px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;box-shadow:none}
+body.vf-hotel_residence main .hr-booking button:hover{background:var(--hr-bronze)}
+
+.vf-hotel_residence .hr-intro{max-width:720px;margin:0 auto;padding:96px 24px 56px;text-align:center}
+.vf-hotel_residence .hr-ornament{margin:0;color:var(--hr-bronze);font-size:20px}
+.vf-hotel_residence .hr-intro h2{margin:6px 0 16px;font:400 54px/1.05 Didot,"Bodoni 72",Georgia,serif}
+.vf-hotel_residence .hr-intro p{color:var(--hr-mute);font-size:19px}
+
+.vf-hotel_residence .hr-rooms{max-width:1200px;margin:0 auto;padding:0 40px 96px;display:flex;flex-direction:column;gap:80px}
+.vf-hotel_residence .hr-room{display:grid;grid-template-columns:1.15fr 1fr;gap:64px;align-items:center}
+.vf-hotel_residence .hr-room.is-flip .hr-room__img{order:2}
+.vf-hotel_residence .hr-room__img{position:relative;aspect-ratio:4/3;background:#cfc2ae center/cover no-repeat}
+.vf-hotel_residence .hr-room__img span{position:absolute;bottom:-26px;right:-18px;font:italic 400 96px/1 Didot,Georgia,serif;color:var(--hr-bronze)}
+.vf-hotel_residence .hr-room.is-flip .hr-room__img span{right:auto;left:-18px}
+.vf-hotel_residence .hr-room__cap{margin:0;font:500 11px/1.4 "Helvetica Neue",Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--hr-bronze)}
+.vf-hotel_residence .hr-room h3{margin:10px 0 14px;font:400 40px/1.1 Didot,"Bodoni 72",Georgia,serif}
+.vf-hotel_residence .hr-room__text>p{color:var(--hr-mute);font-size:18px}
+.vf-hotel_residence .hr-room__price{color:var(--hr-ink)!important;font-size:17px}
+.vf-hotel_residence .hr-room__price b{font:400 30px/1 Didot,Georgia,serif}
+.vf-hotel_residence .hr-room a{display:inline-block;margin-top:6px;padding-bottom:4px;border-bottom:1px solid var(--hr-bronze);text-decoration:none;font:500 12px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.vf-hotel_residence .hr-empty{text-align:center;color:var(--hr-mute)}
+
+.vf-hotel_residence .hr-amenities{display:grid;grid-template-columns:repeat(4,1fr);background:var(--hr-ink);color:var(--hr-sand)}
+.vf-hotel_residence .hr-amenities div{display:flex;flex-direction:column;align-items:center;gap:10px;padding:48px 16px;text-align:center}
+.vf-hotel_residence .hr-amenities div+div{border-left:1px solid rgba(233,223,207,.15)}
+.vf-hotel_residence .hr-amenities b{font-size:28px;color:#e6cfa5;font-weight:400}
+.vf-hotel_residence .hr-amenities span{font:500 11px/1.6 "Helvetica Neue",Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase}
+
+.vf-hotel_residence .hr-foot{padding:56px 24px 40px;text-align:center;border-top:1px solid var(--hr-sand)}
+.vf-hotel_residence .hr-foot__logo{font:400 28px/1 Didot,Georgia,serif;letter-spacing:.1em;text-transform:uppercase}
+.vf-hotel_residence .hr-foot p{color:var(--hr-mute);margin:12px 0 18px}
+.vf-hotel_residence .hr-foot nav{display:flex;justify-content:center;gap:24px}
+.vf-hotel_residence .hr-foot nav a{text-decoration:none;font:500 11px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--hr-mute)}
+
+@media (max-width:860px){
+  .vf-hotel_residence .hr-top{grid-template-columns:1fr auto;padding:14px 16px;gap:10px}
+  .vf-hotel_residence .hr-logo{grid-column:1;grid-row:1;text-align:left}
+  .vf-hotel_residence .hr-logo b{font-size:22px}
+  .vf-hotel_residence .hr-book{grid-column:2;grid-row:1;padding:10px 14px}
+  .vf-hotel_residence .hr-nav{grid-column:1/-1;gap:18px}
+  .vf-hotel_residence .hr-hero{height:auto;min-height:420px}
+  .vf-hotel_residence .hr-hero__text{padding:0 18px 80px}
+  .vf-hotel_residence .hr-hero__veil{background:linear-gradient(0deg,rgba(30,24,18,.85),rgba(30,24,18,.25))}
+  .vf-hotel_residence .hr-booking{grid-template-columns:1fr 1fr;margin:-40px 12px 0}
+  .vf-hotel_residence .hr-booking label{border-bottom:1px solid var(--hr-sand);padding:14px 16px}
+  body.vf-hotel_residence main .hr-booking button{grid-column:1/-1;padding:18px}
+  .vf-hotel_residence .hr-intro{padding:64px 18px 36px}
+  .vf-hotel_residence .hr-intro h2{font-size:40px}
+  .vf-hotel_residence .hr-rooms{padding:0 18px 64px;gap:56px}
+  .vf-hotel_residence .hr-room{grid-template-columns:1fr;gap:26px}
+  .vf-hotel_residence .hr-room.is-flip .hr-room__img{order:0}
+  .vf-hotel_residence .hr-room__img span{font-size:64px;right:8px!important;left:auto!important;bottom:-20px}
+  .vf-hotel_residence .hr-room h3{font-size:32px}
+  .vf-hotel_residence .hr-amenities{grid-template-columns:1fr 1fr}
+  .vf-hotel_residence .hr-amenities div:nth-child(3){border-left:0}
+  .vf-hotel_residence .hr-amenities div:nth-child(n+3){border-top:1px solid rgba(233,223,207,.15)}
+}

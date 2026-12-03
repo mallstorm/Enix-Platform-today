@@ -18,6 +18,7 @@ foreach([
  'templates/medical_clinic/home/index.php',
  'templates/hotel_residence/home/index.php',
  'templates/restaurant_delivery/home/index.php',
- 'templates/_structured_vertical/home.php',
+ 'templates/algo_portfolio/home/index.php',
+ 'templates/_structured_vertical/data.php',
 ] as $rel){$body=(string)file_get_contents($root.'/'.$rel);$assert(str_contains($body,'catch (\\Throwable $e)'),'graceful profile-home fallback: '.$rel);$assert(str_contains($body,'error_log('),'profile-home error logged: '.$rel);}
 if($fail){fwrite(STDERR,"PUBLIC ERROR BOUNDARIES 2.1.0 STATIC: FAIL\n- ".implode("\n- ",$fail)."\n");exit(1);}echo "PUBLIC ERROR BOUNDARIES 2.1.0 STATIC: PASS\n";

@@ -22,6 +22,19 @@ if ($footerSealPath === '') {
     $footerSealPath = 'assets/branding/enix-footer-seal.png';
 }
 $footerSealUrl = $siteUrlFor($footerSealPath) . '?v=2.1.0';
+// Footer brand block, social links, copyright and visibility (Генератор футера → «Фирменный блок»).
+if (!class_exists('\\Enix\\Modules\\FooterBrandSettings')) {
+    require_once dirname(__DIR__, 2) . '/core/Modules/LayoutRegionRegistry.php';
+    require_once dirname(__DIR__, 2) . '/core/Modules/FooterBrandSettings.php';
+}
+$footerBrand = \Enix\Modules\FooterBrandSettings::fromConfig((array)($config ?? []));
+$footerLinkUrl = static function (string $href) use ($siteUrlFor): string {
+    $href = trim($href);
+    if ($href === '' || preg_match('#^([a-z][a-z0-9+.-]*:|//|\#)#i', $href)) {
+        return $href === '' ? '#' : $href;
+    }
+    return $siteUrlFor(ltrim($href, '/'));
+};
 $currentPage = (string)($current_page ?? 'home');
 $modulesConfig = (array)($config['modules'] ?? []);
 $legacyModulesEnabled = (array)($config['modules_enabled'] ?? []);
@@ -166,6 +179,14 @@ $activeTemplate = (string)($config['template'] ?? $config['theme'] ?? 'default')
 $enixTemplateId = preg_replace('/[^a-z0-9_-]/i', '', (string)($enix_standard_template ?? $activeTemplate));
 if ($enixTemplateId === null || $enixTemplateId === '') {
     $enixTemplateId = 'default';
+}
+// Templates with their own footer art declare "footer_design": "own" in template.json
+// and keep their historical footer; every other standard template uses the Enix footer.
+$footerDesignOwn = false;
+$footerTemplateManifest = dirname(__DIR__) . '/' . $enixTemplateId . '/template.json';
+if (is_file($footerTemplateManifest)) {
+    $footerTemplateMeta = json_decode((string)@file_get_contents($footerTemplateManifest), true);
+    $footerDesignOwn = is_array($footerTemplateMeta) && (string)($footerTemplateMeta['footer_design'] ?? '') === 'own';
 }
 
 $enixTemplateAssetCss = '';
@@ -1267,6 +1288,9 @@ $renderLayoutToken = static function (string $token, array $ctx = []) use ($site
     <?php endif; ?>
     <?php if ($enixLayoutComposerCss !== ''): ?>
     <link rel="stylesheet" href="<?= htmlspecialchars($enixLayoutComposerCss, ENT_QUOTES, 'UTF-8') ?>">
+    <?php endif; ?>
+    <?php if (!$footerDesignOwn && is_file(__DIR__ . '/footer.css')): ?>
+    <link rel="stylesheet" href="<?= htmlspecialchars($siteUrlFor('templates/_core/footer.css') . '?v=' . (string)filemtime(__DIR__ . '/footer.css'), ENT_QUOTES, 'UTF-8') ?>">
     <?php endif; ?>
 
     <meta property="og:title" content="<?= htmlspecialchars($meta_title ?? $config['site_title'] ?? '') ?>">
@@ -3670,14 +3694,14 @@ $renderRegionToken = static function (string $token, array $meta = []) use (&$la
         <?php endif; ?>
     </main>
     <!-- Enix Platform unified constructor footer: geometry and blocks come from the Layout Composition Engine, section content from the footer library. -->
-    <footer class="footer enix-region enix-region-footer <?= htmlspecialchars(implode(' ', $footerShellClasses), ENT_QUOTES, 'UTF-8') ?>" data-region="footer" data-region-default="<?= !empty($layoutRegionIsDefault['footer']) ? '1' : '0' ?>" data-enix-footer-columns="<?= htmlspecialchars($footerColumnCount, ENT_QUOTES, 'UTF-8') ?>">
+    <footer class="footer enix-region enix-region-footer<?= $footerDesignOwn ? '' : ' enix-footer-v2' ?> <?= htmlspecialchars(implode(' ', $footerShellClasses), ENT_QUOTES, 'UTF-8') ?>" data-region="footer" data-region-default="<?= !empty($layoutRegionIsDefault['footer']) ? '1' : '0' ?>" data-enix-footer-columns="<?= htmlspecialchars($footerColumnCount, ENT_QUOTES, 'UTF-8') ?>">
         <?php if (!empty($layoutRegionIsDefault['footer'])): ?>
         <div class="container enix-region-classic-frame">
-            <div class="footer-seal" aria-hidden="true"></div>
+            <?php if ($footerDesignOwn): ?><div class="footer-seal" aria-hidden="true"></div><?php endif; ?>
             <?= $layoutRegionRenderer->render('footer', $layoutRegions['footer'], $renderRegionToken, ['context' => $layoutContext, 'url' => $siteUrlFor]) ?>
         </div>
         <?php else: ?>
-        <?php if (str_contains((string)json_encode($layoutRegions['footer']), '{footer_brand}')): ?>
+        <?php if ($footerDesignOwn && str_contains((string)json_encode($layoutRegions['footer']), '{footer_brand}')): ?>
         <div class="container enix-footer-seal-frame" aria-hidden="true"><div class="footer-seal"></div></div>
         <?php endif; ?>
         <?= $layoutRegionRenderer->render('footer', $layoutRegions['footer'], $renderRegionToken, ['context' => $layoutContext, 'url' => $siteUrlFor, 'container_class' => 'container']) ?>

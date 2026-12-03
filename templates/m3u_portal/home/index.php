@@ -18,4 +18,4 @@ if (empty($m3u_snapshot) && $application instanceof \Enix\Core\Application) {
     }
 }
 
-require dirname(__DIR__) . '/m3u_portal/index.php';
+require __DIR__ . '/face.php';

@@ -1,41 +1,136 @@
 <?php
-$h=static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');
-$m=(array)($structured_module??[]);
-$s=(array)($structured_snapshot??[]);
-$entities=(array)($s['entities']??[]);
-$module=(string)($m['page']??'');
-$primary=(string)($m['primary']??'');
-$items=(array)($entities[$primary]??[]);
-$path=(string)($m['public_path']??'');
-$accent=(string)($m['accent']??'#596579');
-$base=rtrim((string)($base_url??''),'/');
-$profiles=[
- 'auto_dealer'=>['eyebrow'=>'Автосалон','headline'=>'Автомобили, которые можно выбрать сегодня.','lead'=>'Каталог машин, характеристики, заявки и запись на тест-драйв.','cta'=>'Смотреть автомобили','primary_title'=>'Автомобили в наличии','secondary'=>['brands'=>'Марки','models'=>'Модели','features'=>'Характеристики']],
- 'job_board'=>['eyebrow'=>'Работа и карьера','headline'=>'Вакансии для следующего шага.','lead'=>'Работодатели, предложения работы, условия и быстрый отклик кандидата.','cta'=>'Смотреть вакансии','primary_title'=>'Актуальные вакансии','secondary'=>['employers'=>'Работодатели','categories'=>'Направления','locations'=>'Локации']],
- 'company_directory'=>['eyebrow'=>'Каталог организаций','headline'=>'Компании и услуги в одном месте.','lead'=>'Карточки организаций, направления, города, отзывы и рейтинг после модерации.','cta'=>'Открыть каталог компаний','primary_title'=>'Компании каталога','secondary'=>['categories'=>'Категории','cities'=>'Города','services'=>'Услуги']],
- 'knowledge_base'=>['eyebrow'=>'Документация','headline'=>'Ответы, инструкции и версии продукта.','lead'=>'Статьи базы знаний, разделы, FAQ и обратная связь читателей.','cta'=>'Читать базу знаний','primary_title'=>'Новые статьи','secondary'=>['categories'=>'Разделы','versions'=>'Версии','faq'=>'Частые вопросы']],
- 'charity_foundation'=>['eyebrow'=>'Благотворительный фонд','headline'=>'Помощь, которой можно доверять.','lead'=>'Проекты, открытые сборы, отчёты и заявки волонтёров.','cta'=>'Посмотреть проекты и сборы','primary_title'=>'Открытые сборы','secondary'=>['projects'=>'Проекты','reports'=>'Отчёты']],
- 'sports_league'=>['eyebrow'=>'Спортивная лига','headline'=>'Матчи, команды и турнирная таблица.','lead'=>'Актуальные результаты сезона, состав участников и положение команд.','cta'=>'Открыть лигу','primary_title'=>'Команды лиги','secondary'=>['matches'=>'Последние матчи']],
- 'crypto_portfolio'=>['eyebrow'=>'Крипто-портфель','headline'=>'Публичный read-only обзор активов.','lead'=>'Кошельки, токены, транзакции и снимки стоимости без приватных ключей.','cta'=>'Смотреть портфели','primary_title'=>'Публичные портфели','secondary'=>[]],
- 'saas_status'=>['eyebrow'=>'Страница статуса SaaS','headline'=>'Состояние сервисов без лишних слов.','lead'=>'Компоненты, инциденты, регламентные работы и подписка на обновления.','cta'=>'Проверить состояние сервисов','primary_title'=>'Компоненты сервиса','secondary'=>['incidents'=>'Инциденты','maintenances'=>'Регламентные работы']],
+$h = static fn($value): string => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+$module = (array)($structured_module ?? []);
+$snapshot = (array)($structured_snapshot ?? []);
+$entities = (array)($snapshot['entities'] ?? []);
+$profile = (string)($module['page'] ?? '');
+$items = (array)($entities[$module['primary'] ?? ''] ?? []);
+$base = rtrim((string)($base_url ?? ''), '/');
+$catalog = $base . '/' . ltrim((string)($module['public_path'] ?? ''), '/');
+$isCatalog = $structured_catalog_view ?? false;
+$profiles = [
+    'auto_dealer' => ['Автосалон', 'Выберите свой автомобиль', 'Сравните модели, изучите характеристики и выберите машину для тест-драйва.', 'Смотреть автомобили', 'Автомобили в наличии', 'Автомобили появятся здесь после публикации.'],
+    'job_board' => ['Работа и карьера', 'Ваш следующий шаг в карьере', 'Найдите подходящую вакансию и отправьте отклик работодателю.', 'Найти вакансию', 'Открытые вакансии', 'Сейчас нет открытых вакансий.'],
+    'company_directory' => ['Каталог организаций', 'Найдите нужную компанию', 'Изучите услуги и контакты организаций, прежде чем выбрать исполнителя.', 'Смотреть компании', 'Организации', 'Организации пока не добавлены.'],
+    'knowledge_base' => ['Документация', 'Ответы и инструкции', 'Читайте руководства, знакомьтесь с версиями продукта и находите ответы на частые вопросы.', 'Читать статьи', 'Руководства и статьи', 'Статьи пока не опубликованы.'],
+    'charity_foundation' => ['Благотворительный фонд', 'Помогите тем, кому это нужно', 'Выберите открытый сбор или познакомьтесь с проектами фонда и их отчётами.', 'Смотреть сборы', 'Открытые сборы', 'Открытых сборов пока нет.'],
+    'sports_league' => ['Спортивная лига', 'Следите за сезоном', 'Состав лиги, результаты матчей и положение команд в турнире.', 'Смотреть команды', 'Команды лиги', 'Команды пока не опубликованы.'],
+    'crypto_portfolio' => ['Крипто-портфели', 'Публичный обзор активов', 'Изучайте состав опубликованных портфелей, операции и историю стоимости.', 'Смотреть портфели', 'Публичные портфели', 'Публичных портфелей пока нет.'],
+    'saas_status' => ['Статус сервисов', 'Работа сервисов', 'Проверяйте состояние компонентов, историю инцидентов и плановые работы.', 'Проверить компоненты', 'Компоненты', 'Данные о компонентах пока не опубликованы.'],
 ];
-$p=(array)($profiles[$module]??['eyebrow'=>'Профильный сайт','headline'=>(string)($m['title']??''),'lead'=>(string)($m['description']??''),'cta'=>'Открыть каталог','primary_title'=>'Актуальные записи','secondary'=>[]]);
-$publicCounts=[];foreach($entities as $key=>$rows){$publicCounts[(string)$key]=count((array)$rows);} 
-$entityTitle=static fn(string $key) => (string)(($m['entities'][$key]['title']??$key));
-$rowTitle=static fn(array $row):string => (string)($row['title']??$row['name']??$row['symbol']??('Запись #'.($row['id']??0)));
-$rowText=static fn(array $row):string => (string)($row['summary']??$row['short_description']??$row['description']??$row['city']??'');
+[$label, $headline, $intro, $cta, $sectionTitle, $emptyText] = $profiles[$profile]
+    ?? ['', (string)($module['title'] ?? ''), (string)($module['description'] ?? ''), 'Открыть каталог', 'Материалы', 'Материалы пока не опубликованы.'];
+$secondary = match ($profile) {
+    'job_board' => ['employers' => 'Работодатели'],
+    'knowledge_base' => ['faq' => 'Частые вопросы'],
+    'charity_foundation' => ['projects' => 'Проекты фонда', 'reports' => 'Отчёты'],
+    'sports_league' => ['matches' => 'Последние матчи'],
+    'saas_status' => ['incidents' => 'Инциденты', 'maintenances' => 'Плановые работы'],
+    default => [],
+};
+$statusLabels = [
+    'operational' => 'Работает', 'degraded' => 'Снижена производительность',
+    'degraded_performance' => 'Снижена производительность', 'partial_outage' => 'Частичный сбой',
+    'major_outage' => 'Недоступен', 'maintenance' => 'Плановые работы',
+];
 ?>
-<style>
-.svh{max-width:1180px;margin:0 auto;padding:26px 18px 42px}.svh-hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,.65fr);gap:22px;padding:38px;border-radius:26px;color:#fff;background:linear-gradient(135deg,#111827,<?=$h($accent)?>);box-shadow:0 18px 45px rgba(15,23,42,.16)}.svh-hero small{letter-spacing:.12em;text-transform:uppercase;opacity:.8}.svh-hero h1{font-size:clamp(32px,5vw,62px);line-height:1.02;margin:12px 0}.svh-hero p{font-size:18px;max-width:760px;opacity:.93}.svh-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border-radius:11px;background:<?=$h($accent)?>;color:#fff;text-decoration:none;font-weight:700}.svh-btn--light{background:#fff;color:#111827}.svh-kpis{display:grid;gap:10px;align-content:center}.svh-kpi{padding:14px;border-radius:14px;background:rgba(255,255,255,.12);backdrop-filter:blur(8px)}.svh-kpi strong{display:block;font-size:28px}.svh-section{margin-top:24px;padding:22px;border:1px solid #e5e7eb;border-radius:20px;background:#fff}.svh-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}.svh-section h2{margin:0;font-size:26px}.svh-section p{color:#64748b}.svh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}.svh-card{padding:16px;border:1px solid #e5e7eb;border-radius:16px;background:#fff}.svh-card h3{margin:8px 0}.svh-card p{margin:0 0 10px}.svh-badge{display:inline-flex;padding:5px 9px;border-radius:999px;background:#ecfeff;color:#0f766e;font-size:12px}.svh-mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.svh-mini article{padding:14px;border-radius:14px;background:#f8fafc}.svh-table{width:100%;border-collapse:collapse}.svh-table th,.svh-table td{padding:9px;border-bottom:1px solid #e5e7eb;text-align:left}@media(max-width:760px){.svh-hero{grid-template-columns:1fr}.svh-section-head{display:block}.svh-section-head .svh-btn{margin-top:10px}}
-</style>
-<div class="svh">
- <section class="svh-hero">
-  <div><small><?=$h($p['eyebrow'])?></small><h1><?=$h($p['headline'])?></h1><p><?=$h($p['lead'])?></p><a class="svh-btn svh-btn--light" href="<?=$base?>/<?=$h($path)?>"><?=$h($p['cta'])?> →</a></div>
-  <aside class="svh-kpis"><?php $shown=0;foreach($publicCounts as $key=>$count):if($shown>=3)break;$shown++;?><div class="svh-kpi"><strong><?=$count?></strong><span><?=$h($entityTitle($key))?></span></div><?php endforeach;?></aside>
- </section>
- <section class="svh-section" id="primary"><div class="svh-section-head"><div><small><?=$h($p['eyebrow'])?></small><h2><?=$h($p['primary_title'])?></h2></div><a class="svh-btn" href="<?=$base?>/<?=$h($path)?>"><?=$h($p['cta'])?></a></div>
- <?php if(!$items):?><p>Пока нет опубликованных записей. Добавьте первые материалы в профильной панели управления.</p><?php else:?><div class="svh-grid"><?php foreach(array_slice($items,0,6) as $row):$slug=(string)($row['slug']??'');?><article class="svh-card"><span class="svh-badge"><?=$h((string)($row['status']??''))?></span><h3><?=$h($rowTitle($row))?></h3><?php if($rowText($row)!==''):?><p><?=$h($rowText($row))?></p><?php endif;?><?php if($slug!==''):?><a href="<?=$base?>/<?=$h($path)?>/<?=$h($slug)?>">Подробнее →</a><?php endif;?></article><?php endforeach;?></div><?php endif;?></section>
- <?php foreach((array)$p['secondary'] as $key=>$title):$rows=(array)($entities[$key]??[]);if(!$rows)continue;?><section class="svh-section"><div class="svh-section-head"><h2><?=$h($title)?></h2></div><div class="svh-mini"><?php foreach(array_slice($rows,0,6) as $row):?><article><strong><?=$h($rowTitle($row))?></strong><?php if($rowText($row)!==''):?><p><?=$h($rowText($row))?></p><?php endif;?></article><?php endforeach;?></div></section><?php endforeach;?>
- <?php if(!empty($s['standings'])):?><section class="svh-section"><h2>Турнирная таблица</h2><table class="svh-table"><thead><tr><th>Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>Очки</th></tr></thead><tbody><?php foreach((array)$s['standings'] as $r):?><tr><td><?=$h($r['team_title']??'')?></td><td><?=(int)($r['played']??0)?></td><td><?=(int)($r['won']??0)?></td><td><?=(int)($r['drawn']??0)?></td><td><?=(int)($r['lost']??0)?></td><td><strong><?=(int)($r['points']??0)?></strong></td></tr><?php endforeach;?></tbody></table></section><?php endif;?>
- <?php if($module==='saas_status'):?><section class="svh-section"><h2>Получать уведомления об инцидентах</h2><p>Подпишитесь на изменения статуса сервисов. Адрес подтверждается приватной ссылкой.</p><form method="post" action="<?=$base?>/status/subscribe" style="display:flex;gap:8px;flex-wrap:wrap"><input type="hidden" name="_token" value="<?=$h($csrf_token??'')?>"><input type="email" name="email" required placeholder="Email" style="padding:11px;border:1px solid #cbd5e1;border-radius:10px"><label style="display:flex;gap:5px;align-items:center"><input type="checkbox" name="privacy_consent" value="1" required> согласие</label><button class="svh-btn">Подписаться</button></form></section><?php endif;?>
+<link rel="stylesheet" href="<?=$h($base)?>/assets/showcase/business/public.css?v=2.3.56">
+<div class="bp bp--<?=$h($profile)?>">
+    <?php foreach ((array)($structured_flash ?? []) as $notice): ?>
+        <p class="bp-notice" role="status"><?=$h($notice['message'] ?? '')?></p>
+    <?php endforeach; ?>
+    <section class="bp-hero<?= $isCatalog ? ' bp-hero--catalog' : '' ?>">
+        <div class="bp-hero__body">
+            <span class="bp-eyebrow"><?=$h($label)?></span>
+            <h1><?=$h($isCatalog && $profile === 'auto_dealer' ? 'Каталог автомобилей' : $headline)?></h1>
+            <p><?=$h($intro)?></p>
+            <div class="bp-actions">
+                <a class="bp-button" href="<?=$h($isCatalog || $profile === 'auto_dealer' ? '#primary' : $catalog)?>"><?=$h($cta)?> <span aria-hidden="true">→</span></a>
+                <?php if ($profile === 'auto_dealer' && $items): ?>
+                    <a class="bp-button bp-button--outline" href="#test-drive">Тест-драйв</a>
+                <?php endif; ?>
+                <?php if ($profile === 'saas_status'): ?>
+                    <a class="bp-button bp-button--outline" href="#updates">Уведомления</a>
+                <?php endif; ?>
+            </div>
+        </div>
+        <?php if ($profile === 'auto_dealer'): ?>
+            <img class="bp-hero__image" src="<?=$h($base)?>/assets/showcase/business/auto-dealer.webp" alt="" fetchpriority="high" width="1440" height="960">
+        <?php endif; ?>
+    </section>
+    <?php if ($profile === 'saas_status' && $items): ?>
+        <p class="bp-notice bp-status" data-state="<?=$h($snapshot['overall_status'] ?? '')?>">
+            <?=($snapshot['overall_status'] ?? '') === 'operational' ? 'Все опубликованные компоненты работают' : 'Есть изменения в работе компонентов'?>
+        </p>
+    <?php endif; ?>
+    <section class="bp-section" id="primary" aria-labelledby="bp-inventory">
+        <div class="bp-section__head">
+            <h2 id="bp-inventory"><?=$h($sectionTitle)?></h2>
+            <?php if (!$isCatalog && $items): ?><a class="bp-text-link" href="<?=$h($catalog)?>">Весь каталог <span aria-hidden="true">→</span></a><?php endif; ?>
+        </div>
+        <?php if (!$items): ?>
+            <p class="bp-empty"><?=$h($emptyText)?></p>
+        <?php else: ?>
+            <div class="bp-grid">
+                <?php foreach ($isCatalog ? $items : array_slice($items, 0, 6) as $row): ?>
+                    <?php require __DIR__ . '/catalog-card.php'; ?>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+    <?php if ($profile === 'auto_dealer' && $items): ?>
+        <section class="bp-callout" id="test-drive">
+            <div><h2>Запишитесь на тест-драйв</h2><p>Выберите автомобиль в каталоге и укажите удобное время в его карточке.</p></div>
+            <a class="bp-button" href="<?=$h($isCatalog ? '#primary' : $catalog)?>">Выбрать автомобиль</a>
+        </section>
+    <?php endif; ?>
+    <?php if (!empty($snapshot['standings'])): ?>
+        <section class="bp-section">
+            <h2>Турнирная таблица</h2>
+            <div class="bp-table-wrap" role="region" aria-label="Турнирная таблица" tabindex="0">
+                <table class="bp-table">
+                    <thead><tr><th scope="col">Команда</th><th scope="col" title="Игры">И</th><th scope="col" title="Выигрыши">В</th><th scope="col" title="Ничьи">Н</th><th scope="col" title="Поражения">П</th><th scope="col">Очки</th></tr></thead>
+                    <tbody>
+                    <?php foreach ((array)$snapshot['standings'] as $standing): ?>
+                        <tr><th scope="row"><?=$h($standing['team_title'] ?? '')?></th><td><?=(int)($standing['played'] ?? 0)?></td><td><?=(int)($standing['won'] ?? 0)?></td><td><?=(int)($standing['drawn'] ?? 0)?></td><td><?=(int)($standing['lost'] ?? 0)?></td><td><strong><?=(int)($standing['points'] ?? 0)?></strong></td></tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    <?php endif; ?>
+    <?php foreach ($secondary as $key => $groupTitle): ?>
+        <?php $group = (array)($entities[$key] ?? []); if (!$group) { continue; } ?>
+        <section class="bp-section">
+            <h2><?=$h($groupTitle)?></h2>
+            <div class="<?=$key === 'faq' ? 'bp-faq' : 'bp-grid bp-grid--secondary'?>">
+                <?php foreach ($isCatalog ? $group : array_slice($group, 0, 6) as $entry): ?>
+                    <?php if ($key === 'faq'): ?>
+                        <details><summary><?=$h($entry['question'] ?? '')?></summary><p><?=$h($entry['answer'] ?? '')?></p></details>
+                    <?php else: ?>
+                        <article class="bp-card">
+                            <div class="bp-card__body">
+                                <h3><?=$h($entry['title'] ?? $entry['name'] ?? '')?></h3>
+                                <?php if ($key === 'matches' && isset($entry['home_score'], $entry['away_score'])): ?>
+                                    <strong class="bp-score"><?=(int)$entry['home_score']?> : <?=(int)$entry['away_score']?></strong>
+                                <?php endif; ?>
+                                <p><?=$h($entry['description'] ?? $entry['starts_at'] ?? $entry['started_at'] ?? $entry['published_at'] ?? '')?></p>
+                            </div>
+                        </article>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    <?php endforeach; ?>
+    <?php if ($profile === 'saas_status'): ?>
+        <section class="bp-callout" id="updates">
+            <div><h2>Уведомления о сбоях</h2><p>После подписки подтвердите адрес по приватной ссылке.</p></div>
+            <form class="bp-form" method="post" action="<?=$h($base)?>/status/subscribe">
+                <input type="hidden" name="_token" value="<?=$h($csrf_token ?? '')?>">
+                <label>Электронная почта <input type="email" name="email" required autocomplete="email"></label>
+                <label class="bp-check"><input type="checkbox" name="privacy_consent" value="1" required> Согласие на обработку данных</label>
+                <button class="bp-button" type="submit">Подписаться</button>
+            </form>
+        </section>
+    <?php endif; ?>
 </div>

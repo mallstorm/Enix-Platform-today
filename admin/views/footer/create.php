@@ -105,6 +105,7 @@ if (!empty($config[0])) {
         <section class="card">
             <div class="card-header">
                 <h3>Стилизация</h3>
+                <p style="color:#64748b;margin:4px 0 0;font-size:.9em;">Стандартные значения (14px, отступ 8/0, интервал 1.6, цвета #333333 и #0066cc) означают единое оформление колонок футера. Изменённое значение применяется к этой секции поверх дизайна футера.</p>
                 <?php if (!empty($stylePresets)): ?>
                 <select id="stylePreset" class="form-control" style="margin-top:8px; max-width:250px;">
                     <option value="">-- Пресет стиля --</option>

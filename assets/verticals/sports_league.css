@@ -1,0 +1,97 @@
+/* Sports league — night stadium scoreboard: deep navy, neon lime, italic condensed numerals. */
+body.vf-sports_league{--sl-navy:#0a1330;--sl-navy2:#111d45;--sl-line:#22305f;--sl-lime:#c6ff3d;--sl-text:#eef2ff;--sl-mute:#8e9bc7;--sl-red:#ff4d6d;
+  margin:0;background:var(--sl-navy);color:var(--sl-text);font:400 15px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+body.vf-sports_league main{padding:0;max-width:none}
+body.vf-sports_league a{color:inherit}
+.vf-sports_league .sl-top{background:#060c22;border-bottom:3px solid var(--sl-lime)}
+.vf-sports_league .sl-top__in{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:26px}
+.vf-sports_league .sl-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.vf-sports_league .sl-logo span{display:grid;place-items:center;width:36px;height:36px;background:var(--sl-lime);color:var(--sl-navy);font-size:18px;transform:skewX(-10deg)}
+.vf-sports_league .sl-logo b{font:italic 900 22px/1 "Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.vf-sports_league .sl-nav{display:flex;gap:4px}
+.vf-sports_league .sl-nav a{padding:8px 14px;text-decoration:none;font:italic 800 14px/1 "Arial Narrow",Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--sl-mute);transform:skewX(-10deg)}
+.vf-sports_league .sl-nav a[aria-current=page]{background:var(--sl-navy2);color:var(--sl-lime)}
+.vf-sports_league .sl-live{margin-left:auto;display:flex;align-items:center;gap:8px;font:700 12px/1 Arial,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--sl-mute)}
+.vf-sports_league .sl-live i{width:8px;height:8px;border-radius:50%;background:var(--sl-lime);box-shadow:0 0 10px var(--sl-lime);animation:sl-pulse 1.6s infinite}
+@keyframes sl-pulse{50%{opacity:.3}}
+
+.vf-sports_league .sl-ticker{overflow:hidden;background:var(--sl-lime);color:var(--sl-navy);white-space:nowrap}
+.vf-sports_league .sl-ticker__track{display:inline-flex;gap:44px;padding:9px 0;animation:sl-tick 40s linear infinite}
+.vf-sports_league .sl-ticker span{font:italic 800 14px/1 "Arial Narrow",Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.vf-sports_league .sl-ticker b{display:inline-block;margin:0 6px;padding:2px 8px;background:var(--sl-navy);color:var(--sl-lime)}
+@keyframes sl-tick{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.vf-sports_league .sl-ticker__track,.vf-sports_league .sl-live i{animation:none}}
+
+.vf-sports_league .sl-board{background:radial-gradient(ellipse at 50% -20%,#2a3f8f 0%,transparent 60%),repeating-linear-gradient(90deg,#0d1838 0 80px,#0b1532 80px 160px);border-bottom:1px solid var(--sl-line)}
+.vf-sports_league .sl-board__in{max-width:1100px;margin:0 auto;padding:54px 24px 60px;text-align:center}
+.vf-sports_league .sl-board__label{margin:0 0 26px;color:var(--sl-mute);font:700 12px/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.18em}
+.vf-sports_league .sl-board__title{margin:0 0 10px;font:italic 900 64px/1 "Arial Narrow",Impact,sans-serif;text-transform:uppercase}
+.vf-sports_league .sl-score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px}
+.vf-sports_league .sl-score__team{display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none}
+.vf-sports_league .sl-score__team .sl-badge{width:96px;height:96px;font-size:34px}
+.vf-sports_league .sl-score__team b{font:italic 900 28px/1.05 "Arial Narrow",Impact,sans-serif;text-transform:uppercase}
+.vf-sports_league .sl-score__team small{color:var(--sl-mute)}
+.vf-sports_league .sl-score__nums{display:flex;align-items:center;gap:10px;position:relative;padding:18px 26px;background:#050a1c;border:1px solid var(--sl-line);box-shadow:inset 0 0 30px rgba(198,255,61,.08)}
+.vf-sports_league .sl-score__nums span{font:italic 900 112px/.9 "Arial Narrow",Impact,sans-serif;color:var(--sl-lime);text-shadow:0 0 24px rgba(198,255,61,.45);min-width:.6em}
+.vf-sports_league .sl-score__nums i{font:900 70px/1 Impact,sans-serif;color:var(--sl-mute);font-style:normal}
+.vf-sports_league .sl-score__nums em{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);background:var(--sl-red);color:#fff;font:700 11px/1 Arial,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.14em;padding:5px 10px}
+
+.vf-sports_league .sl-badge{--h:200;display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,hsl(var(--h) 80% 55%),hsl(calc(var(--h) + 40) 70% 30%));color:#fff;font:italic 900 12px/1 "Arial Narrow",Impact,sans-serif;border:2px solid rgba(255,255,255,.75);box-sizing:border-box}
+
+.vf-sports_league .sl-grid{max-width:1240px;margin:0 auto;padding:48px 24px;display:grid;grid-template-columns:1.6fr 1fr;gap:28px}
+.vf-sports_league h2{margin:0 0 16px;font:italic 900 30px/1 "Arial Narrow",Impact,sans-serif;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.vf-sports_league h2::before{content:"";width:6px;height:26px;background:var(--sl-lime);transform:skewX(-14deg)}
+.vf-sports_league .sl-table__wrap{overflow-x:auto;background:var(--sl-navy2);border:1px solid var(--sl-line)}
+.vf-sports_league table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.vf-sports_league th{padding:10px 8px;font:700 11px/1 Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--sl-mute);text-align:center;border-bottom:1px solid var(--sl-line)}
+.vf-sports_league td{padding:11px 8px;text-align:center;border-bottom:1px solid #1a2753}
+.vf-sports_league .l{text-align:left}
+.vf-sports_league td.l a{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700}
+.vf-sports_league td.pos{font:italic 900 18px/1 "Arial Narrow",Impact,sans-serif;color:var(--sl-mute);border-left:4px solid transparent}
+.vf-sports_league tr.top td.pos{border-left-color:var(--sl-lime);color:var(--sl-lime)}
+.vf-sports_league tr.low td.pos{border-left-color:var(--sl-red);color:var(--sl-red)}
+.vf-sports_league td.pts{font:italic 900 22px/1 "Arial Narrow",Impact,sans-serif;color:var(--sl-lime)}
+.vf-sports_league td.plus{color:#6ee7a8}.vf-sports_league td.minus{color:var(--sl-red)}
+.vf-sports_league tbody tr:hover{background:#18265a}
+.vf-sports_league .sl-legend{display:flex;align-items:center;gap:8px;color:var(--sl-mute);font-size:12px;margin:10px 0 0}
+.vf-sports_league .sl-legend span{width:12px;height:12px;display:inline-block;margin-left:10px}
+.vf-sports_league .sl-legend span.top{background:var(--sl-lime);margin-left:0}.vf-sports_league .sl-legend span.low{background:var(--sl-red)}
+
+.vf-sports_league .sl-match{display:grid;grid-template-columns:1fr auto 1fr;gap:4px 12px;align-items:center;padding:14px 16px;background:var(--sl-navy2);border:1px solid var(--sl-line);margin-bottom:8px}
+.vf-sports_league .sl-match time,.vf-sports_league .sl-match small{grid-column:1/-1;text-align:center;font-size:12px;color:var(--sl-mute)}
+.vf-sports_league .sl-match small{order:5}
+.vf-sports_league .sl-match span{font-weight:700}
+.vf-sports_league .sl-match span:nth-of-type(1){text-align:right}
+.vf-sports_league .sl-match b{font:italic 900 24px/1 "Arial Narrow",Impact,sans-serif;background:#050a1c;color:var(--sl-lime);padding:6px 12px}
+.vf-sports_league .sl-match.is-next b{color:var(--sl-mute)}
+.vf-sports_league .sl-empty{padding:22px;border:1px dashed var(--sl-line);color:var(--sl-mute)}
+
+.vf-sports_league .sl-teams{max-width:1240px;margin:0 auto;padding:0 24px 56px}
+.vf-sports_league .sl-teams>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.vf-sports_league .sl-teams a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 12px;background:var(--sl-navy2);border:1px solid var(--sl-line);text-decoration:none;text-align:center;transition:border-color .15s,transform .15s}
+.vf-sports_league .sl-teams a:hover{border-color:var(--sl-lime);transform:translateY(-3px)}
+.vf-sports_league .sl-teams .sl-badge{width:58px;height:58px;font-size:20px}
+.vf-sports_league .sl-teams b{font:italic 900 17px/1.1 "Arial Narrow",Impact,sans-serif;text-transform:uppercase}
+.vf-sports_league .sl-teams small{color:var(--sl-mute)}
+
+.vf-sports_league .sl-foot{background:#060c22;border-top:1px solid var(--sl-line)}
+.vf-sports_league .sl-foot__in{max-width:1240px;margin:0 auto;padding:26px 24px;display:flex;flex-wrap:wrap;gap:10px 26px;align-items:baseline;color:var(--sl-mute);font-size:14px}
+.vf-sports_league .sl-foot b{font:italic 900 20px/1 "Arial Narrow",Impact,sans-serif;text-transform:uppercase;color:var(--sl-text)}
+.vf-sports_league .sl-foot span{flex:1;min-width:220px}
+.vf-sports_league .sl-foot a{color:var(--sl-lime);font-weight:700;text-decoration:none}
+
+@media (max-width:860px){
+  .vf-sports_league .sl-top__in{padding:10px 16px;gap:12px;flex-wrap:wrap}
+  .vf-sports_league .sl-nav{order:3;width:100%}
+  .vf-sports_league .sl-board__in{padding:34px 12px 40px}
+  .vf-sports_league .sl-score{gap:8px}
+  .vf-sports_league .sl-score__team .sl-badge{width:58px;height:58px;font-size:20px}
+  .vf-sports_league .sl-score__team b{font-size:17px}
+  .vf-sports_league .sl-score__nums{padding:10px 12px;gap:4px}
+  .vf-sports_league .sl-score__nums span{font-size:58px}
+  .vf-sports_league .sl-score__nums i{font-size:36px}
+  .vf-sports_league .sl-grid{grid-template-columns:1fr;padding:32px 16px}
+  .vf-sports_league td,.vf-sports_league th{padding:9px 5px}
+  .vf-sports_league .sl-teams{padding:0 16px 40px}
+  .vf-sports_league .sl-teams>div{grid-template-columns:repeat(2,1fr)}
+}

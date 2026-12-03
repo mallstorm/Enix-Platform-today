@@ -15,11 +15,14 @@ $assert(!str_contains($settingsController,'getProfileHomeModes'),'obsolete profi
 $assert(!str_contains($settingsView,"\$select('profile_home_mode'"),'obsolete profile home selector removed from settings view');
 foreach(['academy','clinic','hotel','restaurant','cars','jobs','companies','kb','charity','league','crypto','status'] as $alias){$assert(str_contains($router,"\$path === '{$alias}'"),'functional namespace route '.$alias);}
 foreach([
- 'templates/edu_academy/home/index.php'=>'_academy/landing.php',
- 'templates/medical_clinic/home/index.php'=>'_clinic/landing.php',
- 'templates/hotel_residence/home/index.php'=>'_hotel/landing.php',
- 'templates/restaurant_delivery/home/index.php'=>'_restaurant/landing.php',
- 'templates/algo_portfolio/home/index.php'=>'_trading/landing.php',
+ 'templates/edu_academy/home/index.php'=>"/face.php",
+ 'templates/medical_clinic/home/index.php'=>"/face.php",
+ 'templates/hotel_residence/home/index.php'=>"/face.php",
+ 'templates/restaurant_delivery/home/index.php'=>"/face.php",
+ 'templates/algo_portfolio/home/index.php'=>"/face.php",
+ 'templates/m3u_portal/home/index.php'=>"/face.php",
+ 'templates/auto_dealer/home/index.php'=>"/face.php",
+ 'templates/saas_status/home/index.php'=>"/face.php",
  'templates/_structured_vertical/home.php'=>'native-home.php',
 ] as $rel=>$needle){$body=(string)file_get_contents($root.'/'.$rel);$assert(str_contains($body,$needle),'theme root uses native homepage '.$rel);}
 $verticalLayout=(string)file_get_contents($root.'/templates/_vertical/layout.php');

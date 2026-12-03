@@ -93,10 +93,25 @@ class FooterController
             }
         }
 
+        $postedAction = (string)($_POST['footer_layout_action'] ?? '');
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && $postedAction === 'save_brand') {
+            $result = $this->saveBrandSettings($_POST);
+            $message = !empty($result['success']) ? 'Фирменный блок, соцсети, copyright и видимость элементов сохранены.' : '';
+            $error = empty($result['success']) ? (string)($result['error'] ?? 'Не удалось сохранить настройки футера.') : '';
+        } elseif (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && $postedAction === 'seed_mockup_columns') {
+            $created = $this->seedMockupColumns();
+            $message = $created > 0
+                ? 'Создано колонок по макету: ' . $created . '. Проверьте ссылки на статические страницы (page/…) и отредактируйте пункты под свой сайт.'
+                : 'Колонки макета уже есть в библиотеке секций — ничего не добавлено.';
+        }
+
         $sections = $this->db->findAll('footer_sections', [], ['order' => 'position ASC']);
 
         return [
             'sections' => $sections,
+            'footerBrand' => \Enix\Modules\FooterBrandSettings::fromConfig($this->loadSiteConfig()),
+            'footerBrandNetworks' => \Enix\Modules\FooterBrandSettings::networks(),
+            'footerActiveSectionCount' => count(array_filter((array)$sections, static fn($row): bool => !empty($row['is_active']))),
             'actions' => [],
             'activeTemplate' => $activeTemplate,
             'footerShell' => (array)($shell['footer'] ?? []),
@@ -383,6 +398,104 @@ class FooterController
         // Успешное сохранение - редирект обратно на список
         header('Location: ?page=footer&saved=1');
         exit;
+    }
+
+    /** Current site config (fresh from disk when possible, so a save never drops other keys). */
+    private function loadSiteConfig(): array
+    {
+        try {
+            if (class_exists('\\Enix\\Core\\ConfigVault')) {
+                $loaded = \Enix\Core\ConfigVault::load($this->rootDir . '/data');
+                if (is_array($loaded) && !empty($loaded)) {
+                    return $loaded;
+                }
+            }
+        } catch (Throwable $e) {
+            // Fall back to the config passed by the admin dispatcher.
+        }
+        return $this->fullConfig;
+    }
+
+    /**
+     * Saves the brand block, social links, copyright and visibility switches
+     * into config['footer_brand'] (existing keys of the site config are kept).
+     *
+     * @param array<string,mixed> $post
+     * @return array{success:bool,error?:string}
+     */
+    private function saveBrandSettings(array $post): array
+    {
+        $socials = [];
+        $networks = (array)($post['social_network'] ?? []);
+        $urls = (array)($post['social_url'] ?? []);
+        $labels = (array)($post['social_label'] ?? []);
+        foreach ($urls as $index => $url) {
+            $socials[] = [
+                'network' => (string)($networks[$index] ?? 'link'),
+                'url' => (string)$url,
+                'label' => (string)($labels[$index] ?? ''),
+            ];
+        }
+        $raw = [
+            'show_logo' => !empty($post['show_logo']),
+            'logo_path' => (string)($post['logo_path'] ?? ''),
+            'show_title' => !empty($post['show_title']),
+            'title_primary' => (string)($post['title_primary'] ?? ''),
+            'title_secondary' => (string)($post['title_secondary'] ?? ''),
+            'show_socials' => !empty($post['show_socials']),
+            'socials' => $socials,
+            'show_copyright' => !empty($post['show_copyright']),
+            'copyright_owner' => (string)($post['copyright_owner'] ?? ''),
+            'show_powered' => !empty($post['show_powered']),
+            'powered_label' => (string)($post['powered_label'] ?? ''),
+            'powered_url' => (string)($post['powered_url'] ?? ''),
+            'show_metrics' => !empty($post['show_metrics']),
+        ];
+        $settings = \Enix\Modules\FooterBrandSettings::normalize($raw);
+        if ($settings['logo_path'] === \Enix\Modules\FooterBrandSettings::DEFAULT_LOGO) {
+            $settings['logo_path'] = '';
+        }
+        try {
+            $config = $this->loadSiteConfig();
+            $config['footer_brand'] = $settings;
+            \Enix\Core\ConfigVault::save($config, $this->rootDir . '/data');
+            $this->fullConfig = $config;
+            $this->clearTemplateCache();
+            return ['success' => true];
+        } catch (Throwable $e) {
+            return ['success' => false, 'error' => 'Ошибка сохранения: ' . $e->getMessage()];
+        }
+    }
+
+    /** Creates the four navigation columns of the approved mock-up in the section library. */
+    private function seedMockupColumns(): int
+    {
+        $created = 0;
+        $position = $this->getNextPosition();
+        foreach (\Enix\Modules\FooterBrandSettings::mockupColumns() as $column) {
+            if ($this->db->selectOne('footer_sections', 'key', $column['key'])) {
+                continue;
+            }
+            $this->db->insert('footer_sections', [
+                'title' => $column['title'],
+                'key' => $column['key'],
+                'position' => $position++,
+                'content_type' => 'links',
+                'config' => json_encode($column['items'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'is_active' => 1,
+                'font_size' => '14px',
+                'padding_vertical' => '8px',
+                'padding_horizontal' => '0px',
+                'line_height' => '1.6',
+                'text_color' => '#333333',
+                'link_color' => '#0066cc',
+            ]);
+            $created++;
+        }
+        if ($created > 0) {
+            $this->clearTemplateCache();
+        }
+        return $created;
     }
 
     private function getContentTypes(): array

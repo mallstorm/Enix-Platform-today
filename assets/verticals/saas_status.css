@@ -1,0 +1,65 @@
+/* SaaS status — statuspage: narrow centered column, white cards, system-state colours, quiet type. */
+body.vf-saas_status{--ss-ok:#2fb36d;--ss-warn:#f0a020;--ss-bad:#ec6b2d;--ss-down:#e5484d;--ss-maint:#3b82f6;--ss-ink:#1f2328;--ss-mute:#6e7781;--ss-line:#e6e8eb;--ss-bg:#f6f7f9;
+  margin:0;background:var(--ss-bg);color:var(--ss-ink);font:400 15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+body.vf-saas_status main{padding:0;max-width:none}
+body.vf-saas_status a{color:inherit}
+.vf-saas_status .ss-top{max-width:860px;margin:0 auto;padding:30px 20px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.vf-saas_status .ss-logo{display:flex;align-items:baseline;gap:8px;text-decoration:none}
+.vf-saas_status .ss-logo b{font-size:22px;letter-spacing:-.02em}
+.vf-saas_status .ss-logo span{color:var(--ss-mute);font-weight:500}
+.vf-saas_status .ss-nav{display:flex;gap:16px;font-size:14px}
+.vf-saas_status .ss-nav a{color:var(--ss-mute);text-decoration:none}
+.vf-saas_status .ss-nav a[aria-current=page]{color:var(--ss-ink);font-weight:600}
+.vf-saas_status .ss-sub{margin-left:auto;padding:8px 14px;border-radius:6px;background:var(--ss-ink);color:#fff;text-decoration:none;font-size:14px;font-weight:600}
+
+.vf-saas_status .ss-wrap{max-width:860px;margin:0 auto;padding:0 20px 56px}
+.vf-saas_status .ss-banner{display:flex;align-items:center;gap:16px;padding:20px 22px;border-radius:8px;color:#fff;margin-bottom:16px}
+.vf-saas_status .ss-banner.is-ok{background:var(--ss-ok)}.vf-saas_status .ss-banner.is-warn{background:var(--ss-warn)}.vf-saas_status .ss-banner.is-bad{background:var(--ss-bad)}.vf-saas_status .ss-banner.is-down{background:var(--ss-down)}.vf-saas_status .ss-banner.is-maint{background:var(--ss-maint)}
+.vf-saas_status .ss-banner__icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:50%;background:rgba(255,255,255,.25);font-weight:800;font-size:20px}
+.vf-saas_status .ss-banner h1{margin:0;font-size:20px;line-height:1.25;font-weight:700}
+.vf-saas_status .ss-banner p{margin:2px 0 0;opacity:.85;font-size:13px}
+.vf-saas_status .ss-maint{display:flex;flex-direction:column;gap:2px;padding:14px 18px;margin-bottom:16px;border-radius:8px;background:#eef4ff;border:1px solid #cfe0ff;border-left:4px solid var(--ss-maint);font-size:14px}
+.vf-saas_status .ss-maint b{color:#1d4ed8}
+
+.vf-saas_status .ss-card{background:#fff;border:1px solid var(--ss-line);border-radius:8px;margin-bottom:28px}
+.vf-saas_status .ss-card__head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:16px 20px;border-bottom:1px solid var(--ss-line)}
+.vf-saas_status .ss-card__head h2{margin:0;font-size:16px}
+.vf-saas_status .ss-card__head span{color:var(--ss-mute);font-size:13px}
+.vf-saas_status .ss-components{list-style:none;margin:0;padding:0}
+.vf-saas_status .ss-components li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--ss-line)}
+.vf-saas_status .ss-components a{text-decoration:none;font-weight:500}
+.vf-saas_status .ss-components a:hover{text-decoration:underline}
+.vf-saas_status .ss-state{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+.vf-saas_status .ss-state i{width:10px;height:10px;border-radius:50%}
+.vf-saas_status .ss-state.is-ok{color:var(--ss-ok)}.vf-saas_status .ss-state.is-ok i{background:var(--ss-ok)}
+.vf-saas_status .ss-state.is-warn{color:#b97700}.vf-saas_status .ss-state.is-warn i{background:var(--ss-warn)}
+.vf-saas_status .ss-state.is-bad{color:var(--ss-bad)}.vf-saas_status .ss-state.is-bad i{background:var(--ss-bad)}
+.vf-saas_status .ss-state.is-down{color:var(--ss-down)}.vf-saas_status .ss-state.is-down i{background:var(--ss-down)}
+.vf-saas_status .ss-state.is-maint{color:var(--ss-maint)}.vf-saas_status .ss-state.is-maint i{background:var(--ss-maint)}
+.vf-saas_status .ss-history{padding:16px 20px 14px}
+.vf-saas_status .ss-bars{display:flex;gap:2px;height:34px}
+.vf-saas_status .ss-bars i{flex:1;border-radius:2px;background:var(--ss-ok)}
+.vf-saas_status .ss-bars i.l1{background:var(--ss-warn)}.vf-saas_status .ss-bars i.l2{background:var(--ss-bad)}.vf-saas_status .ss-bars i.l3{background:var(--ss-down)}
+.vf-saas_status .ss-bars i:hover{opacity:.7}
+.vf-saas_status .ss-history p{display:flex;justify-content:space-between;margin:6px 0 0;color:var(--ss-mute);font-size:12px}
+
+.vf-saas_status .ss-incidents h2{margin:0 0 12px;font-size:18px}
+.vf-saas_status .ss-incident{background:#fff;border:1px solid var(--ss-line);border-left:4px solid var(--ss-warn);border-radius:8px;padding:16px 20px;margin-bottom:12px}
+.vf-saas_status .ss-incident.sev-major{border-left-color:var(--ss-bad)}.vf-saas_status .ss-incident.sev-critical{border-left-color:var(--ss-down)}
+.vf-saas_status .ss-incident.is-resolved{border-left-color:var(--ss-line)}
+.vf-saas_status .ss-incident h3{margin:0 0 6px;font-size:16px}
+.vf-saas_status .ss-incident.is-resolved h3{color:var(--ss-mute)}
+.vf-saas_status .ss-incident__state{margin:0 0 6px}
+.vf-saas_status .ss-incident__meta{margin:0;color:var(--ss-mute);font-size:13px}
+.vf-saas_status .ss-none{color:var(--ss-mute)}
+
+.vf-saas_status .ss-foot{max-width:860px;margin:0 auto;padding:20px 20px 40px;border-top:1px solid var(--ss-line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--ss-mute);font-size:13px}
+.vf-saas_status .ss-foot a{color:var(--ss-ink)}
+
+@media (max-width:620px){
+  .vf-saas_status .ss-top{padding:20px 14px 14px;gap:12px}
+  .vf-saas_status .ss-sub{margin-left:0;width:100%;text-align:center;box-sizing:border-box}
+  .vf-saas_status .ss-wrap{padding:0 14px 40px}
+  .vf-saas_status .ss-bars{gap:1px;height:28px}
+  .vf-saas_status .ss-components li{padding:12px 14px}
+}
