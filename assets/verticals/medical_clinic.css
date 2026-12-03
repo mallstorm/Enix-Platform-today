@@ -1,0 +1,89 @@
+/* Medical clinic — calm clinical: white, teal, soft mint, rounded panels, clear tabular prices. */
+body.vf-medical_clinic{--mc-teal:#0e8f8a;--mc-teal-d:#0a6c68;--mc-mint:#e8f6f4;--mc-ink:#183236;--mc-mute:#5d7a7d;--mc-line:#dcebea}
+body.vf-medical_clinic.vf-home{background:#fff;color:var(--mc-ink);font:400 16px/1.55 Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body.vf-medical_clinic.vf-home main{padding:0;max-width:none;margin:0}
+.vf-medical_clinic .mc-util{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:7px 32px;background:var(--mc-ink);color:#cfe6e4;font:500 12px/1.4 Inter,Arial,sans-serif}
+.vf-medical_clinic .mc-top{display:flex;align-items:center;gap:28px;padding:16px 32px;background:#fff;border-bottom:1px solid var(--mc-line);font-family:Inter,Arial,sans-serif}
+.vf-medical_clinic .mc-logo{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-decoration:none;color:var(--mc-ink)}
+.vf-medical_clinic .mc-logo span{grid-row:1/3;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--mc-teal);color:#fff;font:700 28px/1 Arial,sans-serif}
+.vf-medical_clinic .mc-logo b{font-size:19px;line-height:1.1}
+.vf-medical_clinic .mc-logo small{font-size:12px;color:var(--mc-mute)}
+.vf-medical_clinic .mc-nav{display:flex;gap:24px;margin-left:auto}
+.vf-medical_clinic .mc-nav a{color:var(--mc-mute);text-decoration:none;font-weight:500}
+.vf-medical_clinic .mc-nav a[aria-current=page],.vf-medical_clinic .mc-nav a:hover{color:var(--mc-teal)}
+.vf-medical_clinic .mc-cta{padding:12px 20px;border-radius:12px;background:var(--mc-teal);color:#fff;text-decoration:none;font-weight:600}
+.vf-medical_clinic .mc-cta:hover{background:var(--mc-teal-d)}
+
+.vf-medical_clinic .mc-hero{max-width:1200px;margin:0 auto;padding:56px 32px 64px;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.vf-medical_clinic .mc-tag{display:inline-block;margin:0 0 16px;padding:6px 12px;border-radius:999px;background:var(--mc-mint);color:var(--mc-teal-d);font-weight:600;font-size:13px}
+.vf-medical_clinic .mc-hero h1{margin:0;font-size:clamp(34px,4.2vw,54px);line-height:1.1;letter-spacing:-.02em;font-weight:700}
+.vf-medical_clinic .mc-hero h1 span{color:var(--mc-teal)}
+.vf-medical_clinic .mc-lead{max-width:520px;margin:18px 0 26px;color:var(--mc-mute);font-size:18px}
+.vf-medical_clinic .mc-facts{display:flex;gap:12px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.vf-medical_clinic .mc-facts li{padding:12px 18px;border:1px solid var(--mc-line);border-radius:14px;color:var(--mc-mute)}
+.vf-medical_clinic .mc-facts b{display:block;font-size:26px;color:var(--mc-ink)}
+.vf-medical_clinic .mc-widget{background:#fff;border:1px solid var(--mc-line);border-radius:22px;box-shadow:0 24px 50px rgba(14,143,138,.12);overflow:hidden}
+.vf-medical_clinic .mc-widget header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px;padding:18px 20px;background:var(--mc-mint)}
+.vf-medical_clinic .mc-widget header span{font-size:12px;color:var(--mc-mute)}
+.vf-medical_clinic .mc-slot{display:grid;grid-template-columns:86px 1fr auto;gap:12px;align-items:center;padding:14px 20px;border-top:1px solid var(--mc-line);text-decoration:none;color:inherit}
+.vf-medical_clinic .mc-slot:hover{background:#f6fbfa}
+.vf-medical_clinic .mc-slot time{font:700 22px/1 Inter,Arial,sans-serif;color:var(--mc-teal)}
+.vf-medical_clinic .mc-slot time em{display:block;font:500 11px/1.4 Inter,Arial,sans-serif;font-style:normal;color:var(--mc-mute);text-transform:uppercase;letter-spacing:.06em}
+.vf-medical_clinic .mc-slot b{display:block}
+.vf-medical_clinic .mc-slot small{color:var(--mc-mute)}
+.vf-medical_clinic .mc-slot i{font-style:normal;font-weight:600;white-space:nowrap}
+.vf-medical_clinic .mc-widget__empty{padding:18px 20px;margin:0;color:var(--mc-mute)}
+.vf-medical_clinic .mc-widget__all{display:block;padding:14px;text-align:center;border-top:1px solid var(--mc-line);color:var(--mc-teal-d);font-weight:600;text-decoration:none}
+
+.vf-medical_clinic .mc-section{max-width:1200px;margin:0 auto;padding:56px 32px}
+.vf-medical_clinic .mc-section--tint{max-width:none;background:var(--mc-mint);padding:56px max(32px,calc((100vw - 1136px)/2))}
+.vf-medical_clinic .mc-section__head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.vf-medical_clinic .mc-section__head h2{margin:0;font-size:32px;letter-spacing:-.01em}
+.vf-medical_clinic .mc-section__head a{color:var(--mc-teal-d);font-weight:600;text-decoration:none}
+.vf-medical_clinic .mc-prices{width:100%;border-collapse:collapse;border:1px solid var(--mc-line);border-radius:16px;overflow:hidden}
+.vf-medical_clinic .mc-prices th{padding:12px 18px;background:#f6fbfa;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mc-mute)}
+.vf-medical_clinic .mc-prices td{padding:16px 18px;border-top:1px solid var(--mc-line);vertical-align:middle}
+.vf-medical_clinic .mc-prices td small{display:block;color:var(--mc-mute);font-size:14px}
+.vf-medical_clinic .mc-price{font-weight:700;font-size:18px;white-space:nowrap}
+.vf-medical_clinic .mc-prices a{display:inline-block;padding:8px 14px;border:1.5px solid var(--mc-teal);border-radius:10px;color:var(--mc-teal-d);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+.vf-medical_clinic .mc-prices a:hover{background:var(--mc-teal);color:#fff}
+.vf-medical_clinic .mc-doctors{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.vf-medical_clinic .mc-doc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:22px;border-radius:20px;background:#fff;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+.vf-medical_clinic .mc-doc:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(14,143,138,.14)}
+.vf-medical_clinic .mc-doc__ph{display:grid;place-items:center;width:72px;height:72px;margin-bottom:10px;border-radius:50%;background:linear-gradient(135deg,#bfe7e3,#e8f6f4) center/cover;color:var(--mc-teal-d);font:700 24px/1 Inter,Arial,sans-serif}
+.vf-medical_clinic .mc-doc b{font-size:18px}
+.vf-medical_clinic .mc-doc small{color:var(--mc-mute)}
+.vf-medical_clinic .mc-doc em{margin-top:10px;font-style:normal;font-size:13px;padding:4px 10px;border-radius:999px;background:#f1f4f4;color:var(--mc-mute)}
+.vf-medical_clinic .mc-doc em.is-free{background:#dff5ea;color:#13804d}
+.vf-medical_clinic .mc-empty{color:var(--mc-mute)}
+.vf-medical_clinic .mc-trust{max-width:1200px;margin:0 auto;padding:40px 32px 56px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.vf-medical_clinic .mc-trust div{display:flex;gap:12px;align-items:center;padding:18px;border:1px solid var(--mc-line);border-radius:16px}
+.vf-medical_clinic .mc-trust b{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;background:var(--mc-teal);color:#fff}
+
+.vf-medical_clinic .mc-foot{padding:28px 32px;border-top:1px solid var(--mc-line);background:#f6fbfa;color:var(--mc-mute);font:400 14px/1.5 Inter,Arial,sans-serif}
+.vf-medical_clinic .mc-foot div{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline}
+.vf-medical_clinic .mc-foot b{color:var(--mc-ink);font-size:16px}
+.vf-medical_clinic .mc-foot p{margin:14px 0 0;font:700 13px/1.3 Inter,Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#8aa3a5}
+
+@media (max-width:860px){
+  .vf-medical_clinic .mc-util{padding:6px 16px}
+  .vf-medical_clinic .mc-util span+span{display:none}
+  .vf-medical_clinic .mc-top{flex-wrap:wrap;gap:12px;padding:12px 16px}
+  .vf-medical_clinic .mc-nav{order:3;width:100%;margin:0;gap:16px;overflow-x:auto}
+  .vf-medical_clinic .mc-cta{margin-left:auto;padding:10px 14px;font-size:14px}
+  .vf-medical_clinic .mc-logo small{display:none}
+  .vf-medical_clinic .mc-hero{grid-template-columns:1fr;padding:32px 16px 40px;gap:30px}
+  .vf-medical_clinic .mc-slot{grid-template-columns:72px 1fr;padding:12px 16px}
+  .vf-medical_clinic .mc-slot i{grid-column:2}
+  .vf-medical_clinic .mc-section{padding:40px 16px}
+  .vf-medical_clinic .mc-section--tint{padding:40px 16px}
+  .vf-medical_clinic .mc-section__head h2{font-size:26px}
+  .vf-medical_clinic .mc-prices thead{display:none}
+  .vf-medical_clinic .mc-prices tr{display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--mc-line);padding:12px 14px}
+  .vf-medical_clinic .mc-prices td{border:0;padding:2px 0}
+  .vf-medical_clinic .mc-prices td:first-child{grid-column:1/-1}
+  .vf-medical_clinic .mc-prices td:nth-child(2){color:var(--mc-mute);font-size:14px}
+  .vf-medical_clinic .mc-prices td:nth-child(4){grid-column:1/-1;margin-top:8px}
+  .vf-medical_clinic .mc-trust{grid-template-columns:1fr;padding:24px 16px 40px}
+  .vf-medical_clinic .mc-foot{padding:24px 16px}
+}

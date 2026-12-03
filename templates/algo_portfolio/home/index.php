@@ -1,1 +1,9 @@
-<?php try{$svc=new \Enix\Services\Trading\TradingPortfolioService($app->getDatabase(),ROOT_DIR);$accounts=$svc->publicAccounts();}catch(Throwable $e){$accounts=[];} require dirname(__DIR__,2).'/_trading/landing.php';
+<?php
+try {
+    $svc = new \Enix\Services\Trading\TradingPortfolioService(($app ?? app())->getDatabase(), ROOT_DIR);
+    $accounts = $svc->publicAccounts();
+} catch (\Throwable $e) {
+    error_log('[profile-home:algo_portfolio] ' . $e->getMessage());
+    $accounts = [];
+}
+require __DIR__ . '/face.php';

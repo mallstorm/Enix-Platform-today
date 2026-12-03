@@ -9,6 +9,7 @@
   "accent": "#8d2419",
   "builder": true,
   "footer_builder": true,
+  "footer_design": "own",
   "core_renderer": "templates/_core/layout.php + templates/_core/standard/*",
   "contexts": [
     "home",

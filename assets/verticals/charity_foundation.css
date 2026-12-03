@@ -1,0 +1,83 @@
+/* Charity foundation — warm editorial: cream paper, coral, deep plum ink, emotional serif headlines. */
+body.vf-charity_foundation{--cf-cream:#fff8f1;--cf-coral:#ef6a4c;--cf-coral-d:#c94d31;--cf-plum:#3b1f2b;--cf-mute:#7c6168;--cf-peach:#ffe6d8;
+  margin:0;background:var(--cf-cream);color:var(--cf-plum);font:400 17px/1.6 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+body.vf-charity_foundation main{padding:0;max-width:none}
+body.vf-charity_foundation a{color:inherit}
+.vf-charity_foundation .cf-top{display:flex;align-items:center;gap:28px;max-width:1240px;margin:0 auto;padding:22px 28px}
+.vf-charity_foundation .cf-logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 22px/1 Georgia,serif}
+.vf-charity_foundation .cf-logo span{color:var(--cf-coral);font-size:24px}
+.vf-charity_foundation .cf-nav{display:flex;gap:22px;margin-left:auto;font:500 15px/1 -apple-system,"Segoe UI",sans-serif}
+.vf-charity_foundation .cf-nav a{text-decoration:none;color:var(--cf-mute)}
+.vf-charity_foundation .cf-nav a[aria-current=page]{color:var(--cf-plum);text-decoration:underline;text-decoration-color:var(--cf-coral);text-underline-offset:6px;text-decoration-thickness:2px}
+.vf-charity_foundation .cf-give{background:var(--cf-coral);color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font:600 15px/1 -apple-system,"Segoe UI",sans-serif;box-shadow:0 8px 20px rgba(239,106,76,.3)}
+
+.vf-charity_foundation .cf-hero{max-width:1240px;margin:0 auto;padding:40px 28px 72px;display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.vf-charity_foundation .cf-eyebrow{margin:0 0 14px;font:600 13px/1 -apple-system,"Segoe UI",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--cf-coral)}
+.vf-charity_foundation .cf-hero h1{margin:0;font:400 clamp(44px,5.6vw,78px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.02em}
+.vf-charity_foundation .cf-hero h1 em{color:var(--cf-coral);font-style:italic}
+.vf-charity_foundation .cf-lead{max-width:520px;font-size:19px;color:var(--cf-mute);margin:22px 0 32px}
+.vf-charity_foundation .cf-hero__nums{display:flex;gap:36px;flex-wrap:wrap}
+.vf-charity_foundation .cf-hero__nums b{display:block;font:400 48px/1 Georgia,serif;color:var(--cf-coral)}
+.vf-charity_foundation .cf-hero__nums span{font:500 13px/1.3 -apple-system,"Segoe UI",sans-serif;color:var(--cf-mute)}
+.vf-charity_foundation .cf-feature{position:relative;background:#fff;border-radius:28px;padding:34px;box-shadow:-16px 16px 0 var(--cf-peach),0 30px 60px rgba(59,31,43,.12);transform:rotate(1.2deg)}
+.vf-charity_foundation .cf-feature__tag{margin:0 0 10px;display:inline-block;background:var(--cf-peach);color:var(--cf-coral-d);border-radius:999px;padding:5px 12px;font:600 12px/1 -apple-system,"Segoe UI",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.vf-charity_foundation .cf-feature h2{margin:0 0 10px;font:700 30px/1.15 Georgia,serif}
+.vf-charity_foundation .cf-feature>p{color:var(--cf-mute);margin:0 0 20px}
+.vf-charity_foundation .cf-bar{height:12px;border-radius:999px;background:#f6e2d7;overflow:hidden}
+.vf-charity_foundation .cf-bar i{display:block;height:100%;min-width:6px;border-radius:999px;background:linear-gradient(90deg,#f7a26b,var(--cf-coral))}
+.vf-charity_foundation .cf-feature__sum{margin:12px 0 22px;font-family:-apple-system,"Segoe UI",sans-serif;color:var(--cf-mute)}
+.vf-charity_foundation .cf-feature__sum b{color:var(--cf-plum);font-size:22px}
+.vf-charity_foundation .cf-btn{display:block;text-align:center;background:var(--cf-plum);color:#fff;text-decoration:none;padding:16px;border-radius:14px;font:600 16px/1 -apple-system,"Segoe UI",sans-serif}
+.vf-charity_foundation .cf-btn:hover{background:var(--cf-coral)}
+
+.vf-charity_foundation .cf-h2{margin:0 0 24px;font:400 40px/1.1 Georgia,serif;letter-spacing:-.01em}
+.vf-charity_foundation .cf-campaigns{max-width:1240px;margin:0 auto;padding:0 28px 72px}
+.vf-charity_foundation .cf-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.vf-charity_foundation .cf-card{background:#fff;border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:10px;border:1px solid #f3e1d6}
+.vf-charity_foundation .cf-card__project{margin:0;font:600 12px/1 -apple-system,"Segoe UI",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--cf-coral)}
+.vf-charity_foundation .cf-card h3{margin:0 0 6px;font:700 22px/1.25 Georgia,serif}
+.vf-charity_foundation .cf-card h3 a{text-decoration:none}
+.vf-charity_foundation .cf-card__sum,.vf-charity_foundation .cf-card__days{margin:0;font:400 14px/1.4 -apple-system,"Segoe UI",sans-serif;color:var(--cf-mute)}
+.vf-charity_foundation .cf-card__sum span{color:var(--cf-plum);font-weight:700}
+.vf-charity_foundation .cf-card__go{margin-top:auto;padding-top:8px;color:var(--cf-coral-d);font:600 15px/1 -apple-system,"Segoe UI",sans-serif;text-decoration:none}
+.vf-charity_foundation .cf-empty{padding:30px;background:#fff;border-radius:22px;color:var(--cf-mute)}
+
+.vf-charity_foundation .cf-projects{background:var(--cf-plum);color:#fbeee6;padding:72px max(28px,calc((100vw - 1184px)/2))}
+.vf-charity_foundation .cf-projects ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}
+.vf-charity_foundation .cf-projects li{display:flex;gap:18px;border-top:1px solid rgba(255,255,255,.2);padding-top:18px}
+.vf-charity_foundation .cf-projects li>span{font:italic 400 34px/1 Georgia,serif;color:#f7a26b}
+.vf-charity_foundation .cf-projects h3{margin:0 0 6px;font:700 22px/1.2 Georgia,serif}
+.vf-charity_foundation .cf-projects p{margin:0;color:#d9c3c9;font-size:16px}
+
+.vf-charity_foundation .cf-trust{max-width:1240px;margin:0 auto;padding:72px 28px;display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.vf-charity_foundation .cf-trust p{color:var(--cf-mute)}
+.vf-charity_foundation .cf-trust__total b{color:var(--cf-coral-d)}
+.vf-charity_foundation .cf-timeline{list-style:none;margin:0;padding:0 0 0 22px;border-left:2px solid #f3cbb8}
+.vf-charity_foundation .cf-timeline li{position:relative;padding:0 0 24px 8px;display:flex;flex-direction:column}
+.vf-charity_foundation .cf-timeline li::before{content:"";position:absolute;left:-31px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--cf-cream);border:3px solid var(--cf-coral)}
+.vf-charity_foundation .cf-timeline time{font:600 12px/1.4 -apple-system,"Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--cf-coral)}
+.vf-charity_foundation .cf-timeline b{font:700 20px/1.3 Georgia,serif}
+.vf-charity_foundation .cf-timeline span{font-size:15px;color:var(--cf-mute)}
+
+.vf-charity_foundation .cf-foot{background:#2b1620;color:#d9c3c9;padding:48px 28px 28px}
+.vf-charity_foundation .cf-foot__quote{max-width:1184px;margin:0 auto 28px;font:italic 400 28px/1.3 Georgia,serif;color:#fbeee6}
+.vf-charity_foundation .cf-foot__row{max-width:1184px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline;padding-top:20px;border-top:1px solid rgba(255,255,255,.15);font:400 14px/1.5 -apple-system,"Segoe UI",sans-serif}
+.vf-charity_foundation .cf-foot__row b{color:#fff;font:700 18px/1 Georgia,serif}
+.vf-charity_foundation .cf-foot__row span{flex:1;min-width:240px}
+.vf-charity_foundation .cf-foot__row a{color:#f7a26b}
+
+@media (max-width:860px){
+  .vf-charity_foundation .cf-top{padding:14px 16px;gap:12px;flex-wrap:wrap}
+  .vf-charity_foundation .cf-nav{order:3;width:100%;margin:0}
+  .vf-charity_foundation .cf-give{margin-left:auto;padding:10px 16px}
+  .vf-charity_foundation .cf-hero{grid-template-columns:1fr;gap:40px;padding:20px 16px 56px}
+  .vf-charity_foundation .cf-hero__nums{gap:22px}
+  .vf-charity_foundation .cf-hero__nums b{font-size:38px}
+  .vf-charity_foundation .cf-feature{transform:none;padding:24px}
+  .vf-charity_foundation .cf-feature{box-shadow:-8px 8px 0 var(--cf-peach),0 20px 40px rgba(59,31,43,.1)}
+  .vf-charity_foundation .cf-campaigns{padding:0 16px 56px}
+  .vf-charity_foundation .cf-h2{font-size:30px}
+  .vf-charity_foundation .cf-projects{padding:52px 16px}
+  .vf-charity_foundation .cf-trust{grid-template-columns:1fr;padding:52px 16px;gap:24px}
+  .vf-charity_foundation .cf-foot__quote{font-size:22px}
+}

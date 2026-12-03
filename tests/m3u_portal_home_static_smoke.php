@@ -8,7 +8,7 @@ if (strpos($src, '$app->getDatabase()') !== false) {
     $ok = false;
     $messages[] = 'M3U home template must not directly call $app because template data may not expose it in older cache/runtime states.';
 }
-foreach (['function_exists(\'app\')', 'instanceof \\Enix\\Core\\Application', 'try {', "require dirname(__DIR__) . '/m3u_portal/index.php'"] as $needle) {
+foreach (['function_exists(\'app\')', 'instanceof \\Enix\\Core\\Application', 'try {', "require __DIR__ . '/face.php'"] as $needle) {
     if (strpos($src, $needle) === false) {
         $ok = false;
         $messages[] = 'Missing M3U home safety marker: ' . $needle;

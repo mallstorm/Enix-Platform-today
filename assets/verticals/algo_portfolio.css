@@ -1,0 +1,67 @@
+/* Algo portfolio — financial terminal: pure black, amber phosphor, green/red ticks, monospace grid, function-key nav. */
+body.vf-algo_portfolio{--at-bg:#000;--at-panel:#0b0b0b;--at-line:#2b2410;--at-amber:#ffb000;--at-amber-d:#a87400;--at-text:#f4e7c5;--at-mute:#8a7a55;--at-up:#33ff8a;--at-dn:#ff4b4b}
+body.vf-algo_portfolio.vf-home{background:var(--at-bg);color:var(--at-text);font:400 14px/1.5 "IBM Plex Mono","JetBrains Mono",Menlo,Consolas,monospace}
+body.vf-algo_portfolio.vf-home main{padding:0;max-width:none;margin:0}
+.vf-algo_portfolio .at-top{display:flex;align-items:center;gap:20px;padding:0 18px;height:48px;background:var(--at-amber);color:#000;font:600 13px/1 "IBM Plex Mono",Menlo,Consolas,monospace}
+.vf-algo_portfolio .at-brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:#000;white-space:nowrap}
+.vf-algo_portfolio .at-brand b{font-size:15px;text-transform:uppercase}
+.vf-algo_portfolio .at-brand span{font-size:10px;letter-spacing:.2em;opacity:.7}
+.vf-algo_portfolio .at-keys{display:flex;gap:2px;overflow-x:auto}
+.vf-algo_portfolio .at-keys a{display:flex;align-items:center;gap:6px;padding:7px 10px;text-decoration:none;color:#000;white-space:nowrap}
+.vf-algo_portfolio .at-keys a:hover{background:#000;color:var(--at-amber)}
+.vf-algo_portfolio .at-keys kbd{padding:1px 4px;background:#000;color:var(--at-amber);font:700 11px/1.3 inherit;border-radius:2px}
+.vf-algo_portfolio .at-keys a:hover kbd{background:var(--at-amber);color:#000}
+.vf-algo_portfolio .at-clock{margin-left:auto;white-space:nowrap;font-size:12px}
+
+.vf-algo_portfolio .at-status{display:flex;flex-wrap:wrap;gap:4px 26px;padding:8px 18px;border-bottom:1px solid var(--at-line);background:#050505;color:var(--at-mute);font-size:12px;letter-spacing:.06em}
+.vf-algo_portfolio .at-status b{color:var(--at-amber)}
+.vf-algo_portfolio .at-led{display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--at-up);box-shadow:0 0 8px var(--at-up);animation:at-blink 1.2s steps(2) infinite}
+@keyframes at-blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.vf-algo_portfolio .at-led{animation:none}}
+
+.vf-algo_portfolio .at-head{display:grid;grid-template-columns:1.2fr 1fr;gap:1px;background:var(--at-line);border-bottom:1px solid var(--at-line)}
+.vf-algo_portfolio .at-title{background:var(--at-bg);padding:36px 24px}
+.vf-algo_portfolio .at-title p{margin:0 0 10px;color:var(--at-amber);font-size:13px;letter-spacing:.1em}
+.vf-algo_portfolio .at-title h1{margin:0;font:600 clamp(24px,2.8vw,38px)/1.2 "IBM Plex Mono",Menlo,monospace;color:var(--at-text);letter-spacing:-.01em}
+.vf-algo_portfolio .at-kpis{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--at-line)}
+.vf-algo_portfolio .at-kpis div{background:var(--at-panel);padding:18px 20px;display:flex;flex-direction:column;justify-content:center}
+.vf-algo_portfolio .at-kpis span{font-size:11px;letter-spacing:.16em;color:var(--at-mute)}
+.vf-algo_portfolio .at-kpis b{font:600 30px/1.2 "IBM Plex Mono",Menlo,monospace;color:var(--at-amber);font-variant-numeric:tabular-nums}
+.vf-algo_portfolio .up{color:var(--at-up)!important}.vf-algo_portfolio .dn{color:var(--at-dn)!important}
+
+.vf-algo_portfolio .at-blotter{margin:18px;border:1px solid var(--at-line);background:var(--at-panel)}
+.vf-algo_portfolio .at-blotter header{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;background:#1a1405;color:var(--at-amber);font-size:12px;letter-spacing:.1em}
+.vf-algo_portfolio .at-blotter header a{color:var(--at-amber);text-decoration:none}
+.vf-algo_portfolio .at-scroll{overflow-x:auto}
+.vf-algo_portfolio .at-blotter table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vf-algo_portfolio .at-blotter th{padding:8px 12px;text-align:right;font-weight:600;font-size:11px;letter-spacing:.12em;color:var(--at-mute);border-bottom:1px solid var(--at-line)}
+.vf-algo_portfolio .at-blotter td{padding:9px 12px;text-align:right;border-bottom:1px dotted #1d1a10}
+.vf-algo_portfolio .at-blotter .l{text-align:left}
+.vf-algo_portfolio .at-blotter td.l a{color:var(--at-amber);text-decoration:none;font-weight:600}
+.vf-algo_portfolio .at-blotter td.l small{margin-left:8px;color:var(--at-mute)}
+.vf-algo_portfolio .at-blotter td i{color:#5a5040;font-style:normal}
+.vf-algo_portfolio .at-blotter tbody tr:hover{background:#171204}
+.vf-algo_portfolio .at-tag{padding:1px 6px;border:1px solid var(--at-mute);color:var(--at-mute);font-size:11px}
+.vf-algo_portfolio .at-tag.ok{border-color:var(--at-up);color:var(--at-up)}
+.vf-algo_portfolio .at-empty{margin:0;padding:20px 14px;color:var(--at-mute)}
+.vf-algo_portfolio .at-empty a{color:var(--at-amber)}
+
+.vf-algo_portfolio .at-panels{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:0 18px 28px;background:var(--at-line);border:1px solid var(--at-line)}
+.vf-algo_portfolio .at-panels a{display:flex;flex-direction:column;gap:6px;padding:18px;background:var(--at-panel);text-decoration:none;color:var(--at-text)}
+.vf-algo_portfolio .at-panels a:hover{background:#1a1405}
+.vf-algo_portfolio .at-panels span{font-size:11px;letter-spacing:.14em;color:var(--at-amber)}
+.vf-algo_portfolio .at-panels b{font-size:16px}
+.vf-algo_portfolio .at-panels small{color:var(--at-mute)}
+
+.vf-algo_portfolio .at-foot{padding:12px 18px;border-top:1px solid var(--at-line);background:#050505;color:var(--at-mute);font:400 12px/1.5 "IBM Plex Mono",Menlo,Consolas,monospace}
+
+@media (max-width:860px){
+  .vf-algo_portfolio .at-top{height:auto;flex-wrap:wrap;gap:4px 12px;padding:8px 12px}
+  .vf-algo_portfolio .at-keys{order:3;width:100%}
+  .vf-algo_portfolio .at-clock{font-size:11px}
+  .vf-algo_portfolio .at-head{grid-template-columns:1fr}
+  .vf-algo_portfolio .at-title{padding:24px 14px}
+  .vf-algo_portfolio .at-kpis b{font-size:22px}
+  .vf-algo_portfolio .at-blotter{margin:12px}
+  .vf-algo_portfolio .at-panels{grid-template-columns:1fr 1fr;margin:0 12px 20px}
+}
