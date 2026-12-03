@@ -23,8 +23,8 @@ $contains($js, 'sourceColumnId: column.id', 'stable source-column identity missi
 $contains($js, "openDrawer(moveDrawer);\n        const source = locate(path);", 'move drawer still clears payload after it is prepared');
 $expect(!str_contains($css, '.composer-drag-handle {'), 'six-dot grip CSS remains');
 $contains($css, '.layout-composer-page.is-dragging-block .composer-resize-handle', 'resize handles are not disabled during block drag');
-$expect(str_contains($studio, 'layout-composer.js?v=R58F1') || str_contains($studio, 'layout-composer.js?v=R59F1'), 'R58/R59 JavaScript cache key missing');
-$expect(str_contains($wrapper, 'layout-composer.css?v=R58F1') || str_contains($wrapper, 'layout-composer.css?v=R59F1'), 'R58/R59 CSS cache key missing');
+$expect(str_contains($studio, 'layout-composer.js?v=R58F1') || str_contains($studio, 'layout-composer.js?v=R59F1') || str_contains($studio, 'layout-composer.js?v=U5'), 'R58/R59 JavaScript cache key missing');
+$expect(str_contains($wrapper, 'layout-composer.css?v=R58F1') || str_contains($wrapper, 'layout-composer.css?v=R59F1') || str_contains($wrapper, 'layout-composer.css?v=U5'), 'R58/R59 CSS cache key missing');
 
 if ($errors !== []) {
     fwrite(STDERR, "FAILED\n- " . implode("\n- ", $errors) . "\n");

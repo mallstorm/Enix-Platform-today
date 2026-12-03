@@ -78,8 +78,33 @@ function installationConfigExists(): bool {
     return file_exists(DATA_DIR . '/config.php') || file_exists(DATA_DIR . '/config.enc');
 }
 
+function installFinishSignature(array $db, array $site, array $admin): string {
+    return hash('sha256', (string)json_encode([$db, $site, $admin]));
+}
+
+function installConfigFingerprint(): string {
+    $hashes = [];
+    foreach (['config.php', 'config.enc'] as $name) {
+        if (is_file(DATA_DIR . '/' . $name)) {
+            $hashes[$name] = hash_file('sha256', DATA_DIR . '/' . $name);
+        }
+    }
+    return $hashes ? hash('sha256', (string)json_encode($hashes)) : '';
+}
+
+// Only the owning installer session may continue an unfinished configuration.
+function installerMayResume(): bool {
+    $install = $_SESSION['install'] ?? [];
+    $finish = $install['finish'] ?? [];
+    if (empty($finish['config_fingerprint']) || empty($install['db']) || empty($install['site']) || empty($install['admin'])) {
+        return false;
+    }
+    return hash_equals((string)($finish['signature'] ?? ''), installFinishSignature($install['db'], $install['site'], $install['admin']))
+        && hash_equals((string)$finish['config_fingerprint'], installConfigFingerprint());
+}
+
 // Повторный запуск установщика после инициализации Enix Platform запрещён.
-if (installationConfigExists()) {
+if (installationConfigExists() && !((int)($_GET['step'] ?? 1) === 6 && installerMayResume())) {
     header('Location: ../');
     exit;
 }
@@ -92,6 +117,8 @@ $step = max(1, min(6, $step));
 $error = '';
 $success = '';
 $installComplete = false;
+$installPending = false;
+$installRemaining = 0;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $postedCsrf = (string)($_POST['_install_csrf'] ?? '');
@@ -106,6 +133,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 exit;
             }
             $installComplete = true;
+        } elseif (is_array($result) && !empty($result['pending'])) {
+            $installPending = true;
+            $installRemaining = (int)($result['remaining'] ?? 0);
         } elseif (is_string($result)) {
             $error = $result;
         }
@@ -117,7 +147,7 @@ if ($step === 6 && !$installComplete && !$error) {
     $hasData = isset($_SESSION['install']['db'])
         && isset($_SESSION['install']['site'])
         && isset($_SESSION['install']['admin']);
-    if (installationConfigExists()) {
+    if (installationConfigExists() && !installerMayResume()) {
         $installComplete = true;
     } elseif (!$hasData) {
         header('Location: ?step=1');
@@ -437,11 +467,21 @@ function processSiteAndAdmin() {
     ];
     
     // Сохраняем данные администратора
+    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+    $existingAdmin = readSingleInstallAdmin((array)($_SESSION['install']['db'] ?? []));
+    if (is_array($existingAdmin)
+        && (string)$existingAdmin['username'] === $username
+        && (string)$existingAdmin['email'] === $email
+        && password_verify($password, (string)$existingAdmin['password'])) {
+        // Prove ownership after an expired 2.3.51 installer session without
+        // retaining the clear-text administrator password in the session.
+        $passwordHash = (string)$existingAdmin['password'];
+    }
     $_SESSION['install']['admin'] = [
         'name' => $name,
         'email' => $email,
         'username' => $username,
-        'password' => password_hash($password, PASSWORD_DEFAULT)
+        'password' => $passwordHash
     ];
     
     return true;
@@ -459,6 +499,12 @@ function processFinish() {
     if (!$dbConfig || !$siteConfig || !$adminData) {
         return 'Ошибка: данные установки потеряны. Начните установку заново.';
     }
+
+    $signature = installFinishSignature($dbConfig, $siteConfig, $adminData);
+    if (!hash_equals((string)($_SESSION['install']['finish']['signature'] ?? ''), $signature)) {
+        $_SESSION['install']['finish'] = ['signature' => $signature];
+    }
+    $finish =& $_SESSION['install']['finish'];
     
     try {
         // Создаем директорию data если нет
@@ -472,7 +518,10 @@ function processFinish() {
         createDirectories();
         
         // Создаем конфигурационный файл
-        createConfig($dbConfig, $siteConfig);
+        if (!installationConfigExists()) {
+            createConfig($dbConfig, $siteConfig);
+        }
+        $finish['config_fingerprint'] = installConfigFingerprint();
         
         // Проверяем что config создался (config.php loader или config.enc)
         if (!installationConfigExists()) {
@@ -481,23 +530,41 @@ function processFinish() {
         
         // ✅ ЕСЛИ ОШИБКА ЗДЕСЬ - ОТКАТЫВАЕМ КОНФИГИ
         try {
-            createTables($dbConfig);
-            registerBundledMigrationsAsApplied($dbConfig);
+            // Recover a 2.3.51 attempt only when the original installer session
+            // owns the exact administrator password hash already in MySQL.
+            if (empty($finish['schema_ready']) && canResumeCompletedMySqlInstall($dbConfig, $adminData)) {
+                // 2.3.51 removed config.key on failure, so its encrypted partial
+                // mirror may no longer be readable. Preserve it and rebuild
+                // only this derived mirror from the authenticated MySQL source.
+                preserveInterruptedInstallMirror();
+                $finish['schema_ready'] = true;
+                $finish['admin_ready'] = true;
+            }
+            if (empty($finish['schema_ready'])) {
+                createTables($dbConfig);
+                applyInstallMigrations($dbConfig);
+            }
             verifyInstalledSchema($dbConfig);
-        } catch (Exception $e) {
+            $finish['schema_ready'] = true;
+        } catch (\Throwable $e) {
             // Удаляем конфиги, так как таблицы не созданы
             installLogError('Создание таблиц', $e);
             cleanInstallationFiles();
+            unset($finish['config_fingerprint']);
             throw new Exception('Ошибка создания таблиц базы данных: ' . $e->getMessage());
         }
         
         // ✅ ЕСЛИ ОШИБКА ЗДЕСЬ - ОТКАТЫВАЕМ КОНФИГИ
         try {
-            createAdmin($dbConfig, $adminData);
-        } catch (Exception $e) {
+            if (empty($finish['admin_ready'])) {
+                createAdmin($dbConfig, $adminData);
+                $finish['admin_ready'] = true;
+            }
+        } catch (\Throwable $e) {
             // Удаляем конфиги, так как админ не создан
             installLogError('Создание администратора', $e);
             cleanInstallationFiles();
+            unset($finish['config_fingerprint']);
             throw new Exception('Ошибка создания администратора: ' . $e->getMessage());
         }
 
@@ -506,10 +573,13 @@ function processFinish() {
         // включить на установке, но зеркало часто инициализировалось уже после входа в
         // админку, из-за чего clean-релиз 1.8.x показывал красное предупреждение.
         try {
-            initializeFailoverMirrorAfterInstall($dbConfig);
-        } catch (Exception $e) {
+            $mirror = initializeFailoverMirrorAfterInstall($dbConfig, !empty($finish['mirror_started']));
+            $finish['mirror_started'] = true;
+            if (empty($mirror['complete'])) {
+                return ['pending' => true, 'remaining' => (int)($mirror['remaining'] ?? 0)];
+            }
+        } catch (\Throwable $e) {
             installLogError('Инициализация SQLite failover', $e);
-            cleanInstallationFiles();
             throw new Exception('Ошибка инициализации SQLite failover: ' . $e->getMessage());
         }
         
@@ -536,9 +606,70 @@ function processFinish() {
         }
         
         return true;
-    } catch (Exception $e) {
+    } catch (\Throwable $e) {
         installLogError('Завершение установки', $e);
         return 'Ошибка установки Enix Platform. Подробности зарегистрированы в журнале установки.';
+    }
+}
+
+/** Adopt a completed schema from the same failed installer session, never a foreign database. */
+function canResumeCompletedMySqlInstall(array $config, array $admin): bool {
+    $row = readSingleInstallAdmin($config);
+    if (!is_array($row)
+        || (string)$row['username'] !== (string)$admin['username']
+        || (string)$row['email'] !== (string)$admin['email']
+        || !hash_equals((string)$admin['password'], (string)$row['password'])) {
+        return false;
+    }
+    verifyInstalledSchema($config);
+    return true;
+}
+
+/** Only a solitary active administrator is eligible for interrupted-install recovery. */
+function readSingleInstallAdmin(array $config): ?array {
+    if (strtolower((string)($config['type'] ?? $config['driver'] ?? 'mysql')) !== 'mysql') {
+        return null;
+    }
+    if (empty($config['host']) || empty($config['name']) || empty($config['user'])) {
+        return null;
+    }
+    $prefix = (string)($config['prefix'] ?? 'enix_');
+    if (!preg_match('/^[A-Za-z0-9_]*$/D', $prefix)) {
+        return null;
+    }
+    $conn = null;
+    try {
+        $conn = new mysqli($config['host'], $config['user'], $config['pass'], $config['name'], (int)($config['port'] ?? 3306));
+        $result = $conn->query("SELECT username, email, password, group_id, status FROM `{$prefix}users` LIMIT 2");
+        if (!$result || $result->num_rows !== 1) {
+            return null;
+        }
+        $row = $result->fetch_assoc();
+        if ((int)$row['group_id'] !== 1 || (string)$row['status'] !== 'active') {
+            return null;
+        }
+        return $row;
+    } catch (\Throwable $ignored) {
+        return null;
+    } finally {
+        if ($conn instanceof mysqli) {
+            $conn->close();
+        }
+    }
+}
+
+function preserveInterruptedInstallMirror(): void {
+    $mirror = DATA_DIR . '/failover';
+    if (!is_dir($mirror)) {
+        return;
+    }
+    $backups = DATA_DIR . '/backups';
+    if (!is_dir($backups) && !@mkdir($backups, 0750, true) && !is_dir($backups)) {
+        throw new Exception('Не удалось сохранить частичное зеркало прерванной установки.');
+    }
+    $target = $backups . '/interrupted-install-mirror-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
+    if (!@rename($mirror, $target)) {
+        throw new Exception('Не удалось перенести частичное зеркало в резервную копию.');
     }
 }
 
@@ -731,7 +862,7 @@ function createConfig(array $db, array $site): void {
             'failover_mirror_batch_size' => 20,
             'failover_pulse_budget_ms' => 750,
             // Асинхронный worker держит operational SQLite в актуальном состоянии небольшими пакетами.
-            // Для clean-ветки список берётся из канонической схемы 1.8.00, чтобы SQLite failover
+            // Для clean-ветки список берётся из канонической install/schema.sql, чтобы SQLite failover
             // сразу знал все таблицы новой установки.
             'failover_sync_tables' => failoverInstallSyncTables(),
             'failover_replay_batch_size' => 500,
@@ -761,11 +892,11 @@ function createConfig(array $db, array $site): void {
  */
 
 /**
- * Список таблиц для SQLite failover в clean-ветке 1.8.x.
+ * Список таблиц для SQLite failover в clean install.
  *
  * 1.8.17: это полная operational-копия схемы. Мутации поступают в неё
  * асинхронно через журнал событий; SELECT/GET никогда не запускают синхронизацию. Таблицы сверяются
- * с install/schema_1_8_00.sql, чтобы не пытаться зеркалировать отсутствующие сущности.
+ * с install/schema.sql, чтобы не пытаться зеркалировать отсутствующие сущности.
  */
 function failoverInstallSyncTables(): array {
     $tables = installSchemaTableNames();
@@ -784,10 +915,10 @@ function failoverInstallSyncTables(): array {
  * только аварийное зеркало. Улучшение 1.8.17: зеркало создаётся и заполняется до первого входа
  * в админку, поэтому dashboard не получает красный статус из-за пустого mirror.
  */
-function initializeFailoverMirrorAfterInstall(array $dbConfig): void {
+function initializeFailoverMirrorAfterInstall(array $dbConfig, bool $continue = false): array {
     $type = strtolower((string)($dbConfig['type'] ?? $dbConfig['driver'] ?? 'mysql'));
     if (!in_array($type, ['mysql', 'mysqli'], true) || empty($dbConfig['failover_enabled'])) {
-        return;
+        return ['complete' => true, 'remaining' => 0];
     }
     if (!extension_loaded('pdo_sqlite')) {
         throw new Exception('pdo_sqlite недоступен, невозможно создать аварийное SQLite-зеркало.');
@@ -825,7 +956,7 @@ function initializeFailoverMirrorAfterInstall(array $dbConfig): void {
         'failover_sync_on_read' => false,
         'failover_sync_interval' => 30,
         'failover_pulse_interval' => 60,
-        'failover_pulse_auto_tune' => true,
+        'failover_pulse_auto_tune' => false,
         'failover_mirror_batch_size' => 20,
         'failover_pulse_budget_ms' => 750,
         'failover_sync_tables' => failoverInstallSyncTables(),
@@ -835,14 +966,21 @@ function initializeFailoverMirrorAfterInstall(array $dbConfig): void {
 
     try {
         $service->connect();
-        $service->forceMirrorSync();
+        $summary = $continue ? $service->runAsyncWorker('install_bootstrap') : $service->forceMirrorSync();
         $diagnostics = $service->getDiagnostics();
-        if (empty($diagnostics['mirror_initialized_at'])) {
-            throw new Exception('Зеркало не подтвердило mirror_initialized_at.');
+        if ((int)($summary['errors'] ?? 0) > 0 || (int)($diagnostics['mirror_queue_conflicts'] ?? 0) > 0) {
+            throw new Exception('Ошибка заполнения зеркала: ' . (string)($diagnostics['mirror_last_error'] ?? 'worker error'));
+        }
+        if (empty($diagnostics['mirror_initialized_at'])
+            || (int)($diagnostics['mirror_queue_pending'] ?? 0) > 0
+            || (int)($diagnostics['mirror_queue_unresolved'] ?? 0) > 0
+            || !empty($diagnostics['manual_full_sync_active'])) {
+            return ['complete' => false, 'remaining' => (int)($diagnostics['mirror_queue_pending'] ?? $summary['pending_after'] ?? 0)];
         }
         if (in_array('users', (array)($diagnostics['sync_tables'] ?? []), true) && empty($diagnostics['emergency_auth_ready'])) {
             throw new Exception('Зеркало создано, но таблица пользователей не готова для аварийного входа.');
         }
+        return ['complete' => true, 'remaining' => 0];
     } finally {
         $service->close();
     }
@@ -851,8 +989,8 @@ function initializeFailoverMirrorAfterInstall(array $dbConfig): void {
 function createTables(array $dbConfig): void {
     if ($dbConfig['type'] === 'mysql') {
         createMySQLTables($dbConfig);
-        // ENIX PLATFORM 1.8.x: исторические миграции уже слиты в install/schema_1_8_00.sql.
-        // Чистая установка больше не прогоняет 100+ старых миграций.
+        // Historical migrations were physically absorbed into install/schema.sql.
+        // Only migrations created after the reset may execute here.
         return;
     }
     if ($dbConfig['type'] === 'sqlite') {
@@ -909,9 +1047,8 @@ function createMySQLTables(array $config): void {
     };
 
     try {
-        // ENIX PLATFORM 1.8.00: единая базовая схема уже содержит результат исторических миграций.
-        // Старые schema.sql/schema_forum.sql оставлены как справочные файлы совместимости.
-        $schemaFile = is_file(INSTALL_DIR . '/schema_1_8_00.sql') ? 'schema_1_8_00.sql' : 'schema.sql';
+        // One canonical baseline schema. No versioned-schema fallback is allowed.
+        $schemaFile = 'schema.sql';
         $executeSqlFile($schemaFile, 'SQL Error');
     } finally {
         $conn->close();
@@ -920,82 +1057,37 @@ function createMySQLTables(array $config): void {
 }
 
 /**
- * Регистрирует все миграции, уже слитые в clean-схему, как применённые.
- * ВАЖНО: SQL/PHP-файлы здесь не выполняются. Это только ledger baseline,
- * поэтому после чистой установки страница миграций показывает 0 pending.
+ * Bundled migrations are never pre-registered. MigrationRunner records a row
+ * only after the migration has completed successfully.
  */
-function registerBundledMigrationsAsApplied(array $config): void {
-    $type = strtolower((string)($config['type'] ?? $config['driver'] ?? 'mysql'));
-    if ($type !== 'mysql') {
-        return;
-    }
-
-    $host = (string)($config['host'] ?? 'localhost');
-    $user = (string)($config['user'] ?? $config['username'] ?? '');
-    $pass = (string)($config['pass'] ?? $config['password'] ?? '');
-    $name = (string)($config['name'] ?? $config['database'] ?? '');
-    $prefix = (string)($config['prefix'] ?? 'enix_');
-    $port = (int)($config['port'] ?? 3306);
-
-    $conn = new mysqli($host, $user, $pass, $name, $port);
-    if ($conn->connect_error) {
-        throw new Exception('Не удалось зарегистрировать baseline миграций: ' . $conn->connect_error);
-    }
-    $conn->set_charset('utf8mb4');
-
-    try {
-        $table = str_replace('`', '``', $prefix . 'migrations');
-        $files = glob(DATA_DIR . '/migrations/*.{sql,php}', GLOB_BRACE) ?: [];
-        natsort($files);
-        $stmt = $conn->prepare(
-            "INSERT INTO `{$table}` (`version`,`name`,`checksum`,`applied_by`,`execution_time_ms`,`status`,`error_message`,`executed_at`) "
-          . "VALUES (?,?,?,NULL,0,'applied',NULL,CURRENT_TIMESTAMP) "
-          . "ON DUPLICATE KEY UPDATE `name`=VALUES(`name`),`checksum`=VALUES(`checksum`),`status`='applied',`error_message`=NULL"
-        );
-        if (!$stmt) {
-            throw new Exception('Не удалось подготовить baseline ledger: ' . $conn->error);
-        }
-
-        try {
-            foreach ($files as $path) {
-                $file = basename((string)$path);
-                if (!preg_match('/^(\d+)_(.+)\.(sql|php)$/i', $file, $m)) {
-                    continue;
-                }
-                $version = (string)$m[1];
-                $migrationName = (string)$m[2];
-                $checksum = (string)(hash_file('sha256', $path) ?: '');
-                if (!$stmt->bind_param('sss', $version, $migrationName, $checksum) || !$stmt->execute()) {
-                    throw new Exception('Не удалось зарегистрировать миграцию ' . $file . ': ' . $stmt->error);
-                }
-            }
-        } finally {
-            $stmt->close();
-        }
-    } finally {
-        $conn->close();
-    }
-}
-
 /**
  * Legacy helper для старых веток обновления.
- * В clean-ветке 1.8.x эта функция НЕ вызывается: исторические миграции
- * уже слиты в install/schema_1_8_00.sql, pending migrations после установки = 0.
+ * В clean install эта функция НЕ вызывается: исторические миграции
+ * уже слиты в install/schema.sql, pending migrations после установки = 0.
  */
-function applyMySQLInstallMigrations(array $config): void {
+function applyInstallMigrations(array $config): void {
     require_once CORE_DIR . '/Autoloader.php';
     \Enix\Core\Autoloader::register();
-    $db = \Enix\Database\DatabaseFactory::create([
-        'type'=>'mysql',
-        'host'=>(string)($config['host'] ?? 'localhost'),
-        'port'=>(int)($config['port'] ?? 3306),
-        'database'=>(string)($config['name'] ?? $config['database'] ?? ''),
-        'username'=>(string)($config['user'] ?? $config['username'] ?? ''),
-        'password'=>(string)($config['pass'] ?? $config['password'] ?? ''),
-        'prefix'=>(string)($config['prefix'] ?? 'enix_'),
-        'failover_enabled'=>false,
-    ]);
+
+    $type = strtolower((string)($config['type'] ?? $config['driver'] ?? 'mysql'));
+    $factoryConfig = [
+        'type' => $type,
+        'driver' => $type,
+        'host' => (string)($config['host'] ?? 'localhost'),
+        'port' => (int)($config['port'] ?? 3306),
+        'database' => (string)($config['name'] ?? $config['database'] ?? ''),
+        'username' => (string)($config['user'] ?? $config['username'] ?? ''),
+        'password' => (string)($config['pass'] ?? $config['password'] ?? ''),
+        'prefix' => (string)($config['prefix'] ?? 'enix_'),
+        'sqlite_path' => (string)($config['sqlite_path'] ?? DATA_DIR . '/sqlite/enixcms.sqlite'),
+        'failover_enabled' => false,
+    ];
+
+    $db = \Enix\Database\DatabaseFactory::create($factoryConfig);
     try {
+        if (!$db->connect()) {
+            throw new Exception('Не удалось открыть активную базу для post-baseline migrations.');
+        }
         $runner = new \Enix\Database\MigrationRunner($db, DATA_DIR . '/migrations');
         $results = $runner->runMigrations(null);
         foreach ($results as $result) {
@@ -1005,20 +1097,20 @@ function applyMySQLInstallMigrations(array $config): void {
         }
         $inspection = $runner->inspect();
         if ((int)($inspection['pending_count'] ?? 0) !== 0 || (int)($inspection['changed_count'] ?? 0) !== 0) {
-            throw new Exception('Схема базы данных не приведена к текущему релизу. Проверьте журнал data/logs/migrations.log.');
+            throw new Exception('Post-baseline migrations не приведены к текущему состоянию. Проверьте data/logs/migrations.log.');
         }
     } finally {
         $db->close();
     }
 }
 
+
 /**
- * Таблицы канонической базовой схемы 1.8.00.
- * Используется SQLite standalone-установкой и self-test, чтобы автономная
- * установка не отставала от MySQL-схемы.
+ * Tables declared by the single canonical install/schema.sql baseline.
+ * Used by SQLite standalone and failover mirror initialization.
  */
 function installSchemaTableNames(): array {
-    $schemaFile = INSTALL_DIR . '/schema_1_8_00.sql';
+    $schemaFile = INSTALL_DIR . '/schema.sql';
     if (!is_file($schemaFile)) {
         return [];
     }
@@ -1042,7 +1134,7 @@ function installSchemaTableNames(): array {
  */
 function verifyInstalledSchema(array $dbConfig): void {
     $type = strtolower((string)($dbConfig['type'] ?? $dbConfig['driver'] ?? 'mysql'));
-    $required = ['users', 'user_groups', 'migrations', 'settings', 'email_subscribers', 'email_queue', 'newsletter_jobs', 'newsletter_logs', 'cinema_movies'];
+    $required = ['users', 'user_groups', 'migrations', 'settings', 'email_subscribers', 'email_queue', 'newsletter_jobs', 'newsletter_logs', 'cinema_movies', 'product_vertical_leads', 'product_vertical_events', 'rss_sources', 'rss_inbox', 'rss_rules'];
     if ($type === 'mysql') {
         $host = (string)($dbConfig['host'] ?? 'localhost');
         $user = (string)($dbConfig['user'] ?? $dbConfig['username'] ?? '');
@@ -1064,13 +1156,7 @@ function verifyInstalledSchema(array $dbConfig): void {
                 }
                 if ($res) { $res->free(); }
             }
-            $migrationsTable = str_replace('`', '``', $prefix . 'migrations');
-            $res = $conn->query("SELECT COUNT(*) AS c FROM `{$migrationsTable}` WHERE `version` = 'baseline_1_8_00'");
-            $row = $res ? $res->fetch_assoc() : null;
-            if ($res) { $res->free(); }
-            if ((int)($row['c'] ?? 0) < 1) {
-                throw new Exception('После установки не найден baseline marker baseline_1_8_00 в таблице migrations.');
-            }
+
         } finally {
             $conn->close();
         }
@@ -1085,9 +1171,8 @@ function verifyInstalledSchema(array $dbConfig): void {
             'sqlite_path' => $dbConfig['sqlite_path'] ?? DATA_DIR . '/sqlite/enixcms.sqlite',
         ]);
         $db->connect();
-        $db->setMetaValue('schema_baseline', '1.8.00');
-        $db->setMetaValue('schema_revision', '1.8.07');
-        $db->setMetaValue('baseline_1_8_00', 'applied');
+        $db->setMetaValue('schema_baseline', 'install/schema.sql');
+        $db->setMetaValue('schema_revision', 'current');
         $db->setMetaValue('schema_table_count', (string)count(installSchemaTableNames()));
         $db->close();
         return;
@@ -1768,7 +1853,7 @@ function cleanInstallationFiles(): void {
             <div class="alert alert-success"><?= htmlspecialchars($success) ?></div>
             <?php endif; ?>
             
-            <form method="post">
+            <form method="post" id="install-form">
                 <input type="hidden" name="_install_csrf" value="<?= htmlspecialchars((string)($_SESSION['install_csrf'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
                 <?php if ($step === 1): ?>
                 <!-- Шаг 1: Проверка системы -->
@@ -2034,7 +2119,12 @@ function cleanInstallationFiles(): void {
                     </div>
                 </div>
                 <?php else: ?>
-                    <?php if ($error): ?>
+                    <?php if ($installPending): ?>
+                    <div class="alert alert-info" role="status">
+                        Создаётся аварийное SQLite-зеркало. Осталось операций: <?= $installRemaining ?>.
+                        Установка продолжается автоматически. Таблицы и администратор уже созданы.
+                    </div>
+                    <?php elseif ($error): ?>
                     <div class="alert alert-danger">
                         <strong>Ошибка установки</strong><br>
                         <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
@@ -2057,7 +2147,7 @@ function cleanInstallationFiles(): void {
                     <?php endif; ?>
                     
                     <button type="submit" class="btn btn-primary">
-                        <?= $step < 6 ? 'Далее →' : 'Завершить установку' ?>
+                        <?= $step < 6 ? 'Далее →' : ($installPending ? 'Продолжить создание зеркала' : 'Завершить установку') ?>
                     </button>
                 </div>
                 <?php endif; ?>
@@ -2066,6 +2156,9 @@ function cleanInstallationFiles(): void {
     </div>
     
     <script>
+        <?php if ($installPending): ?>
+        setTimeout(() => document.getElementById('install-form').requestSubmit(), 500);
+        <?php endif; ?>
         // Подсветка выбранной радио-карточки
         document.querySelectorAll('.radio-card input').forEach(input => {
             input.addEventListener('change', function() {

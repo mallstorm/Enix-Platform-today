@@ -23,7 +23,7 @@ $checks = [
     [$css, '.composer-touch-drag-ghost {', 'touch ghost style missing'],
     [$css, '.layout-composer-page.is-touch-dragging .composer-block-drop-lane {', 'touch drop lane style missing'],
     [$css, 'body.composer-touch-dragging {', 'touch drag body state missing'],
-    [$view, 'R59F1', 'R59 cache key missing'],
+    [$view, 'layout-composer.js?v=U5', 'current cache key missing'],
 ];
 
 foreach ($checks as [$source, $needle, $message]) {

@@ -91,19 +91,53 @@ class ConfigVault
         $payload = self::encodeConfigPayload($config, $key, $alg, $kid);
 
         $encPath = $dataDir . '/' . self::CONFIG_ENC;
-        if (@file_put_contents($encPath, $payload, LOCK_EX) === false) {
-            throw new RuntimeException('Не удалось сохранить зашифрованный config.enc.');
+        // Keep the previous encrypted config so a bad save can always be rolled back by hand.
+        if (is_file($encPath)) {
+            @copy($encPath, $encPath . '.bak');
+            @chmod($encPath . '.bak', 0600);
         }
-
-        if (function_exists('chmod')) {
-            @chmod($encPath, 0600);
+        if (!self::atomicWrite($encPath, $payload, 0600)) {
+            throw new RuntimeException('Не удалось сохранить зашифрованный config.enc.');
         }
 
         $phpPath = $dataDir . '/' . self::CONFIG_PHP;
         $stub = self::buildPhpLoaderStub();
-        if (@file_put_contents($phpPath, $stub, LOCK_EX) === false) {
+        if (!self::atomicWrite($phpPath, $stub, 0644)) {
             throw new RuntimeException('Не удалось записать bootstrap config.php.');
         }
+    }
+
+    /**
+     * Writes through a temporary file and rename() so readers never observe a
+     * truncated file and a crash cannot leave a half-written config behind.
+     */
+    private static function atomicWrite(string $path, string $contents, int $mode): bool
+    {
+        $tmp = $path . '.' . bin2hex(random_bytes(6)) . '.tmp';
+        $handle = @fopen($tmp, 'xb');
+        if (!is_resource($handle)) {
+            return false;
+        }
+        $ok = fwrite($handle, $contents) === strlen($contents) && fflush($handle);
+        if ($ok && function_exists('fsync')) {
+            @fsync($handle);
+        }
+        fclose($handle);
+        if (!$ok) {
+            @unlink($tmp);
+            return false;
+        }
+        if (function_exists('chmod')) {
+            @chmod($tmp, $mode);
+        }
+        if (!@rename($tmp, $path)) {
+            @unlink($tmp);
+            return false;
+        }
+        if (function_exists('opcache_invalidate') && str_ends_with($path, '.php')) {
+            @opcache_invalidate($path, true);
+        }
+        return true;
     }
 
     private static function loadEncrypted(string $encPath, string $dataDir): array
@@ -118,7 +152,7 @@ class ConfigVault
             'config_encryption_key_file' => $dataDir . '/keys/config.key'
         ];
 
-        [$key] = self::resolveKey($metaConfig, $dataDir);
+        [$key] = self::resolveKey($metaConfig, $dataDir, false);
         $plain = self::decryptPayload($env, $key, 'config');
         $decoded = json_decode($plain, true);
         if (!is_array($decoded)) {
@@ -222,7 +256,7 @@ class ConfigVault
         throw new RuntimeException('Неизвестный алгоритм шифрования config: ' . $alg);
     }
 
-    private static function resolveKey(array $config, string $dataDir): array
+    private static function resolveKey(array $config, string $dataDir, bool $allowGenerate = true): array
     {
         $alg = strtolower((string)($config['config_encryption_algorithm'] ?? 'auto'));
         if ($alg === '') {
@@ -263,6 +297,10 @@ class ConfigVault
         if ($requireExternal) {
             throw new RuntimeException('Ключ шифрования config не найден во внешнем источнике (ENV/файл).');
         }
+        if (!$allowGenerate) {
+            // Reading an existing config.enc must never mint a new key: it could not decrypt anything.
+            throw new RuntimeException('Ключ шифрования config не найден. Восстановите data/keys/config.key или задайте ENIX_CONFIG_KEY[_FILE].');
+        }
 
         $generated = random_bytes(32);
         self::writeKeyFile($keyFile, $generated);
@@ -293,11 +331,8 @@ class ConfigVault
         }
 
         $encoded = 'base64:' . base64_encode($key);
-        if (@file_put_contents($path, $encoded, LOCK_EX) === false) {
+        if (!self::atomicWrite($path, $encoded, 0600)) {
             throw new RuntimeException('Не удалось сохранить ключ config.');
-        }
-        if (function_exists('chmod')) {
-            @chmod($path, 0600);
         }
     }
 

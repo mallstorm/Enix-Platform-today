@@ -33,6 +33,7 @@ use Enix\Controllers\PostController;
 use Enix\Controllers\RssController;
 use Enix\Controllers\SearchController;
 use Enix\Controllers\ShowcaseController;
+use Enix\Controllers\ProductVerticalController;
 use Enix\Controllers\StealthAdminController;
 use Enix\Controllers\ShowcaseBusinessVerticalController;
 use Enix\Controllers\SitemapController;
@@ -612,6 +613,8 @@ class Router
             return;
         }
 
+        if ($this->dispatchProductVertical($path, $method)) { return; }
+
         $category = $this->app->getDatabase()->findOne('categories', ['slug' => $path]);
         if ($category) {
             $this->run(CategoryController::class, 'viewAction', ['slug' => $path, 'category' => $category]);
@@ -633,6 +636,39 @@ class Router
         }
 
         throw new NotFoundException('Public route not found: /' . $path);
+    }
+
+    /** Runtime routes for cinema/catalog/company/news/projects/landing.
+     * Dedicated feature routes above retain precedence.
+     */
+    private function dispatchProductVertical(string $path, string $method): bool
+    {
+        if (preg_match('#^product-vertical-lead/([a-z0-9_-]+)/(\d+)$#', $path, $m)) {
+            if ($method !== 'POST') { http_response_code(405); header('Allow: POST'); return true; }
+            $this->run(ProductVerticalController::class, 'submitAction', ['vertical' => $m[1], 'id' => (int)$m[2]]);
+            return true;
+        }
+        if (preg_match('#^product-vertical-success/([a-z0-9_-]+)$#', $path, $m)) {
+            $this->run(ProductVerticalController::class, 'successAction', ['vertical' => $m[1]]);
+            return true;
+        }
+        $catalog = new \Enix\Services\ProductVerticalCatalogService(null);
+        foreach ($catalog->definitions() as $slug => $definition) {
+            $base = trim((string)($definition['base_url'] ?? ''), '/');
+            $detail = trim((string)($definition['detail_prefix'] ?? ''), '/');
+            if (!\Enix\Modules\SiteModeIsolation::allowsProductVertical((array)$this->app->getConfig(), $slug)) { continue; }
+            if ($path === $base && $base !== '') {
+                if (!in_array($method, ['GET', 'HEAD'], true)) { http_response_code(405); header('Allow: GET, HEAD'); return true; }
+                $this->run(ProductVerticalController::class, 'indexAction', ['vertical' => $slug]);
+                return true;
+            }
+            if ($detail !== '' && preg_match('#^' . preg_quote($detail, '#') . '/([^/]+)$#', $path, $m)) {
+                if (!in_array($method, ['GET', 'HEAD'], true)) { http_response_code(405); header('Allow: GET, HEAD'); return true; }
+                $this->run(ProductVerticalController::class, 'detailAction', ['vertical' => $slug, 'slug' => urldecode($m[1])]);
+                return true;
+            }
+        }
+        return false;
     }
 
     private function isRootPostCandidate(string $path): bool

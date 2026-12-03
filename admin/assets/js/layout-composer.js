@@ -1,6 +1,8 @@
 (function () {
     'use strict';
     // Layout Builder Studio R59F1: whole-card desktop drag plus long-press touch move.
+    // Unified constructor U5: one editor for header (site-wide), page body (per context)
+    // and footer (site-wide); own-content blocks stored in composition.blocks_data.
 
     const boot = window.ENIX_LAYOUT_COMPOSER || {};
     const root = document.getElementById('layout-composer-page');
@@ -45,6 +47,12 @@
     const studioCustomTileCaption = document.getElementById('studio-custom-tile-caption');
     const studioCustomTileUrl = document.getElementById('studio-custom-tile-url');
     const studioTileList = document.getElementById('studio-tile-list');
+    const customDrawer = document.getElementById('composer-custom-drawer');
+    const customFields = document.getElementById('composer-custom-fields');
+    const customTitle = document.getElementById('composer-custom-title');
+    const customApply = document.getElementById('composer-custom-apply');
+    const canvasTitle = document.getElementById('composer-canvas-title');
+    const regionsOutput = document.getElementById('layout-composer-regions-json');
     const mobileQuery = window.matchMedia('(max-width: 720px)');
     const coarsePointerQuery = window.matchMedia('(pointer: coarse)');
 
@@ -64,7 +72,20 @@
         return Number.isInteger(value) ? String(value) + '%' : value.toFixed(1).replace('.', ',') + '%';
     };
 
-    let state = clone(boot.draft || {schema: 4, context: 'home', sections: []});
+    let state = clone(boot.draft || {schema: 5, context: 'home', sections: []});
+    const REGIONS = ['header', 'main', 'footer'];
+    const regionDefaults = boot.regionDefaults && typeof boot.regionDefaults === 'object' ? boot.regionDefaults : {};
+    const regionLabels = boot.regionLabels && typeof boot.regionLabels === 'object' ? boot.regionLabels : {};
+    const customTypes = boot.customTypes && typeof boot.customTypes === 'object' ? boot.customTypes : {};
+    const bootRegion = (name) => {
+        const raw = boot.regions && boot.regions[name];
+        if (raw && Array.isArray(raw.sections) && raw.sections.length) return clone(raw);
+        return clone(regionDefaults[name] || {schema: 5, region: name, sections: []});
+    };
+    const documentState = {main: state, header: bootRegion('header'), footer: bootRegion('footer')};
+    const regionSelections = {header: null, main: null, footer: null};
+    let activeRegion = 'main';
+    let customEditToken = null;
     let shell = clone(boot.shell || {});
     let selected = null;
     let inspectorSelection = null;
@@ -86,7 +107,16 @@
         if (!item || typeof item !== 'object') return false;
         return !Array.isArray(item.contexts) || item.contexts.length === 0 || item.contexts.includes(builderContext);
     });
-    const tokenDefs = contextTokenDefs.filter((item) => !item.classic_only);
+    const regionTokenDefs = (region) => contextTokenDefs
+        .filter((item) => !item.classic_only)
+        .filter((item) => !Array.isArray(item.regions) || item.regions.length === 0 || item.regions.includes(region));
+    let tokenDefs = regionTokenDefs('main');
+    const CUSTOM_RE = /^\{(text|html|links|image|button):([a-z0-9_-]{2,40})\}$/i;
+    const parseCustom = (token) => {
+        const match = CUSTOM_RE.exec(String(token || ''));
+        return match ? {type: match[1].toLowerCase(), id: match[2].toLowerCase()} : null;
+    };
+    const isRepeatable = (token) => token === '{spacer}' || token === '{divider}';
     const homeFragmentTokens = new Set(['{home_hero}', '{home_pinned}', '{home_quick_topics}', '{home_news}', '{home_categories}']);
     const primaryTokenByContext = {
         home: '{home_news}', post: '{post_content}', page: '{page_content}',
@@ -99,21 +129,66 @@
     const legacyExpansion = builderContext === 'home'
         ? ['{home_hero}', '{home_pinned}', '{home_quick_topics}', '{home_news}', '{home_categories}']
         : [contextPrimaryToken];
-    const tokenMeta = (token) => contextTokenDefs.find((item) => item && item.token === token) || {token, label: token, description: ''};
+    const tokenMeta = (token) => {
+        const custom = parseCustom(token);
+        if (custom) {
+            const type = customTypes[custom.type] || {label: custom.type, description: ''};
+            const data = (state.blocks_data && state.blocks_data[custom.id]) || {};
+            const caption = String(data.title || data.label || '').trim();
+            return {token, label: type.label + (caption ? ': ' + caption : ''), description: type.description || '', custom: custom.type};
+        }
+        return contextTokenDefs.find((item) => item && item.token === token) || {token, label: token, description: ''};
+    };
     const tileSources = boot.tileSources && typeof boot.tileSources === 'object' ? boot.tileSources : {system: [], categories: [], pages: []};
     let menuRowItems = Array.isArray(boot.menuRow?.items) ? clone(boot.menuRow.items) : [];
 
     function normalizeBlockList(blocks) {
         const normalized = [];
+        const isMain = activeRegion === 'main';
         (Array.isArray(blocks) ? blocks : []).forEach((rawToken) => {
-            const expansion = rawToken === '{content}' || rawToken === '{news}' ? legacyExpansion : [rawToken];
+            const legacy = rawToken === '{content}' || rawToken === '{news}';
+            if (!isMain && legacy) return;
+            const expansion = legacy ? legacyExpansion : [rawToken];
             expansion.forEach((token) => {
-                if (!contextContentTokens.has(token) || tokenDefs.some((item) => item.token === token)) {
-                    if (!normalized.includes(token)) normalized.push(token);
-                }
+                if (contextContentTokens.has(token) && (!isMain || !tokenDefs.some((item) => item.token === token))) return;
+                if (normalized.includes(token) && !isRepeatable(token)) return;
+                normalized.push(token);
             });
         });
         return normalized;
+    }
+
+    function regionFallbackBlocks() {
+        return activeRegion === 'main' ? [contextPrimaryToken] : [];
+    }
+
+    function switchRegion(region) {
+        if (!REGIONS.includes(region) || region === activeRegion) return;
+        documentState[activeRegion] = state;
+        regionSelections[activeRegion] = {selected, inspectorSelection};
+        activeRegion = region;
+        state = documentState[region];
+        tokenDefs = regionTokenDefs(region);
+        const saved = regionSelections[region];
+        selected = saved ? saved.selected : null;
+        inspectorSelection = saved ? saved.inspectorSelection : null;
+        root.dataset.activeRegion = region;
+        root.querySelectorAll('[data-region-tab]').forEach((button) => {
+            const active = button.dataset.regionTab === region;
+            button.classList.toggle('is-active', active);
+            button.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        if (canvasTitle) canvasTitle.textContent = 'Холст: ' + String(regionLabels[region] || region);
+        render();
+    }
+
+    function documentPayload() {
+        documentState[activeRegion] = state;
+        ensureState();
+        return {
+            main: documentState.main,
+            regions: {header: documentState.header, footer: documentState.footer}
+        };
     }
 
     function purgeExclusiveToken(token) {
@@ -149,7 +224,8 @@
 
     function saveLocalBackup() {
         try {
-            localStorage.setItem(localKey, JSON.stringify({state, shell, savedAt: Date.now()}));
+            documentState[activeRegion] = state;
+            localStorage.setItem(localKey, JSON.stringify({document: documentState, shell, savedAt: Date.now()}));
             if (lastLocalSave) {
                 const time = new Date();
                 lastLocalSave.textContent = 'Локальная копия: ' + time.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
@@ -262,10 +338,22 @@
         });
     }
 
+    function widthLabel(column) {
+        const size = column.size || {};
+        if (size.mode === 'px') return String(size.px) + ' px';
+        if (size.mode === 'auto') return 'по содержимому';
+        return percentLabel(column.basis.desktop);
+    }
+
     function desktopTrackTemplate(row) {
         const tracks = [];
         if (row.desktop_space.before > 0) tracks.push('minmax(0,' + row.desktop_space.before + 'fr)');
-        row.columns.forEach((column) => tracks.push('minmax(0,' + column.basis.desktop + 'fr)'));
+        row.columns.forEach((column) => {
+            const size = column.size || {};
+            if (size.mode === 'px') tracks.push('minmax(72px,' + Math.round(Number(size.px || 240) * 0.6) + 'px)');
+            else if (size.mode === 'auto') tracks.push('minmax(96px,max-content)');
+            else tracks.push('minmax(0,' + column.basis.desktop + 'fr)');
+        });
         if (row.desktop_space.after > 0) tracks.push('minmax(0,' + row.desktop_space.after + 'fr)');
         return tracks.join(' ');
     }
@@ -343,10 +431,18 @@
     }
 
     function ensureState() {
-        if (!state || typeof state !== 'object') state = {schema: 4, context: boot.context || 'home', sections: []};
-        state.schema = 4;
-        state.context = state.context || boot.context || 'home';
-        if (!Array.isArray(state.sections) || !state.sections.length) state.sections = [makeContextDefaultSection()];
+        const isMain = activeRegion === 'main';
+        if (!state || typeof state !== 'object') state = {schema: 5, sections: []};
+        state.schema = 5;
+        if (isMain) state.context = state.context || boot.context || 'home';
+        else state.region = activeRegion;
+        if (!state.blocks_data || typeof state.blocks_data !== 'object' || Array.isArray(state.blocks_data)) state.blocks_data = {};
+        if (!Array.isArray(state.sections) || !state.sections.length) {
+            state.sections = isMain
+                ? [makeContextDefaultSection()]
+                : clone((regionDefaults[activeRegion] && regionDefaults[activeRegion].sections) || [makeSection([12], [])]);
+        }
+        documentState[activeRegion] = state;
         state.sections.forEach((section) => {
             section.id = section.id || uid('section');
             section.title = section.title || 'Секция';
@@ -354,14 +450,15 @@
             section.padding_y = clamp(section.padding_y ?? 16, 0, 140);
             section.min_height = clamp(section.min_height ?? 0, 0, 1600);
             section.css_class = section.css_class || '';
-            if (!Array.isArray(section.rows) || !section.rows.length) section.rows = [makeRow([12], [contextPrimaryToken])];
+            if (!Array.isArray(section.rows) || !section.rows.length) section.rows = [makeRow([12], regionFallbackBlocks())];
             section.rows.forEach((row) => {
                 row.id = row.id || uid('row');
                 row.title = row.title || 'Ряд';
                 row.gap = clamp(row.gap ?? 20, 0, 80);
                 row.align = ['stretch', 'start', 'center', 'end'].includes(row.align) ? row.align : 'stretch';
                 row.desktop_space = Object.assign({before: 0, after: 0}, row.desktop_space || {});
-                if (!Array.isArray(row.columns) || !row.columns.length) row.columns = [makeColumn(12, [contextPrimaryToken])];
+                row.pack = ['start', 'center', 'end', 'between'].includes(row.pack) ? row.pack : 'start';
+                if (!Array.isArray(row.columns) || !row.columns.length) row.columns = [makeColumn(12, regionFallbackBlocks())];
                 row.columns.forEach((column) => {
                     column.id = column.id || uid('column');
                     column.title = column.title || 'Колонка';
@@ -373,6 +470,11 @@
                     column.basis.desktop = clamp(column.basis.desktop || 0, 0, BASIS_TOTAL);
                     column.min_height = clamp(column.min_height ?? 0, 0, 1200);
                     column.align = ['stretch', 'start', 'center', 'end'].includes(column.align) ? column.align : 'stretch';
+                    column.justify = ['stretch', 'start', 'center', 'end'].includes(column.justify) ? column.justify : 'stretch';
+                    column.direction = column.direction === 'row' ? 'row' : 'column';
+                    column.size = Object.assign({mode: 'fr', px: 240}, column.size || {});
+                    column.size.mode = ['fr', 'px', 'auto'].includes(column.size.mode) ? column.size.mode : 'fr';
+                    column.size.px = clamp(column.size.px, 40, 1600);
                     column.blocks = normalizeBlockList(column.blocks);
                 });
                 normalizeDesktopGeometry(row);
@@ -387,7 +489,7 @@
                 return true;
             });
         })));
-        if (seenContextSlots.size === 0 && state.sections[0]?.rows[0]?.columns[0]) {
+        if (isMain && seenContextSlots.size === 0 && state.sections[0]?.rows[0]?.columns[0]) {
             state.sections[0].rows[0].columns[0].blocks.push(contextPrimaryToken);
         }
         ensureShell();
@@ -638,13 +740,112 @@
         return true;
     }
 
+    function addCustomBlock(type, path) {
+        if (!customTypes[type]) return;
+        ensureState();
+        let id = '';
+        do { id = 'b' + Math.random().toString(36).slice(2, 9); } while (state.blocks_data[id]);
+        const defaults = {
+            text: {type, title: '', text: '', align: 'left'},
+            html: {type, title: '', html: ''},
+            links: {type, title: '', layout: 'vertical', items: []},
+            image: {type, title: '', src: '', alt: '', url: '', max_width: 0},
+            button: {type, title: '', label: '', url: '', style: 'primary', new_tab: false}
+        };
+        state.blocks_data[id] = defaults[type];
+        const token = '{' + type + ':' + id + '}';
+        addBlock(token, path);
+        openCustomEditor(token);
+    }
+
+    function customFieldDefs(type) {
+        const common = [['title', 'Заголовок блока', 'text']];
+        return ({
+            text: common.concat([['text', 'Текст', 'textarea'], ['align', 'Выравнивание', 'select', {left: 'Слева', center: 'По центру', right: 'Справа'}]]),
+            html: common.concat([['html', 'HTML-код (выводится как есть)', 'textarea']]),
+            links: common.concat([['layout', 'Расположение', 'select', {vertical: 'Столбиком', horizontal: 'В строку'}], ['items', 'Ссылки: по одной в строке «Подпись | адрес»', 'textarea']]),
+            image: common.concat([['src', 'Адрес изображения', 'text'], ['alt', 'Альтернативный текст', 'text'], ['url', 'Ссылка при клике (необязательно)', 'text'], ['max_width', 'Максимальная ширина, px (0 — авто)', 'number']]),
+            button: common.concat([['label', 'Надпись на кнопке', 'text'], ['url', 'Адрес', 'text'], ['style', 'Вид', 'select', {primary: 'Основная', secondary: 'Контурная', link: 'Ссылка'}], ['new_tab', 'Открывать в новой вкладке', 'checkbox']])
+        })[type] || common;
+    }
+
+    function openCustomEditor(token) {
+        const custom = parseCustom(token);
+        if (!custom || !customDrawer || !customFields) return;
+        ensureState();
+        customEditToken = token;
+        const data = state.blocks_data[custom.id] || {type: custom.type};
+        if (customTitle) customTitle.textContent = (customTypes[custom.type] || {}).label || 'Свой блок';
+        customFields.innerHTML = '';
+        customFieldDefs(custom.type).forEach(([key, label, type, options]) => {
+            const wrap = document.createElement('label');
+            wrap.className = type === 'checkbox' ? 'custom-checkbox' : 'composer-custom-field';
+            let control;
+            if (type === 'textarea') {
+                control = document.createElement('textarea');
+                control.rows = key === 'html' ? 8 : 5;
+                control.value = key === 'items'
+                    ? (Array.isArray(data.items) ? data.items.map((item) => String(item.label || '') + ' | ' + String(item.url || '')).join('\n') : '')
+                    : String(data[key] ?? '');
+            } else if (type === 'select') {
+                control = document.createElement('select');
+                Object.entries(options || {}).forEach(([value, text]) => {
+                    const option = document.createElement('option');
+                    option.value = value;
+                    option.textContent = text;
+                    option.selected = String(data[key] ?? '') === value;
+                    control.appendChild(option);
+                });
+            } else {
+                control = document.createElement('input');
+                control.type = type;
+                if (type === 'checkbox') control.checked = Boolean(data[key]);
+                else control.value = String(data[key] ?? '');
+            }
+            if (type !== 'checkbox') control.className = 'form-control';
+            control.dataset.customKey = key;
+            control.dataset.customType = type;
+            if (type === 'checkbox') { wrap.appendChild(control); wrap.insertAdjacentHTML('beforeend', '<span>' + esc(label) + '</span>'); }
+            else { wrap.insertAdjacentHTML('afterbegin', '<span>' + esc(label) + '</span>'); wrap.appendChild(control); }
+            customFields.appendChild(wrap);
+        });
+        openDrawer(customDrawer);
+    }
+
+    function applyCustomEditor() {
+        const custom = parseCustom(customEditToken);
+        if (!custom || !customFields) return;
+        const data = Object.assign({type: custom.type}, state.blocks_data[custom.id] || {});
+        customFields.querySelectorAll('[data-custom-key]').forEach((control) => {
+            const key = control.dataset.customKey;
+            const type = control.dataset.customType;
+            if (key === 'items') {
+                data.items = String(control.value || '').split('\n').map((line) => {
+                    const parts = line.split('|');
+                    return {label: String(parts[0] || '').trim(), url: String(parts.slice(1).join('|') || '').trim()};
+                }).filter((item) => item.label && item.url).slice(0, 24);
+            } else if (type === 'checkbox') {
+                data[key] = control.checked;
+            } else if (type === 'number') {
+                data[key] = Math.max(0, Math.min(1920, Number.parseInt(control.value, 10) || 0));
+            } else {
+                data[key] = String(control.value || '');
+            }
+        });
+        state.blocks_data[custom.id] = data;
+        customEditToken = null;
+        markDirty();
+        closeDrawers();
+        render();
+    }
+
     function addBlock(token, path) {
         const loc = locate(path || selected);
         if (!loc || !loc.column) return;
         if (contextContentTokens.has(token)) {
             purgeExclusiveToken(token);
         }
-        if (!loc.column.blocks.includes(token)) {
+        if (!loc.column.blocks.includes(token) || isRepeatable(token)) {
             loc.column.blocks.push(token);
             markDirty();
         }
@@ -829,6 +1030,16 @@
             button.addEventListener('dragend', clearDragState);
             target.appendChild(button);
         });
+        Object.entries(customTypes).forEach(([type, def]) => {
+            const haystack = [def.label, def.description, 'свой блок'].join(' ').toLocaleLowerCase('ru');
+            if (query !== '' && !haystack.includes(query)) return;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'composer-token-source composer-token-source--custom';
+            button.innerHTML = '<strong>+ ' + esc(def.label || type) + '</strong><small>' + esc(def.description || '') + '</small>';
+            button.addEventListener('click', () => addCustomBlock(type, selected || {s: 0, r: 0, c: 0}));
+            target.appendChild(button);
+        });
         if (!target.children.length) target.innerHTML = '<p class="composer-no-results">Ничего не найдено.</p>';
     }
 
@@ -961,6 +1172,7 @@
     function updateRowGeometryDom(grid, row) {
         if (!grid) return;
         grid.style.setProperty('--composer-desktop-template', desktopTrackTemplate(row));
+        grid.style.setProperty('--composer-row-pack', ({start: 'start', center: 'center', end: 'end', between: 'space-between'})[row.pack] || 'start');
         grid.querySelectorAll('[data-column-index]').forEach((card) => {
             const index = Number(card.dataset.columnIndex);
             const column = row.columns[index];
@@ -1088,7 +1300,7 @@
         head.className = 'composer-column-head';
         const title = document.createElement('div');
         title.className = 'composer-card-title';
-        title.innerHTML = '<strong>' + esc(column.title) + '</strong><small>' + column.blocks.length + ' блок(ов) · ' + esc(percentLabel(column.basis.desktop)) + '</small>';
+        title.innerHTML = '<strong>' + esc(column.title) + '</strong><small>' + column.blocks.length + ' блок(ов) · ' + esc(widthLabel(column)) + '</small>';
         head.appendChild(title);
         const tools = document.createElement('div');
         tools.className = 'composer-card-actions';
@@ -1111,7 +1323,7 @@
 
         const meter = document.createElement('div');
         meter.className = 'composer-span-meter';
-        meter.innerHTML = '<i style="width:' + (column.basis.desktop / 10) + '%"></i><span>Ширина ' + esc(percentLabel(column.basis.desktop)) + '</span>';
+        meter.innerHTML = '<i style="width:' + (column.basis.desktop / 10) + '%"></i><span>Ширина ' + esc(widthLabel(column)) + '</span>';
         card.appendChild(meter);
 
         const zone = document.createElement('div');
@@ -1159,6 +1371,7 @@
             chipTools.className = 'composer-block-actions';
             chipTools.appendChild(actionButton('↑', 'Выше', () => { if (moveItem(column.blocks, blockIndex, -1)) render(); }));
             chipTools.appendChild(actionButton('↓', 'Ниже', () => { if (moveItem(column.blocks, blockIndex, 1)) render(); }));
+            if (parseCustom(token)) chipTools.appendChild(actionButton('✎', 'Настроить содержимое', () => openCustomEditor(token)));
             chipTools.appendChild(actionButton('⇄', 'Переместить', () => openMoveBlock(path, blockIndex)));
             chipTools.appendChild(actionButton('×', 'Удалить', () => removeBlock(path, blockIndex), true));
             chip.appendChild(chipTools);
@@ -1171,8 +1384,10 @@
         zone.appendChild(dropLane);
         bindColumnDropTarget(card, zone, path);
         card.appendChild(zone);
+        const isShare = (item) => !item || !item.size || item.size.mode === 'fr';
+        if (!isShare(column)) return card;
         if (path.c === 0) card.appendChild(resizeHandle('Сдвинуть левый край', 'outer-left', row, path, grid));
-        if (path.c < row.columns.length - 1) card.appendChild(resizeHandle('Изменить ширину соседних колонок', 'inner-right', row, path, grid));
+        if (path.c < row.columns.length - 1 && isShare(row.columns[path.c + 1])) card.appendChild(resizeHandle('Изменить ширину соседних колонок', 'inner-right', row, path, grid));
         if (path.c === row.columns.length - 1) card.appendChild(resizeHandle('Сдвинуть правый край', 'outer-right', row, path, grid));
         return card;
     }
@@ -1231,6 +1446,7 @@
         const grid = document.createElement('div');
         grid.className = 'composer-columns-grid';
         grid.style.setProperty('--composer-desktop-template', desktopTrackTemplate(row));
+        grid.style.setProperty('--composer-row-pack', ({start: 'start', center: 'center', end: 'end', between: 'space-between'})[row.pack] || 'start');
         if (row.desktop_space.before >= MIN_BASIS) grid.appendChild(freeSpaceSlot(row, 'before', path));
         row.columns.forEach((column, c) => grid.appendChild(renderColumn(column, {s: path.s, r: path.r, c}, row, grid)));
         if (row.desktop_space.after >= MIN_BASIS) grid.appendChild(freeSpaceSlot(row, 'after', path));
@@ -1348,6 +1564,7 @@
             fields.appendChild(inspectorField('Название', loc.row.title, 'text', {maxlength: 80}, (value) => { loc.row.title = value; }));
             fields.appendChild(inspectorField('Интервал между колонками, px', loc.row.gap, 'number', {min: 0, max: 80}, (value) => { loc.row.gap = clamp(value, 0, 80); }));
             fields.appendChild(inspectorField('Вертикальное выравнивание', loc.row.align, 'select', {options: {stretch: 'Растянуть', start: 'Сверху', center: 'По центру', end: 'Снизу'}}, (value) => { loc.row.align = value; }));
+            fields.appendChild(inspectorField('Колонки фиксированной ширины', loc.row.pack || 'start', 'select', {options: {start: 'Прижать влево', center: 'По центру', end: 'Прижать вправо', between: 'Разнести по краям'}}, (value) => { loc.row.pack = value; }));
             const normalize = document.createElement('button');
             normalize.type = 'button';
             normalize.className = 'btn btn-secondary inspector-wide-button';
@@ -1358,11 +1575,17 @@
             inspectorTitle.textContent = loc.column ? loc.column.title : 'Колонка';
             inspectorBadge.textContent = 'Колонка';
             fields.appendChild(inspectorField('Название', loc.column.title, 'text', {maxlength: 80}, (value) => { loc.column.title = value; }));
-            fields.appendChild(inspectorField('Компьютер, ширина %', loc.column.basis.desktop / 10, 'number', {min: 2, max: 98, step: 0.1}, (value) => { setDesktopBasis({s: selection.s, r: selection.r, c: selection.c}, value); }));
+            if (!loc.column.size || loc.column.size.mode === 'fr') fields.appendChild(inspectorField('Компьютер, ширина %', loc.column.basis.desktop / 10, 'number', {min: 2, max: 98, step: 0.1}, (value) => { setDesktopBasis({s: selection.s, r: selection.r, c: selection.c}, value); }));
             fields.appendChild(inspectorField('Планшет, долей из 12', loc.column.span.tablet, 'number', {min: 1, max: 12}, (value) => { loc.column.span.tablet = clamp(value, 1, 12); }));
             fields.appendChild(inspectorField('Телефон, долей из 12', loc.column.span.mobile, 'number', {min: 1, max: 12}, (value) => { loc.column.span.mobile = clamp(value, 1, 12); }));
             fields.appendChild(inspectorField('Минимальная высота, px', loc.column.min_height, 'number', {min: 0, max: 1200}, (value) => { loc.column.min_height = clamp(value, 0, 1200); }));
             fields.appendChild(inspectorField('Выравнивание содержимого', loc.column.align, 'select', {options: {stretch: 'Растянуть', start: 'Сверху', center: 'По центру', end: 'Снизу'}}, (value) => { loc.column.align = value; }));
+            fields.appendChild(inspectorField('Ширина на компьютере', loc.column.size.mode, 'select', {options: {fr: 'Доля ряда (тянется)', px: 'Фиксированная, px', auto: 'По содержимому'}}, (value) => { loc.column.size.mode = ['fr', 'px', 'auto'].includes(value) ? value : 'fr'; renderInspector(); }));
+            if (loc.column.size.mode === 'px') {
+                fields.appendChild(inspectorField('Фиксированная ширина, px', loc.column.size.px, 'number', {min: 40, max: 1600}, (value) => { loc.column.size.px = clamp(value, 40, 1600); }));
+            }
+            fields.appendChild(inspectorField('Блоки в колонке', loc.column.direction || 'column', 'select', {options: {column: 'Друг под другом', row: 'В одну строку'}}, (value) => { loc.column.direction = value === 'row' ? 'row' : 'column'; }));
+            fields.appendChild(inspectorField('Размещение блоков по горизонтали', loc.column.justify || 'stretch', 'select', {options: {stretch: 'На всю ширину', start: 'Слева', center: 'По центру', end: 'Справа'}}, (value) => { loc.column.justify = value; }));
             const widthButton = document.createElement('button');
             widthButton.type = 'button';
             widthButton.className = 'btn btn-secondary inspector-wide-button';
@@ -1397,7 +1620,7 @@
     }
 
     function presetSection(name) {
-        const content = [contextPrimaryToken];
+        const content = activeRegion === 'main' ? [contextPrimaryToken] : [];
         const schemes = {
             single: [12],
             '9-3': [9, 3],
@@ -1414,8 +1637,37 @@
             '5-5-2': [5, 5, 2],
             '6-3-3': [6, 3, 3],
             '3-3-6': [3, 3, 6],
-            quarters: [3, 3, 3, 3]
+            quarters: [3, 3, 3, 3],
+            six: [2, 2, 2, 2, 2, 2],
+            'twelve-row': [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
         };
+        if (name === 'footer-brand-columns') {
+            const section = makeSection([4, 2, 2, 2, 2], []);
+            section.title = 'Подвал: эмблема и колонки';
+            const row = section.rows[0];
+            row.title = 'Эмблема слева, колонки справа';
+            row.gap = 30;
+            row.align = 'start';
+            row.pack = 'end';
+            row.columns.forEach((column, index) => {
+                if (index === 0) {
+                    column.title = 'Эмблема';
+                    column.blocks = activeRegion === 'footer' ? ['{footer_brand}'] : [];
+                    column.size = {mode: 'fr', px: 240};
+                } else {
+                    column.title = 'Колонка ' + index;
+                    column.size = {mode: 'px', px: 154};
+                    column.span = {desktop: 2, tablet: 6, mobile: 6};
+                }
+            });
+            return section;
+        }
+        if (name === 'twelve') {
+            const section = makeSection([2, 2, 2, 2, 2, 2], content);
+            section.title = 'Сетка из двенадцати блоков';
+            section.rows.push(makeRow([2, 2, 2, 2, 2, 2], []));
+            return section;
+        }
         if (name === 'eight') {
             const section = makeSection([3, 3, 3, 3], content);
             section.title = 'Сетка из восьми блоков';
@@ -1478,7 +1730,12 @@
 
     function resetToContextDefault() {
         if (!window.confirm('Сбросить черновик к рекомендуемой схеме этого раздела? Все текущие секции и блоки в Studio будут заменены.')) return;
-        state.sections = [makeContextDefaultSection()];
+        if (activeRegion === 'main') {
+            state.sections = [makeContextDefaultSection()];
+        } else {
+            state.sections = clone((regionDefaults[activeRegion] && regionDefaults[activeRegion].sections) || [makeSection([12], [])]);
+            state.blocks_data = {};
+        }
         selected = {s: 0, r: 0, c: 0};
         inspectorSelection = {type: 'column', s: 0, r: 0, c: 0};
         markDirty();
@@ -1522,7 +1779,7 @@
     }
 
     function closeDrawers() {
-        [blockDrawer, moveDrawer, widthDrawer].forEach((drawer) => {
+        [blockDrawer, moveDrawer, widthDrawer, customDrawer].forEach((drawer) => {
             if (!drawer) return;
             drawer.hidden = true;
             drawer.setAttribute('aria-hidden', 'true');
@@ -1620,9 +1877,20 @@
     }
 
     form.addEventListener('submit', () => {
-        ensureState();
-        output.value = JSON.stringify(state);
+        const payload = documentPayload();
+        output.value = JSON.stringify(payload.main);
+        if (regionsOutput) regionsOutput.value = JSON.stringify(payload.regions);
         if (shellOutput) shellOutput.value = JSON.stringify(readShellFields());
+        clearDirty();
+    });
+
+    // Publish the state currently visible on the canvas, including unsaved edits.
+    document.getElementById('layout-publish-form')?.addEventListener('submit', () => {
+        const payload = documentPayload();
+        document.getElementById('layout-publish-json').value = JSON.stringify(payload.main);
+        const publishRegions = document.getElementById('layout-publish-regions-json');
+        if (publishRegions) publishRegions.value = JSON.stringify(payload.regions);
+        document.getElementById('layout-publish-shell-json').value = JSON.stringify(readShellFields());
         clearDirty();
     });
 
@@ -1646,6 +1914,11 @@
         goStep(3);
     });
     document.getElementById('composer-reset-context')?.addEventListener('click', resetToContextDefault);
+    root.querySelectorAll('[data-region-tab]').forEach((button) => button.addEventListener('click', () => {
+        switchRegion(button.dataset.regionTab);
+        if (button.closest('.builder-mode-region')) goStep(2);
+    }));
+    if (customApply) customApply.addEventListener('click', applyCustomEditor);
     document.getElementById('composer-open-palette')?.addEventListener('click', () => openPalette(selected));
     document.getElementById('composer-open-publish')?.addEventListener('click', () => {
         goStep(5);
@@ -1719,6 +1992,7 @@
 
     window.setInterval(() => { if (dirty) saveLocalBackup(); }, 30000);
 
+    root.dataset.activeRegion = activeRegion;
     renderStudioTileSourceSelect();
     renderStudioTileList();
     syncStudioMenuRowState();

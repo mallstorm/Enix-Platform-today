@@ -1,3 +1,17 @@
+# Enix Platform — production Nginx example (allowlist model).
+#
+# Principles:
+#   * Only explicitly listed PHP entrypoints are executable; every other *.php returns 404.
+#   * Internal directories, archives, dumps, keys and release metadata are never served.
+#   * User-writable trees (uploads) never execute scripts.
+#   * Tell Enix which proxies to trust (config: trusted_proxies) when running behind a CDN / load balancer;
+#     forwarding headers are ignored otherwise.
+#
+# First installation: temporarily comment out the "install" deny block below, finish the installer,
+# then restore the block (or delete the install/ directory).
+
+server_tokens off;
+
 server {
     listen 80;
     server_name example.com;
@@ -15,33 +29,71 @@ server {
     # ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;
     # ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
 
-    location ~ ^/(?:data|core|database|docs|meta|cron|tools|workers|agents|tests)(?:/|$) {
-        deny all;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()" always;
+    # add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    # 1. Internal directories (never reachable over HTTP).
+    location ~ ^/(?:data|core|database|docs|meta|cron|tools|workers|agents|tests|cache|ops|scripts|examples|install)(?:/|$) {
+        return 404;
+    }
+    location ~ ^/admin/(?:controllers|services|views)(?:/|$) {
+        return 404;
     }
 
-    location ~ ^/uploads/.*\.(?:php[0-9]?|phtml|phar|cgi|pl|py|sh|bash|cmd|bat|exe|com)$ {
-        deny all;
+    # 2. Hidden files (allow ACME challenges only).
+    location ~ /\.(?!well-known/) {
+        return 404;
     }
 
-    location ~ /\. {
-        deny all;
+    # 3. Dumps, archives, keys, logs, metadata and root documentation.
+    location ~* \.(?:env|ini|log|sql|bak|backup|old|orig|save|swp|lock|sqlite3?|db|zip|tar|gz|tgz|7z|rar|key|pem|sha256)$ {
+        return 404;
+    }
+    location ~* ^/(?:README[^/]*|CHANGELOG[^/]*|LICENSE[^/]*|RELEASE\.json|enix-release\.json|composer\.(?:json|lock)|package(?:-lock)?\.json|filelist\.txt|[A-Z0-9_]+\.md)$ {
+        return 404;
     }
 
+    # 4. User uploads: static only, never executable. (^~ stops the regex locations above/below.)
+    location ^~ /uploads/ {
+        location ~* \.(?:php[0-9]?|phtml|phar|cgi|pl|py|sh|bash|cmd|bat|exe|com|html?|svg|js)$ {
+            return 404;
+        }
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+    location ^~ /assets/uploads/ {
+        location ~* \.(?:php[0-9]?|phtml|phar|cgi|pl|py|sh|bash|cmd|bat|exe|com|html?|svg|js)$ {
+            return 404;
+        }
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+
+    # 5. Front controller.
     location / {
         try_files $uri $uri/ /index.php?$query_string;
     }
 
-    location ~ \.php$ {
-        try_files $uri =404;
+    # 6. The only executable PHP files.
+    location ~ ^/(?:index\.php|admin/index\.php|cloud-backup-cron\.php|cron-center-run\.php|health-cron\.php|uptime-monitor-run\.php|vpn-watch-cron\.php|vpn-watch-subscription\.php)$ {
         include fastcgi_params;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        # Only declare HTTPS to PHP when TLS terminates here (or a trusted proxy sets the header and
+        # trusted_proxies is configured in Enix).
         fastcgi_param HTTPS on;
         fastcgi_pass unix:/run/php/php8.3-fpm.sock;
     }
+    location ~ \.php$ {
+        return 404;
+    }
 
-    location ~* \.(?:css|js|jpg|jpeg|png|gif|webp|svg|ico|woff2?)$ {
+    location ~* \.(?:css|js|jpg|jpeg|png|gif|webp|avif|svg|ico|woff2?)$ {
         expires 7d;
         add_header Cache-Control "public, immutable";
+        add_header X-Content-Type-Options "nosniff" always;
         try_files $uri =404;
     }
 }

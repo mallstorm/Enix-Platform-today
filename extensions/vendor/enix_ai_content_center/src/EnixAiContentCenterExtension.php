@@ -19,10 +19,25 @@ require_once __DIR__ . '/CohereClient.php';
 require_once __DIR__ . '/AnthropicClient.php';
 require_once __DIR__ . '/AiProviderFactory.php';
 require_once __DIR__ . '/PromptLibrary.php';
+require_once __DIR__ . '/EditorialArticle.php';
+require_once __DIR__ . '/EditorialSourceReader.php';
+require_once __DIR__ . '/EditorialOriginality.php';
+require_once __DIR__ . '/EditorialAgents.php';
+require_once __DIR__ . '/EditorialSanitizer.php';
+require_once __DIR__ . '/EditorialDedupe.php';
+require_once __DIR__ . '/EditorialStylePreview.php';
+require_once __DIR__ . '/EditorialResearch.php';
+require_once __DIR__ . '/EditorialEvidence.php';
+require_once __DIR__ . '/EditorialRoleClient.php';
+require_once __DIR__ . '/EditorialAutomation.php';
+require_once __DIR__ . '/EditorialBudget.php';
+require_once __DIR__ . '/EditorialService.php';
 require_once __DIR__ . '/AiContentRepository.php';
 require_once __DIR__ . '/ArticlePipeline.php';
 require_once __DIR__ . '/AiContentWorker.php';
 require_once __DIR__ . '/AdminRenderer.php';
+require_once __DIR__ . '/EditorialDashboard.php';
+require_once __DIR__ . '/EditorialRenderer.php';
 
 final class EnixAiContentCenterExtension implements EnixExtensionInterface
 {

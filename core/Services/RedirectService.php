@@ -10,7 +10,6 @@ use Enix\Database\DatabaseInterface;
 class RedirectService
 {
     private DatabaseInterface $db;
-    private static bool $schemaReady = false;
 
     public function __construct($db)
     {
@@ -23,7 +22,7 @@ class RedirectService
         $this->db = $db;
         // Upgrade safety net. Fresh installs receive the table from install/schema.sql,
         // and existing MySQL sites can use data/migrations/002_create_redirects.sql.
-        $this->ensureSchema();
+        // Schema belongs to install/schema.sql and MigrationRunner, never an HTTP request.
     }
 
     public function findMatch(string $path): ?array
@@ -103,32 +102,6 @@ class RedirectService
     public function delete(int $id): bool
     {
         return $id > 0 && $this->db->delete('redirects', ['id' => $id]) > 0;
-    }
-
-    private function ensureSchema(): void
-    {
-        if (self::$schemaReady) {
-            return;
-        }
-        self::$schemaReady = true;
-        try {
-            if (method_exists($this->db, 'getType') && $this->db->getType() !== 'mysql') {
-                return;
-            }
-            $this->db->query("CREATE TABLE IF NOT EXISTS {redirects} (
-                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                type ENUM('exact','regex') NOT NULL DEFAULT 'exact',
-                from_url VARCHAR(500) NOT NULL,
-                to_url VARCHAR(1000) NOT NULL,
-                is_enabled TINYINT(1) NOT NULL DEFAULT 1,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                UNIQUE KEY idx_from_type (from_url, type),
-                INDEX idx_enabled (is_enabled)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-        } catch (\Throwable $e) {
-            error_log('Redirect schema check failed: ' . $e->getMessage());
-        }
     }
 
     private function normalizeType(string $type): string

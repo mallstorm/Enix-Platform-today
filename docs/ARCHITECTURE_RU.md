@@ -22,3 +22,9 @@ MySQL может работать с аварийным SQLite failover. Failove
 ## Граница доступа
 
 Административные действия проходят backend-проверку доступа и HTTP-method policy через `core/Security/AdminRouteRegistry.php`; POST-операции используют CSRF. Публичный web-server не должен раздавать внутренние каталоги или исполнять содержимое `uploads`.
+
+## Проверенные контракты 2.3.47
+
+Установщик владеет единственной schema.sql; обычные HTTP-функции не создают проверенные таблицы. Аварийный replay фиксирует domain DML + ID map + receipt одной MySQL-транзакцией. Общий OperationSafetyEngine удерживает внешний lock, требует проверенный checkpoint, выполняет apply/health/commit и общий rollback; специализированные adapters также удаляют добавленные executable files по собственному inventory. Отдельный экземпляр engine может получить instrumentation callback для исполняемых fault tests; HTTP/global test hooks отсутствуют.
+
+ProductVerticalRuntimeCatalogService служит DB-only публичной границей: preview samples исключены в production, detail требует published, заявка подтверждается только после записи active DB. Пакетная загрузка связей CinemaCatalog ограничивает список пятью чтениями и не создаёт межзапросный cache как источник истины.

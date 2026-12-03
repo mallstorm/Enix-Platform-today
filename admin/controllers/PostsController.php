@@ -1266,28 +1266,13 @@ class PostsController {
         );
     }
 
+    /**
+     * Schema changes are applied by data/migrations/131_posts_material_columns.php,
+     * never by a public/admin request.
+     */
     private function ensurePostsSchema(): void
     {
-        if ($this->postsSchemaChecked) {
-            return;
-        }
-
         $this->postsSchemaChecked = true;
-
-        $result = $this->db->query("SHOW COLUMNS FROM {$this->prefix}posts LIKE 'gallery'");
-        if (!(is_object($result) && method_exists($result, 'fetch_assoc')) || $result->num_rows === 0) {
-            $this->db->query("ALTER TABLE {$this->prefix}posts ADD COLUMN gallery LONGTEXT NULL AFTER image");
-        }
-
-        $result = $this->db->query("SHOW COLUMNS FROM {$this->prefix}posts LIKE 'content_type'");
-        if (!(is_object($result) && method_exists($result, 'fetch_assoc')) || $result->num_rows === 0) {
-            $this->db->query("ALTER TABLE {$this->prefix}posts ADD COLUMN content_type ENUM('post','page') NOT NULL DEFAULT 'post' AFTER slug");
-        }
-
-        $result = $this->db->query("SHOW COLUMNS FROM {$this->prefix}posts LIKE 'show_on_home'");
-        if (!(is_object($result) && method_exists($result, 'fetch_assoc')) || $result->num_rows === 0) {
-            $this->db->query("ALTER TABLE {$this->prefix}posts ADD COLUMN show_on_home TINYINT(1) NOT NULL DEFAULT 1 AFTER content_type");
-        }
     }
 
     private function normalizeGalleryInput(string $raw): array

@@ -271,6 +271,17 @@ class Template
             if (is_file($layoutContentSlotRegistry)) {
                 $dependencies[] = $layoutContentSlotRegistry;
             }
+            // Unified constructor (schema 5): region rules, renderer and public block markup.
+            foreach ([
+                CORE_DIR . '/Modules/LayoutRegionRegistry.php',
+                CORE_DIR . '/Modules/LayoutRegionRenderer.php',
+                TEMPLATES_DIR . '/_core/layout-blocks.php',
+                TEMPLATES_DIR . '/_core/footer-section.php',
+            ] as $unifiedLayoutDependency) {
+                if (is_file($unifiedLayoutDependency)) {
+                    $dependencies[] = $unifiedLayoutDependency;
+                }
+            }
 
             $themeDir = dirname($templatePath);
             foreach ([$themeDir . '/template.json', $themeDir . '/assets/theme.css'] as $themeDependency) {

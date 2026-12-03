@@ -1,22 +1,22 @@
 <?php
 /**
- * ENIX PLATFORM 1.8.x — фабричный сброс CMS.
+ * Enix Platform — фабричный сброс через единый destructive-operation safety protocol.
  */
 
-use Enix\Services\FactoryResetService;
+use Enix\Operations\FactoryResetSafetyService;
 
 class FactoryResetController
 {
     private array $config;
-    private FactoryResetService $service;
+    private FactoryResetSafetyService $service;
 
     public function __construct(array $config)
     {
         $this->config = $config;
-        if (!class_exists(FactoryResetService::class)) {
-            require_once (defined('CORE_DIR') ? CORE_DIR : dirname(__DIR__, 2) . '/core') . '/Services/FactoryResetService.php';
-        }
-        $this->service = new FactoryResetService($this->config, defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 2));
+        $this->service = new FactoryResetSafetyService(
+            $this->config,
+            defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 2)
+        );
     }
 
     public function allowedActions(): array
@@ -41,9 +41,10 @@ class FactoryResetController
                         throw new RuntimeException('Для сброса с сохранением администратора введите точную фразу: ВЕРНУТЬ ДЕФОЛТ');
                     }
                     $result = $this->service->resetToDefaultKeepAdmin($currentAdmin);
-                    $message = (string)($result['message'] ?? 'CMS возвращена в дефолтовое состояние.');
-                    // Если сервис пересохранил install_id, поддержим текущую сессию. Сейчас install_id сохраняется,
-                    // но это оставлено как безопасный мост для будущего усиления.
+                    if (empty($result['success'])) {
+                        throw new RuntimeException((string)($result['message'] ?? 'Фабричный сброс не выполнен.'));
+                    }
+                    $message = (string)($result['message'] ?? 'Enix Platform возвращена в дефолтовое состояние.');
                     if (!empty($this->config['install_id'])) {
                         $_SESSION['admin_install_id'] = (string)$this->config['install_id'];
                     }
@@ -51,7 +52,10 @@ class FactoryResetController
                     if ($confirm !== 'ЧИСТАЯ УСТАНОВКА') {
                         throw new RuntimeException('Для полного сброса в install введите точную фразу: ЧИСТАЯ УСТАНОВКА');
                     }
-                    $this->service->resetToCleanInstall();
+                    $result = $this->service->resetToCleanInstall();
+                    if (empty($result['success'])) {
+                        throw new RuntimeException((string)($result['message'] ?? 'Clean-install reset не выполнен.'));
+                    }
                     $this->clearSession();
                     header('Location: ../install/?factory_reset=1');
                     exit;

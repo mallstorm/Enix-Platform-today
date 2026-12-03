@@ -1,0 +1,31 @@
+# Runtime state and secrets — never commit
+/data/config.php
+/data/config.enc
+/data/config.enc.bak
+/data/keys/*
+!/data/keys/.htaccess
+/data/logs/*
+!/data/logs/.htaccess
+!/data/logs/.gitkeep
+/data/locks/*
+!/data/locks/.htaccess
+!/data/locks/.gitkeep
+/data/failover/*
+!/data/failover/.htaccess
+!/data/failover/.gitkeep
+/database/backup.sql
+/database/sqlite/*.sqlite
+/database/sqlite/*.sqlite.enc
+/uploads/*
+!/uploads/.htaccess
+!/uploads/.gitkeep
+*.log
+*.tmp
+*.bak
+*.orig
+*.swp
+.env
+.DS_Store
+# Release archives are build artifacts (attach them to a GitHub Release instead)
+/enix-platform-*.zip
+/cms_clean_*.zip

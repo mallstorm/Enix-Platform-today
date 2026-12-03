@@ -160,7 +160,8 @@ final class CinemaCatalogContentService
             usort($rows, static fn(array $a, array $b): int => (float)($b['rating_internal'] ?? 0) <=> (float)($a['rating_internal'] ?? 0));
         }
 
-        return array_map(fn(array $row): array => $this->decorateMovie($row), $rows);
+        $relations = $this->loadMovieRelations($rows);
+        return array_map(fn(array $row): array => $this->decorateMovie($row, $relations), $rows);
     }
 
     /** @return array<int,array<string,mixed>> */
@@ -411,11 +412,41 @@ final class CinemaCatalogContentService
     }
 
     /** @param array<string,mixed> $row */
-    private function decorateMovie(array $row): array
+    /** Request-local relation batches: at most five reads for any list size.
+     * No cross-request cache is introduced; committed edits remain immediately visible.
+     */
+    private function loadMovieRelations(array $movies): array
     {
-        $id=(int)($row['id']??0); $slug=(string)($row['slug']??''); $categories=$this->movieCategories($id); $sources=$this->safeFindAll('cinema_sources',['movie_id'=>$id,'status'=>'active'],['order'=>'position ASC, id ASC']); $voices=[];
+        $result = ['categories' => [], 'sources' => [], 'episodes' => []];
+        $ids = array_values(array_unique(array_map(static fn(array $row): int => (int)$row['id'], $movies)));
+        if ($ids === []) { return $result; }
+        $links = $this->safeFindAll('cinema_movie_categories', ['movie_id' => $ids]);
+        $categoryIds = array_values(array_unique(array_map(static fn(array $row): int => (int)$row['category_id'], $links)));
+        $categories = $categoryIds ? $this->safeFindAll('cinema_categories', ['id' => $categoryIds], ['order' => 'id ASC']) : [];
+        $membership = [];
+        foreach ($links as $link) { $membership[(int)$link['movie_id']][(int)$link['category_id']] = true; }
+        foreach ($ids as $id) {
+            foreach ($categories as $category) {
+                if (!empty($membership[$id][(int)$category['id']])) {
+                    $result['categories'][$id][] = ['id' => (int)$category['id'], 'slug' => (string)$category['slug'],
+                        'title' => (string)$category['title'], 'url' => '?category=' . rawurlencode((string)$category['slug'])];
+                }
+            }
+        }
+        foreach ($this->safeFindAll('cinema_sources', ['movie_id' => $ids, 'status' => 'active'], ['order' => 'position ASC, id ASC']) as $row) {
+            $result['sources'][(int)$row['movie_id']][] = $row;
+        }
+        foreach ($this->safeFindAll('cinema_episodes', ['movie_id' => $ids], ['order' => 'season_number ASC, episode_number ASC, id ASC']) as $row) {
+            $result['episodes'][(int)$row['movie_id']][] = $row;
+        }
+        return $result;
+    }
+
+    private function decorateMovie(array $row, ?array $relations = null): array
+    {
+        $id=(int)($row['id']??0); $slug=(string)($row['slug']??''); $categories=$relations !== null ? ($relations['categories'][$id] ?? []) : $this->movieCategories($id); $sources=$relations !== null ? ($relations['sources'][$id] ?? []) : $this->safeFindAll('cinema_sources',['movie_id'=>$id,'status'=>'active'],['order'=>'position ASC, id ASC']); $voices=[];
         foreach($sources as $src){$label=trim((string)($src['voice_label']??'')) ?: 'Основная'; if(!isset($voices[$label])){$voices[$label]=['label'=>$label,'sources'=>[]];} $stype=(string)($src['source_type']??$src['type']??'iframe'); $voices[$label]['sources'][]=['id'=>(int)($src['id']??0),'title'=>(string)($src['title']??''),'role'=>(string)($src['source_role']??'movie'),'quality'=>(string)($src['quality']??'HD'),'type'=>(string)($src['type']??$this->sourcePlayerType($stype)),'source_type'=>$stype,'storage_type'=>(string)($src['storage_type']??''),'provider'=>(string)($src['provider']??''),'src'=>(string)($src['src']??''),'embed_url'=>(string)($src['embed_url']??''),'external_id'=>(string)($src['external_id']??''),'language'=>(string)($src['language']??''),'subtitles_json'=>(string)($src['subtitles_json']??'[]')];}
-        $episodes=$this->safeFindAll('cinema_episodes',['movie_id'=>$id],['order'=>'season_number ASC, episode_number ASC, id ASC']);
+        $episodes=$relations !== null ? ($relations['episodes'][$id] ?? []) : $this->safeFindAll('cinema_episodes',['movie_id'=>$id],['order'=>'season_number ASC, episode_number ASC, id ASC']);
         return ['id'=>$slug,'db_id'=>$id,'slug'=>$slug,'title'=>(string)($row['title']??''),'original_title'=>(string)($row['original_title']??''),'type'=>(string)($row['type']??'movie'),'status'=>(string)($row['status']??'draft'),'category'=>$categories[0]['title']??$this->typeLabel((string)($row['type']??'movie')),'categories'=>$categories,'year'=>(string)((int)($row['year']??0) ?: ''),'country'=>(string)($row['country']??''),'age'=>(string)($row['age_rating']??''),'rating'=>number_format((float)($row['rating_internal']??0),1,'.',''),'rating_imdb'=>(string)($row['rating_imdb']??''),'rating_kp'=>(string)($row['rating_kp']??''),'duration'=>((int)($row['duration_minutes']??0)>0 ? (int)$row['duration_minutes'].' мин' : ''),'duration_minutes'=>(int)($row['duration_minutes']??0),'description'=>(string)($row['short_description']??''),'body'=>(string)($row['description']??''),'image'=>(string)($row['poster_url']??''),'poster'=>(string)($row['poster_url']??''),'backdrop'=>(string)($row['backdrop_url']??''),'trailer'=>(string)($row['trailer_url']??''),'url'=>'?movie='.rawurlencode($slug),'season'=>(string)($episodes[0]['season_number']??''),'episode'=>(string)($episodes[0]['episode_number']??''),'episodes'=>$episodes,'player'=>['voices'=>array_values($voices)],'seo_title'=>(string)($row['seo_title']??''),'seo_description'=>(string)($row['seo_description']??''),'raw'=>$row];
     }
 

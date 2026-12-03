@@ -5,6 +5,8 @@ $root = dirname(__DIR__);
 define('ROOT_DIR', $root);
 define('CORE_DIR', $root . '/core');
 
+require_once CORE_DIR . '/Autoloader.php';
+\Enix\Core\Autoloader::register();
 require_once $root . '/core/Modules/VerticalTemplateCatalog.php';
 require_once $root . '/core/Modules/VerticalBlueprintCatalog.php';
 require_once $root . '/core/Modules/StructuredVerticalCatalog.php';
@@ -18,7 +20,6 @@ $requiredFiles = [
     'admin/views/cinema_catalog/index.php',
     'core/Services/CinemaCatalogContentService.php',
     'templates/cinema_catalog/layout.php',
-    'admin/template-apply-direct.php',
 ];
 
 foreach ($requiredFiles as $file) {

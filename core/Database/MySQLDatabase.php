@@ -117,21 +117,8 @@ class MySQLDatabase implements DatabaseInterface
 
     private function prepareQuery(string $sql, array $params): string
     {
-        foreach ($params as $key => $value) {
-            $placeholder = is_int($key) ? '?' : ':' . $key;
-            $escapedValue = $this->escape($value);
-
-            if (is_int($key)) {
-                $pos = strpos($sql, '?');
-                if ($pos !== false) {
-                    $sql = substr_replace($sql, $escapedValue, $pos, 1);
-                }
-            } else {
-                $sql = str_replace($placeholder, $escapedValue, $sql);
-            }
-        }
-
-        return $sql;
+        // Single pass over the original SQL: bound values are never re-scanned.
+        return SqlPlaceholderBinder::bind($sql, $params, fn($value): string => $this->escape($value));
     }
 
     public function findOne(string $table, array $conditions = []): ?array

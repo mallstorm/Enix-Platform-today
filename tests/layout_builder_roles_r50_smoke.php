@@ -15,26 +15,24 @@ $contains = static function (string $haystack, string $needle, string $message) 
 
 $wrapper = $read($root . '/admin/views/templates/builder.php');
 $studio = $read($root . '/admin/views/templates/builder_studio.php');
-$classic = $read($root . '/admin/views/templates/builder_classic.php');
+$regionRegistry = $read($root . '/core/Modules/LayoutRegionRegistry.php');
 $controller = $read($root . '/admin/controllers/TemplatesController.php');
 $slotRegistry = $read($root . '/core/Modules/LayoutContentSlotRegistry.php');
 $settingsController = $read($root . '/admin/controllers/SettingsController.php');
 $settingsView = $read($root . '/admin/views/settings/index.php');
-$layout = $read($root . '/templates/_core/layout.php');
+$layout = $read($root . '/templates/_core/layout.php') . $read($root . '/templates/_core/layout-blocks.php') . $read($root . '/templates/_core/footer-section.php') . $read($root . '/core/Modules/LayoutRegionRenderer.php');
 $publicCss = $read($root . '/templates/_core/layout-composer.css');
 $standardHome = $read($root . '/templates/_core/standard/home.php');
 $modernHome = $read($root . '/templates/modern_portal/home.php');
 $studioJs = $read($root . '/admin/assets/js/layout-composer.js');
 
-$classicPos = strpos($wrapper, "include __DIR__ . '/builder_classic.php'");
-$advancedPos = strpos($wrapper, '<details class="advanced-builder-bridge');
-$studioPos = strpos($wrapper, "include __DIR__ . '/builder_studio.php'");
-if ($classicPos === false || $advancedPos === false || $studioPos === false || !($classicPos < $advancedPos && $advancedPos < $studioPos)) {
-    $errors[] = 'classic/default and advanced/studio order is incorrect';
+// Schema 5: one unified constructor instead of a classic editor plus an advanced mode.
+if (is_file($root . '/admin/views/templates/builder_classic.php') || str_contains($wrapper, 'advanced-builder-bridge')) {
+    $errors[] = 'classic editor or advanced bridge still present';
 }
-$contains($wrapper, 'Layout Builder · Основной режим', 'primary editor heading missing');
-$contains($studio, 'Layout Builder · Расширенный режим R56', 'advanced Studio heading missing');
-$contains($classic, "empty(\$item['advanced_only'])", 'advanced-only tokens are not filtered from classic editor');
+$contains($wrapper, "include __DIR__ . '/builder_studio.php'", 'unified constructor is not mounted');
+$contains($studio, 'Единый конструктор · схема 5', 'unified constructor heading missing');
+$contains($regionRegistry, "public const REGIONS = ['header', 'main', 'footer'];", 'page regions missing');
 
 foreach (['{home_hero}', '{home_pinned}', '{home_quick_topics}', '{home_news}', '{home_categories}'] as $token) {
     $contains($slotRegistry, $token, "semantic token missing: {$token}");
@@ -51,7 +49,7 @@ foreach (['hero', 'pinned', 'quick_topics', 'news', 'categories'] as $fragment) 
 $contains($layout, '$extractLayoutFragment', 'public fragment extractor missing');
 $contains($layout, "'{home_news}' => 'news'", 'public semantic news token bridge missing');
 $contains($layout, "'content_html' => \$content ?? ''", 'render token does not receive source homepage HTML');
-$contains($layout, '$semanticHomeBlocks', 'semantic blocks are not treated as content columns');
+$contains($layout, 'HOME_FRAGMENTS', 'semantic blocks are not treated as content columns');
 
 $contains($standardHome, "home_quick_topics_enabled", 'standard quick topics setting is not wired');
 $contains($modernHome, "home_quick_topics_enabled", 'modern quick topics setting is not wired');

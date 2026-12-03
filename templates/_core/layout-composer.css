@@ -4,14 +4,14 @@ body.enix-layout-composer .header.enix-shell-header-composer .header-top>.contai
 body.enix-layout-composer .header.enix-shell-header-compact .header-top>.container{min-height:52px!important}
 body.enix-layout-composer .header.enix-shell-header-high .header-top>.container{min-height:max(128px,var(--enix-composer-header-min-height))!important}
 body.enix-layout-composer .header.enix-shell-header-sticky{position:sticky!important;top:0!important;z-index:70!important}
-body.enix-layout-composer .header.enix-shell-width-wide .header-top>.container,body.enix-layout-composer .footer.enix-shell-width-wide>.container{max-width:min(94vw,1600px)!important}
+body.enix-layout-composer .header.enix-shell-width-wide .enix-composer-container.container,body.enix-layout-composer .footer.enix-shell-width-wide .enix-composer-container.container{max-width:min(94vw,1600px)!important}
 body.enix-layout-composer.enix-composer-main-width-wide .enix-composer-section--boxed>.enix-composer-container,body.enix-layout-composer .enix-composer-section--wide>.enix-composer-container{max-width:min(94vw,var(--enix-composer-max-width))!important}
-body.enix-layout-composer .header.enix-shell-width-full .header-top>.container,body.enix-layout-composer .footer.enix-shell-width-full>.container,body.enix-layout-composer.enix-composer-main-width-full .enix-composer-section--boxed>.enix-composer-container,body.enix-layout-composer .enix-composer-section--full>.enix-composer-container{width:100%!important;max-width:none!important;padding-left:clamp(12px,2vw,32px)!important;padding-right:clamp(12px,2vw,32px)!important}
+body.enix-layout-composer .header.enix-shell-width-full .enix-composer-container.container,body.enix-layout-composer .footer.enix-shell-width-full .enix-composer-container.container,body.enix-layout-composer.enix-composer-main-width-full .enix-composer-section--boxed>.enix-composer-container,body.enix-layout-composer .enix-composer-section--full>.enix-composer-container{width:100%!important;max-width:none!important;padding-left:clamp(12px,2vw,32px)!important;padding-right:clamp(12px,2vw,32px)!important}
 body.enix-main-composer .main{padding-top:var(--enix-composer-main-padding-y);padding-bottom:var(--enix-composer-main-padding-y)}
 .enix-composer-main{display:grid;gap:var(--enix-composer-main-gap)}
 .enix-composer-section{width:100%;padding-top:var(--enix-section-padding-y,16px);padding-bottom:var(--enix-section-padding-y,16px);min-height:var(--enix-section-min-height,0)}
 .enix-composer-container{width:100%;max-width:var(--enix-composer-max-width);margin-left:auto;margin-right:auto;padding-left:15px;padding-right:15px}
-.enix-composer-row{display:grid;grid-template-columns:var(--enix-row-template-desktop,minmax(0,1fr));gap:var(--enix-row-gap,20px);align-items:var(--enix-row-align,stretch);min-width:0}
+.enix-composer-row{display:grid;grid-template-columns:var(--enix-row-template-desktop,minmax(0,1fr));gap:var(--enix-row-gap,20px);align-items:var(--enix-row-align,stretch);justify-content:var(--enix-row-pack,start);min-width:0}
 .enix-composer-column{grid-column:auto;min-width:0;min-height:var(--enix-column-min-height,0);align-self:var(--enix-column-align,stretch);container-type:inline-size}
 .enix-composer-free-space{min-width:0;pointer-events:none}
 .layout-grid>.layout-column{container-type:inline-size}
@@ -155,3 +155,62 @@ body.enix-home-corners-strict.theme-modern_portal .modern-home-categories__grid>
 /* R56: the public main shell consumes the published or previewed shell, never a stale global draft. */
 body.enix-layout-composer.enix-composer-main-width-full .enix-composer-main{width:100%;max-width:none;margin-left:0;margin-right:0}
 body.enix-layout-composer.enix-composer-main-width-full .enix-composer-section{max-width:none}
+
+/* Unified constructor (schema 5): header and footer are regions built from the
+   same sections/rows/columns/blocks as the page body.
+
+   Default regions (data-region-default="1") equal the template shell: rows and
+   columns become transparent, so the theme's own header/footer CSS lays the
+   blocks out exactly as the classic markup did (every template keeps its face).
+   Constructor-managed regions (data-region-default="0") use the region geometry. */
+.enix-region[data-region-default="1"] .enix-composer-row,
+.enix-region[data-region-default="1"] .enix-region-column,
+.enix-region-footer[data-region-default="1"] .enix-composer-container{display:contents}
+.enix-region-footer[data-region-default="1"] .enix-region-inner{display:contents}
+
+.enix-region[data-region-default="0"] .enix-composer-section{display:block;grid-template-columns:none}
+.enix-region[data-region-default="0"] .enix-composer-container.container{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important;grid-template-columns:none!important;gap:0!important}
+.enix-region[data-region-default="0"] .enix-composer-container.container>.enix-composer-row{width:100%}
+.enix-region[data-region-default="0"] .enix-composer-row+.enix-composer-row{margin-top:var(--enix-row-gap,12px)}
+.enix-region-column{display:flex;flex-direction:column;justify-content:flex-start;gap:10px;container-type:normal}
+.enix-region-column.enix-direction-row{flex-direction:row;flex-wrap:wrap;align-items:center;gap:16px}
+.enix-region-column.enix-justify-start{align-items:flex-start}
+.enix-region-column.enix-justify-center{align-items:center;text-align:center}
+.enix-region-column.enix-justify-end{align-items:flex-end;text-align:right}
+.enix-region-column.enix-direction-row.enix-justify-start{justify-content:flex-start;align-items:center}
+.enix-region-column.enix-direction-row.enix-justify-center{justify-content:center;align-items:center}
+.enix-region-column.enix-direction-row.enix-justify-end{justify-content:flex-end;align-items:center}
+.enix-region-column.enix-direction-row.enix-justify-stretch>*{flex:1 1 auto}
+.enix-region[data-region-default="0"] .enix-region-column>.logo{margin-right:0}
+.enix-region[data-region-default="0"] .enix-region-column>.search-form{margin-left:0}
+.enix-region[data-region-default="0"] .category-tiles-grid{width:100%}
+.enix-region-footer[data-region-default="0"] .footer-grid--single{display:block;margin-top:0}
+.enix-region-footer[data-region-default="0"] .footer-metrics{margin-left:0}
+.site-tagline{margin:0;opacity:.82;font-size:.86rem;line-height:1.45}
+/* Own-content blocks */
+.enix-block{min-width:0}
+.enix-block-title{font-weight:700;margin:0 0 8px}
+.enix-block-text{line-height:1.55}
+.enix-block-links{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.enix-block-links--horizontal{flex-direction:row;flex-wrap:wrap;gap:6px 16px}
+.enix-block .enix-block-links a{color:inherit!important;text-decoration:none}
+.enix-block-links a:hover{text-decoration:underline}
+.enix-block--image img{display:block;max-width:100%;height:auto}
+.enix-block-button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 18px;border-radius:999px;font-weight:700;text-decoration:none;border:1px solid currentColor}
+a.enix-block-button.enix-block-button--primary{background:var(--accent,#2563eb);border-color:var(--accent,#2563eb);color:#fff!important}
+a.enix-block-button.enix-block-button--secondary{background:transparent;color:inherit!important}
+a.enix-block-button.enix-block-button--link{color:inherit!important}
+.enix-block-button--link{border:0;padding:0;min-height:0;text-decoration:underline}
+.enix-block-spacer{height:24px}
+.enix-block-divider{border:0;border-top:1px solid currentColor;opacity:.18;margin:8px 0;width:100%}
+@media(max-width:620px){
+.enix-region-column.enix-justify-end,.enix-region-column.enix-justify-center{align-items:stretch;text-align:inherit}
+/* Header rows with an inline (row) column flow like the classic header: logo and
+   user menu share the first line, search takes the full second line. */
+.enix-region-header[data-region-default="0"] .enix-composer-row:has(>.enix-direction-row){display:flex!important;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.enix-region-header[data-region-default="0"] .enix-composer-row:has(>.enix-direction-row)>.enix-region-column{flex:1 1 auto;min-width:0}
+.enix-region-header[data-region-default="0"] .enix-composer-row:has(>.enix-direction-row)>.enix-region-column.enix-direction-row{display:contents}
+.enix-region-header[data-region-default="0"] .enix-direction-row>.search-form{flex:1 1 100%;order:3}
+}
+.enix-footer-seal-frame{position:relative;height:0;z-index:0;padding-top:0!important;padding-bottom:0!important}
+.enix-region-footer[data-region-default="0"]>.enix-region-inner{position:relative;z-index:1}

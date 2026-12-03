@@ -81,8 +81,7 @@ class FailoverReplayService
                         }
                         continue;
                     }
-                    $this->applyEvent($event);
-                    $this->recordApplied($event);
+                    $this->applyAndRecordEvent($event);
                     $this->outbox->mark($eventId, 'applied');
                     $summary['applied']++;
                     $progress++;
@@ -540,10 +539,7 @@ class FailoverReplayService
             return;
         }
 
-        $this->applyEvent($event, true);
-        if (!$this->wasApplied($eventId)) {
-            $this->recordApplied($event);
-        }
+        $this->applyAndRecordEvent($event, true);
         $this->outbox->mark($eventId, 'applied', 'auto_keep_sqlite: ' . $reason, ['resolved_by' => 'auto_sqlite_wins']);
         $this->markConflictResolved($eventId);
         $summary['applied']++;
@@ -680,14 +676,39 @@ class FailoverReplayService
         }
         if ($strategy === 'keep_sqlite') {
             if (!$this->wasApplied($eventId)) {
-                $this->applyEvent($event, true);
-                $this->recordApplied($event);
+                $this->applyAndRecordEvent($event, true);
             }
             $this->outbox->mark($eventId, 'applied', 'manual_keep_sqlite', ['resolved_by' => 'keep_sqlite']);
             $this->markConflictResolved($eventId);
             return ['event_id' => $eventId, 'resolution' => 'keep_sqlite', 'status' => 'applied'];
         }
         throw new RuntimeException('Неизвестная стратегия разбора конфликта: ' . $strategy);
+    }
+
+    /**
+     * A replay receipt must commit with the domain row and negative-ID mapping.
+     * Otherwise SIGKILL after INSERT can leave an acknowledged row without its
+     * receipt, causing a duplicate or a quarantined event on the next recovery.
+     * DDL keeps its separate idempotent path because MySQL implicitly commits it.
+     */
+    private function applyAndRecordEvent(array $event, bool $force = false): void
+    {
+        $transactional = in_array((string)($event['operation'] ?? ''), ['insert', 'update', 'delete'], true);
+        if ($transactional && !$this->mysql->beginTransaction()) {
+            throw new RuntimeException('Cannot begin atomic failover replay transaction.');
+        }
+        try {
+            $this->applyEvent($event, $force);
+            $this->recordApplied($event);
+            if ($transactional && !$this->mysql->commit()) {
+                throw new RuntimeException('Cannot commit atomic failover replay transaction.');
+            }
+        } catch (\Throwable $e) {
+            if ($transactional) {
+                try { $this->mysql->rollback(); } catch (\Throwable $ignored) {}
+            }
+            throw $e;
+        }
     }
 
     private function applyEvent(array $event, bool $force = false): void

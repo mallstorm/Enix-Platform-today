@@ -155,7 +155,7 @@ class CloudBackupSyncService
         }
 
         $keepCount = self::LOCAL_ARCHIVE_KEEP_LIMIT;
-        $deletedLocalArchives = $this->cleanupOldArchives($keepCount);
+        $deletedLocalArchives = $this->cleanupOldArchives($keepCount, $archivePath);
 
         $warnings = (array)($archiveResult['warnings'] ?? []);
         if (!empty($uploadResult['warning'])) {
@@ -491,6 +491,9 @@ class CloudBackupSyncService
         if (!str_starts_with($normalizedFile, $backupRoot) || !$this->isFullBackupArchiveName(basename($file))) {
             return ['success' => false, 'message' => 'Удаление отменено: путь архива не прошёл проверку безопасности.'];
         }
+        if (isset($this->pendingCheckpointArchives()[$file])) {
+            return ['success' => false, 'message' => 'Удаление запрещено: архив закреплён за прерванной destructive-операцией.'];
+        }
 
         $relative = $this->relative($file);
         if (!@unlink($file)) {
@@ -573,7 +576,8 @@ class CloudBackupSyncService
         $failoverRestoreMode = $includeSecrets ? 'preserve' : 'fresh';
         $excludedPaths = $this->getBackupExcludedPaths($includeSecrets);
         $dataKeysSourceFiles = $this->countFilesInDirectory($this->dataDir . '/keys');
-        $timestamp = date('Ymd_His');
+        $now = microtime(true);
+        $timestamp = date('Ymd_His', (int)$now) . '_' . sprintf('%06d', (int)(($now - floor($now)) * 1000000)) . '_' . bin2hex(random_bytes(6));
         $archiveName = 'cms_full_' . $timestamp . '.zip';
         $archivePath = $this->backupDir . '/' . $archiveName;
         $tmpDbDump = $this->backupDir . '/db_' . $timestamp . '.dump';
@@ -796,6 +800,8 @@ class CloudBackupSyncService
             $write($handle, '-- Enix Platform full backup streaming SQL');
             $write($handle, '-- Created at: ' . date('c'));
             $write($handle, 'SET NAMES utf8mb4;');
+            $write($handle, 'SET @ENIX_OLD_SQL_MODE=@@SQL_MODE;');
+            $write($handle, "SET SQL_MODE='NO_AUTO_VALUE_ON_ZERO';");
             $write($handle, 'SET FOREIGN_KEY_CHECKS=0;');
             foreach ($tables as $table) {
                 $escaped = str_replace('`', '``', $table);
@@ -811,13 +817,14 @@ class CloudBackupSyncService
                     while ($dataRow = $dataRes->fetch_assoc()) {
                         $cols = array_map(static fn($c): string => '`' . str_replace('`', '``', (string)$c) . '`', array_keys($dataRow));
                         $vals = [];
-                        foreach ($dataRow as $val) $vals[] = $val === null ? 'NULL' : '0x' . bin2hex((string)$val);
+                        foreach ($dataRow as $val) $vals[] = $val === null ? 'NULL' : "'" . $db->real_escape_string((string)$val) . "'";
                         $write($handle, 'INSERT INTO `' . $escaped . '` (' . implode(', ', $cols) . ') VALUES (' . implode(', ', $vals) . ');');
                     }
                     $dataRes->free();
                 }
             }
             $write($handle, 'SET FOREIGN_KEY_CHECKS=1;');
+            $write($handle, 'SET SQL_MODE=@ENIX_OLD_SQL_MODE;');
             if (!$db->commit()) throw new RuntimeException('MySQL snapshot commit failed.');
             fflush($handle);
         } catch (Throwable $e) {
@@ -1496,10 +1503,13 @@ class CloudBackupSyncService
         $this->writePhpArrayFile($this->historyFile, $rows, 'Enix Platform: история облачного резервирования');
     }
 
-    private function cleanupOldArchives(int $keepCount): int
+    private function cleanupOldArchives(int $keepCount, string $currentArchive = ''): int
     {
+        $protected = $this->pendingCheckpointArchives();
         $files = array_merge(glob($this->backupDir . '/cms_full_*.zip') ?: [], glob($this->backupDir . '/cms_full_*.zip.enc') ?: []);
-        usort($files, function (string $a, string $b): int {
+        usort($files, function (string $a, string $b) use ($currentArchive): int {
+            if ($a === $currentArchive) { return -1; }
+            if ($b === $currentArchive) { return 1; }
             $ta = $this->archiveTimestampFromName(basename($a));
             $tb = $this->archiveTimestampFromName(basename($b));
             if ($ta !== $tb) { return strcmp($tb, $ta); }
@@ -1508,20 +1518,36 @@ class CloudBackupSyncService
         $deleted = 0;
         $index = 0;
         foreach ($files as $filePath) {
+            if (isset($protected[$filePath])) { continue; }
             $index++;
             if ($index > $keepCount && is_file($filePath) && @unlink($filePath)) { $deleted++; }
         }
         return $deleted;
     }
 
+    /** @return array<string,true> */
+    private function pendingCheckpointArchives(): array
+    {
+        $protected = [];
+        foreach (glob($this->rootDir . '/data/operations/pending/*.json') ?: [] as $file) {
+            $entry = json_decode((string)@file_get_contents($file), true);
+            if (!is_array($entry) || in_array($entry['status'] ?? null, ['committed','rolled_back','recovered'], true)) { continue; }
+            $archive = (string)($entry['checkpoint']['archive_path'] ?? '');
+            if ($archive !== '' && realpath(dirname($archive)) === realpath($this->backupDir)) {
+                $protected[$archive] = true;
+            }
+        }
+        return $protected;
+    }
+
     private function archiveTimestampFromName(string $name): string
     {
-        return preg_match('~^cms_full_(\d{8}_\d{6})\.zip(?:\.enc)?$~', $name, $m) ? (string)$m[1] : '';
+        return preg_match('~^cms_full_(\d{8}_\d{6}(?:_\d{6}_[a-f0-9]{12})?)\.zip(?:\.enc)?$~', $name, $m) ? (string)$m[1] : '';
     }
 
     private function isFullBackupArchiveName(string $name): bool
     {
-        return (bool)preg_match('~^cms_full_\d{8}_\d{6}\.zip(?:\.enc)?$~', $name);
+        return (bool)preg_match('~^cms_full_\d{8}_\d{6}(?:_\d{6}_[a-f0-9]{12})?\.zip(?:\.enc)?$~', $name);
     }
 
     private function isScheduleDue(array $settings): bool

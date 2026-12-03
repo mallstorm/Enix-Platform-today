@@ -77,7 +77,7 @@ pc_assert(!$repo->consumeStageSkip($projectId,'factcheck'),'stage skip is one-sh
 $admin=(string)file_get_contents($root.'/extensions/vendor/enix_ai_content_center/src/AdminRenderer.php');
 pc_assert(str_contains($admin,'Возобновление с контрольной точки')&&str_contains($admin,'Журнал выполнения этапов'),'production controls visible in project UI');
 pc_assert(str_contains($admin,'dead-letter')&&str_contains($admin,'Проверить зависшие'),'dead-letter and stale recovery visible in queue UI');
-$migration=(string)file_get_contents($root.'/data/migrations/130_ai_content_pipeline_control.php');
+$migration=(string)file_get_contents($root.'/install/schema.sql');
 pc_assert(str_contains($migration,'ai_content_stage_runs')&&str_contains($migration,'ai_content_job_runtime'),'migration creates observability tables');
 
 echo "AI Content Center production pipeline control smoke passed.\n";

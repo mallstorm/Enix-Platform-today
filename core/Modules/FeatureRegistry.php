@@ -1,94 +1,257 @@
 <?php
 /**
- * Enix Platform 1.8.01 — единый реестр штатных возможностей и внешних интеграций.
+ * Enix Platform — единый реестр штатных возможностей, интеграций и admin tools.
  *
- * Карточки админки больше не должны самостоятельно придумывать статус одной
- * и той же функции. Здесь хранится единое описание, а рабочие настройки
- * по-прежнему остаются в config.php.
+ * Название, URL, иконка и базовая политика функции описываются ровно один раз.
+ * Публичные методы являются представлениями единого каталога и сохраняют
+ * прежние формы данных для существующих экранов админки.
  */
 namespace Enix\Modules;
 
 final class FeatureRegistry
 {
+    /** @return array<int,array<string,mixed>> */
     public static function components(array $config = []): array
     {
         $modules = (array)($config['modules'] ?? []);
-        $definitions = [
-            'forum' => ['title' => 'Форум', 'description' => 'Разделы, темы, сообщения, жалобы и модерация сообщества.', 'url' => '?page=forum', 'icon' => 'FORUM', 'icon_image' => 'assets/images/modules/forum-art.svg', 'toggleable' => true, 'default' => false],
-            'marketplace' => ['title' => 'Marketplace', 'description' => 'Встроенная торговая площадка товаров, файлов и услуг.', 'url' => '?page=components&action=marketplace', 'icon' => 'SHOP', 'icon_image' => 'assets/images/modules/marketplace-art.svg', 'toggleable' => true, 'default' => false],
-            'gallery' => ['title' => 'Галерея сайта', 'description' => 'Галереи изображений и управление медиа-материалами.', 'url' => '?page=gallery', 'icon' => 'IMG', 'icon_image' => 'assets/images/modules/gallery-art.svg', 'toggleable' => false, 'default' => true],
-            'banners' => ['title' => 'Баннеры', 'description' => 'Рекламные материалы и встроенные баннерные позиции.', 'url' => '?page=banners', 'icon' => 'ADS', 'icon_image' => 'assets/images/modules/banners-art.svg', 'toggleable' => false, 'default' => true],
-                        'messages' => ['title' => 'Личные сообщения', 'description' => 'Внутренние сообщения между пользователями сайта.', 'url' => '?page=messages', 'icon' => 'MSG', 'icon_image' => 'assets/images/modules/messages-art.svg', 'toggleable' => false, 'default' => true],
-            'players' => ['title' => 'Медиаплееры', 'description' => 'Настройки встроенных видео- и аудиоплееров.', 'url' => '?page=players', 'icon' => 'PLAY', 'icon_image' => 'assets/images/modules/players-art.svg', 'toggleable' => false, 'default' => true],
-            'support_center' => ['title' => 'Центр поддержки', 'description' => 'Виджет обратной связи, очередь операторов и онлайн-чат с посетителями.', 'url' => '?page=support', 'icon' => 'CHAT', 'icon_image' => 'assets/images/modules/support-center-art.svg', 'toggleable' => true, 'default' => false],
-            // Email-центр является главным почтовым центром CMS. Рассылки больше не являются отдельной карточкой, а открываются вкладкой внутри Email-центра.
-            'email_center' => ['title' => 'Email-центр', 'description' => 'SMTP, отправитель, системные шаблоны, рассылки, подписчики, очередь и логи писем.', 'url' => '?page=email_center', 'icon' => 'SMTP', 'icon_image' => 'assets/images/modules/email-center-art.svg', 'toggleable' => false, 'default' => true],
-        ];
-
-        foreach ($definitions as $key => &$item) {
+        $rows = [];
+        foreach (self::definitions() as $key => $definition) {
+            if (($definition['kind'] ?? '') !== 'component') {
+                continue;
+            }
             $entry = (array)($modules[$key] ?? []);
-            $item['key'] = $key;
-            $item['enabled'] = array_key_exists('enabled', $entry) ? !empty($entry['enabled']) : (bool)$item['default'];
-            $item['type_label'] = 'Компонент';
-            $item['capabilities'] = ['mysql' => true, 'sqlite_standalone' => true, 'sqlite_failover' => true];
+            $row = self::componentFields($definition);
+            $row['key'] = $key;
+            $row['enabled'] = array_key_exists('enabled', $entry)
+                ? !empty($entry['enabled'])
+                : (bool)($definition['default'] ?? false);
+            $row['type_label'] = 'Компонент';
+            $row['capabilities'] = (array)($definition['capabilities'] ?? self::defaultCapabilities());
+            $rows[] = $row;
         }
-        unset($item);
-
-        return array_values($definitions);
+        return $rows;
     }
 
+    /** @return array<int,array<string,mixed>> */
     public static function integrations(array $config = []): array
     {
         $modules = (array)($config['modules'] ?? []);
-        $telegram = (array)($config['telegram_notifications'] ?? []);
-        $rows = [
-            self::integration('telegram_notifications', 'Telegram Notifications', 'Уведомления операторов и команды ответа для центра поддержки.', '?page=telegram_notifications', false, true, 'assets/images/modules/telegram-art.svg', 'TG', $modules, $telegram),
-            self::integration('cloudflare_cdn', 'CDN Security Center', 'Cloudflare CDN, кеш, безопасность, прогрев и история операций.', '?page=integrations&action=cloudflare', false, false, 'assets/images/modules/cloudflare-art.svg', 'CDN', $modules),
-            self::integration('cloud_backup', 'Облачное Резервирование', 'Полное облачное резервирование CMS: локальные архивы, проверка, облачная выгрузка и подготовка восстановления.', '?page=integrations&action=cloud_backup', false, false, 'assets/images/modules/cloud-backup-art.svg', 'BKP', $modules),
-            self::integration('social_auth', 'OAuth и социальный вход', 'Подключение внешних провайдеров авторизации пользователей.', '?page=social', false, true, 'assets/images/modules/social-auth-art.svg', 'AUTH', $modules),
-            self::integration('rss_widgets', 'RSS-информеры', 'Получение данных из внешних RSS- и Atom-источников.', '?page=rsswidgets', false, true, 'assets/images/modules/rss-widgets-art.svg', 'RSS', $modules),
-            self::integration('rss_import', 'RSS импорт новостей', 'Импорт публикаций из внешних RSS- и Atom-источников.', '?page=import&action=rss', false, true, 'assets/images/modules/rss-import-art.svg', 'IMP', $modules),
-        ];
+        $rows = [];
+        foreach (self::definitions() as $key => $definition) {
+            if (($definition['kind'] ?? '') !== 'integration') {
+                continue;
+            }
+
+            $detail = [];
+            $configKey = (string)($definition['detail_config_key'] ?? '');
+            if ($configKey !== '') {
+                $detail = (array)($config[$configKey] ?? []);
+            }
+            $entry = (array)($modules[$key] ?? []);
+            $enabled = array_key_exists('enabled', $entry)
+                ? !empty($entry['enabled'])
+                : (array_key_exists('enabled', $detail)
+                    ? !empty($detail['enabled'])
+                    : (bool)($definition['default'] ?? false));
+
+            $configuredEntry = $detail !== [] ? $detail : $entry;
+            $configured = false;
+            foreach ($configuredEntry as $field => $value) {
+                if ($field !== 'enabled' && $field !== 'updated_at' && $value !== '' && $value !== [] && $value !== null) {
+                    $configured = true;
+                    break;
+                }
+            }
+
+            $rows[] = [
+                'key' => $key,
+                'title' => (string)$definition['title'],
+                'description' => (string)$definition['description'],
+                'url' => (string)$definition['url'],
+                'enabled' => $enabled,
+                'configured' => $configured,
+                'failover_safe' => (bool)($definition['failover_safe'] ?? false),
+                'type_label' => 'Внешняя интеграция',
+                'icon_image' => (string)$definition['icon_image'],
+                'icon' => (string)$definition['icon'],
+            ];
+        }
         return $rows;
     }
 
     /** @return array<string,array<string,mixed>> */
     public static function adminTools(): array
     {
+        $definitions = self::definitions();
+        $order = [
+            'marketplace',
+            'cloud_backup',
+            'nofollow_manager',
+            'robots_manager',
+            'sitemap_manager',
+            'cloudflare_cdn',
+            'import_tools',
+        ];
+        $rows = [];
+        foreach ($order as $key) {
+            if (!isset($definitions[$key])) {
+                continue;
+            }
+            $definition = $definitions[$key];
+            if (empty($definition['admin_tool']) && ($definition['kind'] ?? '') !== 'admin_tool') {
+                continue;
+            }
+            $rows[$key] = self::adminToolFields($definition);
+        }
+        return $rows;
+    }
+
+    /** @return array<string,mixed> */
+    public static function get(string $key): array
+    {
+        $definitions = self::definitions();
+        return $definitions[$key] ?? [];
+    }
+
+    /** @return array<int,string> */
+    public static function keys(): array
+    {
+        return array_keys(self::definitions());
+    }
+
+    /** @return array<string,array<string,mixed>> */
+    private static function definitions(): array
+    {
         return [
-            'marketplace' => ['title' => 'Marketplace', 'description' => 'Торговая площадка CMS.', 'icon' => 'SHOP', 'icon_image' => 'assets/images/modules/marketplace-art.svg', 'toggleable' => true, 'enabled_by_default' => false, 'url' => '?page=components&action=marketplace'],
-            'cloud_backup' => ['title' => 'Облачное Резервирование', 'description' => 'Полное облачное резервирование CMS во внешнее хранилище.', 'icon' => 'CLOUD', 'icon_image' => 'assets/images/modules/cloud-backup-art.svg', 'toggleable' => true, 'enabled_by_default' => false, 'url' => '?page=integrations&action=cloud_backup'],
-            'nofollow_manager' => ['title' => 'Nofollow и SEO-вставки', 'description' => 'Правила noindex/nofollow и служебные вставки.', 'icon' => 'SEO+', 'icon_image' => 'assets/images/modules/nofollow-art.svg', 'toggleable' => true, 'enabled_by_default' => true, 'url' => '?page=seo&action=nofollow'],
-            'robots_manager' => ['title' => 'Robots.txt менеджер', 'description' => 'Редактирование robots.txt с историей версий.', 'icon' => 'ROBOTS', 'icon_image' => 'assets/images/modules/robots-art.svg', 'toggleable' => false, 'url' => '?page=seo&action=robots'],
-            'sitemap_manager' => ['title' => 'Карта сайта', 'description' => 'Генерация sitemap.xml.', 'icon' => 'SITE', 'icon_image' => 'assets/images/modules/sitemap-art.svg', 'toggleable' => false, 'url' => '?page=seo&action=sitemap'],
-            'cloudflare_cdn' => ['title' => 'CDN Security Center', 'description' => 'Cloudflare CDN, кеш, безопасность и история операций.', 'icon' => 'CF', 'icon_image' => 'assets/images/modules/cloudflare-art.svg', 'toggleable' => true, 'enabled_by_default' => false, 'url' => '?page=integrations&action=cloudflare'],
-            'import_tools' => ['title' => 'Импорт данных', 'description' => 'Единый центр импорта публикаций и внешних дампов.', 'icon' => 'IMP', 'icon_image' => 'assets/images/modules/import-art.svg', 'toggleable' => false, 'url' => '?page=import'],
+            'forum' => self::component('Форум', 'Разделы, темы, сообщения, жалобы и модерация сообщества.', '?page=forum', 'FORUM', 'assets/images/modules/forum-art.svg', true, false),
+            'marketplace' => self::component('Marketplace', 'Встроенная торговая площадка товаров, файлов и услуг.', '?page=components&action=marketplace', 'SHOP', 'assets/images/modules/marketplace-art.svg', true, false) + [
+                'admin_tool' => true,
+                'admin' => ['description' => 'Торговая площадка CMS.', 'enabled_by_default' => false],
+            ],
+            'gallery' => self::component('Галерея сайта', 'Галереи изображений и управление медиа-материалами.', '?page=gallery', 'IMG', 'assets/images/modules/gallery-art.svg', false, true),
+            'banners' => self::component('Баннеры', 'Рекламные материалы и встроенные баннерные позиции.', '?page=banners', 'ADS', 'assets/images/modules/banners-art.svg', false, true),
+            'messages' => self::component('Личные сообщения', 'Внутренние сообщения между пользователями сайта.', '?page=messages', 'MSG', 'assets/images/modules/messages-art.svg', false, true),
+            'players' => self::component('Медиаплееры', 'Настройки встроенных видео- и аудиоплееров.', '?page=players', 'PLAY', 'assets/images/modules/players-art.svg', false, true),
+            'support_center' => self::component('Центр поддержки', 'Виджет обратной связи, очередь операторов и онлайн-чат с посетителями.', '?page=support', 'CHAT', 'assets/images/modules/support-center-art.svg', true, false),
+            'email_center' => self::component('Email-центр', 'SMTP, отправитель, системные шаблоны, рассылки, подписчики, очередь и логи писем.', '?page=email_center', 'SMTP', 'assets/images/modules/email-center-art.svg', false, true),
+
+            'telegram_notifications' => self::integration('Telegram Notifications', 'Уведомления операторов и команды ответа для центра поддержки.', '?page=telegram_notifications', 'TG', 'assets/images/modules/telegram-art.svg', false, true) + [
+                'detail_config_key' => 'telegram_notifications',
+            ],
+            'cloudflare_cdn' => self::integration('CDN Security Center', 'Cloudflare CDN, кеш, безопасность, прогрев и история операций.', '?page=integrations&action=cloudflare', 'CDN', 'assets/images/modules/cloudflare-art.svg', false, false) + [
+                'admin_tool' => true,
+                'admin' => [
+                    'description' => 'Cloudflare CDN, кеш, безопасность и история операций.',
+                    'icon' => 'CF',
+                    'toggleable' => true,
+                    'enabled_by_default' => false,
+                ],
+            ],
+            'cloud_backup' => self::integration('Облачное Резервирование', 'Полное облачное резервирование CMS: локальные архивы, проверка, облачная выгрузка и подготовка восстановления.', '?page=integrations&action=cloud_backup', 'BKP', 'assets/images/modules/cloud-backup-art.svg', false, false) + [
+                'admin_tool' => true,
+                'admin' => [
+                    'description' => 'Полное облачное резервирование CMS во внешнее хранилище.',
+                    'icon' => 'CLOUD',
+                    'toggleable' => true,
+                    'enabled_by_default' => false,
+                ],
+            ],
+            'social_auth' => self::integration('OAuth и социальный вход', 'Подключение внешних провайдеров авторизации пользователей.', '?page=social', 'AUTH', 'assets/images/modules/social-auth-art.svg', false, true),
+            'rss_widgets' => self::integration('RSS-информеры', 'Получение данных из внешних RSS- и Atom-источников.', '?page=rsswidgets', 'RSS', 'assets/images/modules/rss-widgets-art.svg', false, true),
+            'rss_import' => self::integration('RSS импорт новостей', 'Импорт публикаций из внешних RSS- и Atom-источников.', '?page=import&action=rss', 'IMP', 'assets/images/modules/rss-import-art.svg', false, true),
+
+            'nofollow_manager' => self::adminTool('Nofollow и SEO-вставки', 'Правила noindex/nofollow и служебные вставки.', '?page=seo&action=nofollow', 'SEO+', 'assets/images/modules/nofollow-art.svg', true, true),
+            'robots_manager' => self::adminTool('Robots.txt менеджер', 'Редактирование robots.txt с историей версий.', '?page=seo&action=robots', 'ROBOTS', 'assets/images/modules/robots-art.svg', false),
+            'sitemap_manager' => self::adminTool('Карта сайта', 'Генерация sitemap.xml.', '?page=seo&action=sitemap', 'SITE', 'assets/images/modules/sitemap-art.svg', false),
+            'import_tools' => self::adminTool('Импорт данных', 'Единый центр импорта публикаций и внешних дампов.', '?page=import', 'IMP', 'assets/images/modules/import-art.svg', false),
         ];
     }
 
-    private static function integration(string $key, string $title, string $description, string $url, bool $default, bool $failoverSafe, string $iconImage, string $icon, array $modules, array $detail = []): array
+    /** @return array<string,mixed> */
+    private static function component(string $title, string $description, string $url, string $icon, string $iconImage, bool $toggleable, bool $default): array
     {
-        $entry = (array)($modules[$key] ?? []);
-        $enabled = array_key_exists('enabled', $entry) ? !empty($entry['enabled']) : (array_key_exists('enabled', $detail) ? !empty($detail['enabled']) : $default);
-        $configuredEntry = $detail !== [] ? $detail : $entry;
-        $configured = false;
-        foreach ($configuredEntry as $field => $value) {
-            if ($field !== 'enabled' && $field !== 'updated_at' && $value !== '' && $value !== [] && $value !== null) {
-                $configured = true;
-                break;
-            }
-        }
         return [
-            'key' => $key,
+            'kind' => 'component',
             'title' => $title,
             'description' => $description,
             'url' => $url,
-            'enabled' => $enabled,
-            'configured' => $configured,
-            'failover_safe' => $failoverSafe,
-            'type_label' => 'Внешняя интеграция',
-            'icon_image' => $iconImage,
             'icon' => $icon,
+            'icon_image' => $iconImage,
+            'toggleable' => $toggleable,
+            'default' => $default,
+            'capabilities' => self::defaultCapabilities(),
         ];
+    }
+
+    /** @return array<string,mixed> */
+    private static function integration(string $title, string $description, string $url, string $icon, string $iconImage, bool $default, bool $failoverSafe): array
+    {
+        return [
+            'kind' => 'integration',
+            'title' => $title,
+            'description' => $description,
+            'url' => $url,
+            'icon' => $icon,
+            'icon_image' => $iconImage,
+            'default' => $default,
+            'failover_safe' => $failoverSafe,
+        ];
+    }
+
+    /** @return array<string,mixed> */
+    private static function adminTool(string $title, string $description, string $url, string $icon, string $iconImage, bool $toggleable, ?bool $enabledByDefault = null): array
+    {
+        $row = [
+            'kind' => 'admin_tool',
+            'title' => $title,
+            'description' => $description,
+            'url' => $url,
+            'icon' => $icon,
+            'icon_image' => $iconImage,
+            'toggleable' => $toggleable,
+        ];
+        if ($enabledByDefault !== null) {
+            $row['admin_enabled_by_default'] = $enabledByDefault;
+        }
+        return $row;
+    }
+
+    /** @return array<string,mixed> */
+    private static function componentFields(array $definition): array
+    {
+        $allowed = ['title', 'description', 'url', 'icon', 'icon_image', 'toggleable', 'default'];
+        $row = [];
+        foreach ($allowed as $field) {
+            if (array_key_exists($field, $definition)) {
+                $row[$field] = $definition[$field];
+            }
+        }
+        return $row;
+    }
+
+    /** @return array<string,mixed> */
+    private static function adminToolFields(array $definition): array
+    {
+        $admin = (array)($definition['admin'] ?? []);
+        $row = [
+            'title' => (string)($admin['title'] ?? $definition['title']),
+            'description' => (string)($admin['description'] ?? $definition['description']),
+            'icon' => (string)($admin['icon'] ?? $definition['icon']),
+            'icon_image' => (string)($admin['icon_image'] ?? $definition['icon_image']),
+            'toggleable' => (bool)($admin['toggleable'] ?? $definition['toggleable'] ?? false),
+            'url' => (string)($admin['url'] ?? $definition['url']),
+        ];
+        if (array_key_exists('enabled_by_default', $admin)) {
+            $row['enabled_by_default'] = (bool)$admin['enabled_by_default'];
+        } elseif (array_key_exists('admin_enabled_by_default', $definition)) {
+            $row['enabled_by_default'] = (bool)$definition['admin_enabled_by_default'];
+        }
+        return $row;
+    }
+
+    /** @return array<string,bool> */
+    private static function defaultCapabilities(): array
+    {
+        return ['mysql' => true, 'sqlite_standalone' => true, 'sqlite_failover' => true];
     }
 }

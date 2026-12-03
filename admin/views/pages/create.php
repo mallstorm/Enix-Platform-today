@@ -1,6 +1,6 @@
 <?php
-$page = $page ?? [];
-$isEdit = !empty($page['id']);
+$pageRecord = is_array($page_record ?? null) ? $page_record : [];
+$isEdit = !empty($pageRecord['id']);
 $error = $error ?? '';
 ?>
 
@@ -22,15 +22,15 @@ $error = $error ?? '';
             <div class="card-body">
                 <div class="form-group">
                     <label for="title">Заголовок *</label>
-                    <input id="title" type="text" name="title" class="form-control" required value="<?= htmlspecialchars((string)($page['title'] ?? '')) ?>" oninput="generateSlug(this.value)">
+                    <input id="title" type="text" name="title" class="form-control" required value="<?= htmlspecialchars((string)($pageRecord['title'] ?? '')) ?>" oninput="generateSlug(this.value)">
                 </div>
                 <div class="form-group">
                     <label for="slug">Slug</label>
-                    <input id="slug" type="text" name="slug" class="form-control" value="<?= htmlspecialchars((string)($page['slug'] ?? '')) ?>">
+                    <input id="slug" type="text" name="slug" class="form-control" value="<?= htmlspecialchars((string)($pageRecord['slug'] ?? '')) ?>">
                 </div>
                 <div class="form-group" style="margin-bottom:0;">
                     <label for="content">Текст страницы</label>
-                    <textarea id="content" name="content" rows="18" class="form-control"><?= htmlspecialchars((string)($page['content'] ?? '')) ?></textarea>
+                    <textarea id="content" name="content" rows="18" class="form-control"><?= htmlspecialchars((string)($pageRecord['content'] ?? '')) ?></textarea>
                 </div>
             </div>
         </section>
@@ -38,7 +38,7 @@ $error = $error ?? '';
         <section class="card">
             <div class="card-header"><h3>Параметры</h3></div>
             <div class="card-body">
-                <?php $isPublished = (($page['status'] ?? 'draft') === 'published' || !empty($page['is_active'])); ?>
+                <?php $isPublished = (($pageRecord['status'] ?? 'draft') === 'published' || !empty($pageRecord['is_active'])); ?>
                 <div class="form-group">
                     <label class="custom-checkbox">
                         <input type="checkbox" name="is_active" value="1" <?= $isPublished ? 'checked' : '' ?>>
@@ -47,23 +47,23 @@ $error = $error ?? '';
                 </div>
                 <div class="form-group">
                     <label for="position">Порядок сортировки</label>
-                    <input id="position" type="number" name="position" class="form-control" min="0" value="<?= (int)($page['sort_order'] ?? $page['position'] ?? 0) ?>">
+                    <input id="position" type="number" name="position" class="form-control" min="0" value="<?= (int)($pageRecord['sort_order'] ?? $pageRecord['position'] ?? 0) ?>">
                 </div>
                 <hr style="margin:14px 0; border:none; border-top:1px solid #e5e7eb;">
                 <div class="form-group">
                     <label for="meta_title">Meta title</label>
-                    <input id="meta_title" type="text" name="meta_title" class="form-control" value="<?= htmlspecialchars((string)($page['meta_title'] ?? '')) ?>">
+                    <input id="meta_title" type="text" name="meta_title" class="form-control" value="<?= htmlspecialchars((string)($pageRecord['meta_title'] ?? '')) ?>">
                 </div>
                 <div class="form-group">
                     <label for="meta_description">Meta description</label>
-                    <textarea id="meta_description" name="meta_description" rows="4" class="form-control"><?= htmlspecialchars((string)($page['meta_description'] ?? '')) ?></textarea>
+                    <textarea id="meta_description" name="meta_description" rows="4" class="form-control"><?= htmlspecialchars((string)($pageRecord['meta_description'] ?? '')) ?></textarea>
                 </div>
                 <div class="form-group">
                     <label for="meta_keywords">Meta keywords</label>
-                    <input id="meta_keywords" type="text" name="meta_keywords" class="form-control" value="<?= htmlspecialchars((string)($page['meta_keywords'] ?? '')) ?>">
+                    <input id="meta_keywords" type="text" name="meta_keywords" class="form-control" value="<?= htmlspecialchars((string)($pageRecord['meta_keywords'] ?? '')) ?>">
                 </div>
-                <?php if ($isEdit && !empty($page['slug'])): ?>
-                <a href="/page/<?= htmlspecialchars((string)$page['slug']) ?>" target="_blank" rel="noopener" class="btn btn-secondary">Открыть на сайте</a>
+                <?php if ($isEdit && !empty($pageRecord['slug'])): ?>
+                <a href="/page/<?= htmlspecialchars((string)$pageRecord['slug']) ?>" target="_blank" rel="noopener" class="btn btn-secondary">Открыть на сайте</a>
                 <?php endif; ?>
             </div>
         </section>

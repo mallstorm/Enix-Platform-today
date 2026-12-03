@@ -27,7 +27,7 @@ final class ExtensionManagerService
     private const ALLOWED_TYPES = [
         'widget', 'admin_tool', 'integration_provider', 'payment_provider', 'delivery_provider',
         'email_provider', 'sms_provider', 'oauth_provider', 'import_adapter', 'template_pack',
-        'vertical_pack', 'content_block', 'shortcode_pack', 'diagnostic_pack'
+        'vertical_pack', 'content_block', 'shortcode_pack', 'diagnostic_pack', 'content_ai'
     ];
 
     private const FORBIDDEN_ROOTS = ['core/', 'admin/index.php', 'install/', 'data/config.php', 'data/config.enc', 'data/keys/', 'vendor/', '.git/'];
@@ -503,6 +503,7 @@ final class ExtensionManagerService
             ['key' => 'import_adapter', 'title' => 'Импортёр', 'description' => 'Дополнительный адаптер импорта из другой CMS.'],
             ['key' => 'integration_provider', 'title' => 'Интеграция', 'description' => 'Интеграционный модуль или внешний сервис.'],
             ['key' => 'admin_tool', 'title' => 'Инструмент', 'description' => 'Админский инструмент с собственной страницей управления.'],
+            ['key' => 'content_ai', 'title' => 'AI-контент', 'description' => 'Редакция, генерация и модерация материалов с помощью AI.'],
             ['key' => 'security', 'title' => 'Безопасность', 'description' => 'Модуль защиты, проверки, фильтрации или политики доступа.'],
             ['key' => 'analytics', 'title' => 'Аналитика', 'description' => 'Отчёты, метрики, мониторинг и диагностические панели.'],
             ['key' => 'template_pack', 'title' => 'Пакет шаблонов', 'description' => 'Набор шаблонов без перезаписи ядра.'],
@@ -518,8 +519,8 @@ final class ExtensionManagerService
             'title' => 'Hello Widget',
             'version' => '1.0.0',
             'author' => 'Enix',
-            'cms_branch' => '2.3.46n16',
-            'cms_min' => '2.3.46n16',
+            'cms_branch' => '2.3',
+            'cms_min' => '2.3.0',
             'category' => 'widget',
             'entry' => 'src/HelloWidgetExtension.php',
             'class' => 'EnixExtension\\HelloWidget\\HelloWidgetExtension',

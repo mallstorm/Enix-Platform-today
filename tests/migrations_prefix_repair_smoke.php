@@ -52,14 +52,17 @@ function ok(bool $condition, string $label): void
 }
 
 // Проверяем общую подстановку маркера в MigrationRunner на миграции 003.
+$tmpMigrations = sys_get_temp_dir() . '/enix_prefix_migration_' . bin2hex(random_bytes(4));
+mkdir($tmpMigrations, 0700, true);
+file_put_contents($tmpMigrations . '/001_create_failover_storage.sql', "CREATE TABLE IF NOT EXISTS `{prefix}failover_replay_log` (`id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY);\n");
 $db = new PrefixMigrationFakeDb();
-$runner = new \Enix\Database\MigrationRunner($db, ROOT_DIR . '/data/migrations');
+$runner = new \Enix\Database\MigrationRunner($db, $tmpMigrations);
 $method = new ReflectionMethod($runner, 'runMigration');
 $method->setAccessible(true);
 $result = $method->invoke($runner, [
     'version' => '003-test',
     'name' => 'prefix_test',
-    'file' => '003_create_failover_storage.sql',
+    'file' => '001_create_failover_storage.sql',
     'type' => 'sql',
     'checksum' => '',
 ], null);
@@ -68,16 +71,5 @@ $joined = implode("\n", $db->queries);
 ok(str_contains($joined, '`enix_failover_replay_log`'), 'маркер {prefix} заменён на enix_');
 ok(!str_contains($joined, 'enix_prefixfailover'), 'ошибочное имя enix_prefix... больше не создаётся');
 
-// Проверяем repair-миграцию: правильные таблицы создаются, данные из старой
-// ошибочной таблицы копируются в корректную без удаления исходника.
-$db = new PrefixMigrationFakeDb(['enix_prefixsupport_conversations']);
-$repairResult = (static function ($db) {
-    return include ROOT_DIR . '/data/migrations/006_repair_prefixed_service_tables.php';
-})($db);
-ok($repairResult === true, 'repair-миграция завершается успешно');
-$joined = implode("\n", $db->queries);
-ok(str_contains($joined, 'CREATE TABLE IF NOT EXISTS `enix_support_conversations`'), 'создаётся корректная таблица центра поддержки');
-ok(str_contains($joined, 'INSERT IGNORE INTO `enix_support_conversations` SELECT * FROM `enix_prefixsupport_conversations`'), 'данные переносятся из ошибочной таблицы');
-ok(!str_contains($joined, 'DROP TABLE'), 'ошибочные таблицы автоматически не удаляются');
-
+@unlink($tmpMigrations . '/001_create_failover_storage.sql'); @rmdir($tmpMigrations);
 echo "MIGRATIONS PREFIX REPAIR SMOKE: PASS\n";

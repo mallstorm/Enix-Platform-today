@@ -21,7 +21,7 @@ class RssWidgetService
         }
 
         $this->db = $db;
-        $this->ensureSchema();
+        // Schema belongs to install/schema.sql and MigrationRunner, never an HTTP request.
     }
 
     public function getActiveWidgets(): array
@@ -131,20 +131,13 @@ class RssWidgetService
 
     private function httpGet(string $url): string
     {
-        if (function_exists('curl_init')) {
-            $ch = curl_init($url);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 15);
-            curl_setopt($ch, CURLOPT_USERAGENT, 'Enix Platform-RSSWidget/2.1.0');
-            $raw = curl_exec($ch);
-            curl_close($ch);
-            return is_string($raw) ? $raw : '';
+        try {
+            $res = \Enix\Security\OutboundUrlGuard::fetch($url, ['User-Agent: Enix Platform-RSSWidget/2.1.0'], 15, 2097152, 3);
+        } catch (\Throwable $e) {
+            return '';
         }
 
-        $ctx = stream_context_create(['http' => ['timeout' => 15, 'user_agent' => 'Enix Platform-RSSWidget/2.1.0']]);
-        $raw = @file_get_contents($url, false, $ctx);
-        return is_string($raw) ? $raw : '';
+        return ($res['error'] === '' && $res['status'] < 400) ? $res['body'] : '';
     }
 
     private function persistFetchResult(int $widgetId, array $result): void
@@ -168,32 +161,5 @@ class RssWidgetService
         ], ['id' => $widgetId]);
     }
 
-    private function ensureSchema(): void
-    {
-        if (strtolower($this->db->getType()) !== 'mysql') {
-            return;
-        }
 
-        try {
-            $this->db->query(
-                "CREATE TABLE IF NOT EXISTS {rss_widgets} (
-                    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                    title VARCHAR(190) NOT NULL,
-                    feed_url VARCHAR(500) NOT NULL,
-                    items_limit INT NOT NULL DEFAULT 5,
-                    cache_minutes INT NOT NULL DEFAULT 30,
-                    status ENUM('active','disabled') NOT NULL DEFAULT 'active',
-                    sort_order INT NOT NULL DEFAULT 0,
-                    last_payload_json LONGTEXT NULL,
-                    last_error TEXT NULL,
-                    last_fetched_at DATETIME NULL,
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                    INDEX idx_status_sort (status, sort_order)
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
-            );
-        } catch (\Throwable $e) {
-            // ignore schema sync failures at runtime
-        }
-    }
 }

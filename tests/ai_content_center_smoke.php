@@ -55,10 +55,8 @@ $fake=new class implements \Enix\Database\DatabaseInterface {
     public function count(string $table,array $conditions=[]): int{return 0;} public function beginTransaction(): bool{return true;} public function commit(): bool{return true;} public function rollback(): bool{return true;}
     public function escape($value): string{return (string)$value;} public function lastInsertId(): int{return 1;} public function getType(): string{return 'sqlite';}
 };
-$db=$fake; $migrationResult=include $root.'/data/migrations/129_ai_content_center.php';
-acc_assert($migrationResult===true,'migration returns success');
-acc_assert(count($fake->queries)>=7,'migration creates all core AI tables');
-acc_assert(str_contains(implode("\n",$fake->queries),'ai_content_projects'),'project table included in migration');
+$schemaSql=(string)file_get_contents($root.'/install/schema.sql');
+foreach (['ai_content_projects','ai_content_artifacts','ai_content_jobs','ai_content_usage','ai_content_sources','ai_content_claims','ai_content_knowledge_documents'] as $accTable) { acc_assert(str_contains($schemaSql,'`{prefix}'.$accTable.'`'),'baseline schema creates '.$accTable); }
 
 // 5. Native admin actions validate authentication and CSRF before writes.
 $rendererSource=(string)file_get_contents($root.'/extensions/vendor/enix_ai_content_center/src/AdminRenderer.php');

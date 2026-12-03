@@ -1,5 +1,8 @@
 <?php
 $root = dirname(__DIR__);
+define('ROOT_DIR', $root); define('CORE_DIR', $root . '/core');
+require_once CORE_DIR . '/Autoloader.php';
+\Enix\Core\Autoloader::register();
 require_once $root . '/core/Services/RssInboundCenterService.php';
 require_once $root . '/core/Services/RssInboundReadinessService.php';
 

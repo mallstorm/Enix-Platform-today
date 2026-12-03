@@ -731,7 +731,9 @@ final class M3uPortalService
     {
         $payload = $this->publicPlaylistBySlug($slug);
         if (!$payload) { throw new RuntimeException('Плейлист не найден.'); }
-        return $this->renderM3u((array)$payload['channels'], (string)(($payload['playlist'] ?? [])['epg_url'] ?? ''));
+        $playlist = (array)$payload['playlist'];
+        $channels = $this->safeFindAll('m3u_channels', ['playlist_id' => (int)$playlist['id'], 'status' => 'active'], ['order' => 'source_position ASC, id ASC']);
+        return $this->renderM3u($channels, (string)($playlist['epg_url'] ?? ''));
     }
 
     public function renderCustomPlaylist(string $token): string
@@ -1251,8 +1253,9 @@ final class M3uPortalService
 
     private function isPrimaryWritableMode(): bool
     {
-        try { if (method_exists($this->db, 'getRuntimeMode')) { return (string)$this->db->getRuntimeMode() === 'mysql'; } } catch (Throwable $e) { return false; }
-        return strtolower($this->db->getType()) === 'mysql';
+        try { if (method_exists($this->db, 'getRuntimeMode')) { return in_array((string)$this->db->getRuntimeMode(), ['mysql', 'sqlite_standalone'], true); } } catch (Throwable $e) { return false; }
+        // A native SQLite installation is a primary writer; emergency SQLite remains excluded above.
+        return in_array(strtolower($this->db->getType()), ['mysql', 'sqlite'], true);
     }
 
     private function uniqueSlug(string $value, int $ignoreId = 0): string

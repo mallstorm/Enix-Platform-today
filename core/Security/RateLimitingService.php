@@ -31,8 +31,10 @@ final class RateLimitingService
             && !method_exists($db, 'findAll')
             && !method_exists($db, 'insert');
 
-        $this->ensureSchema();
+        // Schema belongs to install/schema.sql and MigrationRunner, never an HTTP request.
     }
+
+    private static int $lastCleanupAt = 0;
 
     /**
      * Checks whether an action exceeded its sliding time window.
@@ -57,7 +59,12 @@ final class RateLimitingService
 
         // Keep one day of diagnostic history, but calculate limits strictly
         // inside the requested window.
-        $this->cleanupOldRecords(max(86400, $windowSeconds));
+        // Retention cleanup is throttled: at most once every 10 minutes per process (and sampled),
+        // instead of a DELETE on every single request.
+        if (time() - self::$lastCleanupAt > 600 && random_int(1, 20) === 1) {
+            self::$lastCleanupAt = time();
+            $this->cleanupOldRecords(max(86400, $windowSeconds));
+        }
 
         $cutoffTimestamp = time() - $windowSeconds;
         $attemptRows = $this->findAttempts($action, $identifier, $cutoffTimestamp);
@@ -208,24 +215,12 @@ final class RateLimitingService
 
     private function getClientIp(): string
     {
-        $candidates = [];
-        if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            foreach (explode(',', (string)$_SERVER['HTTP_X_FORWARDED_FOR']) as $candidate) {
-                $candidates[] = trim($candidate);
-            }
+        if (!class_exists(ClientIpResolver::class, false)) {
+            require_once __DIR__ . '/ClientIpResolver.php';
         }
-        if (!empty($_SERVER['HTTP_X_REAL_IP'])) {
-            $candidates[] = trim((string)$_SERVER['HTTP_X_REAL_IP']);
-        }
-        $candidates[] = trim((string)($_SERVER['REMOTE_ADDR'] ?? ''));
-
-        foreach ($candidates as $candidate) {
-            if (filter_var($candidate, FILTER_VALIDATE_IP)) {
-                return $candidate;
-            }
-        }
-
-        return '0.0.0.0';
+        // Single trusted-proxy aware resolver; forwarding headers are never trusted blindly.
+        $config = isset($GLOBALS['config']) && is_array($GLOBALS['config']) ? $GLOBALS['config'] : [];
+        return (new ClientIpResolver($config))->resolve($_SERVER);
     }
 
     private function recordAttempt(string $action, string $identifier): bool
@@ -345,33 +340,6 @@ final class RateLimitingService
             }
         } catch (\Throwable $e) {
             $this->logStorageError('cleanupOldRecords', $e);
-        }
-    }
-
-    private function ensureSchema(): void
-    {
-        if (!$this->db || !method_exists($this->db, 'query')) {
-            return;
-        }
-
-        // JSON and SQLite row stores create logical tables on demand and do
-        // not accept arbitrary DDL through query().
-        if (!$this->legacySqlMode && $this->databaseType() !== 'mysql') {
-            return;
-        }
-
-        try {
-            $this->db->query('CREATE TABLE IF NOT EXISTS ' . $this->tableReference() . ' (
-                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                action VARCHAR(255) NOT NULL,
-                identifier VARCHAR(255) NOT NULL DEFAULT \'\',
-                ip_address VARCHAR(45) NOT NULL DEFAULT \'\',
-                created_at DATETIME NOT NULL,
-                INDEX idx_action_identifier_created (action, identifier, created_at),
-                INDEX idx_ip_address_created (ip_address, created_at)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
-        } catch (\Throwable $e) {
-            $this->logStorageError('ensureSchema', $e);
         }
     }
 

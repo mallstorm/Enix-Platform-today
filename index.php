@@ -56,16 +56,6 @@ if (!$hasConfigPhp && !$hasConfigEnc) {
     }
 }
 
-// Запускаем сессию с безопасными параметрами
-session_start([
-    'cookie_httponly' => true,
-    'cookie_secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
-    'cookie_samesite' => 'Lax',
-    'cookie_path' => '/',
-    'use_only_cookies' => true,
-    'use_strict_mode' => true
-]);
-
 // Загружаем конфигурацию (поддержка encrypted config.enc)
 try {
     require_once CORE_DIR . '/Core/ConfigVault.php';
@@ -74,17 +64,35 @@ try {
     enix_bootstrap_fail('Не удалось загрузить конфигурацию: ' . $configError->getMessage());
 }
 
-// Принудительный HTTPS (если включен в конфиге)
-$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-    || ((int)($_SERVER['SERVER_PORT'] ?? 0) === 443)
-    || (strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
+// Автозагрузчик нужен раньше сессии: ClientIpResolver определяет HTTPS только через доверенные прокси.
+require_once CORE_DIR . '/Autoloader.php';
+Enix\Core\Autoloader::register();
+$GLOBALS['config'] = $config;
+$ipResolver = new Enix\Security\ClientIpResolver((array)$config);
+$isHttps = $ipResolver->isHttps($_SERVER);
+
+// Принудительный HTTPS (если включен в конфиге). Хост берётся из конфигурации, а не из заголовка клиента.
 if (!empty($config['force_https']) && !$isHttps && PHP_SAPI !== 'cli') {
-    $host = (string)($_SERVER['HTTP_HOST'] ?? ($_SERVER['SERVER_NAME'] ?? 'localhost'));
+    $configuredHost = (string)parse_url((string)($config['site_url'] ?? ''), PHP_URL_HOST);
+    $host = $configuredHost !== '' ? $configuredHost : (string)($_SERVER['HTTP_HOST'] ?? ($_SERVER['SERVER_NAME'] ?? 'localhost'));
     $host = preg_replace('/[^A-Za-z0-9.\-:\[\]]/', '', $host) ?: 'localhost';
     $uri = (string)($_SERVER['REQUEST_URI'] ?? '/');
+    if ($uri === '' || $uri[0] !== '/' || str_starts_with($uri, '//')) {
+        $uri = '/';
+    }
     header('Location: https://' . $host . $uri, true, 301);
     exit;
 }
+
+// Запускаем сессию с безопасными параметрами
+session_start([
+    'cookie_httponly' => true,
+    'cookie_secure' => $isHttps,
+    'cookie_samesite' => 'Lax',
+    'cookie_path' => '/',
+    'use_only_cookies' => true,
+    'use_strict_mode' => true
+]);
 
 if (!empty($config['site_offline'])) {
     header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex', true);
@@ -101,10 +109,6 @@ if (!function_exists('mb_internal_encoding')) {
 }
 mb_internal_encoding('UTF-8');
 header('Content-Type: text/html; charset=utf-8');
-
-// Загружаем автозагрузчик
-require_once CORE_DIR . '/Autoloader.php';
-Enix\Core\Autoloader::register();
 
 // Enforce one exclusive public site mode and repair stale vertical flags.
 $config = \Enix\Modules\SiteModeIsolation::repairPersistedConfig((array)$config, DATA_DIR);

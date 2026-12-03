@@ -65,7 +65,7 @@ $render = static function () use ($sourceRoot): string {
 };
 
 $composerHtml = $render();
-if (!str_contains($composerHtml, 'class="enix-composer-main"')
+if (!str_contains($composerHtml, 'class="enix-composer-main enix-region-body"')
     || !str_contains($composerHtml, '--enix-span-desktop:5')
     || !str_contains($composerHtml, '--enix-span-desktop:2')
     || substr_count($composerHtml, 'id="runtime-payload"') !== 1) {
@@ -79,8 +79,10 @@ if (empty($result['success'])) {
     exit(1);
 }
 $classicHtml = $render();
-if (str_contains($classicHtml, 'class="enix-composer-main"')
-    || !str_contains($classicHtml, 'class="container layout-grid"')
+$classicMain = (string)substr($classicHtml, (int)strpos($classicHtml, '<main'), (int)strpos($classicHtml, '</main>') - (int)strpos($classicHtml, '<main'));
+// Schema 5: classic mode renders the classic columns through the unified renderer.
+if (!str_contains($classicMain, 'data-section="classic_structure"')
+    || str_contains($classicMain, '--enix-span-desktop:5')
     || substr_count($classicHtml, 'id="runtime-payload"') !== 1) {
     fwrite(STDERR, "FAILED: classic public face was not restored\n");
     exit(1);
@@ -96,4 +98,4 @@ $remove = static function (string $path) use (&$remove): void {
 };
 $remove($tmp);
 
-echo "OK: public runtime migrates legacy home content into semantic slots and switches reversibly to classic geometry.\n";
+echo "OK: public runtime migrates legacy home content into semantic slots and switches reversibly to the classic columns.\n";

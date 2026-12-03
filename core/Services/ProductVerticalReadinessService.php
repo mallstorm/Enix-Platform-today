@@ -1,6 +1,8 @@
 <?php
 namespace Enix\Services;
 
+use Enix\Diagnostics\ReadinessEngine;
+
 /**
  * ENIX 2.3.46n16: 21-пунктовый QA-контракт публичного фронта и бизнес-готовности.
  * Неактивные/неприменимые вертикали не валят общий балл; проверяется продуктовый
@@ -28,7 +30,8 @@ final class ProductVerticalReadinessService
         $indexView = $this->read('templates/modern_portal/product_vertical/index.php') . $this->read('templates/default/product_vertical/index.php');
         $detailView = $this->read('templates/modern_portal/product_vertical/detail.php') . $this->read('templates/default/product_vertical/detail.php');
         $adminView = $auditView;
-        $migration = $this->read('data/migrations/110_product_verticals_product_ready.sql');
+        $migration = $this->read('install/schema.sql');
+        $runtime = $this->read('core/Services/ProductVerticalRuntimeCatalogService.php');
 
         $checks = [
             'vertical_registry' => [
@@ -68,7 +71,7 @@ final class ProductVerticalReadinessService
             ],
             'publication_status' => [
                 'title' => 'Есть статус публикации/готовности',
-                'ok' => str_contains($adminView, 'Готовность') && str_contains($controller, 'published'),
+                'ok' => str_contains($this->read('core/Services/ProductVerticalCatalogService.php'), 'published') && str_contains($runtime, "\$item['meta'][\$statusColumn]") && str_contains($runtime, "!== 'published'") && str_contains($controller, 'ProductVerticalRuntimeCatalogService'),
                 'details' => 'Публичная выборка пытается брать только published-записи',
             ],
             'action_form' => [
@@ -79,12 +82,12 @@ final class ProductVerticalReadinessService
             'lead_save' => [
                 'title' => 'Заявка сохраняется',
                 'ok' => str_contains($controller, 'saveLead') && str_contains($migration, 'product_vertical_leads'),
-                'details' => 'База + файловый fallback data/leads/product_vertical_leads.json',
+                'details' => 'DB-only active adapter; запись подтверждается после insert',
             ],
             'lead_center' => [
                 'title' => 'Заявка отображается в центре заявок',
                 'ok' => str_contains($this->read('core/Services/ProductVerticalCatalogService.php'), 'leads') || str_contains($migration, 'product_vertical_leads'),
-                'details' => 'Лиды сохраняются в единой таблице/fallback и отображаются через аудит/журнал вертикали',
+                'details' => 'Новые лиды сохраняются в единой таблице; исторический JSON доступен только для совместимого чтения',
             ],
             'admin_notification' => [
                 'title' => 'Есть уведомление администратора/журнал',
@@ -138,29 +141,17 @@ final class ProductVerticalReadinessService
             ],
         ];
 
-        $ok = 0;
-        $total = 0;
-        foreach ($checks as $key => &$check) {
-            $check['status'] = !empty($check['ok']) ? 'ok' : 'missing';
-            $check['not_applicable'] = false;
-            $total++;
-            if (!empty($check['ok'])) {
-                $ok++;
-            }
-        }
-        unset($check);
-
-        $score = (int)round(($ok / max(1, $total)) * 100);
+        $evaluation = ReadinessEngine::evaluate($checks, 96, 75);
         return [
             'title' => 'Финальный Аудит',
             'description' => '21-пунктовый контракт активной профильной вертикали: шаблон включает вертикаль, аудит проверяет публичные страницы, карточки, формы, workflow, SEO, mobile, безопасный режим пустой базы.',
-            'score' => $score,
-            'ok' => $ok,
-            'total' => $total,
-            'critical' => $score < 75 ? 1 : 0,
-            'warnings' => $score >= 75 && $score < 96 ? 1 : 0,
-            'status' => $score >= 96 ? 'ready' : ($score >= 75 ? 'needs_polish' : 'requires_attention'),
-            'items' => $checks,
+            'score' => $evaluation['score'],
+            'ok' => $evaluation['ok'],
+            'total' => $evaluation['total'],
+            'critical' => $evaluation['critical'],
+            'warnings' => $evaluation['warnings'],
+            'status' => $evaluation['status'],
+            'items' => $evaluation['items'],
             'product_verticals' => $this->verticalStatuses($defs),
             'not_applicable_policy' => 'Вертикаль, отключённая в config[verticals][slug][enabled]=false и не являющаяся активным шаблоном, получает статус not_applicable и не должна валить продуктовый QA.',
         ];

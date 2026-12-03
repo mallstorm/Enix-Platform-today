@@ -6,7 +6,65 @@ use RuntimeException;
 
 final class AiContentRepository
 {
+    private ?array $ownedJob=null;
+
     public function __construct(private DatabaseInterface $db) {}
+
+    public function editorial(): EditorialService { return new EditorialService($this->db, $this); }
+
+    public function research(): EditorialResearch { return new EditorialResearch($this->db,$this); }
+    public function evidence(): EditorialEvidence { return new EditorialEvidence($this); }
+
+    public function forgetJobContext(): void { $this->ownedJob=null; }
+    private function assertLease(int $projectId): void
+    {
+        if (!$this->ownedJob || (int)$this->ownedJob['project_id']!==$projectId) { return; }
+        $job=$this->db->findOne('ai_content_jobs',['id'=>(int)$this->ownedJob['id']]);
+        if (!$job || $job['status']!=='running' || empty($job['lock_token']) || !hash_equals((string)$this->ownedJob['lock_token'],(string)$job['lock_token'])) {
+            throw new AiPipelineControlException('lease_lost','Задание передано другому worker; устаревший результат отклонён.');
+        }
+    }
+    private function queueMutex(callable $callback): mixed { return $this->editorial()->ready()?$this->editorial()->synchronized($callback):$callback(); }
+    private function guarded(callable $callback,int $projectId): mixed
+    {
+        if (!$this->ownedJob || (int)$this->ownedJob['project_id']!==$projectId) { return $callback(); }
+        return $this->queueMutex(function() use($callback,$projectId) { $this->assertLease($projectId);return $callback(); });
+    }
+    public function updateProject(int $id, array $data): void
+    { $this->guarded(fn()=>$this->rawUpdateProject($id,$data),$id); }
+
+    public function addArtifact(int $projectId, string $type, mixed $content, array $meta=[]): int
+    { return $this->guarded(fn()=>$this->rawAddArtifact($projectId,$type,$content,$meta),$projectId); }
+
+    public function saveSources(int $projectId, int $artifactId, array $sources): void
+    { $this->guarded(fn()=>$this->rawSaveSources($projectId,$artifactId,$sources),$projectId); }
+
+    public function saveClaims(int $projectId, int $artifactId, array $claims): void
+    { $this->guarded(fn()=>$this->rawSaveClaims($projectId,$artifactId,$claims),$projectId); }
+
+    public function heartbeatJob(int $jobId, string $stage='', int $progress=0, string $message=''): void
+    { $this->guarded(fn()=>$this->rawHeartbeatJob($jobId,$stage,$progress,$message),(int)($this->ownedJob['project_id'] ?? 0)); }
+
+    public function startStageRun(int $projectId, int $jobId, string $stage, string $provider='', string $model='', int $progress=0, string $message=''): int
+    { return $this->guarded(fn()=>$this->rawStartStageRun($projectId,$jobId,$stage,$provider,$model,$progress,$message),$projectId); }
+
+    public function claimNextJob(): ?array
+    { $this->ownedJob=null; return $this->queueMutex(fn()=>$this->rawClaimNextJob()); }
+
+    public function recoverStaleJobs(int $timeoutSeconds=900): array
+    { return $this->queueMutex(function() use($timeoutSeconds) { $prior=$this->ownedJob;$this->ownedJob=null;try { return $this->rawRecoverStaleJobs($timeoutSeconds); } finally { $this->ownedJob=$prior; } }); }
+
+    public function completeJob(int $id, array $result=[]): void
+    { $this->guarded(function() use ($id,$result): void { $this->ownedJob=null; $this->rawCompleteJob($id,$result); },(int)($this->ownedJob['project_id'] ?? 0)); }
+
+    public function failJob(array $job, string $error, int $retryAfterSeconds=0): void
+    { $this->guarded(function() use ($job,$error,$retryAfterSeconds): void { $this->ownedJob=null; $this->rawFailJob($job,$error,$retryAfterSeconds); },(int)$job['project_id']); }
+
+    public function cancelJob(array $job, string $message='Остановлено пользователем.'): void
+    { $this->guarded(function() use ($job,$message): void { $this->ownedJob=null; $this->rawCancelJob($job,$message); },(int)$job['project_id']); }
+
+    public function automation(): EditorialAutomation { return new EditorialAutomation($this->db,$this); }
+    public function budget(): EditorialBudget { return new EditorialBudget($this->db,$this); }
 
     public function tablesReady(): bool
     {
@@ -74,7 +132,7 @@ final class AiContentRepository
             'target_audience'=>trim((string)($data['target_audience'] ?? 'Широкая аудитория')),
             'article_goal'=>trim((string)($data['article_goal'] ?? 'Информационная статья')),
             'tone'=>trim((string)($data['tone'] ?? 'Профессиональный и понятный')),
-            'length_target'=>max(700,min(12000,(int)($data['length_target'] ?? 1800))),
+            'length_target'=>max(!empty($data['editorial_channel_id'])?150:700,min(12000,(int)($data['length_target'] ?? 1800))),
             'main_keyword'=>Text::sub(trim((string)($data['main_keyword'] ?? '')),0,255),
             'extra_keywords'=>trim((string)($data['extra_keywords'] ?? '')),
             'research_enabled'=>!empty($data['research_enabled']) ? 1 : 0,
@@ -95,13 +153,13 @@ final class AiContentRepository
         return $this->tablesReady() ? $this->db->findAll('ai_content_projects',[],['order'=>'id DESC','limit'=>max(1,min(200,$limit))]) : [];
     }
 
-    public function updateProject(int $id, array $data): void
+    private function rawUpdateProject(int $id, array $data): void
     {
         $data['updated_at']=date('Y-m-d H:i:s');
         $this->db->update('ai_content_projects',$data,['id'=>$id]);
     }
 
-    public function addArtifact(int $projectId, string $type, mixed $content, array $meta=[]): int
+    private function rawAddArtifact(int $projectId, string $type, mixed $content, array $meta=[]): int
     {
         $rows=$this->db->findAll('ai_content_artifacts',['project_id'=>$projectId,'artifact_type'=>$type],['order'=>'version_no DESC','limit'=>1]);
         $version=(int)($rows[0]['version_no'] ?? 0)+1;
@@ -152,6 +210,8 @@ final class AiContentRepository
     public function enqueue(int $projectId, string $type='pipeline', int $userId=0, array $payload=[]): int
     {
         if (!$this->project($projectId)) { throw new RuntimeException('Проект не найден.'); }
+        $editorial=$this->editorial()->itemForProject($projectId);
+        if ($editorial && !empty($editorial['post_id'])) { throw new RuntimeException('Материал уже передан в CMS. Редактируйте публикацию отдельно.'); }
         foreach (['running','pending'] as $activeStatus) {
             $existing=$this->db->findOne('ai_content_jobs',['project_id'=>$projectId,'job_type'=>$type,'status'=>$activeStatus]);
             if ($existing) {
@@ -169,6 +229,9 @@ final class AiContentRepository
             'result_json'=>null,'last_error'=>null,'lock_token'=>null,'created_by'=>$userId,'created_at'=>date('Y-m-d H:i:s'),'updated_at'=>date('Y-m-d H:i:s'),
         ]);
         $this->updateProject($projectId,['status'=>'queued','current_stage'=>'queued','last_error'=>null]);
+        if ($editorial) {
+            $this->db->update('ai_content_editorial_items',['status'=>'generating','approved_hash'=>null,'approved_payload_json'=>null,'reviewed_by'=>null,'updated_at'=>gmdate('Y-m-d H:i:s')],['id'=>(int)$editorial['id']]);
+        }
         return $id;
     }
 
@@ -185,6 +248,8 @@ final class AiContentRepository
     {
         return $this->tablesReady() ? $this->db->findAll('ai_content_jobs',[],['order'=>'id DESC','limit'=>max(1,min(200,$limit))]) : [];
     }
+
+    public function job(int $id): ?array { return $this->db->findOne('ai_content_jobs',['id'=>$id]); }
 
     public function latestJobForProject(int $projectId): ?array
     {
@@ -218,9 +283,9 @@ final class AiContentRepository
         return $this->enqueue($projectId,'pipeline',$userId,['resume_from_stage'=>$stage]);
     }
 
-    public function claimNextJob(): ?array
+    private function rawClaimNextJob(): ?array
     {
-        $rows=$this->db->findAll('ai_content_jobs',['status'=>'pending'],['order'=>'priority DESC, id ASC','limit'=>10]);
+        $rows=$this->db->findAll('ai_content_jobs',['status'=>'pending'],['order'=>'priority DESC, id ASC']);
         foreach ($rows as $row) {
             if (!empty($row['available_at']) && strtotime((string)$row['available_at'])>time()) { continue; }
             $token=bin2hex(random_bytes(12));
@@ -237,7 +302,7 @@ final class AiContentRepository
         return null;
     }
 
-    public function completeJob(int $id, array $result=[]): void
+    private function rawCompleteJob(int $id, array $result=[]): void
     {
         $now=date('Y-m-d H:i:s');
         $this->db->update('ai_content_jobs',['status'=>'completed','result_json'=>$this->json($result),'finished_at'=>$now,'lock_token'=>null,'updated_at'=>$now],['id'=>$id]);
@@ -245,7 +310,7 @@ final class AiContentRepository
         if ($this->productionTablesReady()) { $this->db->delete('ai_content_job_runtime',['job_id'=>$id]); }
     }
 
-    public function failJob(array $job, string $error, int $retryAfterSeconds=0): void
+    private function rawFailJob(array $job, string $error, int $retryAfterSeconds=0): void
     {
         $current=$this->db->findOne('ai_content_jobs',['id'=>(int)$job['id']]) ?: $job;
         $attempts=max((int)($current['attempts'] ?? 0),(int)($job['attempts'] ?? 0)+1);
@@ -351,6 +416,7 @@ final class AiContentRepository
 
     public function assertNotStopped(int $projectId): void
     {
+        $this->assertLease($projectId);
         if (!$this->productionTablesReady()) { return; }
         $row=$this->db->findOne('ai_content_project_controls',['project_id'=>$projectId]);
         if ($row && !empty($row['cancel_requested'])) {
@@ -358,8 +424,13 @@ final class AiContentRepository
         }
     }
 
-    public function bindJobRuntime(array $job): void
+    public function bindJobRuntime(array $job): void { $this->queueMutex(fn()=>$this->rawBindJobRuntime($job)); }
+
+    private function rawBindJobRuntime(array $job): void
     {
+        $current=$this->db->findOne('ai_content_jobs',['id'=>(int)$job['id']]);
+        if (!$current || $current['status']!=='running' || empty($job['lock_token']) || $current['lock_token']!==$job['lock_token']) { throw new AiPipelineControlException('lease_lost','Задание передано другому worker.'); }
+        $this->ownedJob=$job;
         if (!$this->productionTablesReady()) { return; }
         $now=date('Y-m-d H:i:s');
         $jobId=(int)$job['id'];
@@ -371,7 +442,7 @@ final class AiContentRepository
         ]);
     }
 
-    public function heartbeatJob(int $jobId, string $stage='', int $progress=0, string $message=''): void
+    private function rawHeartbeatJob(int $jobId, string $stage='', int $progress=0, string $message=''): void
     {
         if (!$this->productionTablesReady() || $jobId<=0) { return; }
         $now=date('Y-m-d H:i:s');
@@ -389,7 +460,7 @@ final class AiContentRepository
         }
     }
 
-    public function startStageRun(int $projectId, int $jobId, string $stage, string $provider='', string $model='', int $progress=0, string $message=''): int
+    private function rawStartStageRun(int $projectId, int $jobId, string $stage, string $provider='', string $model='', int $progress=0, string $message=''): int
     {
         if (!$this->productionTablesReady() || $jobId<=0) { return 0; }
         $now=date('Y-m-d H:i:s');
@@ -448,7 +519,7 @@ final class AiContentRepository
         return $rows[0] ?? null;
     }
 
-    public function recoverStaleJobs(int $timeoutSeconds=900): array
+    private function rawRecoverStaleJobs(int $timeoutSeconds=900): array
     {
         if (!$this->productionTablesReady()) { return ['requeued'=>0,'dead_letter'=>0]; }
         $timeout=max(120,min(86400,$timeoutSeconds));
@@ -479,6 +550,7 @@ final class AiContentRepository
 
     public function requeueJob(int $jobId, int $userId=0, string $resumeFromStage=''): int
     {
+        $this->ownedJob=null;
         $job=$this->db->findOne('ai_content_jobs',['id'=>$jobId]);
         if (!$job) { throw new RuntimeException('Задание не найдено.'); }
         if ((string)($job['status'] ?? '')==='running') { throw new RuntimeException('Работающее задание нельзя перезапустить до остановки или завершения.'); }
@@ -495,7 +567,7 @@ final class AiContentRepository
         return $jobId;
     }
 
-    public function cancelJob(array $job, string $message='Остановлено пользователем.'): void
+    private function rawCancelJob(array $job, string $message='Остановлено пользователем.'): void
     {
         $now=date('Y-m-d H:i:s');
         $this->db->update('ai_content_jobs',[
@@ -532,6 +604,9 @@ final class AiContentRepository
                 'audit_logs'=>$this->db->delete('ai_content_audit_logs',['project_id'=>$projectId]),
             ];
             $deleted['projects']=$this->db->delete('ai_content_projects',['id'=>$projectId]);
+            if ($this->editorial()->ready()) {
+                $this->db->update('ai_content_editorial_items',['status'=>'deleted','approved_hash'=>null,'approved_payload_json'=>null,'updated_at'=>gmdate('Y-m-d H:i:s')],['project_id'=>$projectId]);
+            }
             if ((int)$deleted['projects']!==1) { throw new RuntimeException('Не удалось удалить проект из базы данных.'); }
             if ($started && !$this->db->commit()) { throw new RuntimeException('Не удалось подтвердить удаление проекта.'); }
         } catch (\Throwable $e) {
@@ -555,7 +630,7 @@ final class AiContentRepository
         return $result;
     }
 
-    public function saveSources(int $projectId, int $artifactId, array $sources): void
+    private function rawSaveSources(int $projectId, int $artifactId, array $sources): void
     {
         foreach ($sources as $source) {
             $url=trim((string)($source['url'] ?? ''));
@@ -574,14 +649,14 @@ final class AiContentRepository
         return $this->db->findAll('ai_content_sources',['project_id'=>$projectId],['order'=>'id ASC']);
     }
 
-    public function saveClaims(int $projectId, int $artifactId, array $claims): void
+    private function rawSaveClaims(int $projectId, int $artifactId, array $claims): void
     {
         foreach ($claims as $claim) {
             $this->db->insert('ai_content_claims',[
                 'project_id'=>$projectId,'artifact_id'=>$artifactId,'claim_text'=>Text::sub((string)($claim['claim'] ?? ''),0,4000),
                 'claim_type'=>Text::sub((string)($claim['type'] ?? 'general'),0,64),'risk_level'=>Text::sub((string)($claim['risk'] ?? 'medium'),0,32),
                 'verification_status'=>Text::sub((string)($claim['verification_status'] ?? 'unverified'),0,64),'source_id'=>null,
-                'notes'=>Text::sub((string)($claim['notes'] ?? ''),0,4000),'created_at'=>date('Y-m-d H:i:s'),'updated_at'=>date('Y-m-d H:i:s')
+                'notes'=>Text::sub(json_encode(['notes'=>$claim['notes'] ?? '', 'quote'=>$claim['quote'] ?? '', 'evidence'=>$claim['evidence'] ?? []],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),0,4000),'created_at'=>date('Y-m-d H:i:s'),'updated_at'=>date('Y-m-d H:i:s')
             ]);
         }
     }
@@ -637,7 +712,22 @@ final class AiContentRepository
 
     public function publishDraft(int $projectId, int $userId, ?int $categoryId=null): int
     {
+        $item=$this->editorial()->itemForProject($projectId);
+        if ($item) { return $this->editorial()->publish((int)$item['id'],$userId,false); }
         $project=$this->project($projectId); if (!$project) { throw new RuntimeException('Проект не найден.'); }
+        // Serialize repeated legacy draft requests on the real project row.
+        $this->db->beginTransaction();
+        try {
+            $this->db->query('UPDATE {ai_content_projects} SET id = id WHERE id = ?',[$projectId]);
+            $project=$this->project($projectId);
+            if (!$project) { throw new RuntimeException('Проект не найден.'); }
+            if (!empty($project['post_id'])) {
+                if (!$this->db->findOne('posts',['id'=>(int)$project['post_id']])) { throw new RuntimeException('Связанный черновик удалён.'); }
+                $this->db->commit(); return (int)$project['post_id'];
+            }
+            foreach (['pending','running'] as $status) {
+                if ($this->db->count('ai_content_jobs',['project_id'=>$projectId,'status'=>$status])) { throw new RuntimeException('Дождитесь завершения генерации.'); }
+            }
         $article=$this->latestArtifact($projectId,'final_article') ?? $this->latestArtifact($projectId,'revised_article') ?? $this->latestArtifact($projectId,'draft_article');
         if (!is_string($article) || trim($article)==='') { throw new RuntimeException('Финальный текст статьи ещё не создан.'); }
         $seo=$this->latestArtifact($projectId,'seo'); $seo=is_array($seo)?$seo:[];
@@ -660,7 +750,9 @@ final class AiContentRepository
             'is_fixed'=>0,'is_featured'=>0,'published_at'=>null,'created_at'=>$now,'updated_at'=>$now,
         ]);
         $this->updateProject($projectId,['post_id'=>$postId,'status'=>'cms_draft','current_stage'=>'published_as_draft']);
+        $this->db->commit();
         return $postId;
+        } catch (\Throwable $e) { $this->db->rollback(); throw $e; }
     }
 
 
@@ -798,6 +890,7 @@ final class AiContentRepository
         return $this->db->findAll('ai_content_prompt_versions',['prompt_key'=>$key],['order'=>'version_no DESC','limit'=>$limit]);
     }
 
+    public function auditLog(int $limit=100): array { return $this->db->findAll('ai_content_audit_logs',[],['order'=>'id DESC','limit'=>max(1,min(500,$limit))]); }
     public function audit(string $action,array $context=[]): void
     {
         try { $this->db->insert('ai_content_audit_logs',[

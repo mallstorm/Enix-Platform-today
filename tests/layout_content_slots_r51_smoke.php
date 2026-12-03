@@ -76,14 +76,15 @@ $fail(!in_array('{post_content}', $pageTokens, true), 'foreign post slot survive
 $fail(in_array('{page_content}', $pageTokens, true), 'page primary slot was not restored');
 
 $controller = (string)file_get_contents($root . '/admin/controllers/TemplatesController.php');
-$classic = (string)file_get_contents($root . '/admin/views/templates/builder_classic.php');
+// Schema 5: the classic editor was merged into the unified constructor.
+$classicRemoved = !is_file($root . '/admin/views/templates/builder_classic.php');
 $studioJs = (string)file_get_contents($root . '/admin/assets/js/layout-composer.js');
-$layout = (string)file_get_contents($root . '/templates/_core/layout.php');
+$layout = (string)file_get_contents($root . '/templates/_core/layout.php') . (string)file_get_contents($root . '/templates/_core/layout-blocks.php') . (string)file_get_contents($root . '/core/Modules/LayoutRegionRenderer.php');
 $css = (string)file_get_contents($root . '/templates/_core/layout-composer.css');
 $templateCore = (string)file_get_contents($root . '/core/Core/Template.php');
 
 $fail(str_contains($controller, "'classic_only' => true"), 'classic {content} compatibility marker missing');
-$fail(str_contains($classic, "empty(\$item['advanced_only'])"), 'classic editor does not hide Studio-only slots');
+$fail($classicRemoved, 'removed classic editor came back');
 $fail(str_contains($studioJs, "!item.classic_only"), 'Studio does not hide classic-only {content}');
 $fail(str_contains($studioJs, 'legacyExpansion'), 'client-side legacy migration missing');
 $fail(str_contains($layout, "'post' => '{post_content}'"), 'public post slot map missing');

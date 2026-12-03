@@ -31,3 +31,6 @@ Apache использует корневой `.htaccess`. Для Nginx прим�
 5. `data/config.enc`, ключи, `database`, `core`, `tools`, `tests` недоступны по HTTP.
 6. Создание/редактирование записи, загрузка безопасного изображения и logout работают.
 7. Cron/jobs запускаются от отдельного системного пользователя с таймаутом и логированием.
+
+
+Apache 2.4: включите `rewrite`, `headers`, `proxy`, `proxy_fcgi`, `ssl` и `access_compat`. Последний требуется для совместимости поставляемых и создаваемых runtime-файлов `.htaccess` с директивой `Deny from all`. Проверяемая конфигурация HTTPS + PHP-FPM находится в `deploy/acceptance/apache.conf`; для Nginx используйте `deploy/nginx.conf.example`.

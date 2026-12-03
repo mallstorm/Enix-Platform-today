@@ -1,21 +1,22 @@
 <?php
 /**
- * ENIX PLATFORM 1.8.x — Restore Center controller.
+ * Enix Platform — Restore Center через единый destructive-operation safety protocol.
  */
 
-use Enix\Services\RestoreBackupService;
+use Enix\Operations\RestoreSafetyService;
 
 class RestoreCenterController
 {
     private array $config;
-    private RestoreBackupService $restore;
+    private RestoreSafetyService $restore;
 
     public function __construct(array $config = [])
     {
         $this->config = $config;
-        $file = (defined('CORE_DIR') ? CORE_DIR : dirname(__DIR__, 2) . '/core') . '/Services/RestoreBackupService.php';
-        if (is_file($file)) { require_once $file; }
-        $this->restore = new RestoreBackupService(defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 2), $this->config);
+        $this->restore = new RestoreSafetyService(
+            $this->config,
+            defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 2)
+        );
     }
 
     public function allowedActions(): array
@@ -42,7 +43,6 @@ class RestoreCenterController
                 } elseif ($action === 'apply') {
                     $result = $this->restore->applyRestore($selected, [
                         'confirmation' => (string)($_POST['confirmation'] ?? ''),
-                        'snapshot_current' => !empty($_POST['snapshot_current']),
                         'restore_files' => !empty($_POST['restore_files']),
                         'restore_database' => !empty($_POST['restore_database']),
                     ]);

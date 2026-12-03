@@ -29,8 +29,11 @@ file_put_contents($builderFile, "<?php\nreturn " . var_export([
 
 $engine = new LayoutCompositionEngine($root);
 $classic = $engine->runtime('atelier_frame', 'home');
-if (($classic['layout_mode'] ?? '') !== 'classic' || !empty($classic['use_composer'])) {
-    $fail('new engine did not preserve classic mode by default');
+// Schema 5: an unpublished page keeps its classic columns, rendered through the
+// unified region renderer as a lossless "legacy" composition with raw {content}.
+$legacyBlocks = $classic['composition']['sections'][0]['rows'][0]['columns'][1]['blocks'] ?? [];
+if (($classic['layout_mode'] ?? '') !== 'classic' || ($classic['source'] ?? '') !== 'legacy' || !in_array('{content}', (array)$legacyBlocks, true)) {
+    $fail('new engine did not preserve classic layout by default');
 }
 if (count((array)($classic['legacy_columns'] ?? [])) !== 3) {
     $fail('legacy three-column structure was not preserved');
@@ -126,7 +129,7 @@ if (($draftPreview['source'] ?? '') !== 'draft'
     $fail('draft preview does not use draft shell geometry');
 }
 $liveBeforePublish = $engine->runtime('atelier_frame', 'home', false);
-if (($liveBeforePublish['source'] ?? '') !== 'classic'
+if (($liveBeforePublish['source'] ?? '') !== 'legacy'
     || ($liveBeforePublish['shell']['header']['mode'] ?? '') !== 'classic') {
     $fail('unpublished shell geometry changed the public classic runtime');
 }
@@ -168,7 +171,7 @@ if (empty($result['success'])) {
     $fail('classic rollback switch failed');
 }
 $classicAgain = $engine->runtime('atelier_frame', 'home');
-if (!empty($classicAgain['use_composer']) || count((array)$classicAgain['legacy_columns']) !== 3) {
+if (($classicAgain['source'] ?? '') !== 'legacy' || count((array)$classicAgain['legacy_columns']) !== 3) {
     $fail('switching back did not restore classic runtime');
 }
 if (($classicAgain['shell']['header']['mode'] ?? '') !== 'classic') {
@@ -185,7 +188,7 @@ if (empty($result['success'])) {
 }
 
 $stored = require $builderFile;
-if ((int)($stored['schema_version'] ?? 0) !== 4) {
+if ((int)($stored['schema_version'] ?? 0) !== 5) {
     $fail('storage schema version was not upgraded');
 }
 if (!is_file($root . '/data/template_builder.lock')) {

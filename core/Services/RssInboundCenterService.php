@@ -1454,30 +1454,20 @@ final class RssInboundCenterService
     {
         $url = trim($url);
         if (!$this->isHttpUrl($url)) { throw new \RuntimeException('Некорректный URL: ' . $url); }
-        $this->guardUrl($url, !empty($source['allow_private_network']));
         $ua = $this->userAgentFor($source);
-        $context = stream_context_create(['http'=>['method'=>'GET','timeout'=>12,'follow_location'=>1,'max_redirects'=>4,'ignore_errors'=>true,'header'=>"User-Agent: {$ua}\r\nAccept: */*\r\n"], 'ssl'=>['verify_peer'=>true,'verify_peer_name'=>true]]);
-        $body = false;
-        $fh = @fopen($url, 'rb', false, $context);
-        if (is_resource($fh)) {
-            $body = '';
-            while (!feof($fh)) {
-                $body .= (string)fread($fh, 8192);
-                if (strlen($body) > $maxBytes) { fclose($fh); throw new \RuntimeException('Ответ источника превышает лимит размера.'); }
-            }
-            fclose($fh);
+        $res = \Enix\Security\OutboundUrlGuard::fetch(
+            $url,
+            ['User-Agent: ' . $ua, 'Accept: */*'],
+            12,
+            $maxBytes,
+            4,
+            !empty($source['allow_private_network'])
+        );
+        if ($res['error'] !== '' || $res['status'] >= 400) {
+            throw new \RuntimeException('Источник недоступен: HTTP ' . $res['status'] . ($res['error'] !== '' ? ', ' . $res['error'] : ''));
         }
-        if ($body === false && function_exists('curl_init')) {
-            $ch = curl_init($url);
-            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_FOLLOWLOCATION=>true, CURLOPT_MAXREDIRS=>4, CURLOPT_TIMEOUT=>12, CURLOPT_USERAGENT=>$ua, CURLOPT_SSL_VERIFYPEER=>true, CURLOPT_SSL_VERIFYHOST=>2]);
-            $body = curl_exec($ch);
-            $err = curl_error($ch);
-            $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-            curl_close($ch);
-            if ($body === false || $code >= 400) { throw new \RuntimeException('Источник недоступен: HTTP ' . $code . ($err ? ', ' . $err : '')); }
-        }
-        if (!is_string($body) || $body === '') { throw new \RuntimeException('Источник вернул пустой ответ.'); }
-        if (strlen($body) > $maxBytes) { throw new \RuntimeException('Ответ источника превышает лимит размера.'); }
+        $body = $res['body'];
+        if ($body === '') { throw new \RuntimeException('Источник вернул пустой ответ.'); }
         return $binary ? $body : $this->toUtf8($body);
     }
 
@@ -2614,11 +2604,7 @@ final class RssInboundCenterService
 
     private function guardUrl(string $url, bool $allowPrivate = false): void
     {
-        if ($allowPrivate) { return; }
-        $host = (string)(parse_url($url, PHP_URL_HOST) ?: '');
-        if ($host === '' || in_array(strtolower($host), ['localhost','127.0.0.1','::1'], true)) { throw new \RuntimeException('Локальные адреса источников запрещены по умолчанию.'); }
-        $ip = gethostbyname($host);
-        if ($ip && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) { throw new \RuntimeException('Private/reserved IP источника заблокирован: ' . $host); }
+        \Enix\Security\OutboundUrlGuard::validate($url, $allowPrivate);
     }
 
     private function normalizeDate(string $raw): ?string

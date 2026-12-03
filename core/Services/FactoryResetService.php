@@ -38,7 +38,7 @@ class FactoryResetService
             'mysql_tables_count' => $type === 'mysql' ? count($this->mysqlListPrefixedTables(false)) : 0,
             'sqlite_path' => (string)($database['sqlite_path'] ?? ($this->dataDir . '/sqlite/enixcms.sqlite')),
             'install_available' => is_file($this->installDir . '/index.php'),
-            'schema_available' => is_file($this->installDir . '/schema_1_8_00.sql'),
+            'schema_available' => is_file($this->installDir . '/schema.sql'),
             'cleanable_dirs' => $this->runtimeDirectoriesForUi(),
         ];
     }
@@ -225,9 +225,9 @@ class FactoryResetService
 
     private function importMysqlBaselineSchema(): void
     {
-        $schema = $this->installDir . '/schema_1_8_00.sql';
+        $schema = $this->installDir . '/schema.sql';
         if (!is_file($schema)) {
-            throw new RuntimeException('Не найден файл базовой схемы install/schema_1_8_00.sql.');
+            throw new RuntimeException('Не найден файл базовой схемы install/schema.sql.');
         }
         $sql = (string)file_get_contents($schema);
         if (substr($sql, 0, 3) === "\xef\xbb\xbf") {
@@ -448,7 +448,7 @@ class FactoryResetService
         return [
             $this->rootDir . '/uploads',
             $this->rootDir . '/cache',
-            $this->dataDir . '/backups',
+            // Verified safety checkpoints must survive reset and failed post-health.
             $this->dataDir . '/diagnostics',
             $this->dataDir . '/logs',
             $this->dataDir . '/quarantine',

@@ -67,11 +67,15 @@ $transport=function(string $method,string $url,?array $payload,array $headers): 
 $settings=['api_key'=>'mock','api_base'=>'https://example.invalid/v1beta','planner_model'=>'gemini-mock','writer_model'=>'gemini-mock','critic_model'=>'gemini-mock','fallback_model'=>'','grounding_enabled'=>true,'max_revision_cycles'=>1,'quality_threshold'=>82,'max_attempts'=>1,'request_timeout'=>20,'monthly_budget'=>0,'input_price_per_million'=>1,'output_price_per_million'=>2,'brand_voice'=>'Точный','forbidden_phrases'=>''];
 $client=new \EnixExtension\AiContentCenter\GeminiInteractionsClient($settings,$transport);
 $result=(new \EnixExtension\AiContentCenter\ArticlePipeline($repo,$client,$settings))->run($projectId);
-p_assert(($result['status']??'')==='ready','pipeline reaches ready status');
+// 2.2.0 contract: a draft never becomes ready without verified evidence; without configured
+// sources it must stop in needs_review with explicit blockers.
+p_assert(($result['status']??'')==='needs_review' && !empty($result['blockers']),'pipeline stops in needs_review without verified evidence');
 p_assert((int)($result['quality_score']??0)===91,'quality score persisted');
 p_assert(is_string($repo->latestArtifact($projectId,'final_article')),'final article artifact created');
 p_assert(count($repo->sources($projectId))>=1,'grounding sources persisted');
-p_assert(($repo->claims($projectId)[0]['verification_status']??'')==='verified','grounded factcheck verdict persisted');
+// In 2.2.0 claims are persisted only by the final-snapshot evidence verification (editorial_verify),
+// not by the draft pipeline, so a draft alone must never carry a 'verified' claim.
+p_assert($repo->claims($projectId)===[] && !empty($result['blockers']),'draft alone carries no verified claims and reports blockers');
 p_assert($repo->monthlyCost()>0,'token cost estimation stored');
 $postId=$repo->publishDraft($projectId,1,1);
 p_assert($postId>0 && ($db->findOne('posts',['id'=>$postId])['status']??'')==='draft','native CMS draft created');

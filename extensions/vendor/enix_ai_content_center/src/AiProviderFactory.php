@@ -8,6 +8,7 @@ require_once __DIR__.'/OpenRouterClient.php';
 require_once __DIR__.'/OpenAICompatibleClient.php';
 require_once __DIR__.'/CohereClient.php';
 require_once __DIR__.'/AnthropicClient.php';
+require_once __DIR__.'/SingleRequestTransport.php';
 
 use RuntimeException;
 
@@ -16,12 +17,13 @@ final class AiProviderFactory
     public static function create(array $settings): AiProviderClientInterface
     {
         $settings=ProviderRegistry::runtime($settings);
+        $transport=!empty($settings['single_request'])?new SingleRequestTransport(max(20,min(300,(int)($settings['request_timeout'] ?? 120)))):null;
         return match ((string)($settings['provider_driver'] ?? '')) {
-            'gemini' => new GeminiInteractionsClient($settings),
-            'openrouter' => new OpenRouterClient($settings),
-            'openai' => new OpenAICompatibleClient($settings),
-            'cohere' => new CohereClient($settings),
-            'anthropic' => new AnthropicClient($settings),
+            'gemini' => new GeminiInteractionsClient($settings,$transport),
+            'openrouter' => new OpenRouterClient($settings,$transport),
+            'openai' => new OpenAICompatibleClient($settings,$transport),
+            'cohere' => new CohereClient($settings,$transport),
+            'anthropic' => new AnthropicClient($settings,$transport),
             default => throw new RuntimeException('Неизвестный драйвер AI-провайдера.'),
         };
     }

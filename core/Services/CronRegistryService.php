@@ -1,7 +1,7 @@
 <?php
 namespace Enix\Services;
 
-/** Единый реестр cron-команд CMS после консолидации вертикалей. */
+/** Единый реестр cron-команд Enix Platform после консолидации фоновых задач. */
 final class CronRegistryService
 {
     private string $rootDir;
@@ -15,6 +15,14 @@ final class CronRegistryService
     public function tasks(): array
     {
         return [
+            [
+                'key' => 'user_maintenance',
+                'title' => 'Обслуживание пользователей',
+                'command' => 'php cron/user-maintenance.php',
+                'schedule' => '17 3 * * *',
+                'description' => 'Раз в сутки удаляет неактивные аккаунты только если users_auto_delete_inactive_days включён. Не выполняется в HTTP bootstrap.',
+                'available' => is_file($this->rootDir . '/cron/user-maintenance.php'),
+            ],
             [
                 'key' => 'vertical_monitor',
                 'title' => 'Мониторинг профильных вертикалей',

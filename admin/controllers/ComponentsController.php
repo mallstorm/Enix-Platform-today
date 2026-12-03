@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../services/MarketplaceAdminService.php';
 
 use Enix\Core\ConfigVault;
-use Enix\Modules\BuiltinComponentRegistry;
+use Enix\Modules\FeatureRegistry;
 
 class ComponentsController
 {
@@ -33,7 +33,7 @@ class ComponentsController
             $message = $result['success'] ? 'Статус встроенного компонента обновлён.' : '';
             $error = $result['success'] ? '' : (string)$result['error'];
         }
-        return ['components' => BuiltinComponentRegistry::all($this->componentConfig), 'message' => $message, 'error' => $error];
+        return ['components' => FeatureRegistry::components($this->componentConfig), 'message' => $message, 'error' => $error];
     }
 
     public function marketplace($id = null): array
@@ -44,7 +44,7 @@ class ComponentsController
     private function toggleComponent(string $key, bool $enabled): array
     {
         $allowed = [];
-        foreach (BuiltinComponentRegistry::all($this->componentConfig) as $component) {
+        foreach (FeatureRegistry::components($this->componentConfig) as $component) {
             if (!empty($component['toggleable'])) { $allowed[(string)$component['key']] = true; }
         }
         if (!isset($allowed[$key])) { return ['success' => false, 'error' => 'Компонент не поддерживает ручное переключение.']; }

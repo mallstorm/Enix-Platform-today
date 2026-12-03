@@ -55,7 +55,7 @@ if (($preview['source'] ?? '') !== 'draft'
 }
 
 $classic = $engine->runtime('atelier_frame', 'home', false);
-if (($classic['source'] ?? '') !== 'classic' || ($classic['shell']['main']['width'] ?? '') !== 'boxed') {
+if (($classic['source'] ?? '') !== 'legacy' || ($classic['shell']['main']['width'] ?? '') !== 'boxed') {
     $fail('public runtime changed before publish');
 }
 
@@ -84,7 +84,7 @@ $css = (string)file_get_contents(dirname(__DIR__) . '/templates/_core/layout-com
 $controller = (string)file_get_contents(dirname(__DIR__) . '/admin/controllers/TemplatesController.php');
 
 foreach ([
-    [(str_contains($studio, 'layout-composer.js?v=R58F1') || str_contains($studio, 'layout-composer.js?v=R59F1')), 'R56+ cache marker missing'],
+    [(str_contains($studio, 'layout-composer.js?v=R58F1') || str_contains($studio, 'layout-composer.js?v=R59F1') || str_contains($studio, 'layout-composer.js?v=U5')), 'R56+ cache marker missing'],
     [str_contains($studio, 'data-main-max-width-label'), 'max-width UI state hook missing'],
     [str_contains($js, 'updateShellFieldAvailability'), 'width-mode UI logic missing'],
     [str_contains($js, "mode === 'full'"), 'full mode max-width disabling missing'],

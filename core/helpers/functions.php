@@ -145,18 +145,32 @@ function enix_render_gallery_block(array $items, array $options = []): string
 
 function get_user_ip(): string
 {
-    foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_X_REAL_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR'] as $key) {
-        $value = trim((string)($_SERVER[$key] ?? ''));
-        if ($value === '') {
-            continue;
-        }
-        $candidate = trim(explode(',', $value)[0]);
-        if (filter_var($candidate, FILTER_VALIDATE_IP)) {
-            return $candidate;
+    if (!class_exists('\\Enix\\Security\\ClientIpResolver', false)) {
+        $resolverFile = dirname(__DIR__) . '/Security/ClientIpResolver.php';
+        if (is_file($resolverFile)) {
+            require_once $resolverFile;
         }
     }
+    // Forwarding headers are honoured only for configured trusted proxies
+    // (config: trusted_proxies / security_trusted_proxies). Never trust them blindly.
+    $config = isset($GLOBALS['config']) && is_array($GLOBALS['config']) ? $GLOBALS['config'] : [];
+    if (class_exists(\Enix\Security\ClientIpResolver::class)) {
+        return (new \Enix\Security\ClientIpResolver($config))->resolve($_SERVER);
+    }
+    $remote = trim((string)($_SERVER['REMOTE_ADDR'] ?? ''));
+    return filter_var($remote, FILTER_VALIDATE_IP) ? $remote : '0.0.0.0';
+}
 
-    return '0.0.0.0';
+/**
+ * True when the request reached us over HTTPS (directly or via a trusted proxy).
+ */
+function enix_request_is_https(): bool
+{
+    $config = isset($GLOBALS['config']) && is_array($GLOBALS['config']) ? $GLOBALS['config'] : [];
+    if (class_exists(\Enix\Security\ClientIpResolver::class)) {
+        return (new \Enix\Security\ClientIpResolver($config))->isHttps($_SERVER);
+    }
+    return !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
 }
 
 function is_mobile(): bool

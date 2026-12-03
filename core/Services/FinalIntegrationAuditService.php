@@ -124,7 +124,11 @@ final class FinalIntegrationAuditService
         $checks = [];
         $checks['core_layout'] = is_file($this->rootDir . '/templates/_core/layout.php');
         $checks['standard_core'] = is_file($this->rootDir . '/templates/_core/standard/helpers.php') && is_file($this->rootDir . '/templates/_core/standard/standard.css');
-        $builder = $this->readFile($this->rootDir . '/admin/views/templates/builder.php');
+        // Unified constructor (schema 5): one editor for header, page body and footer.
+        $builder = $this->readFile($this->rootDir . '/admin/views/templates/builder.php')
+            . $this->readFile($this->rootDir . '/admin/views/templates/builder_studio.php')
+            . $this->readFile($this->rootDir . '/admin/controllers/TemplatesController.php')
+            . $this->readFile($this->rootDir . '/core/Modules/LayoutRegionRegistry.php');
         foreach ($this->builderContexts as $ctx) {
             $checks['context_' . $ctx] = str_contains($builder, "'" . $ctx . "'") || str_contains($builder, '"' . $ctx . '"') || str_contains($builder, $ctx);
         }
@@ -237,7 +241,7 @@ final class FinalIntegrationAuditService
             'monitor_worker' => is_file($this->rootDir . '/cron/vertical-monitor-worker.php'),
             'cron_registry' => is_file($this->rootDir . '/core/Services/CronRegistryService.php'),
             'smtp_settings_doc' => is_file($this->rootDir . '/docs/CRON_GUIDE_RU.md') || is_file($this->rootDir . '/docs/ADMIN_GUIDE_RU.md'),
-            'delivery_log_migration' => $this->globAny('/data/migrations/*vertical_notification_dispatcher*.sql') || $this->globAny('/data/migrations/058_*.sql'),
+            'delivery_log_schema' => $this->baselineHasTable('vertical_notification_delivery_log'),
         ];
         return $this->checksBlock('Уведомления, cron и обработчики', $checks, 'Проверка диспетчера уведомлений, cron worker, журнала доставки и документации.');
     }
@@ -250,7 +254,7 @@ final class FinalIntegrationAuditService
             'policy_service' => is_file($this->rootDir . '/core/Services/AdminOperationPolicyService.php'),
             'admin_can_access_policy' => str_contains($index, 'AdminOperationPolicyService'),
             'vertical_sensitive_actions' => str_contains($this->readFile($this->rootDir . '/core/Services/AdminOperationPolicyService.php'), 'vertical_monitor'),
-            'migration' => $this->globAny('/data/migrations/059_*permissions*.sql'),
+            'permissions_schema' => $this->baselineHasTable('admin_operation_permissions'),
         ];
         return $this->checksBlock('Права доступа к операциям', $checks, 'Проверка политики доступа к активации вертикалей, импорту/экспорту, обновлениям, миграциям и уведомлениям.');
     }
@@ -276,22 +280,21 @@ final class FinalIntegrationAuditService
     /** @return array<string,mixed> */
     private function auditMigrations(): array
     {
-        $files = glob($this->rootDir . '/data/migrations/*.sql') ?: [];
-        $items = [];
-        $ok = 0; $total = 0;
-        foreach ($files as $file) {
-            $name = basename($file);
-            if (!preg_match('/^0(5[4-9]|6[0-9])_/', $name)) { continue; }
-            $sql = $this->readFile($file);
-            $checks = [
-                'create_if_not_exists' => !str_contains(strtoupper($sql), 'CREATE TABLE') || str_contains(strtoupper($sql), 'CREATE TABLE IF NOT EXISTS'),
-                'alter_guarded' => !str_contains(strtoupper($sql), 'ALTER TABLE') || str_contains(strtoupper($sql), 'INFORMATION_SCHEMA') || str_contains(strtoupper($sql), 'IF NOT EXISTS'),
-                'utf8mb4' => !str_contains(strtoupper($sql), 'CREATE TABLE') || str_contains(strtolower($sql), 'utf8mb4'),
-            ];
-            $items[$name] = $checks;
-            $total += count($checks); $ok += count(array_filter($checks));
-        }
-        return $this->block('Миграции и повторный запуск', $ok, max(1,$total), $items, 'Ревизия новых миграций: IF NOT EXISTS, безопасные ALTER, utf8mb4.');
+        $contract = (new CleanInstallMigrationContractService($this->rootDir))->run();
+        $checks = [
+            'canonical_contract' => !empty($contract['ok']),
+            'single_schema' => !empty($contract['installer_uses_single_schema']),
+            'history_squashed' => (int)($contract['historical_migrations_count'] ?? $contract['bundled_count'] ?? -1) === 0,
+            'real_future_runner' => !empty($contract['installer_has_real_migration_runner']),
+            'no_blind_ledger_registration' => empty($contract['installer_blind_registration']),
+        ];
+        return $this->checksBlock('Миграции и повторный запуск', $checks, 'Каноническая схема, пустая история и реальный MigrationRunner для будущих изменений.');
+    }
+
+    private function baselineHasTable(string $table): bool
+    {
+        $schema = $this->readFile($this->rootDir . '/install/schema.sql');
+        return preg_match('/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`?\{prefix\}' . preg_quote($table, '/') . '`?\s*\(/i', $schema) === 1;
     }
 
     /** @return array<string,mixed> */

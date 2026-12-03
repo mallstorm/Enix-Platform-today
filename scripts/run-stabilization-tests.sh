@@ -1,31 +1,52 @@
 #!/usr/bin/env sh
+# Full verification for the source tree:
+#   1. PHP lint of every file;  2. every tests/*.php (failover encryption ENABLED);  3. JS syntax;
+#   4. inventory drift check;   5. release validators on a freshly built *installation artifact*.
+# Everything runs on throw-away copies, so tests never leave keys/logs behind in the working tree.
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-cd "$ROOT"
-for test in tests/stabilization_0125_*_smoke.php; do
-  echo "== $test"
-  ENIX_FAILOVER_PLAINTEXT=1 php -d assert.exception=1 "$test"
+unset ENIX_FAILOVER_PLAINTEXT || true
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT INT TERM
+mkdir -p "$WORK/src" "$WORK/clean" "$WORK/artifact"
+for d in src clean; do
+  (cd "$ROOT" && tar --exclude=.git --exclude='data/keys/*.key' --exclude='data/logs/*.log' --exclude=data/config.php --exclude=data/config.enc -cf - .) | tar -xf - -C "$WORK/$d"
 done
-for test in tests/selected_restore_*_smoke.php; do
-  echo "== $test"
-  ENIX_FAILOVER_PLAINTEXT=1 php -d assert.exception=1 "$test"
+
+cd "$WORK/src"
+echo "== php -l"
+bad=0
+for f in $(find . -name '*.php' -not -path './templates/*'); do
+  php -l "$f" >/dev/null 2>&1 || { echo "SYNTAX ERROR: $f"; bad=1; }
 done
-for test in \
-  tests/failover_replay_smoke.php \
-  tests/failover_smoke.php \
-  tests/failover_conflict_resolution_service_smoke.php \
-  tests/failover_conflict_resolution_smoke.php \
-  tests/failover_automatic_recovery_service_smoke.php \
-  tests/update_center_db_snapshot_smoke.php \
-  tests/update_center_retention_smoke.php \
-  tests/update_center_rollback_smoke.php \
-  tests/migrations_prefix_repair_smoke.php
-do
-  echo "== $test"
-  ENIX_FAILOVER_PLAINTEXT=1 php -d assert.exception=1 "$test"
+[ "$bad" -eq 0 ] || exit 1
+
+echo "== tests"
+fail=0
+for test in tests/*.php; do
+  if ! php -d assert.exception=1 "$test" >"$WORK/out" 2>&1; then
+    echo "FAIL $test"; tail -5 "$WORK/out"; fail=1
+  fi
 done
-while IFS= read -r php_file; do [ -z "$php_file" ] || php -l "$php_file" >/dev/null; done < scripts/stabilization_php_files.txt
+[ "$fail" -eq 0 ] || { echo "tests FAILED"; exit 1; }
+echo "tests: PASS"
+
 for js in admin/assets/js/admin-shell.bundle.js admin/assets/js/admin-media-picker.js admin/assets/js/enix-editor-post-ux.js; do
-  node --check "$js"
+  [ -f "$js" ] && node --check "$js"
 done
-echo "ENIX stabilization 0/1/2/5 focused suite: PASS"
+
+echo "== inventory"
+cd "$ROOT" && php tools/refresh_release_inventory.php --check
+
+echo "== installation artifact"
+cd "$ROOT" && sh scripts/build-release-zip.sh "$WORK/pkg.zip"
+unzip -q "$WORK/pkg.zip" -d "$WORK/artifact"
+cd "$WORK/artifact"
+for tool in install_self_test core_release_validator core_final_audit validate_release release_gate; do
+  echo "== tools/$tool.php"
+  php "tools/$tool.php"
+done
+cd "$WORK/clean"
+echo "== source-tree mode (pristine copy)"
+php tools/release_gate.php --source-tree
+echo "ENIX full verification: PASS"

@@ -1,0 +1,38 @@
+{
+    "product": "Enix Platform",
+    "release_version": "2.3.56",
+    "generated_at": "2026-11-21T18:30:00Z",
+    "install_strategy": "install/schema.sql + declared additive migrations executed by MigrationRunner",
+    "mysql_base_schemas": [
+        "install/schema.sql"
+    ],
+    "migrations": [
+        {
+            "sequence": 1,
+            "file": "data/migrations/001_ai_editorial_channels.sql",
+            "type": "sql",
+            "sha256": "912b2ef9e8d70468ab6e5a9a496a80b5a79ec462847971defa6fad13a76eba4b"
+        },
+        {
+            "sequence": 2,
+            "file": "data/migrations/002_ai_editorial_research.sql",
+            "type": "sql",
+            "sha256": "993d9512f51f39db12c39ccbc2759efca6363963b8d4be1b2ff68c91716ac7d4"
+        },
+        {
+            "sequence": 3,
+            "file": "data/migrations/003_ai_editorial_automation.sql",
+            "type": "sql",
+            "sha256": "3a06f8199ca626fe75d3beba5db29daa8af77613b8723e5fe3a56010660f1d74"
+        },
+        {
+            "sequence": 4,
+            "file": "data/migrations/004_ai_editorial_agents.sql",
+            "type": "sql",
+            "sha256": "7f51c824fad43a3d04e917c12c8df6d8e78f98a2fcc4f85050a769c55184c78f"
+        }
+    ],
+    "latest_sequence": 4,
+    "merged_migrations_count": 4,
+    "note_ru": "Единственная полная схема schema.sql. После baseline 2.3.53 новые изменения объявлены в post_baseline.json; ledger содержит только фактически выполненные миграции."
+}
