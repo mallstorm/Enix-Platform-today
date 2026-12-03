@@ -1579,8 +1579,8 @@
         },
         {
             "path": "admin/views/dashboard/index.php",
-            "sha256": "e53ee3a655dbf29c8b7ae6235717776abdadf6832c45a10c1d63b1c9138fcedd",
-            "size": 88611
+            "sha256": "9283a8ddce13b9a6b35ae0fa44dcd0d481c69bebeb4b58d7c9f139169e10a2a8",
+            "size": 92625
         },
         {
             "path": "admin/views/default.php",
@@ -4289,7 +4289,7 @@
         },
         {
             "path": "data/security/antivirus_baseline.json",
-            "sha256": "80beb7338089fe65c80e1a040eb1cf31931acf16f7f2501c6d63e2e4db483226",
+            "sha256": "d5e9ad8bba70c05304a155fdda3a62062eb60cb8e7bb2ebb8512a219d32acd31",
             "size": 353221
         },
         {
@@ -4369,7 +4369,7 @@
         },
         {
             "path": "enix-release.json",
-            "sha256": "20b2cc569aa3ca2997b662507cda7adf0e363b9e079fecda5c50ed3024c374c7",
+            "sha256": "763ebe2a8df6e49913ad7cdd205c29814b4d80ea2bfefb0dbd9473be0d144ea5",
             "size": 226944
         },
         {
