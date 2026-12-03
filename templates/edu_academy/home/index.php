@@ -5,4 +5,4 @@ try {
     error_log('[profile-home:edu_academy] ' . $e->getMessage());
     $courses = [];
 }
-require dirname(__DIR__, 2) . '/_academy/landing.php';
+require __DIR__ . '/face.php';

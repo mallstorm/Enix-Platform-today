@@ -1,0 +1,88 @@
+/* Restaurant & delivery — bistro chalkboard: charcoal board, chalk white, tomato red, handwritten-feel italics, dotted leaders. */
+body.vf-restaurant_delivery{--rd-board:#1d1f1c;--rd-board2:#262924;--rd-chalk:#f2efe6;--rd-dim:#a9a69a;--rd-tomato:#e8452c;--rd-mustard:#f2b632;
+  margin:0;background:var(--rd-board);color:var(--rd-chalk);font:400 16px/1.55 "Avenir Next","Trebuchet MS",Arial,sans-serif}
+body.vf-restaurant_delivery main{padding:0;max-width:none}
+body.vf-restaurant_delivery a{color:inherit}
+.vf-restaurant_delivery .rd-top{display:flex;align-items:center;gap:28px;padding:16px 36px;background:var(--rd-tomato);color:#fff}
+.vf-restaurant_delivery .rd-logo{display:flex;flex-direction:column;text-decoration:none}
+.vf-restaurant_delivery .rd-logo b{font:italic 800 26px/1 Georgia,"Times New Roman",serif}
+.vf-restaurant_delivery .rd-logo small{font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.85}
+.vf-restaurant_delivery .rd-nav{display:flex;gap:20px;margin-left:auto}
+.vf-restaurant_delivery .rd-nav a{text-decoration:none;font-weight:600}
+.vf-restaurant_delivery .rd-nav a[aria-current=page]{text-decoration:underline wavy;text-underline-offset:6px}
+.vf-restaurant_delivery .rd-order{background:var(--rd-board);color:var(--rd-chalk);padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700}
+
+.vf-restaurant_delivery .rd-hero{display:grid;grid-template-columns:1fr 1fr;min-height:560px}
+.vf-restaurant_delivery .rd-hero__text{padding:72px 56px;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(ellipse at 20% 20%,#2c2f2a,var(--rd-board) 70%)}
+.vf-restaurant_delivery .rd-chalk{margin:0 0 14px;font:italic 400 22px/1 Georgia,serif;color:var(--rd-mustard)}
+.vf-restaurant_delivery .rd-hero h1{margin:0;font:800 clamp(40px,4.8vw,70px)/1.02 "Avenir Next","Trebuchet MS",Arial,sans-serif;letter-spacing:-.02em}
+.vf-restaurant_delivery .rd-hero h1 span{font:italic 400 1.05em/1 Georgia,serif;color:var(--rd-tomato)}
+.vf-restaurant_delivery .rd-hero__lead{max-width:460px;color:var(--rd-dim);font-size:18px;margin:22px 0 30px}
+.vf-restaurant_delivery .rd-hero__cta{display:flex;flex-wrap:wrap;gap:12px}
+.vf-restaurant_delivery .rd-btn{padding:15px 26px;border-radius:999px;background:var(--rd-tomato);color:#fff;text-decoration:none;font-weight:700}
+.vf-restaurant_delivery .rd-btn--line{background:transparent;border:2px solid var(--rd-chalk);color:var(--rd-chalk)}
+.vf-restaurant_delivery .rd-hero__photo{position:relative;background:#333 center/cover no-repeat}
+.vf-restaurant_delivery .rd-stamp{position:absolute;left:-46px;bottom:56px;display:grid;place-items:center;width:132px;height:132px;border-radius:50%;background:var(--rd-mustard);color:var(--rd-board);font:800 40px/1 Georgia,serif;text-align:center;transform:rotate(-12deg);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.vf-restaurant_delivery .rd-stamp small{display:block;font:700 11px/1.2 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+
+.vf-restaurant_delivery .rd-tabs{position:sticky;top:0;z-index:10;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:12px 16px;background:rgba(29,31,28,.95);border-bottom:1px dashed #4a4c45}
+.vf-restaurant_delivery .rd-tabs a{padding:8px 16px;border:1px solid #4a4c45;border-radius:999px;text-decoration:none;font-weight:600;font-size:14px}
+.vf-restaurant_delivery .rd-tabs a:hover{background:var(--rd-chalk);color:var(--rd-board)}
+
+.vf-restaurant_delivery .rd-board{max-width:1180px;margin:56px auto;padding:48px 56px;background:var(--rd-board2);border:14px solid #5a3f2a;border-radius:6px;box-shadow:inset 0 0 80px rgba(0,0,0,.45),0 20px 40px rgba(0,0,0,.35)}
+.vf-restaurant_delivery .rd-board__head{text-align:center;margin-bottom:34px}
+.vf-restaurant_delivery .rd-board__head h2{margin:0;font:italic 400 64px/1 Georgia,serif}
+.vf-restaurant_delivery .rd-board__head p{margin:6px 0 0;color:var(--rd-dim);font-size:14px}
+.vf-restaurant_delivery .rd-board__cols{column-count:2;column-gap:56px}
+.vf-restaurant_delivery .rd-cat{break-inside:avoid;margin-bottom:34px;scroll-margin-top:80px}
+.vf-restaurant_delivery .rd-cat h3{margin:0 0 14px;font:800 15px/1 "Avenir Next",Arial,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--rd-mustard);display:flex;align-items:center;gap:12px}
+.vf-restaurant_delivery .rd-cat h3::after{content:"";flex:1;border-bottom:2px solid #4a4c45}
+.vf-restaurant_delivery .rd-cat ul{list-style:none;margin:0;padding:0}
+.vf-restaurant_delivery .rd-cat li{margin-bottom:14px}
+.vf-restaurant_delivery .rd-cat li.is-off{opacity:.45}
+.vf-restaurant_delivery .rd-line{display:flex;align-items:baseline;gap:8px;margin:0}
+.vf-restaurant_delivery .rd-line b{font:italic 700 20px/1.25 Georgia,serif}
+.vf-restaurant_delivery .rd-line i{flex:1;border-bottom:2px dotted #6b6d64;transform:translateY(-5px);min-width:20px}
+.vf-restaurant_delivery .rd-line span{font-weight:700;white-space:nowrap}
+.vf-restaurant_delivery .rd-desc{margin:2px 0 0;color:var(--rd-dim);font-size:14px}
+.vf-restaurant_delivery .rd-desc em{font-style:normal;color:var(--rd-mustard)}
+.vf-restaurant_delivery .rd-empty{text-align:center;font:italic 400 24px/1.4 Georgia,serif}
+
+.vf-restaurant_delivery .rd-picks{max-width:1180px;margin:0 auto;padding:0 24px 64px}
+.vf-restaurant_delivery .rd-picks h2{margin:0 0 22px;font:italic 400 44px/1 Georgia,serif;text-align:center}
+.vf-restaurant_delivery .rd-picks>div{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.vf-restaurant_delivery .rd-picks article{background:var(--rd-chalk);color:var(--rd-board);padding:14px 14px 20px;transform:rotate(-1.2deg);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.vf-restaurant_delivery .rd-picks article:nth-child(2){transform:rotate(1.4deg)}
+.vf-restaurant_delivery .rd-picks__img{display:block;aspect-ratio:4/3;background:#999 center/cover;margin-bottom:12px}
+.vf-restaurant_delivery .rd-picks small{color:var(--rd-tomato);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.vf-restaurant_delivery .rd-picks h3{margin:4px 0 4px;font:italic 700 24px/1.15 Georgia,serif}
+.vf-restaurant_delivery .rd-picks p{margin:0;font-weight:700}
+
+.vf-restaurant_delivery .rd-strip{display:grid;grid-template-columns:repeat(3,1fr) auto;align-items:center;background:var(--rd-mustard);color:var(--rd-board);font-weight:700}
+.vf-restaurant_delivery .rd-strip div{padding:26px 24px;border-right:2px dashed rgba(29,31,28,.25)}
+.vf-restaurant_delivery .rd-strip b{display:block;font:italic 800 30px/1 Georgia,serif;color:var(--rd-tomato)}
+.vf-restaurant_delivery .rd-strip a{padding:0 32px;text-decoration:none;font-size:18px}
+
+.vf-restaurant_delivery .rd-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;padding:32px 36px;background:#141513;color:var(--rd-dim)}
+.vf-restaurant_delivery .rd-foot__brand b{display:block;font:italic 800 22px/1.2 Georgia,serif;color:var(--rd-chalk)}
+.vf-restaurant_delivery .rd-foot__links{display:flex;gap:22px;align-items:center}
+.vf-restaurant_delivery .rd-foot a{color:var(--rd-chalk);font-weight:600}
+
+@media (max-width:860px){
+  .vf-restaurant_delivery .rd-top{flex-wrap:wrap;gap:10px;padding:12px 16px}
+  .vf-restaurant_delivery .rd-nav{order:3;width:100%;margin:0;gap:16px}
+  .vf-restaurant_delivery .rd-order{margin-left:auto;padding:10px 14px;font-size:14px}
+  .vf-restaurant_delivery .rd-hero{grid-template-columns:1fr}
+  .vf-restaurant_delivery .rd-hero__text{padding:44px 18px}
+  .vf-restaurant_delivery .rd-hero__photo{height:280px}
+  .vf-restaurant_delivery .rd-stamp{left:auto;right:16px;bottom:-40px;width:104px;height:104px;font-size:30px}
+  .vf-restaurant_delivery .rd-tabs{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}
+  .vf-restaurant_delivery .rd-board{margin:40px 10px;padding:28px 18px;border-width:8px}
+  .vf-restaurant_delivery .rd-board__head h2{font-size:46px}
+  .vf-restaurant_delivery .rd-board__cols{column-count:1}
+  .vf-restaurant_delivery .rd-picks>div{grid-template-columns:1fr}
+  .vf-restaurant_delivery .rd-strip{grid-template-columns:1fr}
+  .vf-restaurant_delivery .rd-strip div{border-right:0;border-bottom:2px dashed rgba(29,31,28,.25);padding:18px}
+  .vf-restaurant_delivery .rd-strip a{padding:18px}
+  .vf-restaurant_delivery .rd-foot{padding:26px 18px}
+}

@@ -1,0 +1,73 @@
+/* Company directory — printed "yellow pages": warm yellow, black serif headings, dotted leaders, dense columns. */
+body.vf-company_directory{--cd-yellow:#f7d117;--cd-paper:#fffbea;--cd-ink:#111;--cd-mute:#5b5544;--cd-rule:#1a1a1a;
+  margin:0;background:var(--cd-paper);color:var(--cd-ink);font:400 15px/1.45 Georgia,"PT Serif","Times New Roman",serif}
+body.vf-company_directory main{padding:0;max-width:none}
+body.vf-company_directory a{color:inherit}
+.vf-company_directory .cd-top__band{background:var(--cd-ink);color:var(--cd-yellow);text-align:center;font:700 11px/1 Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;padding:8px}
+.vf-company_directory .cd-top{background:var(--cd-yellow);border-bottom:4px solid var(--cd-ink)}
+.vf-company_directory .cd-top__in{max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:24px}
+.vf-company_directory .cd-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.vf-company_directory .cd-logo span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--cd-ink);color:var(--cd-yellow);font-size:18px}
+.vf-company_directory .cd-logo b{font:900 24px/1 Georgia,serif;letter-spacing:-.01em}
+.vf-company_directory .cd-nav{margin-left:auto;display:flex;gap:18px}
+.vf-company_directory .cd-nav a{font:700 13px/1 Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em;text-decoration:none;padding-bottom:3px;border-bottom:2px solid transparent}
+.vf-company_directory .cd-nav a[aria-current=page]{border-color:var(--cd-ink)}
+
+.vf-company_directory .cd-hero{background:var(--cd-yellow);border-bottom:1px solid var(--cd-rule)}
+.vf-company_directory .cd-hero__in{max-width:1180px;margin:0 auto;padding:44px 24px 40px;display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end}
+.vf-company_directory .cd-hero__ed{margin:0 0 10px;font:700 12px/1 Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.vf-company_directory .cd-hero h1{margin:0;font:900 clamp(48px,7vw,96px)/.88 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+.vf-company_directory .cd-find label{display:block;font:700 12px/1 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.vf-company_directory .cd-find input{width:100%;box-sizing:border-box;border:3px solid var(--cd-ink);background:#fff;padding:14px 16px;font:400 18px/1.2 Georgia,serif;border-radius:0;outline:0}
+.vf-company_directory .cd-find input:focus{box-shadow:6px 6px 0 var(--cd-ink)}
+
+.vf-company_directory .cd-abc{display:flex;flex-wrap:wrap;justify-content:center;gap:0;background:var(--cd-ink);padding:0 12px}
+.vf-company_directory .cd-abc a,.vf-company_directory .cd-abc span{display:inline-block;min-width:34px;text-align:center;padding:10px 4px;font:700 15px/1 Georgia,serif}
+.vf-company_directory .cd-abc a{color:var(--cd-yellow);text-decoration:none}
+.vf-company_directory .cd-abc a:hover{background:var(--cd-yellow);color:var(--cd-ink)}
+.vf-company_directory .cd-abc span{color:#555}
+
+.vf-company_directory .cd-page{max-width:1180px;margin:0 auto;padding:36px 24px 56px;display:grid;grid-template-columns:270px 1fr;gap:40px;align-items:start}
+.vf-company_directory .cd-rubrics{border-top:4px solid var(--cd-ink);padding-top:12px;position:sticky;top:12px}
+.vf-company_directory .cd-rubrics h2{margin:0 0 10px;font:900 20px/1 Georgia,serif;text-transform:uppercase;letter-spacing:.02em}
+.vf-company_directory .cd-rubrics ol{list-style:none;margin:0 0 22px;padding:0}
+body.vf-company_directory main .cd-rubrics button{box-shadow:none;background-image:none;border-radius:0;min-height:0;display:flex;width:100%;align-items:baseline;gap:6px;background:none;border:0;padding:5px 0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.vf-company_directory .cd-rubrics button i{flex:1;border-bottom:2px dotted #7c7458;transform:translateY(-4px)}
+.vf-company_directory .cd-rubrics button em{font-style:normal;font-weight:700}
+body.vf-company_directory main .cd-rubrics button.is-on{font-weight:700;background:linear-gradient(transparent 55%,var(--cd-yellow) 55%)}
+.vf-company_directory .cd-cities{margin:0;color:var(--cd-mute)}
+
+.vf-company_directory .cd-listing{column-count:2;column-gap:36px;column-rule:1px solid #d9cf9c}
+.vf-company_directory .cd-letter{break-inside:avoid-column}
+.vf-company_directory .cd-letter[hidden],.vf-company_directory .cd-entry[hidden]{display:none}
+.vf-company_directory .cd-letter h3{margin:0 0 8px;display:flex;align-items:center;gap:10px;font:900 40px/1 Georgia,serif}
+.vf-company_directory .cd-letter h3::after{content:"";flex:1;height:4px;background:var(--cd-ink)}
+.vf-company_directory .cd-entry{break-inside:avoid;padding:10px 0 12px;border-bottom:1px solid #d9cf9c}
+.vf-company_directory .cd-entry h4{margin:0;font:900 18px/1.2 Georgia,serif;text-transform:uppercase;letter-spacing:.01em}
+.vf-company_directory .cd-entry h4 a{text-decoration:none}
+.vf-company_directory .cd-entry h4 a:hover{background:var(--cd-yellow)}
+.vf-company_directory .cd-entry p{margin:2px 0 0}
+.vf-company_directory .cd-entry__rubric{font:700 11px/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--cd-mute)}
+.vf-company_directory .cd-entry__addr{font-style:italic}
+.vf-company_directory .cd-entry__desc{color:var(--cd-mute);font-size:14px}
+.vf-company_directory .cd-entry__tel a{font:700 13px/1.6 "Courier New",monospace;text-decoration:none;letter-spacing:.04em;text-transform:uppercase}
+.vf-company_directory .cd-entry__web a{font-size:13px;color:#6b5a00}
+.vf-company_directory .cd-empty{column-span:all;padding:22px;border:2px dashed var(--cd-ink);background:#fff}
+
+.vf-company_directory .cd-foot{background:var(--cd-ink);color:#e9e2c2}
+.vf-company_directory .cd-foot__in{max-width:1180px;margin:0 auto;padding:30px 24px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}
+.vf-company_directory .cd-foot b{color:var(--cd-yellow);font:900 20px/1 Georgia,serif}
+.vf-company_directory .cd-foot span{flex:1;min-width:240px;font-size:14px}
+.vf-company_directory .cd-foot a{color:var(--cd-yellow);font:700 13px/1 Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em}
+
+@media (max-width:860px){
+  .vf-company_directory .cd-top__in{padding:10px 16px;gap:12px}
+  .vf-company_directory .cd-logo b{font-size:19px}
+  .vf-company_directory .cd-nav{gap:12px}
+  .vf-company_directory .cd-nav a{font-size:11px}
+  .vf-company_directory .cd-hero__in{grid-template-columns:1fr;gap:22px;padding:30px 16px}
+  .vf-company_directory .cd-abc{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}
+  .vf-company_directory .cd-page{grid-template-columns:1fr;gap:24px;padding:24px 16px 40px}
+  .vf-company_directory .cd-rubrics{position:static}
+  .vf-company_directory .cd-listing{column-count:1}
+}
