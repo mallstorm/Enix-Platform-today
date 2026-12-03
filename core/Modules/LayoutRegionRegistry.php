@@ -59,6 +59,12 @@ final class LayoutRegionRegistry
                 'regions' => ['header', 'footer'],
                 'family' => 'header',
             ],
+            '{site_nav}' => [
+                'label' => 'Главное меню разделов',
+                'description' => 'Компактное меню: главная, разделы сайта и подразделы во всплывающих списках; лишние пункты уходят в «Ещё».',
+                'regions' => ['header', 'footer'],
+                'family' => 'header',
+            ],
             '{nav_tiles}' => [
                 'label' => 'Строка категорий / плиток',
                 'description' => 'Навигационные плитки. Состав настраивается в панели «Строка плиток».',

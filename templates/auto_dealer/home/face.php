@@ -14,7 +14,16 @@ $heroImage = trim((string)($hero['image_url'] ?? '')) ?: $vfBase . '/assets/show
 $brandOf = static fn(array $car): string => (string)($brands[(int)($car['brand_id'] ?? 0)]['name'] ?? '');
 $km = static fn($value): string => number_format((int)$value, 0, ',', ' ');
 $minPrice = $cars ? min(array_map(static fn($c) => (float)($c['price'] ?? 0), $cars)) : 0;
+$transmissions = array_values(array_unique(array_filter(array_map(static fn($c) => (string)($c['transmission'] ?? ''), $cars))));
 ?>
+<?php if ($vfCatalog): ?>
+<section class="ad-pagehead">
+    <p class="ad-kicker"><a href="<?=$vfH($vfBase)?>/">Шоурум</a> / Склад</p>
+    <h1>Автомобили в наличии</h1>
+    <p><?=count($cars)?> авто<?= $minPrice > 0 ? ' · от ' . $vfH($vfMoney($minPrice)) : '' ?> · цены с НДС</p>
+    <?php require dirname(__DIR__, 2) . '/_structured_vertical/flash.php'; ?>
+</section>
+<?php else: ?>
 <section class="ad-hero">
     <div class="ad-hero__img" style="background-image:url('<?=$vfH($heroImage)?>')" role="img" aria-label="<?=$vfH($hero['title'] ?? 'Автомобиль')?>"></div>
     <div class="ad-hero__body">
@@ -38,7 +47,8 @@ $minPrice = $cars ? min(array_map(static fn($c) => (float)($c['price'] ?? 0), $c
     </div>
 </section>
 
-<?php if ($brands): ?>
+<?php endif; ?>
+<?php if ($brands && !$vfCatalog): ?>
 <section class="ad-brands" aria-label="Марки">
     <?php foreach ($brands as $brand): ?>
         <span><?=$vfH($brand['name'] ?? '')?><?php if (!empty($brand['country'])): ?><small><?=$vfH($brand['country'])?></small><?php endif; ?></span>
@@ -47,14 +57,23 @@ $minPrice = $cars ? min(array_map(static fn($c) => (float)($c['price'] ?? 0), $c
 <?php endif; ?>
 
 <section class="ad-stock" id="stock">
+    <?php if ($vfCatalog): ?>
+    <div class="ad-filters" role="group" aria-label="Фильтры">
+        <button type="button" class="is-on" data-ad-brand="">Все марки</button>
+        <?php foreach ($brands as $bid => $brand): ?><button type="button" data-ad-brand="<?=(int)$bid?>"><?=$vfH($brand['name'] ?? '')?></button><?php endforeach; ?>
+        <select id="ad-trans" aria-label="Коробка передач"><option value="">Любая КПП</option><?php foreach ($transmissions as $t): ?><option value="<?=$vfH(mb_strtolower($t))?>"><?=$vfH($t)?></option><?php endforeach; ?></select>
+        <select id="ad-sort" aria-label="Сортировка"><option value="">Сначала новые</option><option value="price-asc">Дешевле</option><option value="price-desc">Дороже</option><option value="km-asc">Меньше пробег</option></select>
+    </div>
+    <?php else: ?>
     <header class="ad-stock__head">
         <h2>В наличии</h2>
-        <p><?=count($cars)?> авто<?= $minPrice > 0 ? ' · от ' . $vfH($vfMoney($minPrice)) : '' ?></p>
+        <p><?=count($cars)?> авто<?= $minPrice > 0 ? ' · от ' . $vfH($vfMoney($minPrice)) : '' ?> · <a href="<?=$vfH($vfBase)?>/cars">весь склад →</a></p>
     </header>
+    <?php endif; ?>
     <?php if ($cars): ?>
-        <div class="ad-strip">
+        <div class="ad-strip<?= $vfCatalog ? ' ad-strip--grid' : '' ?>" id="ad-list">
             <?php foreach ($cars as $i => $car): $img = trim((string)($car['image_url'] ?? '')); ?>
-                <a class="ad-car" href="<?=$vfH($vfBase . '/cars/' . ($car['slug'] ?? ''))?>">
+                <a class="ad-car" data-brand="<?=(int)($car['brand_id'] ?? 0)?>" data-trans="<?=$vfH(mb_strtolower((string)($car['transmission'] ?? '')))?>" data-price="<?=(float)($car['price'] ?? 0)?>" data-km="<?=(int)($car['mileage_km'] ?? 0)?>" href="<?=$vfH($vfBase . '/cars/' . ($car['slug'] ?? ''))?>">
                     <span class="ad-car__no"><?=str_pad((string)($i + 1), 2, '0', STR_PAD_LEFT)?></span>
                     <span class="ad-car__img"<?= $img !== '' ? ' style="background-image:url(\'' . $vfH($img) . '\')"' : '' ?>></span>
                     <span class="ad-car__brand"><?=$vfH($brandOf($car) ?: 'Автомобиль')?></span>
@@ -73,6 +92,7 @@ $minPrice = $cars ? min(array_map(static fn($c) => (float)($c['price'] ?? 0), $c
     <?php endif; ?>
 </section>
 
+<?php if (!$vfCatalog): ?>
 <section class="ad-band">
     <div>
         <h2>Тест-драйв за 15 минут</h2>
@@ -84,3 +104,14 @@ $minPrice = $cars ? min(array_map(static fn($c) => (float)($c['price'] ?? 0), $c
         <li><b>03</b>Поездка</li>
     </ol>
 </section>
+<?php endif; ?>
+<?php if ($vfCatalog): ?>
+<script>
+(function(){var list=document.getElementById('ad-list');if(!list)return;var cards=[].slice.call(list.children),brand='',trans=document.getElementById('ad-trans'),sort=document.getElementById('ad-sort');
+function run(){var t=trans.value,s=sort.value,vis=cards.filter(function(c){var ok=(!brand||c.dataset.brand===brand)&&(!t||c.dataset.trans===t);c.hidden=!ok;return ok;});
+var sorted=cards.slice();if(s){var k=s.split('-'),f=k[0]==='km'?'km':'price',d=k[1]==='desc'?-1:1;sorted.sort(function(a,b){return (parseFloat(a.dataset[f])-parseFloat(b.dataset[f]))*d;});}
+sorted.forEach(function(c){list.appendChild(c);});}
+[].forEach.call(document.querySelectorAll('[data-ad-brand]'),function(b){b.addEventListener('click',function(){brand=b.dataset.adBrand;[].forEach.call(document.querySelectorAll('[data-ad-brand]'),function(x){x.classList.toggle('is-on',x===b);});run();});});
+trans.addEventListener('change',run);sort.addEventListener('change',run);})();
+</script>
+<?php endif; ?>

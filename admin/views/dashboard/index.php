@@ -1651,6 +1651,34 @@ body.is-mobile-device.admin-mobile-layout-compact-desktop .dashboard-system-card
     max-width: 62% !important;
 }
 
+
+/* ENIX_ADMIN_DASHBOARD_ADAPTIVE_V6
+   Adaptive (not "PC mode") phones and tablets: compact tiles instead of a one-column ribbon. */
+@media (min-width: 700px) and (max-width: 1100px) {
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-secondary-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-quick-actions{grid-template-columns:repeat(4,minmax(0,1fr)) !important}
+}
+@media (max-width: 699px) {
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-quick-actions{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important}
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-quick-actions .quick-action{padding:10px 4px 9px;min-height:78px;border-radius:12px;justify-content:center;gap:5px;box-shadow:none;border:1px solid #e6ecf3;text-align:center}
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-quick-actions .quick-action .icon{margin:0;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-quick-actions .quick-action .icon img{width:24px;height:24px}
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-quick-actions .quick-action .label{font-size:.7rem;line-height:1.2;overflow-wrap:anywhere}
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-stats-grid .stat-card:last-child:nth-child(odd){grid-column:1/-1}
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-action-group__title{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;margin:2px 0 8px}
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-system-card .system-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-system-card .system-list-item{flex-direction:column;justify-content:flex-start;gap:2px;padding:8px 10px;border:1px solid #e9eef4;border-radius:10px;background:#f8fafc;font-size:.72rem}
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-system-card .system-list-item:last-child{border-bottom:1px solid #e9eef4}
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-system-card .system-list-item span{color:#64748b}
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-system-card .system-list-item strong{max-width:100%;text-align:left;font-size:.8rem}
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-system-card .system-list-item:nth-child(n+11),
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-system-card .system-list-item--danger,
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-system-card .system-list-item[data-dashboard-failover-queue]{grid-column:1/-1}
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-actions-card .card-header,
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-system-card .card-header{padding:12px 14px}
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-actions-card__body,
+    body:not(.admin-mobile-layout-desktop-parity):not(.admin-mobile-layout-compact-desktop) .dashboard-system-card .card-body{padding:12px}
+}
 </style>
 
 <script>

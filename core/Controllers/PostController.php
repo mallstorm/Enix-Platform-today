@@ -105,9 +105,9 @@ class PostController extends BaseController
 
         $seoEntity = ((string)($post['content_type'] ?? 'post') === 'page') ? 'page' : 'post';
         $this->setMeta($this->buildSeoMeta($seoEntity, [
-            'title' => $post['meta_title'] ?: $post['title'],
-            'description' => $post['meta_description'] ?: generate_description($post['full_content'] ?? ($post['short_content'] ?? '')),
-            'keywords' => $post['meta_keywords'] ?: generate_keywords($post['full_content'] ?? ($post['short_content'] ?? '')),
+            'title' => ($post['meta_title'] ?? '') ?: $post['title'],
+            'description' => ($post['meta_description'] ?? '') ?: generate_description($post['full_content'] ?? ($post['short_content'] ?? '')),
+            'keywords' => ($post['meta_keywords'] ?? '') ?: generate_keywords($post['full_content'] ?? ($post['short_content'] ?? '')),
             'canonical' => post_url((array)$post),
             'og_type' => 'article',
             'og_image' => (string)($post['image'] ?? ''),

@@ -49,6 +49,8 @@ $duration = static function ($from, $to): string {
 };
 ?>
 <div class="ss-wrap">
+    <?php if ($vfCatalog): ?><p class="ss-crumbs"><a href="<?=$vfH($vfBase)?>/">Статус</a> / Сервисы и инциденты</p><?php endif; ?>
+    <?php require dirname(__DIR__, 2) . '/_structured_vertical/flash.php'; ?>
     <section class="ss-banner is-<?=$overallText[1]?>">
         <span class="ss-banner__icon" aria-hidden="true"><?= $overallText[1] === 'ok' ? '✓' : '!' ?></span>
         <div><h1><?=$vfH($overallText[0])?></h1><p>Обновлено <?=date('d.m.Y H:i')?></p></div>
@@ -87,5 +89,14 @@ $duration = static function ($from, $to): string {
             </article>
         <?php endforeach; ?>
         <?php if (!$incidents): ?><p class="ss-none">За последнее время инцидентов не было.</p><?php endif; ?>
+    </section>
+    <section class="ss-card ss-subscribe" id="subscribe">
+        <header class="ss-card__head"><h2>Уведомления о сбоях</h2><span>Подтвердите адрес по ссылке из письма</span></header>
+        <form class="ss-subform" method="post" action="<?=$vfH($vfBase)?>/status/subscribe">
+            <input type="hidden" name="_token" value="<?=$vfH($csrf_token ?? '')?>">
+            <label><span>Электронная почта</span><input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
+            <label class="ss-check"><input type="checkbox" name="privacy_consent" value="1" required> Согласие на обработку данных</label>
+            <button type="submit">Подписаться</button>
+        </form>
     </section>
 </div>

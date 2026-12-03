@@ -87,3 +87,10 @@ body.vf-medical_clinic.vf-home main{padding:0;max-width:none;margin:0}
   .vf-medical_clinic .mc-trust{grid-template-columns:1fr;padding:24px 16px 40px}
   .vf-medical_clinic .mc-foot{padding:24px 16px}
 }
+
+/* --- Inner pages: services & booking, doctor, appointment (old markup on new palette) --- */
+body.vf-medical_clinic{--clinic-ink:#183236;--clinic-muted:#5d7a7d;--clinic-line:#dcebea;--clinic-brand:#0e8f8a;--clinic-soft:#e8f6f4;--vf-surface:#fff;--vf-ink:#183236;--vf-mute:#5d7a7d;--vf-line:#dcebea;--vf-accent:#0e8f8a;--vf-radius:14px}
+body.vf-medical_clinic:not(.vf-home){background:#fff;font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+
+/* Platform form system (vertical_forms.css) mapped to this face */
+body.vf-medical_clinic{--auth-surface:#ffffff;--auth-soft:#e8f6f4;--auth-border:#dcebea;--auth-text:#183236;--auth-muted:#5d7a7d;--auth-accent:#0e8f8a;--auth-accent-2:#0e8f8a;--auth-head-bg:#0e8f8a;--auth-button-bg:#0e8f8a;--auth-button-text:#fff;--auth-label:#5d7a7d;--auth-shadow:none}

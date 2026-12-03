@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/home-signatures.php';
 $templateId = preg_replace('/[^a-z0-9_-]/i', '', (string)($enix_template_variant ?? $config['template'] ?? $config['theme'] ?? 'default')) ?: 'default';
 $config = is_array($config ?? null) ? $config : [];
 $profile = enix_standard_template_profile($templateId, $config);
@@ -97,6 +98,17 @@ $getPostCardMode = static function (int $index, string $layout, bool $showHero):
 
     <?php if (!empty($fixedPosts) && !$showHero): ?>
         <!-- ENIX-HOME-FRAGMENT:pinned:START -->
+        <?php if ($homeNewsLayout === 'auto' && enix_sig_signature_for($templateId) !== ''): ?>
+        <section class="sig-pins sig-pins--<?= enix_standard_html(enix_sig_signature_for($templateId)) ?>" aria-label="Закреплённые публикации">
+            <span class="sig-pins__label">Закреплено</span>
+            <?php foreach (array_slice($fixedPosts, 0, 4) as $post): $pin = enix_sig_post($post, $config, 90); ?>
+                <a class="sig-pins__item" href="<?= enix_standard_html($pin['url']) ?>">
+                    <?php if ($pin['image'] !== ''): ?><img src="<?= enix_standard_html($pin['image']) ?>" alt="" loading="lazy"><?php endif; ?>
+                    <span><b><?= enix_standard_html($pin['title']) ?></b><small><?= enix_standard_html(trim($pin['category'] . ' · ' . $pin['date'], ' ·')) ?></small></span>
+                </a>
+            <?php endforeach; ?>
+        </section>
+        <?php else: ?>
         <section class="std-featured-strip">
             <div class="std-section-head">
                 <span><?= enix_standard_html((string)$profile['label']) ?></span>
@@ -108,6 +120,7 @@ $getPostCardMode = static function (int $index, string $layout, bool $showHero):
                 <?php endforeach; ?>
             </div>
         </section>
+        <?php endif; ?>
         <!-- ENIX-HOME-FRAGMENT:pinned:END -->
     <?php endif; ?>
 
@@ -130,14 +143,26 @@ $getPostCardMode = static function (int $index, string $layout, bool $showHero):
     <?php endif; ?>
 
     <!-- ENIX-HOME-FRAGMENT:news:START -->
-    <section class="std-feed-section std-news-layout-<?= enix_standard_html($resolvedHomeNewsLayout) ?>" data-news-layout="<?= enix_standard_html($resolvedHomeNewsLayout) ?>">
+    <section class="std-feed-section<?= (($homeNewsLayout === 'auto') && !empty($allListPosts) && enix_sig_signature_for($templateId) !== '') ? ' std-feed-section--signature' : '' ?> std-news-layout-<?= enix_standard_html($resolvedHomeNewsLayout) ?>" data-news-layout="<?= enix_standard_html($resolvedHomeNewsLayout) ?>">
+        <?php $signaturePreview = $homeNewsLayout === 'auto' && enix_sig_signature_for($templateId) !== '' && !empty($allListPosts); ?>
+        <?php if (!$signaturePreview): ?>
         <div class="std-section-head">
             <span><?= enix_standard_html((string)$profile['label']) ?></span>
             <h2><?= enix_standard_html((string)$profile['home_title']) ?></h2>
             <p><?= enix_standard_html((string)$profile['home_intro']) ?></p>
         </div>
+        <?php endif; ?>
 
-        <?php if (empty($allListPosts)): ?>
+        <?php
+        // «Авто» = the template's own signature composition; an explicit choice keeps the classic grid.
+        $signature = $homeNewsLayout === 'auto' ? enix_sig_signature_for($templateId) : '';
+        $signatureHtml = ($signature !== '' && !empty($allListPosts))
+            ? enix_sig_render($signature, $allListPosts, ['config' => $config, 'categories' => $categories, 'popular' => $popularPosts, 'label' => (string)$profile['label'], 'title' => (string)$profile['home_title']])
+            : '';
+        ?>
+        <?php if ($signatureHtml !== ''): ?>
+            <?= $signatureHtml ?>
+        <?php elseif (empty($allListPosts)): ?>
             <div class="std-empty-card"><div><?= enix_standard_html((string)$profile['empty_icon']) ?></div><h3>Пока нет публикаций</h3><p>Когда появятся новые материалы, они будут показаны в этом шаблоне.</p></div>
         <?php else: ?>
             <div class="std-post-grid std-post-grid--<?= enix_standard_html($resolvedHomeNewsLayout) ?>">

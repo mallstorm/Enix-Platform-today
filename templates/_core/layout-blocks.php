@@ -52,15 +52,15 @@ if (!$blockIsContextContent && $blockRegion === 'main' && $token === '{home_news
 <?php $blockTagline = trim((string)($config['site_description'] ?? '')); ?>
 <?php if ($blockTagline !== ''): ?><p class="site-tagline"><?= htmlspecialchars($blockTagline, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
 <?php elseif ($token === '{site_search}'): ?>
-<form class="search-form" action="<?= htmlspecialchars($siteUrlFor('search')) ?>" method="get">
-    <input type="text" name="q" placeholder="Поиск по сайту">
-    <button type="submit" aria-label="Поиск по сайту">?</button>
+<form class="search-form" action="<?= htmlspecialchars($siteUrlFor('search')) ?>" method="get" role="search">
+    <input type="search" name="q" placeholder="Поиск по сайту" aria-label="Поиск по сайту" autocomplete="off" maxlength="120" value="<?= htmlspecialchars((string)($search_query ?? $query ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+    <button type="submit" aria-label="Найти"><svg class="search-form__icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
 </form>
 <?php elseif ($token === '{user_menu}'): ?>
 <div class="header-actions">
     <?php if (!empty($user)): ?>
         <div class="user-dropdown" id="site-user-dropdown">
-            <button type="button" class="user-dropdown-toggle">
+            <button type="button" class="user-dropdown-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Меню пользователя <?= htmlspecialchars($currentUserName, ENT_QUOTES, 'UTF-8') ?>">
                 <span class="user-dropdown-avatar">
                     <?php if ($currentUserAvatar !== ''): ?>
                     <img src="<?= htmlspecialchars($currentUserAvatar) ?>" alt="">
@@ -68,12 +68,17 @@ if (!$blockIsContextContent && $blockRegion === 'main' && $token === '{home_news
                     <?= htmlspecialchars($currentUserInitial) ?>
                     <?php endif; ?>
                 </span>
-                <?= htmlspecialchars($currentUserName) ?>
+                <span class="user-dropdown-name"><?= htmlspecialchars($currentUserName) ?></span>
+                <svg class="user-dropdown-caret" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
-            <div class="user-dropdown-menu">
+            <div class="user-dropdown-menu" role="menu">
+                <div class="user-dropdown-head"><strong><?= htmlspecialchars($currentUserName) ?></strong><?php if (!empty($user['email'])): ?><small><?= htmlspecialchars((string)$user['email']) ?></small><?php endif; ?></div>
                 <a href="<?= htmlspecialchars($siteUrlFor('profile')) ?>">Карточка пользователя</a>
                 <?php if ($currentUserCanPublish): ?>
                 <a href="<?= htmlspecialchars($siteUrlFor('admin/?page=posts&action=create')) ?>">Создать новую статью</a>
+                <?php endif; ?>
+                <?php if (!empty($user) && (int)($user['group_id'] ?? 999) === 1): ?>
+                <a href="<?= htmlspecialchars($siteUrlFor('admin/')) ?>">Панель управления</a>
                 <?php endif; ?>
                 <a href="<?= htmlspecialchars($siteUrlFor('login')) ?>?switch=1">Сменить пользователя</a>
                 <a href="<?= htmlspecialchars($siteUrlFor('logout')) ?>">Выход из системы</a>
@@ -84,6 +89,50 @@ if (!$blockIsContextContent && $blockRegion === 'main' && $token === '{home_news
         <a class="auth-link auth-link-secondary" href="<?= htmlspecialchars($siteUrlFor('register')) ?>">Регистрация</a>
     <?php endif; ?>
 </div>
+<?php elseif ($token === '{site_nav}'): ?>
+<?php
+$siteNavTop = [];
+$siteNavChildren = [];
+foreach ((array)($categories ?? []) as $siteNavCat) {
+    if (!is_array($siteNavCat) || (string)($siteNavCat['slug'] ?? '') === '') { continue; }
+    $siteNavParent = (int)($siteNavCat['parent_id'] ?? 0);
+    if ($siteNavParent > 0) { $siteNavChildren[$siteNavParent][] = $siteNavCat; } else { $siteNavTop[] = $siteNavCat; }
+}
+$siteNavCurrentPath = trim((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), '/');
+?>
+<?php if ($siteNavTop || $forumEnabled || $marketplaceEnabled): ?>
+<nav class="site-nav" aria-label="Разделы сайта" data-site-nav>
+    <ul class="site-nav__list">
+        <li class="site-nav__item"><a class="site-nav__link<?= $currentPage === 'home' ? ' is-active' : '' ?>" href="<?= htmlspecialchars($siteUrlFor('')) ?>">Главная</a></li>
+        <?php foreach ($siteNavTop as $siteNavCat): ?>
+        <?php
+            $siteNavId = (int)($siteNavCat['id'] ?? 0);
+            $siteNavSlug = (string)$siteNavCat['slug'];
+            $siteNavSubs = $siteNavChildren[$siteNavId] ?? [];
+            $siteNavActive = $siteNavCurrentPath !== '' && ($siteNavCurrentPath === $siteNavSlug || in_array($siteNavCurrentPath, array_map(static fn($c) => (string)($c['slug'] ?? ''), $siteNavSubs), true));
+        ?>
+        <li class="site-nav__item<?= $siteNavSubs ? ' has-sub' : '' ?>">
+            <a class="site-nav__link<?= $siteNavActive ? ' is-active' : '' ?>" href="<?= htmlspecialchars(category_url($siteNavSlug)) ?>"><?= htmlspecialchars((string)($siteNavCat['name'] ?? 'Раздел')) ?></a>
+            <?php if ($siteNavSubs): ?>
+            <button type="button" class="site-nav__toggle" aria-expanded="false" aria-label="Подразделы: <?= htmlspecialchars((string)($siteNavCat['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="site-nav__sub">
+                <li><a href="<?= htmlspecialchars(category_url($siteNavSlug)) ?>"><strong>Все материалы раздела</strong><small><?= (int)($siteNavCat['posts_count'] ?? 0) ?></small></a></li>
+                <?php foreach ($siteNavSubs as $siteNavSub): ?>
+                <li><a href="<?= htmlspecialchars(category_url((string)$siteNavSub['slug'])) ?>"><span><?= htmlspecialchars((string)($siteNavSub['name'] ?? 'Подраздел')) ?></span><small><?= (int)($siteNavSub['posts_count'] ?? 0) ?></small></a></li>
+                <?php endforeach; ?>
+            </ul>
+            <?php endif; ?>
+        </li>
+        <?php endforeach; ?>
+        <?php if ($forumEnabled): ?><li class="site-nav__item"><a class="site-nav__link<?= $currentPage === 'forum' ? ' is-active' : '' ?>" href="<?= htmlspecialchars($siteUrlFor('forum')) ?>">Форум</a></li><?php endif; ?>
+        <?php if ($marketplaceEnabled): ?><li class="site-nav__item"><a class="site-nav__link<?= $currentPage === 'marketplace' ? ' is-active' : '' ?>" href="<?= htmlspecialchars($siteUrlFor('marketplace')) ?>">Маркетплейс</a></li><?php endif; ?>
+        <li class="site-nav__item site-nav__more" hidden>
+            <button type="button" class="site-nav__link site-nav__more-btn" aria-expanded="false">Ещё <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="site-nav__sub site-nav__more-list"></ul>
+        </li>
+    </ul>
+</nav>
+<?php endif; ?>
 <?php elseif ($token === '{nav_tiles}'): ?>
 <?php if ($showCategoryTilesRow): ?>
 <div class="category-tiles-grid" style="--category-tile-count: <?= max(1, $categoryTilesTotal) ?>;">

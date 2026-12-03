@@ -180,6 +180,7 @@ body.enix-layout-composer.enix-composer-main-width-full .enix-composer-section{m
 .enix-region-column.enix-direction-row.enix-justify-start{justify-content:flex-start;align-items:center}
 .enix-region-column.enix-direction-row.enix-justify-center{justify-content:center;align-items:center}
 .enix-region-column.enix-direction-row.enix-justify-end{justify-content:flex-end;align-items:center}
+.enix-region-header .enix-direction-row:has(>.search-form + .header-actions){flex-wrap:nowrap;justify-content:flex-end}
 .enix-region-column.enix-direction-row.enix-justify-stretch>*{flex:1 1 auto}
 .enix-region[data-region-default="0"] .enix-region-column>.logo{margin-right:0}
 .enix-region[data-region-default="0"] .enix-region-column>.search-form{margin-left:0}
@@ -205,12 +206,11 @@ a.enix-block-button.enix-block-button--link{color:inherit!important}
 .enix-block-divider{border:0;border-top:1px solid currentColor;opacity:.18;margin:8px 0;width:100%}
 @media(max-width:620px){
 .enix-region-column.enix-justify-end,.enix-region-column.enix-justify-center{align-items:stretch;text-align:inherit}
-/* Header rows with an inline (row) column flow like the classic header: logo and
-   user menu share the first line, search takes the full second line. */
+/* Keep search and profile together when they share a horizontal header column. */
 .enix-region-header[data-region-default="0"] .enix-composer-row:has(>.enix-direction-row){display:flex!important;flex-wrap:wrap;align-items:center;gap:12px 16px}
 .enix-region-header[data-region-default="0"] .enix-composer-row:has(>.enix-direction-row)>.enix-region-column{flex:1 1 auto;min-width:0}
-.enix-region-header[data-region-default="0"] .enix-composer-row:has(>.enix-direction-row)>.enix-region-column.enix-direction-row{display:contents}
-.enix-region-header[data-region-default="0"] .enix-direction-row>.search-form{flex:1 1 100%;order:3}
+.enix-region-header[data-region-default="0"] .enix-direction-row:not(:has(>.search-form + .header-actions)){display:contents}
+.enix-region-header[data-region-default="0"] .enix-direction-row:has(>.search-form + .header-actions){flex-basis:min(100%,220px);gap:8px}
 }
 .enix-footer-seal-frame{position:relative;height:0;z-index:0;padding-top:0!important;padding-bottom:0!important}
 .enix-region-footer[data-region-default="0"]>.enix-region-inner{position:relative;z-index:1}

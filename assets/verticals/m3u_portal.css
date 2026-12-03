@@ -96,3 +96,10 @@ body.vf-m3u_portal.vf-home main{padding:0;max-width:none;margin:0}
   .vf-m3u_portal .tv-genres{padding:0 14px 28px}
   .vf-m3u_portal .tv-legal{margin:0 14px 28px}
 }
+
+/* --- Inner pages: catalog, playlist, player, builder (old markup on TV-guide palette) --- */
+body.vf-m3u_portal{--mp-bg:#0a0e2a;--mp-panel:#121842;--mp-ink:#e9ecff;--mp-muted:#8a93cf;--mp-accent:#25e2ff;--mp-line:#26307a;--vf-surface:#121842;--vf-ink:#e9ecff;--vf-mute:#8a93cf;--vf-line:#26307a;--vf-accent:#25e2ff;--vf-accent-ink:#04102a;--vf-field:#0b1035}
+body.vf-m3u_portal:not(.vf-home){background:#0a0e2a}
+
+/* Platform form system (vertical_forms.css) mapped to this face */
+body.vf-m3u_portal{--auth-surface:#121842;--auth-soft:#0b1035;--auth-border:#26307a;--auth-text:#e9ecff;--auth-muted:#8a93cf;--auth-accent:#25e2ff;--auth-accent-2:#25e2ff;--auth-head-bg:#25e2ff;--auth-button-bg:#25e2ff;--auth-button-text:#000;--auth-label:#8a93cf;--auth-shadow:none}

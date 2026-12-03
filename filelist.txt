@@ -540,6 +540,7 @@ assets/support-center/widget.js
 assets/tag-navigator.css
 assets/tag-navigator.js
 assets/uploads/.htaccess
+assets/verticals/_common.css
 assets/verticals/algo_portfolio.css
 assets/verticals/auto_dealer.css
 assets/verticals/charity_foundation.css
@@ -953,8 +954,12 @@ templates/_core/layout-composer.css
 templates/_core/layout.php
 templates/_core/mobile-display-modes.css
 templates/_core/standard/category.php
+templates/_core/standard/chrome.css
+templates/_core/standard/chrome.js
 templates/_core/standard/gallery.php
 templates/_core/standard/helpers.php
+templates/_core/standard/home-signatures.css
+templates/_core/standard/home-signatures.php
 templates/_core/standard/home.php
 templates/_core/standard/page.php
 templates/_core/standard/search.php
@@ -963,7 +968,10 @@ templates/_showcase/helpers.php
 templates/_showcase/support_widget.php
 templates/_structured_vertical/catalog-card.php
 templates/_structured_vertical/data.php
+templates/_structured_vertical/detail-data.php
 templates/_structured_vertical/detail.php
+templates/_structured_vertical/flash.php
+templates/_structured_vertical/forms.php
 templates/_structured_vertical/home.php
 templates/_structured_vertical/landing.php
 templates/_structured_vertical/native-home.php
@@ -1039,6 +1047,8 @@ templates/auto_dealer/layout.php
 templates/auto_dealer/partials/footer.php
 templates/auto_dealer/partials/header.php
 templates/auto_dealer/preview.jpg
+templates/auto_dealer/structured_vertical/detail.php
+templates/auto_dealer/structured_vertical/index.php
 templates/auto_dealer/template.json
 templates/blog_story/404.php
 templates/blog_story/500.php
@@ -1147,6 +1157,8 @@ templates/charity_foundation/layout.php
 templates/charity_foundation/partials/footer.php
 templates/charity_foundation/partials/header.php
 templates/charity_foundation/preview.jpg
+templates/charity_foundation/structured_vertical/detail.php
+templates/charity_foundation/structured_vertical/index.php
 templates/charity_foundation/template.json
 templates/cinema_catalog/assets/icons/README.md
 templates/cinema_catalog/assets/logo-mark.svg
@@ -1166,6 +1178,8 @@ templates/company_directory/layout.php
 templates/company_directory/partials/footer.php
 templates/company_directory/partials/header.php
 templates/company_directory/preview.jpg
+templates/company_directory/structured_vertical/detail.php
+templates/company_directory/structured_vertical/index.php
 templates/company_directory/template.json
 templates/creative_festival/home/index.php
 templates/creative_festival/layout.php
@@ -1177,6 +1191,8 @@ templates/crypto_portfolio/layout.php
 templates/crypto_portfolio/partials/footer.php
 templates/crypto_portfolio/partials/header.php
 templates/crypto_portfolio/preview.jpg
+templates/crypto_portfolio/structured_vertical/detail.php
+templates/crypto_portfolio/structured_vertical/index.php
 templates/crypto_portfolio/template.json
 templates/default/404.php
 templates/default/500.php
@@ -1316,6 +1332,8 @@ templates/job_board/layout.php
 templates/job_board/partials/footer.php
 templates/job_board/partials/header.php
 templates/job_board/preview.jpg
+templates/job_board/structured_vertical/detail.php
+templates/job_board/structured_vertical/index.php
 templates/job_board/template.json
 templates/knowledge_base/home/face.php
 templates/knowledge_base/home/index.php
@@ -1323,6 +1341,8 @@ templates/knowledge_base/layout.php
 templates/knowledge_base/partials/footer.php
 templates/knowledge_base/partials/header.php
 templates/knowledge_base/preview.jpg
+templates/knowledge_base/structured_vertical/detail.php
+templates/knowledge_base/structured_vertical/index.php
 templates/knowledge_base/template.json
 templates/m3u_portal/home/face.php
 templates/m3u_portal/home/index.php
@@ -1643,6 +1663,8 @@ templates/saas_status/layout.php
 templates/saas_status/partials/footer.php
 templates/saas_status/partials/header.php
 templates/saas_status/preview.jpg
+templates/saas_status/structured_vertical/detail.php
+templates/saas_status/structured_vertical/index.php
 templates/saas_status/template.json
 templates/silver_core/404.php
 templates/silver_core/500.php
@@ -1674,6 +1696,8 @@ templates/sports_league/layout.php
 templates/sports_league/partials/footer.php
 templates/sports_league/partials/header.php
 templates/sports_league/preview.jpg
+templates/sports_league/structured_vertical/detail.php
+templates/sports_league/structured_vertical/index.php
 templates/sports_league/template.json
 templates/video_stream/home/index.php
 templates/video_stream/layout.php

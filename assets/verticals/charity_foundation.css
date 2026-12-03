@@ -81,3 +81,18 @@ body.vf-charity_foundation a{color:inherit}
   .vf-charity_foundation .cf-trust{grid-template-columns:1fr;padding:52px 16px;gap:24px}
   .vf-charity_foundation .cf-foot__quote{font-size:22px}
 }
+
+/* --- Inner pages: all campaigns and campaign story --- */
+body.vf-charity_foundation{--vf-surface:#fff;--vf-ink:#3b1f2b;--vf-mute:#7c6168;--vf-line:#f3e1d6;--vf-accent:#ef6a4c;--vf-radius:20px}
+.vf-charity_foundation .cf-eyebrow a{text-decoration:none}
+.vf-charity_foundation .cf-hero--story{align-items:start}
+.vf-charity_foundation .cf-hero--story h1{font-size:clamp(36px,4.6vw,62px)}
+.vf-charity_foundation .cf-feature--sticky{position:sticky;top:20px;transform:none}
+.vf-charity_foundation .cf-feature__pct{margin:12px 0 18px;font:400 14px/1.4 -apple-system,"Segoe UI",sans-serif;color:var(--cf-mute)}
+.vf-charity_foundation .cf-forms .bp-detail{box-shadow:0 18px 40px rgba(59,31,43,.08)}
+.vf-charity_foundation .cf-forms .bp-detail h2{font:700 24px/1.2 Georgia,serif}
+.vf-charity_foundation .cf-forms{font-family:-apple-system,"Segoe UI",sans-serif}
+@media (max-width:860px){.vf-charity_foundation .cf-feature--sticky{position:static}}
+
+/* Platform form system (vertical_forms.css) mapped to this face */
+body.vf-charity_foundation{--auth-surface:#ffffff;--auth-soft:#fff8f1;--auth-border:#f3e1d6;--auth-text:#3b1f2b;--auth-muted:#7c6168;--auth-accent:#ef6a4c;--auth-accent-2:#ef6a4c;--auth-head-bg:#ef6a4c;--auth-button-bg:#ef6a4c;--auth-button-text:#fff;--auth-label:#7c6168;--auth-shadow:none}

@@ -42,6 +42,7 @@ $badge = static function (int $id) use ($teams, $initials, $hue, $vfH): string {
 
 <section class="sl-board">
     <div class="sl-board__in">
+        <?php if ($vfCatalog): ?><p class="sl-board__label"><a href="<?=$vfH($vfBase)?>/">Главная</a> / Команды и таблица</p><?php require dirname(__DIR__, 2) . '/_structured_vertical/flash.php'; ?><?php endif; ?>
         <?php if ($last): $home = (int)($last['home_team_id'] ?? 0); $away = (int)($last['away_team_id'] ?? 0); ?>
             <p class="sl-board__label">Последний матч · <?=$vfH($when($last['starts_at'] ?? ''))?> · <?=$vfH($last['venue'] ?? '')?></p>
             <div class="sl-score">

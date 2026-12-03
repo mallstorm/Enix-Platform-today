@@ -71,7 +71,8 @@ body.vf-auto_dealer main{padding:0;max-width:none}
 @media (max-width:860px){
   .vf-auto_dealer .ad-top__in{padding:12px 16px;gap:14px;flex-wrap:wrap}
   .vf-auto_dealer .ad-nav{order:3;width:100%;margin:0;gap:16px;overflow-x:auto}
-  .vf-auto_dealer .ad-top__cta{margin-left:auto}
+  .vf-auto_dealer .ad-top__cta{margin-left:auto;padding:9px 12px;font-size:11px}
+  .vf-auto_dealer .ad-logo small{display:none}
   .vf-auto_dealer .ad-hero{grid-template-columns:1fr;min-height:0}
   .vf-auto_dealer .ad-hero__img{position:relative;height:260px}
   .vf-auto_dealer .ad-hero__img::after{background:linear-gradient(0deg,var(--ad-bg),transparent 60%)}
@@ -86,3 +87,46 @@ body.vf-auto_dealer main{padding:0;max-width:none}
   .vf-auto_dealer .ad-band{grid-template-columns:1fr;padding:44px 16px}
   .vf-auto_dealer .ad-foot__in{grid-template-columns:1fr;padding:32px 16px}
 }
+
+/* --- Inner pages: catalog and car page --- */
+body.vf-auto_dealer{--vf-surface:#15171b;--vf-ink:#eceef1;--vf-mute:#8b9099;--vf-line:#2a2d33;--vf-accent:#e23b2e;--vf-radius:4px;--vf-field:#0f1013}
+.vf-auto_dealer .ad-pagehead{max-width:1320px;margin:0 auto;padding:56px 28px 8px}
+.vf-auto_dealer .ad-pagehead h1{margin:6px 0 8px;font:800 clamp(40px,5vw,72px)/.95 "Arial Narrow","Roboto Condensed",Impact,sans-serif;text-transform:uppercase}
+.vf-auto_dealer .ad-pagehead p{color:var(--ad-mute);margin:0 0 14px}
+.vf-auto_dealer .ad-pagehead a,.vf-auto_dealer .ad-kicker a{text-decoration:none}
+.vf-auto_dealer .ad-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+body.vf-auto_dealer main .ad-filters button,body.vf-auto_dealer main .ad-filters select{background:transparent;border:1px solid var(--ad-line);border-radius:2px;color:var(--ad-text);padding:10px 16px;font:700 12px/1 Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:none;min-height:0}
+body.vf-auto_dealer main .ad-filters select{background:var(--ad-panel)}
+body.vf-auto_dealer main .ad-filters button.is-on{background:var(--ad-red);border-color:var(--ad-red)}
+.vf-auto_dealer .ad-strip--grid{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));overflow:visible}
+.vf-auto_dealer .ad-car[hidden]{display:none}
+.vf-auto_dealer .ad-car-hero{position:relative;min-height:520px;background:#1a1c20 center/cover no-repeat;display:flex;align-items:flex-end}
+.vf-auto_dealer .ad-car-hero__veil{position:absolute;inset:0;background:linear-gradient(0deg,var(--ad-bg) 0%,rgba(11,12,14,.25) 55%,rgba(11,12,14,.5))}
+.vf-auto_dealer .ad-car-hero__in{position:relative;max-width:1320px;width:100%;margin:0 auto;padding:0 28px 34px}
+.vf-auto_dealer .ad-car-hero h1{margin:0;font:800 clamp(40px,6vw,92px)/.92 "Arial Narrow","Roboto Condensed",Impact,sans-serif;text-transform:uppercase}
+.vf-auto_dealer .ad-car-body{max-width:1320px;margin:0 auto;padding:24px 28px 40px;display:grid;grid-template-columns:1fr 340px;gap:36px;align-items:start}
+.vf-auto_dealer .ad-specs--big{grid-template-columns:repeat(3,1fr);margin-bottom:30px}
+.vf-auto_dealer .ad-specs--big div{padding:18px 14px 18px 0;border-bottom:1px solid var(--ad-line)}
+.vf-auto_dealer .ad-specs--big dd{font-size:28px}
+.vf-auto_dealer .ad-car-text h2,.vf-auto_dealer .ad-forms .bp-detail h2{font:800 26px/1 "Arial Narrow",Impact,sans-serif;text-transform:uppercase}
+.vf-auto_dealer .ad-car-text p{color:#c3c7ce;font-size:17px;max-width:760px}
+.vf-auto_dealer .ad-forms{margin-top:28px}
+.vf-auto_dealer .ad-price-panel{position:sticky;top:86px;display:flex;flex-direction:column;gap:12px;padding:26px;background:var(--ad-panel);border:1px solid var(--ad-line);border-top:3px solid var(--ad-red)}
+.vf-auto_dealer .ad-price-panel>span{font-size:11px;text-transform:uppercase;letter-spacing:.2em;color:var(--ad-mute)}
+.vf-auto_dealer .ad-price-panel>b{font:800 40px/1 "Arial Narrow",Impact,sans-serif;margin-bottom:8px}
+.vf-auto_dealer .ad-price-panel .ad-btn{text-align:center}
+.vf-auto_dealer .ad-price-panel ul{margin:8px 0 0;padding:14px 0 0 18px;border-top:1px solid var(--ad-line);color:var(--ad-mute);font-size:14px;line-height:1.9}
+@media (max-width:860px){
+  .vf-auto_dealer .ad-pagehead{padding:36px 16px 4px}
+  .vf-auto_dealer .ad-car-hero{min-height:340px}
+  .vf-auto_dealer .ad-car-hero__in{padding:0 16px 22px}
+  .vf-auto_dealer .ad-car-body{grid-template-columns:1fr;padding:16px 16px 32px}
+  .vf-auto_dealer .ad-price-panel{position:static;order:-1}
+  .vf-auto_dealer .ad-specs--big{grid-template-columns:repeat(2,1fr)}
+  .vf-auto_dealer .ad-specs--big dd{font-size:22px}
+}
+.vf-auto_dealer .ad-specs--big div+div{border-left:0;padding-left:0}
+.vf-auto_dealer .ad-strip--grid{background:transparent}
+
+/* Platform form system (vertical_forms.css) mapped to this face */
+body.vf-auto_dealer{--auth-surface:#15171b;--auth-soft:#0f1013;--auth-border:#2a2d33;--auth-text:#eceef1;--auth-muted:#8b9099;--auth-accent:#e23b2e;--auth-accent-2:#e23b2e;--auth-head-bg:#e23b2e;--auth-button-bg:#e23b2e;--auth-button-text:#fff;--auth-label:#8b9099;--auth-shadow:none}

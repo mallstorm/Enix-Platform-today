@@ -23,12 +23,19 @@ $warmUrl = static function (string $path = '') use ($warmSiteUrl): string {
     return ($warmSiteUrl !== '' ? $warmSiteUrl : '') . '/' . $path;
 };
 
+// Navigation is built from real sections: home + top-level published categories.
+// (Earlier builds linked to /tag/inspiration and /page/about, which do not exist on a fresh site.)
 $warmNav = [
     ['title' => 'Главная', 'url' => $warmUrl(''), 'active' => (string)($current_page ?? 'home') === 'home'],
-    ['title' => 'Статьи', 'url' => $warmUrl('search'), 'active' => in_array((string)($current_page ?? ''), ['post', 'category', 'search'], true)],
-    ['title' => 'Вдохновение', 'url' => $warmUrl('tag/inspiration'), 'active' => (string)($current_page ?? '') === 'tag'],
-    ['title' => 'О блоге', 'url' => $warmUrl('page/about'), 'active' => (string)($current_page ?? '') === 'page'],
 ];
+$warmRequestPath = trim((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), '/');
+foreach (array_slice(array_values(array_filter((array)($categories ?? []), static fn($c): bool => is_array($c) && (int)($c['parent_id'] ?? 0) === 0 && (string)($c['slug'] ?? '') !== '' && (string)($c['status'] ?? 'active') !== 'hidden')), 0, 3) as $warmCat) {
+    $warmNav[] = [
+        'title' => (string)($warmCat['name'] ?? 'Раздел'),
+        'url' => function_exists('category_url') ? category_url((string)$warmCat['slug']) : $warmUrl((string)$warmCat['slug']),
+        'active' => $warmRequestPath === (string)$warmCat['slug'],
+    ];
+}
 $warmNavHtml = '<nav class="template-header-nav" aria-label="Основная навигация">';
 foreach ($warmNav as $warmItem) {
     $title = trim((string)($warmItem['title'] ?? ''));
@@ -55,11 +62,18 @@ $warmHtml = preg_replace_callback(
 $warmFooterTitle = trim((string)($config['site_title'] ?? '')) ?: 'Тёплые истории';
 $warmFooterText = trim((string)($config['site_description'] ?? '')) ?: 'О простом, важном и настоящем.';
 $warmFooterYear = date('Y');
+// Footer links point only to pages that really exist (published pages), never to guessed URLs.
+$warmFooterLinks = '';
+foreach (array_slice((array)($tile_pages ?? []), 0, 4) as $warmPage) {
+    if (!is_array($warmPage) || (string)($warmPage['slug'] ?? '') === '') { continue; }
+    $warmFooterLinks .= '<a href="' . $warmEscape(function_exists('page_url') ? page_url((string)$warmPage['slug']) : $warmUrl('page/' . $warmPage['slug'])) . '">' . $warmEscape((string)($warmPage['title'] ?? 'Страница')) . '</a>';
+}
+$warmFooterLinks .= '<a href="' . $warmEscape($warmUrl('search')) . '">Поиск</a>';
+$warmFooterNavHtml = '<nav class="warm-footer-nav" aria-label="Навигация в подвале">' . $warmFooterLinks . '</nav>';
 $warmFooterHtml = '<div class="warm-footer-shell">'
     . '<div class="warm-footer-botanical" aria-hidden="true"><svg viewBox="0 0 150 76" fill="none"><path d="M9 66C33 59 47 45 58 25M42 50c-12-1-20-7-25-16m33 5c10-2 17-8 22-17m-17 4c-7-7-9-14-7-22m13 17c12-4 24-2 34 6m-39 11c-2 12 1 22 9 30m-24-18c-11 7-18 16-21 28m45-36c8 9 20 15 35 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M17 33c8-2 15 1 20 8M48 6c8 4 12 10 12 19M73 22c7-5 14-6 22-3M64 57c8 1 15 5 20 12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div>'
     . '<div class="warm-footer-copy"><strong>' . $warmEscape($warmFooterTitle) . ' — ' . $warmEscape($warmFooterText) . '</strong><small>© ' . $warmFooterYear . ' ' . $warmEscape($warmFooterTitle) . '. Все права защищены.</small></div>'
-    . '<nav class="warm-footer-nav" aria-label="Навигация в подвале"><a href="' . $warmEscape($warmUrl('page/about')) . '">О блоге</a><a href="' . $warmEscape($warmUrl('page/contacts')) . '">Контакты</a><a href="' . $warmEscape($warmUrl('page/privacy')) . '">Политика конфиденциальности</a></nav>'
-    . '<div class="warm-footer-socials" aria-label="Социальные ссылки"><a href="' . $warmEscape($warmUrl('page/contacts')) . '" aria-label="Telegram">➤</a><a href="' . $warmEscape($warmUrl('page/contacts')) . '" aria-label="Социальная сеть">◎</a><a href="' . $warmEscape($warmUrl('forum')) . '" aria-label="Сообщество">vk</a></div>'
+    . $warmFooterNavHtml
     . '</div>';
 
 /* Свой футер вставляется внутри штатного container. Системный support-widget
@@ -90,21 +104,17 @@ body.theme-warm_stories .header {
     overflow: visible !important;
 }
 body.theme-warm_stories .header-top { background: transparent !important; }
+body.theme-warm_stories.mobile-layout-compact-desktop .header { width: auto !important; }
 body.theme-warm_stories .header-top > .container {
     max-width: none !important;
     width: 100% !important;
     min-height: 76px !important;
     margin: 0 !important;
     padding: 0 clamp(12px,2.2vw,34px) !important;
-    display: grid !important;
-    grid-template-columns: minmax(220px,1fr) auto 40px auto !important;
     align-items: center !important;
-    gap: 34px !important;
     overflow: visible !important;
 }
 body.theme-warm_stories .logo {
-    grid-column: 1 !important;
-    justify-self: start !important;
     width: auto !important;
     min-width: 0 !important;
     margin: 0 !important;
@@ -119,13 +129,14 @@ body.theme-warm_stories .logo {
 }
 body.theme-warm_stories .logo-mark { display: none !important; }
 body.theme-warm_stories .template-header-nav {
-    grid-column: 2 !important;
+    order: 0;
     align-self: stretch !important;
     display: flex !important;
     align-items: stretch !important;
     justify-content: center !important;
     gap: 34px !important;
-    min-width: max-content !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
     margin: 0 !important;
     font-family: Arial,Helvetica,sans-serif !important;
 }
@@ -154,85 +165,11 @@ body.theme-warm_stories .template-header-nav a::after {
 body.theme-warm_stories .template-header-nav a:hover::after,
 body.theme-warm_stories .template-header-nav a.is-active::after { transform: scaleX(1) !important; }
 body.theme-warm_stories .template-header-nav a.is-active { font-weight: 700 !important; }
-body.theme-warm_stories .search-form,
-body.theme-warm_stories .search-form.is-open,
-body.theme-warm_stories .search-form:focus-within {
-    grid-column: 3 !important;
-    justify-self: end !important;
-    position: relative !important;
-    display: inline-flex !important;
-    justify-content: flex-end !important;
-    width: 40px !important;
-    min-width: 40px !important;
-    height: 40px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    border-radius: 999px !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    overflow: hidden !important;
-    transform: none !important;
+body.theme-warm_stories.standard-template {
+    --enix-header-text: #342f2a;
+    --enix-accent: #a65332;
 }
-body.theme-warm_stories .search-form.is-open,
-body.theme-warm_stories .search-form:focus-within {
-    width: min(310px,28vw) !important;
-    padding-left: 12px !important;
-    border: 1px solid rgba(116,91,65,.22) !important;
-    background: #fffaf4 !important;
-}
-body.theme-warm_stories .search-form input {
-    min-width: 0 !important;
-    color: #342f2a !important;
-    background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    font: 500 .82rem Arial,sans-serif !important;
-}
-body.theme-warm_stories .search-form button {
-    position: relative !important;
-    flex: 0 0 40px !important;
-    width: 40px !important;
-    height: 40px !important;
-    padding: 0 !important;
-    border: 0 !important;
-    border-radius: 999px !important;
-    background: transparent !important;
-    color: #26211c !important;
-    box-shadow: none !important;
-    font-size: 0 !important;
-}
-body.theme-warm_stories .search-form button::before {
-    content: '' !important;
-    display: block !important;
-    width: 15px !important;
-    height: 15px !important;
-    margin: auto !important;
-    border: 1.8px solid currentColor !important;
-    border-radius: 50% !important;
-    background: transparent !important;
-}
-body.theme-warm_stories .search-form button::after {
-    content: '' !important;
-    position: absolute !important;
-    left: 24px !important;
-    top: 25px !important;
-    width: 7px !important;
-    height: 1.8px !important;
-    border-radius: 2px !important;
-    background: currentColor !important;
-    transform: rotate(45deg) !important;
-}
-body.theme-warm_stories .header-actions,
-body.theme-warm_stories .header-actions.has-user-dropdown {
-    grid-column: 4 !important;
-    justify-self: end !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    min-width: max-content !important;
-    margin: 0 !important;
-}
+body.theme-warm_stories .header-actions { gap: 10px !important; }
 body.theme-warm_stories .category-tiles-row { display: none !important; }
 body.theme-warm_stories .header-actions > a,
 body.theme-warm_stories .header-actions .user-dropdown-toggle {
@@ -389,7 +326,6 @@ body.theme-warm_stories .warm-footer-socials a {
 }
 @media (max-width: 980px) {
     body.theme-warm_stories .header-top > .container {
-        grid-template-columns: minmax(170px,1fr) auto 40px auto !important;
         gap: 20px !important;
     }
     body.theme-warm_stories .template-header-nav { gap: 20px !important; }
@@ -404,34 +340,25 @@ body.theme-warm_stories .warm-footer-socials a {
     body.theme-warm_stories .warm-footer-socials { grid-column: 2 !important; justify-content: flex-start !important; }
 }
 @media (max-width: 760px) {
-    body.theme-warm_stories .header-top > .container {
-        grid-template-columns: minmax(0,1fr) 38px auto !important;
-        gap: 8px !important;
+    body.theme-warm_stories .header[data-region-default="1"] .header-top > .container {
+        display: grid !important;
+        grid-template-columns: minmax(30px, 1fr) minmax(42px, max-content) auto !important;
+        row-gap: 0 !important;
         padding: 10px 10px 0 !important;
     }
-    body.theme-warm_stories .logo { grid-column: 1 !important; font-size: 1.58rem !important; }
-    body.theme-warm_stories .header-actions {
-        grid-column: 3 !important;
-        grid-row: 1 !important;
-        justify-self: end !important;
-        gap: 6px !important;
-    }
+    body.theme-warm_stories .logo { grid-area: 1 / 1; font-size: 1.58rem !important; }
+    body.theme-warm_stories .search-form { grid-area: 1 / 2; }
+    body.theme-warm_stories .header-actions { grid-area: 1 / 3; gap: 6px !important; }
     body.theme-warm_stories .header-actions > a,
     body.theme-warm_stories .header-actions .user-dropdown-toggle {
-        min-height: 32px !important;
-        padding: 0 10px !important;
+        min-height: 36px !important;
+        padding: 0 9px !important;
         font-size: .74rem !important;
     }
-    body.theme-warm_stories .search-form,
-    body.theme-warm_stories .search-form.is-open,
-    body.theme-warm_stories .search-form:focus-within { grid-column: 2 !important; grid-row: 1 !important; }
     body.theme-warm_stories .template-header-nav {
-        grid-column: 1/-1 !important;
-        grid-row: 2 !important;
+        grid-area: 2 / 1 / 3 / -1;
         justify-content: flex-start !important;
-        min-width: 0 !important;
         min-height: 42px !important;
-        overflow-x: auto !important;
         gap: 24px !important;
     }
     body.theme-warm_stories .warm-footer-shell {

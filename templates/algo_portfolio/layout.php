@@ -3,7 +3,7 @@ $site=htmlspecialchars((string)($config['site_name']??$config['title']??'Алг�
 $base=rtrim((string)($base_url??''),'/');
 $isHome=($current_page??'')==='home';
 $faceCss=dirname(__DIR__,2).'/assets/verticals/algo_portfolio.css';
-?><!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?=$site?></title><link rel="stylesheet" href="<?=$base?>/assets/showcase/algo_portfolio.css?v=2.3.56"><link rel="stylesheet" href="<?=$base?>/assets/showcase/vertical_forms.css?v=2.3.47b"><link rel="stylesheet" href="<?=$base?>/assets/verticals/algo_portfolio.css?v=<?=(int)@filemtime($faceCss)?>"></head><body class="algo-body vf-algo_portfolio<?=$isHome?' vf-home':''?>">
+?><!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?=$site?></title><link rel="stylesheet" href="<?=$base?>/assets/showcase/algo_portfolio.css?v=2.3.56"><link rel="stylesheet" href="<?=$base?>/assets/showcase/vertical_forms.css?v=2.3.47b"><link rel="stylesheet" href="<?=$base?>/assets/verticals/_common.css?v=<?=(int)@filemtime(dirname(__DIR__,2).'/assets/verticals/_common.css')?>"><link rel="stylesheet" href="<?=$base?>/assets/verticals/algo_portfolio.css?v=<?=(int)@filemtime($faceCss)?>"></head><body class="algo-body vf-algo_portfolio<?=$isHome?' vf-home':''?>">
 <header class="at-top">
     <a class="at-brand" href="<?=$base?>/"><b>◆ <?=$site?></b><span>ALGO TERMINAL</span></a>
     <nav class="at-keys" aria-label="Основная навигация">

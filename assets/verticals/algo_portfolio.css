@@ -65,3 +65,12 @@ body.vf-algo_portfolio.vf-home main{padding:0;max-width:none;margin:0}
   .vf-algo_portfolio .at-blotter{margin:12px}
   .vf-algo_portfolio .at-panels{grid-template-columns:1fr 1fr;margin:0 12px 20px}
 }
+
+/* --- Inner pages: systems, accounts, signals (old markup on terminal palette) --- */
+body.vf-algo_portfolio{--algo-bg:#000;--algo-panel:#0b0b0b;--algo-panel-2:#141108;--algo-line:#2b2410;--algo-text:#f4e7c5;--algo-muted:#8a7a55;--algo-gold:#ffb000;--algo-gold-2:#ffc94d;--algo-green:#33ff8a;--algo-red:#ff4b4b;--algo-ink:#000;--vf-surface:#0b0b0b;--vf-ink:#f4e7c5;--vf-mute:#8a7a55;--vf-line:#2b2410;--vf-accent:#ffb000;--vf-accent-ink:#000;--vf-radius:2px;--vf-field:#000}
+body.vf-algo_portfolio:not(.vf-home){background:#000}
+.vf-algo_portfolio:not(.vf-home) main :is(h1,h2,h3){font-family:"IBM Plex Mono","JetBrains Mono",Menlo,Consolas,monospace;letter-spacing:-.01em}
+.vf-algo_portfolio:not(.vf-home) main :is(table){font-family:"IBM Plex Mono","JetBrains Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+
+/* Platform form system (vertical_forms.css) mapped to this face */
+body.vf-algo_portfolio{--auth-surface:#0b0b0b;--auth-soft:#000000;--auth-border:#2b2410;--auth-text:#f4e7c5;--auth-muted:#8a7a55;--auth-accent:#ffb000;--auth-accent-2:#ffb000;--auth-head-bg:#ffb000;--auth-button-bg:#ffb000;--auth-button-text:#000;--auth-label:#8a7a55;--auth-shadow:none}

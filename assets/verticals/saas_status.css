@@ -63,3 +63,16 @@ body.vf-saas_status a{color:inherit}
   .vf-saas_status .ss-bars{gap:1px;height:28px}
   .vf-saas_status .ss-components li{padding:12px 14px}
 }
+
+/* --- Inner pages: services & incidents, component --- */
+.vf-saas_status .ss-crumbs{margin:0 0 12px;color:var(--ss-mute);font-size:13px}
+.vf-saas_status .ss-crumbs a{color:var(--ss-ink)}
+.vf-saas_status .ss-desc{margin:0 0 18px;color:#424a53}
+.vf-saas_status .ss-subform{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;padding:18px 20px}
+.vf-saas_status .ss-subform label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ss-mute);flex:1;min-width:220px}
+body.vf-saas_status main .ss-subform input[type=email]{padding:10px 12px;border:1px solid var(--ss-line);border-radius:6px;font:inherit;background:#fff;color:var(--ss-ink);box-shadow:none;min-height:0}
+.vf-saas_status .ss-subform .ss-check{flex-direction:row;align-items:center;gap:8px;flex:0 0 100%;min-width:0;order:3}
+body.vf-saas_status main .ss-subform button{padding:11px 18px;border:0;border-radius:6px;background:var(--ss-ink);color:#fff;font:inherit;font-weight:600;cursor:pointer;box-shadow:none}
+
+/* Platform form system (vertical_forms.css) mapped to this face */
+body.vf-saas_status{--auth-surface:#ffffff;--auth-soft:#f6f7f9;--auth-border:#e6e8eb;--auth-text:#1f2328;--auth-muted:#6e7781;--auth-accent:#1f2328;--auth-accent-2:#1f2328;--auth-head-bg:#1f2328;--auth-button-bg:#1f2328;--auth-button-text:#fff;--auth-label:#6e7781;--auth-shadow:none}
