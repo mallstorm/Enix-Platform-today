@@ -55,7 +55,10 @@ class MigrationRunner
     {
         $mode = $this->runtimeMode();
         $available = $this->getAvailableMigrations();
-        $executedRows = $this->getExecutedMigrationRows();
+        $activeEngineReady = in_array($mode, ['mysql', 'sqlite', 'recovery', 'sqlite_standalone'], true);
+        $ledger = $activeEngineReady ? $this->readExecutedMigrationRows() : null;
+        $statusReliable = $ledger !== null;
+        $executedRows = $ledger ?? [];
         $executedByVersion = [];
         foreach ($executedRows as $row) {
             $version = (string)($row['version'] ?? '');
@@ -67,7 +70,7 @@ class MigrationRunner
         $pending = [];
         $applied = [];
         $changed = [];
-        foreach ($available as $migration) {
+        foreach ($statusReliable ? $available : [] as $migration) {
             $version = (string)$migration['version'];
             $row = $executedByVersion[$version] ?? null;
             if (!is_array($row) || (string)($row['status'] ?? 'applied') !== 'applied') {
@@ -89,11 +92,9 @@ class MigrationRunner
 
         return [
             'runtime_mode' => $mode,
-            'mysql_ready' => in_array($mode, ['mysql', 'sqlite', 'recovery', 'sqlite_standalone'], true),
-            'active_engine_ready' => in_array($mode, ['mysql', 'sqlite', 'recovery', 'sqlite_standalone'], true),
-            // The complete migrations ledger is part of the asynchronous full
-            // schema mirror, so it remains authoritative while SQLite is active.
-            'status_reliable' => in_array($mode, ['mysql', 'sqlite', 'recovery', 'sqlite_standalone'], true),
+            'mysql_ready' => $activeEngineReady,
+            'active_engine_ready' => $activeEngineReady,
+            'status_reliable' => $statusReliable,
             'available' => $available,
             'pending' => $pending,
             'pending_count' => count($pending),
@@ -128,6 +129,9 @@ class MigrationRunner
         }
 
         $inspection = $this->inspect();
+        if (!$inspection['status_reliable']) {
+            throw new \RuntimeException('Журнал миграций недоступен. Контрольные суммы не изменены.');
+        }
         $changed = (array)($inspection['changed'] ?? []);
         $versionFilter = array_values(array_filter(array_map('strval', $versions), static fn(string $v): bool => $v !== ''));
         $accepted = [];
@@ -217,6 +221,9 @@ class MigrationRunner
             }
 
             $inspection = $this->inspect();
+            if (!$inspection['status_reliable']) {
+                return [['success' => false, 'version' => '', 'error' => 'Журнал миграций недоступен. Выполнение остановлено.']];
+            }
             if (!empty($inspection['changed'])) {
                 return [[
                     'success' => false,
@@ -263,10 +270,19 @@ class MigrationRunner
 
     private function getExecutedMigrationRows(): array
     {
+        return $this->readExecutedMigrationRows() ?? [];
+    }
+
+    /** An unreadable ledger is not equivalent to a valid, empty ledger. */
+    private function readExecutedMigrationRows(): ?array
+    {
         try {
+            if (method_exists($this->db, 'tableExists') && !$this->db->tableExists($this->migrationsTable)) {
+                return null;
+            }
             return $this->db->findAll($this->migrationsTable, [], ['order' => 'version ASC']);
         } catch (\Throwable $e) {
-            return [];
+            return null;
         }
     }
 

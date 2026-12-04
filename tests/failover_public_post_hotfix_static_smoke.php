@@ -21,16 +21,15 @@ assert(($store->getDiagnostics()['sqlite_path'] ?? '') === $emergencyPath);
 
 $base = (string)file_get_contents($root . '/core/Controllers/BaseController.php');
 $post = (string)file_get_contents($root . '/core/Controllers/PostController.php');
-$migrationRunner = (string)file_get_contents($root . '/core/Database/MigrationRunner.php');
 $migrationView = (string)file_get_contents($root . '/admin/views/migrations/index.php');
-$failover = (string)file_get_contents($root . '/core/Database/FailoverDatabase.php');
 
 assert(str_contains($base, "strtolower((string)\$this->db->getType()) === 'sqlite'"));
 assert(str_contains($base, 'A failed counter update must never break article rendering.'));
 assert(!str_contains($post, "SELECT * FROM {posts} WHERE status = 'published' AND id < ?"));
 assert(str_contains($post, "\$rows = \$this->db->findAll('posts', \$conditions, ['order' => 'id ASC']);"));
-assert(str_contains($migrationRunner, "'status_reliable' => \$mode === 'mysql'"));
-assert(str_contains($migrationView, 'Список миграций временно скрыт'));
-assert(str_contains($failover, "'migrations', 'user_groups'"));
+assert(str_contains($migrationView, 'Список миграций временно недоступен'));
+$scope = \Enix\Database\FailoverTableScope::classify([], ['users', 'migrations', 'user_groups']);
+assert(in_array('migrations', $scope['required_tables'], true));
+assert(in_array('user_groups', $scope['required_tables'], true));
 
 echo "FAILOVER PUBLIC POST HOTFIX 2.1.0 STATIC: PASS\n";

@@ -16,24 +16,34 @@ done
 cd "$WORK/src"
 echo "== php -l"
 bad=0
-for f in $(find . -name '*.php' -not -path './templates/*'); do
+find . -type f -name '*.php' -print > "$WORK/php-files"
+while IFS= read -r f; do
   php -l "$f" >/dev/null 2>&1 || { echo "SYNTAX ERROR: $f"; bad=1; }
-done
+done < "$WORK/php-files"
+echo "PHP files linted: $(wc -l < "$WORK/php-files" | tr -d '[:space:]')"
 [ "$bad" -eq 0 ] || exit 1
 
 echo "== tests"
-fail=0
+fail=0 passed=0 skipped=0
 for test in tests/*.php; do
-  if ! php -d assert.exception=1 "$test" >"$WORK/out" 2>&1; then
+  if ! php -d zend.assertions=1 -d assert.exception=1 "$test" >"$WORK/out" 2>&1; then
     echo "FAIL $test"; tail -5 "$WORK/out"; fail=1
+  elif grep -Eq '(^|: )SKIP([ :(.]|$)' "$WORK/out"; then
+    echo "REVIEW $test: reports a skip"; grep -E '(^|: )SKIP([ :(.]|$)' "$WORK/out"
+    skipped=$((skipped + 1))
+  else
+    passed=$((passed + 1))
   fi
 done
+echo "Test files passed: $passed; files reporting skips: $skipped"
 [ "$fail" -eq 0 ] || { echo "tests FAILED"; exit 1; }
 echo "tests: PASS"
 
-for js in admin/assets/js/admin-shell.bundle.js admin/assets/js/admin-media-picker.js admin/assets/js/enix-editor-post-ux.js; do
-  [ -f "$js" ] && node --check "$js"
-done
+find . -type f -name '*.js' -print > "$WORK/js-files"
+while IFS= read -r js; do
+  node --check "$js"
+done < "$WORK/js-files"
+echo "JS files linted: $(wc -l < "$WORK/js-files" | tr -d '[:space:]')"
 
 echo "== inventory"
 cd "$ROOT" && php tools/refresh_release_inventory.php --check

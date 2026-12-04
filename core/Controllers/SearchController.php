@@ -9,8 +9,10 @@ class SearchController extends BaseController
 {
     public function indexAction(): void
     {
-        $query = trim((string)get('q', ''));
-        $page = max(1, (int)get('page', 1));
+        $rawQuery = get('q', '');
+        $query = is_string($rawQuery) ? trim($rawQuery) : '';
+        $rawPage = get('page', '1');
+        $page = is_scalar($rawPage) && ctype_digit((string)$rawPage) ? max(1, (int)$rawPage) : 1;
         $perPage = (int)$this->app->getConfig(
             'search_results_per_page',
             $this->app->getConfig('posts_per_page', 10)
@@ -18,22 +20,23 @@ class SearchController extends BaseController
         $perPage = max(1, $perPage);
         $configuredMinChars = max(1, (int)$this->app->getConfig('search_min_chars', 3));
         $minChars = $this->resolveMinChars($query, $configuredMinChars);
-        $offset = ($page - 1) * $perPage;
         $fastSearchEnabled = (bool)$this->app->getConfig('fast_search_enabled', false);
-
-        // Проверка rate limiting для поиска (защита от поисковых DDoS)
-        if ($query !== '') {
-            $ip = get_user_ip();
-            $rateLimiter = new \Enix\Security\RateLimitingService($this->db);
-            $searchCheckResult = $rateLimiter->checkIpRateLimit($ip);
-            // Используем более мягкое ограничение - 1000 запросов/минуту для глобального IP лимита
-            // Это предотвращает агрессивные поисковые боты
-        }
 
         $results = [];
         $total = 0;
+        $totalPages = 1;
 
         if ($query !== '' && mb_strlen($query) >= $minChars) {
+            $rateLimiter = new \Enix\Security\RateLimitingService($this->db);
+            $limit = $rateLimiter->checkIpRateLimit(get_user_ip());
+            if (!$limit['allowed']) {
+                http_response_code(429);
+                header('Retry-After: ' . max(1, (int)$limit['reset_in']));
+                header('Cache-Control: no-store');
+                header('Content-Type: text/plain; charset=UTF-8');
+                echo 'Слишком много запросов поиска. Попробуйте позже.';
+                return;
+            }
             if ($this->db->getType() === 'mysql') {
                 // Escape LIKE wildcards so «50%» or «snake_case» are searched literally.
                 $like = '%' . addcslashes($query, '%_\\') . '%';
@@ -50,7 +53,10 @@ class SearchController extends BaseController
                     array_merge(['published'], $searchParams)
                 );
                 $countRow = $countResult ? $countResult->fetch_assoc() : null;
-                $total = (int)($countRow['cnt'] ?? 0);
+                $total = max(0, (int)($countRow['cnt'] ?? 0));
+                $totalPages = $total > 0 ? 1 + intdiv($total - 1, $perPage) : 1;
+                $page = min($page, $totalPages);
+                $offset = ($page - 1) * $perPage;
 
                 $result = $this->db->query(
                     "SELECT p.*, c.name AS category_name, c.slug AS category_slug
@@ -76,11 +82,14 @@ class SearchController extends BaseController
                         || (!$fastSearchEnabled && mb_strpos(mb_strtolower((string)($post['full_content'] ?? '')), $q) !== false);
                 }));
                 $total = count($filtered);
+                $totalPages = $total > 0 ? 1 + intdiv($total - 1, $perPage) : 1;
+                $page = min($page, $totalPages);
+                $offset = ($page - 1) * $perPage;
                 $results = array_slice($filtered, $offset, $perPage);
             }
         }
 
-        $totalPages = max(1, (int)ceil($total / max(1, $perPage)));
+        $page = min($page, $totalPages);
 
         $this->setMeta($this->buildSeoMeta('search', [
             'title' => '',

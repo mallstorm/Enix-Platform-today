@@ -2989,8 +2989,8 @@
         },
         {
             "path": "core/Controllers/SearchController.php",
-            "sha256": "0a6560e47203fb8b44e1f7ee30103ba6f59ff1d6c4447c7568e2eb4a9ef812d0",
-            "size": 6191
+            "sha256": "6593d912b3e92ac1a61ac950b80b8166840e30e241f46d6d144b60f669ac6e0f",
+            "size": 6633
         },
         {
             "path": "core/Controllers/ShowcaseBusinessVerticalController.php",
@@ -3214,8 +3214,8 @@
         },
         {
             "path": "core/Database/MigrationRunner.php",
-            "sha256": "2350d611dbd1ed1799c62409c80e5d9b71f615484d004ff32d179b97d1852fbf",
-            "size": 21140
+            "sha256": "0a04c75f0c0829836d68f7bd4e53ab37656b31ee77c3f09e3afcea0d070c15ea",
+            "size": 21848
         },
         {
             "path": "core/Database/MySQLDatabase.php",
@@ -4289,7 +4289,7 @@
         },
         {
             "path": "data/security/antivirus_baseline.json",
-            "sha256": "d5e9ad8bba70c05304a155fdda3a62062eb60cb8e7bb2ebb8512a219d32acd31",
+            "sha256": "ef6933ee3f23d7a782dc52a77fb637632f4fab6edd7497f61e0193367db1a0e2",
             "size": 353221
         },
         {
@@ -4369,7 +4369,7 @@
         },
         {
             "path": "enix-release.json",
-            "sha256": "763ebe2a8df6e49913ad7cdd205c29814b4d80ea2bfefb0dbd9473be0d144ea5",
+            "sha256": "f096aecd5a8074cd2b036f367e6e6d15c428c87dca9ddfdbec2e29c4161b2cba",
             "size": 226944
         },
         {
