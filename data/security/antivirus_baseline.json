@@ -2819,9 +2819,9 @@
             "mtime": 1796327246
         },
         "core/Controllers/SearchController.php": {
-            "sha256": "0a6560e47203fb8b44e1f7ee30103ba6f59ff1d6c4447c7568e2eb4a9ef812d0",
-            "size": 6191,
-            "mtime": 1796330183
+            "sha256": "6593d912b3e92ac1a61ac950b80b8166840e30e241f46d6d144b60f669ac6e0f",
+            "size": 6633,
+            "mtime": 1796350043
         },
         "core/Controllers/ShowcaseBusinessVerticalController.php": {
             "sha256": "ff363e3560e2a45eb5485df51c782712663c087d37e4cf1ffaeb4922e7c0cc03",
@@ -3044,9 +3044,9 @@
             "mtime": 1796327246
         },
         "core/Database/MigrationRunner.php": {
-            "sha256": "2350d611dbd1ed1799c62409c80e5d9b71f615484d004ff32d179b97d1852fbf",
-            "size": 21140,
-            "mtime": 1796327246
+            "sha256": "0a04c75f0c0829836d68f7bd4e53ab37656b31ee77c3f09e3afcea0d070c15ea",
+            "size": 21848,
+            "mtime": 1796350177
         },
         "core/Database/MySQLDatabase.php": {
             "sha256": "19de8cee6a7ac3c31275b70eb8ccef2bb701d24aa4a3050c9463d108a5cc5e6b",
@@ -4001,7 +4001,7 @@
         "data/migrations/post_baseline.json": {
             "sha256": "e39a267bb81971a0317a9022d1fe2b68be6f954c921dd31ffaac1b6d8b1e4eea",
             "size": 871,
-            "mtime": 1796330188
+            "mtime": 1796350177
         },
         "install/index.php": {
             "sha256": "50da2ba97869d532f90ab294fbd4c320403e722ab7fae5ef335186b397c4b233",
