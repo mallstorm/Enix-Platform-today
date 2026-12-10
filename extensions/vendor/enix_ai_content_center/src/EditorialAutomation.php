@@ -65,7 +65,16 @@ final class EditorialAutomation
                         // One discovery per slot; terminal failure becomes an exception, not an infinite restart loop.
                         foreach ($this->repo->listProjects(200) as $project) {
                             $input=$project['input'] ?? json_decode($project['input_json'] ?? '{}',true);
-                            if ((int)($input['discovery_channel_id'] ?? 0)===$id && ($input['discovery_slot'] ?? '')===$channel['next_run_at'] && in_array($project['status'],['failed','needs_review','completed'],true)) { throw new RuntimeException('Исследование тем завершилось ошибкой; требуется ручная проверка очереди.'); }
+                            if ((int)($input['discovery_channel_id'] ?? 0)!==$id || ($input['discovery_slot'] ?? '')!==$channel['next_run_at'] || (int)($input['channel_version'] ?? 0)!==(int)$channel['version_no']) { continue; }
+                            if (in_array($project['status'],['needs_review','completed'],true) && ($project['current_stage'] ?? '')==='completed') {
+                                $result=$this->repo->latestArtifact((int)$project['id'],'topic_discovery_response');
+                                if (is_array($result) && is_array($result['topics'] ?? null)) {
+                                    $this->event($id,0,'no_topic:'.$channel['next_run_at'],'Подходящих тем нет. Выпуск пропущен, расписание сохранено.');
+                                    $this->db->update('ai_content_channels',['next_run_at'=>$service->nextRun($channel,max($now,$slot)),'last_error'=>null],['id'=>$id]);
+                                    return 0;
+                                }
+                            }
+                            if (in_array($project['status'],['failed','needs_review','completed'],true)) { throw new RuntimeException('Исследование тем завершилось ошибкой; требуется ручная проверка очереди.'); }
                         }
                         $this->repo->research()->queueDiscovery($id,(int)$channel['created_by'],$channel['next_run_at']);return 0;
                     }

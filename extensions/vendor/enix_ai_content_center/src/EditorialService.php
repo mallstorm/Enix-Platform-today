@@ -8,7 +8,7 @@ use Enix\Database\DatabaseInterface;
 use RuntimeException;
 use Throwable;
 
-/** Release one: explicit topics, assigned authors and human review. No autopublishing. */
+/** Editorial assignment, scheduling, moderation and publication. */
 final class EditorialService
 {
     public const FORMATS = ['article'=>'Практическая статья', 'error_review'=>'Разбор ошибки', 'observation'=>'Наблюдение', 'opinion'=>'Аналитическая колонка'];
@@ -38,10 +38,29 @@ final class EditorialService
     public function item(int $id): ?array { return $this->ready() ? $this->db->findOne('ai_content_editorial_items',['id'=>$id]) : null; }
     public function reviews(int $id): array { return $this->db->findAll('ai_content_editorial_reviews', ['item_id'=>$id], ['order'=>'id DESC']); }
 
-    public function saveChannel(array $input, int $actor): int
+    /** Save the assignment and release policy together, or leave both unchanged. */
+    public function saveSetup(array $input, int $actor): int
     {
         $this->assertAdministrator($actor);
-        return $this->transaction(function () use ($input, $actor): int {
+        $research = $this->repo->research();
+        if (!$research->ready()) { throw new RuntimeException('Примените миграцию 002_ai_editorial_research.sql.'); }
+        $mode = (string)($input['publication_mode'] ?? 'moderated');
+        if ($mode === 'automatic' && (!$this->repo->automation()->ready() || !$this->repo->budget()->ledgerReady())) {
+            throw new RuntimeException('Для автоматического выпуска примените миграции 003 и 004 AI Content Center.');
+        }
+        return $this->transaction(function () use ($input, $actor, $mode, $research): int {
+            $id = $this->saveChannel($input, $actor, $mode === 'automatic');
+            $input['channel_id'] = $id;
+            $input['version_no'] = (int)$this->channel($id)['version_no'];
+            $research->savePolicy($input, $actor);
+            return $id;
+        });
+    }
+
+    public function saveChannel(array $input, int $actor, bool $allowDiscoveryOnly = false): int
+    {
+        $this->assertAdministrator($actor);
+        return $this->transaction(function () use ($input, $actor, $allowDiscoveryOnly): int {
             $id = (int)($input['channel_id'] ?? 0);
             $old = $id ? $this->channel($id) : null;
             if ($id && !$old) { throw new RuntimeException('Редакция не найдена.'); }
@@ -54,7 +73,7 @@ final class EditorialService
             $name = trim((string)($input['name'] ?? ''));
             $direction = trim((string)($input['direction'] ?? ''));
             $topics = array_values(array_unique(array_filter(array_map('trim', preg_split('/\R/u', (string)($input['topics'] ?? '')) ?: []), static fn(string $v): bool=>$v!=='')));
-            if ($name === '' || Text::len($name)>255 || $direction === '' || !$topics || count($topics)>200) { throw new RuntimeException('Укажите название, направление и от 1 до 200 тем, по одной на строку.'); }
+            if ($name === '' || Text::len($name)>255 || $direction === '' || (!$topics && !$allowDiscoveryOnly) || count($topics)>200) { throw new RuntimeException($allowDiscoveryOnly ? 'Укажите название, направление и не более 200 тем.' : 'Укажите название, направление и от 1 до 200 тем, по одной на строку.'); }
             foreach ($topics as $topic) { if (Text::len($topic)<4 || Text::len($topic)>1000) { throw new RuntimeException('Длина каждой темы: 4–1000 символов.'); } }
             $formats = array_values(array_intersect(array_keys(self::FORMATS), (array)($input['formats'] ?? [])));
             if (!$formats) { throw new RuntimeException('Выберите хотя бы один формат.'); }

@@ -4329,8 +4329,8 @@
         },
         {
             "path": "docs/ACC3_RU.md",
-            "sha256": "6f9376013d45b059683daf3b811808e1c513a6773bcc8a051dcb0045d7cedf98",
-            "size": 8532
+            "sha256": "5c6b44dfd31529cdcf1df16d411324551ec2e79991c9215c7e866506e2ae9991",
+            "size": 10139
         },
         {
             "path": "docs/ADMIN_GUIDE_RU.md",
@@ -4369,7 +4369,7 @@
         },
         {
             "path": "enix-release.json",
-            "sha256": "b188365be988af4f452f0443b7407df5f5ef5d65e9d4604507c8ffd5c50dd058",
+            "sha256": "bd97d8f2c21ff4e84796fdb2e7bc8c95c2f74a931cfa81ba9c3f58955902e956",
             "size": 226944
         },
         {
@@ -4474,8 +4474,8 @@
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/EditorialAutomation.php",
-            "sha256": "3e8120c5cd9cdc43c505ec8d2c181c8858fcbe0dc40ac8d64b6605d6a5c04a20",
-            "size": 23549
+            "sha256": "408897afbfb19dba47ad39dce57af9d53593e0f0462b66de5ca4d07ae5f76fa9",
+            "size": 24509
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/EditorialBudget.php",
@@ -4504,13 +4504,13 @@
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/EditorialRenderer.php",
-            "sha256": "7c2020632f0a3239eddc08e62ae3185a2eb12cd48b1b2b9a3d03992a7311c8a5",
-            "size": 39692
+            "sha256": "99c121a84690d89568e7343e54c72c6d9892039efc878a84bac0b500e51925e5",
+            "size": 41404
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/EditorialResearch.php",
-            "sha256": "2c40bb1fff8edf96297ee2a515a615d945d72b69bc1c833b39fce9d100c43789",
-            "size": 19023
+            "sha256": "b633097984768648125b521a4ae84cd9c22b851894f5509d4905bb627097d361",
+            "size": 19339
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/EditorialRoleClient.php",
@@ -4524,8 +4524,8 @@
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/EditorialService.php",
-            "sha256": "ecf6fd983036d72ac9f030a48472046ff67758e8d92bb7f349eeeac390a5d7f6",
-            "size": 36473
+            "sha256": "2293c70efbfcd5cfe3e20a6691270159ce845f6de25197735516b7f9b9b47fe3",
+            "size": 37759
         },
         {
             "path": "extensions/vendor/enix_ai_content_center/src/EditorialSourceReader.php",

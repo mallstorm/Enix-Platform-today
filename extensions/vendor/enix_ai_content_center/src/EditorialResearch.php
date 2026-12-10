@@ -55,6 +55,9 @@ final class EditorialResearch
         $this->repo->editorial()->synchronized(function() use($id,$input,$policy):void {
             $channel=$this->repo->editorial()->channel($id);
             if (!$channel || (int)$channel['version_no']!==(int)($input['version_no'] ?? 0)) { throw new RuntimeException('Редакция изменена. Обновите страницу.'); }
+            if ($policy['automation']['mode'] !== 'automatic' && !json_decode((string)$channel['topics_json'], true)) {
+                throw new RuntimeException('Для режима с модерацией добавьте хотя бы одну тему в настройках редакции.');
+            }
             $data=['policy_json'=>json_encode($policy,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),'updated_at'=>gmdate('Y-m-d H:i:s')];
             if ($this->db->findOne('ai_content_editorial_policies',['channel_id'=>$id])) { $this->db->update('ai_content_editorial_policies',$data,['channel_id'=>$id]); }
             else { $this->db->insert('ai_content_editorial_policies',['channel_id'=>$id]+$data); }
