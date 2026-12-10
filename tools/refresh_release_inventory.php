@@ -36,6 +36,7 @@ function artifact_files(string $root): array
         // Runtime state never belongs to a package; protective .htaccess/.gitkeep files do.
         if (str_starts_with($rel, 'data/keys/') && $base !== '.htaccess') { continue; }
         if (str_starts_with($rel, 'data/logs/') && !in_array($base, ['.htaccess', '.gitkeep'], true)) { continue; }
+        if (str_starts_with($rel, 'data/forum_attachments/')) { continue; }
         if (str_starts_with($rel, 'uploads/') && !in_array($base, ['.htaccess', '.gitkeep'], true)) { continue; }
         if (in_array($rel, ['data/config.php', 'data/config.enc', 'data/config.enc.bak'], true)) { continue; }
         if (preg_match('/\.(log|tmp|bak|orig|swp)$/', $rel) || $base === '.DS_Store') { continue; }

@@ -64,10 +64,11 @@ class ForumReportController extends BaseController
         } else {
             $post = $this->moderationService->getPost($entityId);
             $topic = $post ? $this->topicService->getTopic((int)($post['topic_id'] ?? 0)) : null;
-            $section = $post ? $this->sectionService->getById((int)($post['section_id'] ?? 0)) : null;
+            $section = $topic ? $this->sectionService->getById((int)($topic['section_id'] ?? 0)) : null;
         }
 
-        if (!$user || !$section || !$topic || !$this->permissionService->canViewSection($section, $user)) {
+        if (!$user || !$section || !$topic || !$this->permissionService->canViewPublishedTopic($topic, $section, $user)
+            || ($entityType === 'post' && ($post['status'] ?? '') !== 'published')) {
             http_response_code(404);
             $this->render('404');
             return;

@@ -165,19 +165,27 @@ class ForumMaintenanceService
             $processed++;
             $id = (int)($row['id'] ?? 0);
             try {
-                (new \Enix\Services\MailService($config))->send([
-                    'to' => (string)($row['to_email'] ?? ''),
-                    'subject' => (string)($row['subject'] ?? ''),
-                    'body' => (string)($row['body'] ?? ''),
-                    'is_html' => !empty($row['is_html']),
-                ]);
+                $user = $this->db->findOne('users', ['id' => (int)($row['user_id'] ?? 0), 'status' => 'active']);
+                $email = trim((string)($user['email'] ?? ''));
+                if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    throw new \RuntimeException('Аккаунт получателя недоступен.');
+                }
+                // Old pending messages may still contain titles. Never emit that stored text.
+                $selfService = (new ForumSubscriptionService($this->db, $config))->countUnreadNotifications($user);
+                if ($selfService > 0) {
+                    (new \Enix\Services\MailService($config))->send([
+                        'to' => $email, 'subject' => 'Уведомление форума',
+                        'body' => "Откройте уведомления после входа на сайт:\n" . rtrim((string)($config['site_url'] ?? ''), '/') . '/forum/notifications',
+                        'is_html' => false,
+                    ]);
+                }
                 $this->db->update('forum_email_queue', [
                     'status' => 'sent',
                     'sent_at' => date('Y-m-d H:i:s'),
                     'attempts' => (int)($row['attempts'] ?? 0) + 1,
                     'last_error' => null,
                 ], ['id' => $id]);
-                $sent++;
+                $sent += (int)($selfService > 0);
             } catch (\Throwable $e) {
                 $attempts = (int)($row['attempts'] ?? 0) + 1;
                 $this->db->update('forum_email_queue', [

@@ -97,24 +97,22 @@ class ForumAttachmentsController
             $known[str_replace('\\', '/', (string)($row['stored_path'] ?? ''))] = true;
         }
 
-        $dir = rtrim((string)(defined('UPLOADS_DIR') ? UPLOADS_DIR : ROOT_DIR . '/uploads'), '/\\') . '/forum';
+        $storage = [
+            'uploads/forum/' => (defined('UPLOADS_DIR') ? UPLOADS_DIR : ROOT_DIR . '/uploads') . '/forum',
+            'data/forum_attachments/' => (defined('DATA_DIR') ? DATA_DIR : ROOT_DIR . '/data') . '/forum_attachments',
+        ];
         $deletedFiles = 0;
-        if (is_dir($dir)) {
+        foreach ($storage as $prefix => $dir) {
             foreach (glob($dir . '/*') ?: [] as $file) {
-                if (!is_file($file)) {
-                    continue;
-                }
-                $relative = 'uploads/forum/' . basename($file);
-                if (empty($known[$relative]) && @unlink($file)) {
-                    $deletedFiles++;
-                }
+                if (is_link($file) || !is_file($file)) { continue; }
+                if (empty($known[$prefix . basename($file)]) && @unlink($file)) { ++$deletedFiles; }
             }
         }
 
         $deletedRows = 0;
         foreach ($this->db->findAll('forum_attachments') as $row) {
             $path = $this->absolutePath((string)($row['stored_path'] ?? ''));
-            if ($path !== '' && !is_file($path)) {
+            if ($path === '') {
                 $deletedRows += $this->db->delete('forum_attachments', ['id' => (int)$row['id']]);
             }
         }
@@ -124,7 +122,6 @@ class ForumAttachmentsController
 
     private function absolutePath(string $path): string
     {
-        $path = trim(str_replace(['..', '\\'], ['', '/'], $path));
-        return $path !== '' ? rtrim((string)(defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 2)), '/\\') . '/' . ltrim($path, '/') : '';
+        return (new \Enix\Services\Forum\ForumAttachmentService($this->db))->absolutePath(['stored_path' => $path]);
     }
 }

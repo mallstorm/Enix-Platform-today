@@ -141,7 +141,7 @@ class ForumTopicController extends BaseController
         $topic = $this->topicService->getTopic((int)$this->param('id', 0));
         $section = $topic ? $this->sectionService->getById((int)($topic['section_id'] ?? 0)) : null;
         $user = $this->getCurrentUser();
-        if (!$topic || !$section || !$this->permissionService->canViewSection($section, $user)) {
+        if (!$topic || !$section || !$this->permissionService->canViewPublishedTopic($topic, $section, $user)) {
             http_response_code(404);
             $this->render('404');
             return;
@@ -181,7 +181,7 @@ class ForumTopicController extends BaseController
         $section = $topic ? $this->sectionService->getById((int)($topic['section_id'] ?? 0)) : null;
         $user = $this->getCurrentUser();
 
-        if (!$post || !$topic || !$section || !$this->permissionService->canViewSection($section, $user)) {
+        if (!$post || ($post['status'] ?? '') !== 'published' || !$topic || !$section || !$this->permissionService->canViewPublishedTopic($topic, $section, $user)) {
             http_response_code(404);
             $this->render('404');
             return;
@@ -213,7 +213,7 @@ class ForumTopicController extends BaseController
         $section = $topic ? $this->sectionService->getById((int)($topic['section_id'] ?? 0)) : null;
         $user = $this->getCurrentUser();
 
-        if (!$topic || !$section || !$this->permissionService->canViewSection($section, $user)) {
+        if (!$topic || !$section || !$this->permissionService->canViewPublishedTopic($topic, $section, $user)) {
             http_response_code(404);
             $this->render('404');
             return;
@@ -247,7 +247,7 @@ class ForumTopicController extends BaseController
             $topic = $this->autoCloseTopicIfNeeded($topic, false);
         }
 
-        if (!$topic || !$section || !empty($topic['is_closed']) || !$this->permissionService->canReply($section, $user)) {
+        if (!$topic || !$section || !$this->permissionService->canViewPublishedTopic($topic, $section, $user) || !empty($topic['is_closed']) || !$this->permissionService->canReply($section, $user)) {
             http_response_code(403);
             $this->render('404');
             return;
@@ -298,7 +298,7 @@ class ForumTopicController extends BaseController
 
         if (!is_post() && (int)($_GET['quote'] ?? 0) > 0) {
             $quotedPost = $this->topicService->getPost((int)$_GET['quote']);
-            if ($quotedPost && (int)($quotedPost['topic_id'] ?? 0) === (int)$topic['id']) {
+            if ($quotedPost && ($quotedPost['status'] ?? '') === 'published' && (int)($quotedPost['topic_id'] ?? 0) === (int)$topic['id']) {
                 $quotedAuthor = trim((string)($quotedPost['author']['name'] ?? $quotedPost['author']['username'] ?? $quotedPost['author_name'] ?? 'Пользователь'));
                 $quotedText = trim((string)($quotedPost['content'] ?? ''));
                 $quotedText = preg_replace('/\s+/u', ' ', $quotedText) ?? $quotedText;
@@ -342,12 +342,17 @@ class ForumTopicController extends BaseController
     public function downloadAttachmentAction(): void
     {
         $attachment = $this->attachmentService->getAttachment((int)$this->param('attachment_id', 0));
-        $section = $attachment ? $this->sectionService->getById((int)($attachment['section_id'] ?? 0)) : null;
         $user = $this->getCurrentUser();
+        $post = $attachment ? $this->topicService->getPost((int)($attachment['post_id'] ?? 0)) : null;
+        $topic = $post ? $this->permissionService->publishedTopic((int)($post['topic_id'] ?? 0), $user) : null;
+        $section = $topic['section'] ?? null;
 
         if (
-            !$attachment
-            || !$section
+            !is_forum_enabled()
+            || !$attachment
+            || !$post || ($post['status'] ?? '') !== 'published'
+            || !$topic || !$section
+            || (int)$attachment['topic_id'] !== (int)$topic['id']
             || (string)($attachment['status'] ?? '') !== 'published'
             || !$this->permissionService->canDownload($section, $user)
         ) {
@@ -369,6 +374,7 @@ class ForumTopicController extends BaseController
 
         $this->attachmentService->incrementDownloads((int)$attachment['id']);
         $this->attachmentService->logDownload($attachment, $user, 'success');
+        header('Cache-Control: private, no-store');
         header('Content-Type: ' . ((string)($attachment['mime_type'] ?? '') ?: 'application/octet-stream'));
         header('X-Content-Type-Options: nosniff');
         header('Content-Length: ' . filesize($path));

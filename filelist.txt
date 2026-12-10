@@ -866,6 +866,7 @@ docs/ADMIN_GUIDE_RU.md
 docs/ARCHITECTURE_RU.md
 docs/CRON_GUIDE_RU.md
 docs/DEPLOYMENT_RU.md
+docs/FORUM_RU.md
 docs/INTERRUPTED_OPERATIONS_RU.md
 docs/LAYOUT_CONSTRUCTOR_RU.md
 docs/VERTICAL_FACES_RU.md
@@ -1800,6 +1801,7 @@ tools/release_gate.php
 tools/seed_cinema_demo.php
 tools/validate_release.php
 uploads/.htaccess
+uploads/forum/.htaccess
 uptime-monitor-run.php
 vpn-watch-cron.php
 vpn-watch-subscription.php

@@ -47,6 +47,9 @@ class ForumStatsService
             [$topicId]
         ));
 
+        if (!$firstPost && in_array($topic['status'] ?? '', ['draft', 'pending'], true)) {
+            $firstPost = $this->db->findAll('forum_posts', ['topic_id' => $topicId], ['order' => 'id ASC', 'limit' => 1])[0] ?? [];
+        }
         $totalPosts = (int)($counts['total_posts'] ?? 0);
         $this->db->update('forum_topics', [
             'replies_count' => max(0, $totalPosts - 1),

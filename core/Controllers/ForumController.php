@@ -50,6 +50,17 @@ class ForumController extends BaseController
         $sections = $this->sectionService->getTree($user);
         $stats = $this->buildForumIndexStats($sections, $user);
 
+        $pane = $_GET['pane'] ?? 'sections';
+        if (!is_string($pane) || !in_array($pane, ['sections', 'new', 'unread', 'popular', 'unanswered'], true) || ($pane === 'unread' && !$user)) {
+            $pane = 'sections';
+        }
+        $feed = $pane === 'sections' ? [] : $this->getForumTopicDigest($pane === 'popular' ? 'hot' : $pane, 20, $user);
+        $canOpenModeration = $this->permissionService->isStaff($user);
+        if (!$canOpenModeration && $user) {
+            $canOpenModeration = (bool)$this->db->findOne('forum_moderators', ['user_id' => (int)$user['id']]);
+        }
+
+
         $this->addBreadcrumb('Главная', forum_url());
         $this->setMeta($this->buildSeoMeta('page', [
             'title' => 'Форум | ' . (string)$this->app->getConfig('site_title', 'Enix Platform'),
@@ -65,10 +76,9 @@ class ForumController extends BaseController
         $this->render('forum/index', [
             'forum_sections' => $sections,
             'forum_stats' => $stats,
-            'latest_forum_posts' => $this->getLatestForumPosts(6),
-            'active_forum_topics' => $this->getForumTopicDigest('active', 10, $user),
-            'hot_forum_topics' => $this->getForumTopicDigest('hot', 5, $user),
-            'unanswered_forum_topics' => $this->getForumTopicDigest('unanswered', 5, $user),
+            'forum_pane' => $pane,
+            'forum_feed_topics' => $feed,
+            'forum_can_open_moderation' => $canOpenModeration,
             'forum_unread_notifications' => (int)($stats['unread_notifications'] ?? 0),
             'flash' => $this->getFlash(),
             'forum_show_active_sidebar' => !empty($this->app->getConfig('forum_show_active_sidebar', false)),
@@ -366,8 +376,12 @@ class ForumController extends BaseController
         }
 
         $user = $this->getCurrentUser();
-        $ok = $this->topicService->publishDraftTopic((int)$this->param('id', 0), $user ?: []);
-        $this->flash($ok ? 'success' : 'error', $ok ? 'Черновик опубликован.' : 'Не удалось опубликовать черновик.');
+        $draftId = (int)$this->param('id', 0);
+        $ok = $this->topicService->publishDraftTopic($draftId, $user ?: []);
+        $pending = $ok && ($this->topicService->getTopic($draftId)['status'] ?? '') === 'pending';
+        $this->flash($ok ? 'success' : 'error', $ok
+            ? ($pending ? 'Черновик отправлен на модерацию.' : 'Черновик опубликован.')
+            : 'Не удалось отправить черновик.');
         $this->redirect(url('forum/drafts'));
     }
 
@@ -387,8 +401,12 @@ class ForumController extends BaseController
         }
 
         $user = $this->getCurrentUser();
-        $ok = $this->topicService->publishDraftPost((int)$this->param('id', 0), $user ?: []);
-        $this->flash($ok ? 'success' : 'error', $ok ? 'Черновик ответа опубликован.' : 'Не удалось опубликовать черновик ответа.');
+        $draftId = (int)$this->param('id', 0);
+        $ok = $this->topicService->publishDraftPost($draftId, $user ?: []);
+        $pending = $ok && ($this->topicService->getPost($draftId)['status'] ?? '') === 'pending';
+        $this->flash($ok ? 'success' : 'error', $ok
+            ? ($pending ? 'Черновик ответа отправлен на модерацию.' : 'Черновик ответа опубликован.')
+            : 'Не удалось отправить черновик ответа.');
         $this->redirect(url('forum/drafts'));
     }
 
@@ -456,7 +474,7 @@ class ForumController extends BaseController
         try {
             $rows = $this->db->findAll('forum_topics', $conditions, [
                 'order' => $order,
-                'limit' => $limit * 4,
+                'limit' => $mode === 'unread' ? 200 : $limit * 4,
             ]);
         } catch (\Throwable $e) {
             return [];
@@ -465,7 +483,7 @@ class ForumController extends BaseController
         $items = [];
         foreach ($rows as $topic) {
             $topic = $this->normalizeDigestTopic((array)$topic, $user);
-            if (empty($topic)) {
+            if (empty($topic) || ($mode === 'unread' && empty($topic['is_unread']))) {
                 continue;
             }
             $items[] = $topic;
@@ -499,86 +517,5 @@ class ForumController extends BaseController
         $topic['section_name'] = (string)($section['name'] ?? '');
 
         return $topic;
-    }
-
-    private function getLatestForumPosts(int $limit = 6): array
-    {
-        $limit = max(1, min(20, $limit));
-
-        try {
-            if (method_exists($this->db, 'getType') && $this->db->getType() === 'mysql') {
-                $result = $this->db->query(
-                    "SELECT p.id AS post_id, p.content, p.created_at, p.author_name,
-                            t.id AS topic_id, t.title AS topic_title, t.slug AS topic_slug, t.section_id,
-                            s.slug AS section_slug, s.name AS section_name,
-                            u.id AS user_id, u.username, u.name
-                     FROM {forum_posts} p
-                     INNER JOIN {forum_topics} t ON t.id = p.topic_id
-                     INNER JOIN {forum_sections} s ON s.id = p.section_id
-                     LEFT JOIN {users} u ON u.id = p.user_id
-                     WHERE p.status = 'published' AND t.status = 'published' AND s.status = 'active'
-                     ORDER BY p.created_at DESC, p.id DESC
-                     LIMIT " . $limit
-                );
-
-                $items = [];
-                if (is_object($result) && method_exists($result, 'fetch_assoc')) {
-                    while ($row = $result->fetch_assoc()) {
-                        $items[] = $this->normalizeLatestForumPost($row);
-                    }
-                }
-
-                return $items;
-            }
-
-            $posts = $this->db->findAll('forum_posts', ['status' => 'published'], [
-                'order' => 'created_at DESC, id DESC',
-                'limit' => $limit,
-            ]);
-
-            $items = [];
-            foreach ($posts as $post) {
-                $topic = $this->db->findOne('forum_topics', ['id' => (int)($post['topic_id'] ?? 0)]) ?: [];
-                $section = $this->db->findOne('forum_sections', ['id' => (int)($post['section_id'] ?? 0)]) ?: [];
-                $author = !empty($post['user_id']) ? ($this->db->findOne('users', ['id' => (int)$post['user_id']]) ?: []) : [];
-
-                $items[] = $this->normalizeLatestForumPost(array_merge($post, [
-                    'post_id' => $post['id'] ?? 0,
-                    'topic_id' => $topic['id'] ?? 0,
-                    'topic_title' => $topic['title'] ?? '',
-                    'topic_slug' => $topic['slug'] ?? '',
-                    'section_slug' => $section['slug'] ?? '',
-                    'section_name' => $section['name'] ?? '',
-                    'username' => $author['username'] ?? '',
-                    'name' => $author['name'] ?? '',
-                ]));
-            }
-
-            return $items;
-        } catch (\Throwable $e) {
-            return [];
-        }
-    }
-
-    private function normalizeLatestForumPost(array $row): array
-    {
-        $topic = [
-            'id' => (int)($row['topic_id'] ?? 0),
-            'title' => (string)($row['topic_title'] ?? ''),
-            'slug' => (string)($row['topic_slug'] ?? ''),
-            'section_id' => (int)($row['section_id'] ?? 0),
-            'section_slug' => (string)($row['section_slug'] ?? ''),
-        ];
-
-        return [
-            'id' => (int)($row['post_id'] ?? $row['id'] ?? 0),
-            'topic' => $topic,
-            'topic_url' => forum_topic_url($topic),
-            'topic_title' => (string)($row['topic_title'] ?? 'Тема форума'),
-            'section_name' => (string)($row['section_name'] ?? ''),
-            'author_name' => trim((string)($row['name'] ?? $row['username'] ?? $row['author_name'] ?? 'Пользователь')),
-            'content' => trim(strip_tags((string)($row['content'] ?? ''))),
-            'created_at' => (string)($row['created_at'] ?? ''),
-        ];
     }
 }

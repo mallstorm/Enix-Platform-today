@@ -14,6 +14,7 @@ $can_moderate_section = !empty($can_moderate_section);
 $can_edit_posts = $can_edit_posts ?? [];
 $is_topic_subscribed = !empty($is_topic_subscribed);
 $user = $user ?? null;
+$replyUrl = forum_topic_url($topic) . '/reply';
 
 $renderForumContent = static function (string $content): string {
     $escaped = htmlspecialchars($content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -33,6 +34,7 @@ $renderForumContent = static function (string $content): string {
 
 <div class="forum-module-shell"><main class="forum-module-main">
 <section class="forum-page forum-topic-page">
+    <nav class="forum-thread-nav" aria-label="Навигация форума"><a href="<?= htmlspecialchars(forum_url()) ?>">Форум</a><span aria-hidden="true">/</span><a href="<?= htmlspecialchars(forum_section_url($forum_section)) ?>"><?= htmlspecialchars((string)($forum_section['name'] ?? 'Раздел')) ?></a></nav>
     <header class="forum-section-head">
         <div>
             <div class="forum-topic-flags">
@@ -50,7 +52,7 @@ $renderForumContent = static function (string $content): string {
         </div>
         <div class="forum-topic-actions">
             <?php if ($can_reply): ?>
-            <a class="forum-primary-btn" href="<?= htmlspecialchars(forum_topic_url($topic) . '/reply') ?>">Ответить</a>
+            <a class="forum-primary-btn" href="#forum-quick-reply">Ответить</a>
             <?php endif; ?>
             <?php if (!empty($user)): ?>
             <form method="post" action="<?= htmlspecialchars(forum_topic_url($topic) . '/subscribe') ?>" class="forum-inline-form">
@@ -61,7 +63,7 @@ $renderForumContent = static function (string $content): string {
                     <option value="email">Email</option>
                 </select>
                 <?php endif; ?>
-                <button type="submit" class="forum-secondary-btn"><?= $is_topic_subscribed ? 'Unsubscribe' : 'Subscribe' ?></button>
+                <button type="submit" class="forum-secondary-btn"><?= $is_topic_subscribed ? 'Отписаться' : 'Подписаться' ?></button>
             </form>
             <?php endif; ?>
             <a class="forum-secondary-btn" href="<?= htmlspecialchars(url('forum/topic/' . (int)($topic['id'] ?? 0) . '/report')) ?>">Жалоба</a>
@@ -76,11 +78,11 @@ $renderForumContent = static function (string $content): string {
         <?php
         $topicId = (int)($topic['id'] ?? 0);
         $topicActions = [
-            !empty($topic['is_pinned']) ? 'unpin' : 'pin' => !empty($topic['is_pinned']) ? 'Unpin' : 'Pin',
-            !empty($topic['is_closed']) ? 'open' : 'close' => !empty($topic['is_closed']) ? 'Open' : 'Close',
-            'hide' => 'Hide',
-            'publish' => 'Publish',
-            'delete_soft' => 'Delete',
+            !empty($topic['is_pinned']) ? 'unpin' : 'pin' => !empty($topic['is_pinned']) ? 'Открепить' : 'Закрепить',
+            !empty($topic['is_closed']) ? 'open' : 'close' => !empty($topic['is_closed']) ? 'Открыть' : 'Закрыть',
+            'hide' => 'Скрыть',
+            'publish' => 'Опубликовать',
+            'delete_soft' => 'Удалить',
         ];
         foreach ($topicActions as $actionKey => $label):
         ?>
@@ -156,7 +158,9 @@ $renderForumContent = static function (string $content): string {
         <article class="forum-post-card" id="post-<?= (int)($post['id'] ?? 0) ?>">
             <aside class="forum-post-card__author">
                 <?php $authorId = (int)($post['author']['id'] ?? $post['user_id'] ?? 0); ?>
-                <?php $authorName = (string)($post['author']['name'] ?? $post['author']['username'] ?? $post['author_name'] ?? 'User'); ?>
+                <?php $authorName = (string)($post['author']['name'] ?? $post['author']['username'] ?? $post['author_name'] ?? 'Участник'); ?>
+                <span class="forum-post-initial" aria-hidden="true"><?= htmlspecialchars(mb_strtoupper(mb_substr(trim($authorName), 0, 1, 'UTF-8'), 'UTF-8')) ?></span>
+                <div class="forum-post-author-meta">
                 <?php if ($authorId > 0): ?>
                 <strong><a href="<?= htmlspecialchars(url('forum/user/' . $authorId)) ?>"><?= htmlspecialchars($authorName) ?></a></strong>
                 <?php else: ?>
@@ -169,6 +173,7 @@ $renderForumContent = static function (string $content): string {
                 </em>
                 <?php endif; ?>
                 <span><?= !empty($post['created_at']) ? date('d.m.Y H:i', strtotime((string)$post['created_at'])) : '' ?></span>
+                </div>
             </aside>
             <div class="forum-post-card__body">
                 <div class="forum-post-card__content"><?= $renderForumContent((string)($post['content'] ?? '')) ?></div>
@@ -246,11 +251,26 @@ $renderForumContent = static function (string $content): string {
     </div>
 
     <?php if (($pagination['total_pages'] ?? 1) > 1): ?>
-    <nav class="forum-pagination" aria-label="Topic pages">
+    <nav class="forum-pagination" aria-label="Страницы обсуждения">
         <?php for ($i = 1; $i <= (int)$pagination['total_pages']; $i++): ?>
         <a class="<?= (int)($pagination['current'] ?? 1) === $i ? 'active' : '' ?>" href="<?= htmlspecialchars(forum_topic_url($topic) . ($i > 1 ? '?page=' . $i : '')) ?>"><?= $i ?></a>
         <?php endfor; ?>
     </nav>
+    <?php endif; ?>
+    <?php if ($can_reply): ?>
+    <section class="forum-quick-reply" id="forum-quick-reply" aria-labelledby="forum-quick-reply-head">
+        <h2 id="forum-quick-reply-head">Быстрый ответ</h2>
+        <form method="post" action="<?= htmlspecialchars($replyUrl) ?>">
+            <?= csrf_field() ?>
+            <div class="forum-quick-trap" aria-hidden="true"><label>Сайт <input name="forum_website" tabindex="-1" autocomplete="off"></label></div>
+            <label for="forum-quick-content">Сообщение</label>
+            <textarea id="forum-quick-content" name="content" rows="4" required placeholder="Напишите ответ…"></textarea>
+            <div class="forum-quick-reply-actions">
+                <button class="forum-primary-btn" name="submit_mode" value="publish" type="submit">Отправить</button>
+                <a href="<?= htmlspecialchars($replyUrl) ?>">Развёрнутый редактор и вложения</a>
+            </div>
+        </form>
+    </section>
     <?php endif; ?>
 </section>
 
@@ -894,4 +914,20 @@ $renderForumContent = static function (string $content): string {
 .forum-post-card__tools form .forum-secondary-btn {
     min-width:auto !important;
 }
+</style>
+
+<style>
+.forum-thread-nav{display:flex;flex-wrap:wrap;gap:6px;font-size:.9rem}
+.forum-topic-page .forum-post-card__author{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.forum-post-author-meta{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.forum-topic-page .forum-post-card__author .forum-post-initial{display:inline-grid;position:relative;flex:none;width:34px;height:34px;place-items:center;border-radius:50%;font-weight:700;color:#174c7b;background:#e7eef6}
+.forum-quick-reply{display:grid;gap:8px;scroll-margin-block-start:1rem;border:1px solid var(--border-color,#d9e1ea);border-radius:8px;background:var(--surface-color,var(--card-bg,#fff));color:var(--text-color,var(--text-primary,#162235));padding:clamp(10px,2vw,18px)}
+.forum-quick-reply h2,.forum-quick-reply form{margin:0}
+.forum-quick-reply h2{font-size:1.14rem}
+.forum-quick-reply form{display:grid;gap:7px}
+.forum-quick-reply textarea{width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:8px 10px;resize:vertical;font:inherit;color:inherit;background:transparent;border:1px solid var(--border-color,#d9e1ea);border-radius:6px}
+.forum-quick-reply-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.forum-quick-reply-actions button{border:0;cursor:pointer}
+.forum-quick-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+@media(max-width:900px){.forum-topic-page .forum-post-card__author{flex-wrap:nowrap;align-items:center}.forum-topic-page .forum-post-author-meta{display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap}}
 </style>

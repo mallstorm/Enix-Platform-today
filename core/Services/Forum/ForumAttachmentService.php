@@ -23,9 +23,9 @@ class ForumAttachmentService
         $maxFiles = max(1, (int)($this->config['forum_attachment_max_files'] ?? 5));
         $normalized = array_slice($normalized, 0, $maxFiles);
 
-        $uploadDir = rtrim((string)(defined('UPLOADS_DIR') ? UPLOADS_DIR : ROOT_DIR . '/uploads'), '/\\') . '/forum';
+        $uploadDir = rtrim((string)(defined('DATA_DIR') ? DATA_DIR : ROOT_DIR . '/data'), '/\\') . '/forum_attachments';
         if (!is_dir($uploadDir)) {
-            @mkdir($uploadDir, 0755, true);
+            @mkdir($uploadDir, 0750, true);
         }
 
         foreach ($normalized as $file) {
@@ -70,7 +70,7 @@ class ForumAttachmentService
                 'section_id' => $sectionId,
                 'user_id' => (int)($user['id'] ?? 0) ?: null,
                 'original_name' => $originalName,
-                'stored_path' => 'uploads/forum/' . $storedName,
+                'stored_path' => 'data/forum_attachments/' . $storedName,
                 'mime_type' => $realMime,
                 'file_size' => (int)($file['size'] ?? 0),
                 'downloads_count' => 0,
@@ -136,8 +136,15 @@ class ForumAttachmentService
     public function absolutePath(array $attachment): string
     {
         $path = trim((string)($attachment['stored_path'] ?? ''));
-        $path = str_replace(['..', '\\'], ['', '/'], $path);
-        return rtrim((string)(defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 3)), '/\\') . '/' . ltrim($path, '/');
+        if (!preg_match('#^(data/forum_attachments|uploads/forum)/([a-zA-Z0-9._-]+)$#D', $path, $m)
+            || $m[2] === '.' || $m[2] === '..') { return ''; }
+        $root = defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 3);
+        $directory = $m[1] === 'data/forum_attachments'
+            ? (defined('DATA_DIR') ? DATA_DIR : $root . '/data') . '/forum_attachments'
+            : (defined('UPLOADS_DIR') ? UPLOADS_DIR : $root . '/uploads') . '/forum';
+        $realDirectory = realpath($directory);
+        $realFile = $realDirectory === false ? false : realpath($directory . '/' . $m[2]);
+        return $realFile !== false && dirname($realFile) === $realDirectory ? $realFile : '';
     }
 
 

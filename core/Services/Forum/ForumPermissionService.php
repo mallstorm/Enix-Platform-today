@@ -15,20 +15,32 @@ class ForumPermissionService
 
     public function isAdmin(?array $user): bool
     {
-        return !empty($user) && (int)($user['group_id'] ?? 999) === 1;
+        return $this->isAuthorizedActiveUser($user) && (int)($user['group_id'] ?? 999) === 1;
     }
 
     public function isStaff(?array $user): bool
     {
-        return !empty($user) && (int)($user['group_id'] ?? 999) <= 2;
+        return $this->isAuthorizedActiveUser($user) && in_array((int)($user['group_id'] ?? 999), [1, 2], true);
     }
 
     public function canViewSection(array $section, ?array $user): bool
     {
-        if ($this->isAdmin($user)) {
-            return true;
+        if ($user && ($user['status'] ?? 'active') !== 'active') { $user = null; }
+        if ($this->isAdmin($user)) { return true; }
+        $seen = [];
+        while ($section) {
+            $id = (int)($section['id'] ?? 0);
+            if (!$id || isset($seen[$id]) || !$this->canViewSingleSection($section, $user)) { return false; }
+            $seen[$id] = true;
+            $parentId = (int)($section['parent_id'] ?? 0);
+            if (!$parentId) { return true; }
+            $section = $this->db->findOne('forum_sections', ['id' => $parentId]) ?? [];
         }
+        return false;
+    }
 
+    private function canViewSingleSection(array $section, ?array $user): bool
+    {
         if (empty($user) && array_key_exists('forum_allow_guest_read', $this->config) && empty($this->config['forum_allow_guest_read'])) {
             return false;
         }
@@ -55,6 +67,26 @@ class ForumPermissionService
         }
 
         return false;
+    }
+
+    /** Public derivatives use the authoritative topic and section, never a cached section ID. */
+    public function canViewPublishedTopic(array $topic, array $section, ?array $user): bool
+    {
+        return (string)($topic['status'] ?? '') === 'published'
+            && (int)($topic['section_id'] ?? 0) === (int)($section['id'] ?? 0)
+            && $this->canViewSection($section, $user);
+    }
+
+    public function publishedTopic(int $topicId, ?array $user): ?array
+    {
+        if ($topicId === 0) { return null; }
+        $topic = $this->db->findOne('forum_topics', ['id' => $topicId]);
+        if (!$topic || empty($topic['section_id'])) { return null; }
+        $section = $this->db->findOne('forum_sections', ['id' => (int)$topic['section_id']]);
+        if (!$section || !$this->canViewPublishedTopic($topic, $section, $user)) { return null; }
+        $topic['section'] = $section;
+        $topic['section_slug'] = (string)($section['slug'] ?? '');
+        return $topic;
     }
 
     public function canCreateTopic(array $section, ?array $user): bool
@@ -134,6 +166,7 @@ class ForumPermissionService
 
     public function canModerateSection(array $section, ?array $user): bool
     {
+        if (!$this->isAuthorizedActiveUser($user)) { return false; }
         if ($this->isAdmin($user) || $this->isStaff($user)) {
             return true;
         }
@@ -175,7 +208,7 @@ class ForumPermissionService
 
     public function isForumModerator(?array $user, int $sectionId): bool
     {
-        if (empty($user) || $sectionId <= 0 || !method_exists($this->db, 'findOne')) {
+        if (!$this->isAuthorizedActiveUser($user) || $sectionId <= 0 || !method_exists($this->db, 'findOne')) {
             return false;
         }
 

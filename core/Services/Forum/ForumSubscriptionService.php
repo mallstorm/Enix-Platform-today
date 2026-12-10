@@ -6,11 +6,13 @@ class ForumSubscriptionService
 {
     private $db;
     private array $config;
+    private ForumPermissionService $permissions;
 
     public function __construct($db, array $config = [])
     {
         $this->db = $db;
         $this->config = $config;
+        $this->permissions = new ForumPermissionService($db, $config);
     }
 
     public function isTopicSubscribed(int $topicId, ?array $user): bool
@@ -49,23 +51,16 @@ class ForumSubscriptionService
         $topicRows = $this->db->findAll('forum_topic_subscriptions', ['user_id' => $userId], ['order' => 'created_at DESC']);
         $sectionRows = $this->db->findAll('forum_section_subscriptions', ['user_id' => $userId], ['order' => 'created_at DESC']);
 
-        foreach ($topicRows as &$row) {
-            $topic = $this->db->findOne('forum_topics', ['id' => (int)($row['topic_id'] ?? 0)]) ?: [];
-            $section = !empty($topic['section_id']) ? ($this->db->findOne('forum_sections', ['id' => (int)$topic['section_id']]) ?: []) : [];
-            $row['topic'] = $topic;
-            $row['section'] = $section;
+        $topics = []; $sections = [];
+        foreach ($topicRows as $row) {
+            $topic = $this->permissions->publishedTopic((int)$row['topic_id'], $user);
+            if ($topic) { $topics[] = $row + ['topic' => $topic, 'section' => $topic['section']]; }
         }
-        unset($row);
-
-        foreach ($sectionRows as &$row) {
-            $row['section'] = $this->db->findOne('forum_sections', ['id' => (int)($row['section_id'] ?? 0)]) ?: [];
+        foreach ($sectionRows as $row) {
+            $section = $this->db->findOne('forum_sections', ['id' => (int)$row['section_id']]);
+            if ($section && $this->permissions->canViewSection($section, $user)) { $sections[] = $row + ['section' => $section]; }
         }
-        unset($row);
-
-        return [
-            'topics' => $topicRows,
-            'sections' => $sectionRows,
-        ];
+        return ['topics' => $topics, 'sections' => $sections];
     }
 
     public function deleteSubscription(string $type, int $id, array $user): bool
@@ -100,28 +95,38 @@ class ForumSubscriptionService
 
         $rows = $this->db->findAll('forum_notifications', $conditions, [
             'order' => 'is_read ASC, created_at DESC, id DESC',
-            'limit' => max(1, min(200, $limit)),
         ]);
-
-        foreach ($rows as &$row) {
-            $row = $this->decorateNotification((array)$row);
+        $visible = [];
+        foreach ($rows as $row) {
+            if (!$this->canSeeNotification($row, $user)) { continue; }
+            $visible[] = $this->decorateNotification($row);
+            if (count($visible) >= max(1, min(200, $limit))) { break; }
         }
-        unset($row);
-
-        return $rows;
+        return $visible;
     }
 
     public function countUnreadNotifications(array $user): int
     {
         $userId = (int)($user['id'] ?? 0);
-        if ($userId <= 0) {
-            return 0;
+        if ($userId <= 0) { return 0; }
+        $count = 0;
+        foreach ($this->db->findAll('forum_notifications', ['user_id' => $userId, 'is_read' => 0]) as $row) {
+            if ($this->canSeeNotification($row, $user)) { ++$count; }
         }
+        return $count;
+    }
 
-        return (int)$this->db->count('forum_notifications', [
-            'user_id' => $userId,
-            'is_read' => 0,
-        ]);
+    private function canSeeNotification(array $row, array $user): bool
+    {
+        if (($user['status'] ?? 'active') !== 'active') { return false; }
+        $topicId = (int)($row['topic_id'] ?? 0);
+        if ($topicId === 0 || !$this->permissions->publishedTopic($topicId, $user)) { return false; }
+        if (($row['entity_type'] ?? '') === 'post') {
+            return (bool)$this->db->findOne('forum_posts', [
+                'id' => (int)($row['entity_id'] ?? 0), 'topic_id' => $topicId, 'status' => 'published',
+            ]);
+        }
+        return true;
     }
 
     public function markNotificationRead(int $notificationId, array $user): ?array
@@ -135,7 +140,7 @@ class ForumSubscriptionService
             'id' => $notificationId,
             'user_id' => $userId,
         ]);
-        if (!$notification) {
+        if (!$notification || !$this->canSeeNotification($notification, $user)) {
             return null;
         }
 
@@ -263,6 +268,9 @@ class ForumSubscriptionService
             return;
         }
 
+        $recipient = $this->db->findOne('users', ['id' => $userId, 'status' => 'active']);
+        if (!$recipient || !$this->canSeeNotification($payload, $recipient)) { return; }
+
         $existing = $this->db->findOne('forum_notifications', [
             'user_id' => $userId,
             'entity_type' => (string)$payload['entity_type'],
@@ -288,44 +296,9 @@ class ForumSubscriptionService
 
         $notificationType = (string)($subscriber['notification_type'] ?? 'site');
         if ($notificationType === 'email') {
-            $this->sendEmailNotification($userId, $payload);
+            $this->queueEmailNotification($userId, false);
         } elseif ($notificationType === 'digest') {
-            $this->queueEmailNotification($userId, $payload, true);
-        }
-    }
-
-    private function sendEmailNotification(int $userId, array $payload): void
-    {
-        $this->queueEmailNotification($userId, $payload, false);
-        return;
-
-        if (empty($this->config['forum_email_notifications'])) {
-            return;
-        }
-
-        $user = $this->db->findOne('users', ['id' => $userId]) ?: [];
-        $email = trim((string)($user['email'] ?? ''));
-        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return;
-        }
-
-        try {
-            $url = (string)($payload['url'] ?? '');
-            if ($url !== '' && !preg_match('#^https?://#i', $url)) {
-                $siteUrl = rtrim((string)($this->config['site_url'] ?? ''), '/');
-                $url = $siteUrl . '/' . ltrim($url, '/');
-            }
-            $body = (string)($payload['title'] ?? 'Новое уведомление форума');
-            if ($url !== '') {
-                $body .= "\n\n" . $url;
-            }
-            (new \Enix\Services\MailService($this->config))->send([
-                'to' => $email,
-                'subject' => (string)($payload['title'] ?? 'Новое уведомление форума'),
-                'body' => $body,
-                'is_html' => false,
-            ]);
-        } catch (\Throwable $e) {
+            $this->queueEmailNotification($userId, true);
         }
     }
 
@@ -354,7 +327,7 @@ class ForumSubscriptionService
         return $row;
     }
 
-    private function queueEmailNotification(int $userId, array $payload, bool $digest): void
+    private function queueEmailNotification(int $userId, bool $digest): void
     {
         if (empty($this->config['forum_email_notifications'])) {
             return;
@@ -366,16 +339,10 @@ class ForumSubscriptionService
             return;
         }
 
-        $url = (string)($payload['url'] ?? '');
-        if ($url !== '' && !preg_match('#^https?://#i', $url)) {
-            $siteUrl = rtrim((string)($this->config['site_url'] ?? ''), '/');
-            $url = $siteUrl . '/' . ltrim($url, '/');
-        }
-
-        $title = (string)($payload['title'] ?? 'Forum notification');
-        $body = $title . ($url !== '' ? "\n\n" . $url : '');
+        // Queued email must not carry forum titles or links whose access could expire.
+        $url = rtrim((string)($this->config['site_url'] ?? ''), '/') . '/forum/notifications';
         $scheduledAt = $digest ? date('Y-m-d H:i:s', strtotime('+1 hour')) : date('Y-m-d H:i:s');
-        $this->queueEmailRow($userId, $email, $digest ? 'Forum digest' : $title, $body, false, $scheduledAt);
+        $this->queueEmailRow($userId, $email, 'Уведомление форума', "Откройте уведомления после входа на сайт:\n" . $url, false, $scheduledAt);
     }
 
     private function queueEmailRow(int $userId, string $email, string $subject, string $body, bool $isHtml, string $scheduledAt): bool

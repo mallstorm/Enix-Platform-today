@@ -50,6 +50,8 @@ AddDefaultCharset UTF-8
     RewriteRule ^(data|core|database|docs|meta|cron|tools|workers|agents|tests|cache|ops|scripts|examples)(/|$) - [F,L,NC]
     RewriteRule ^admin/(controllers|services|views)(/|$) - [F,L,NC]
 
+    RewriteRule ^uploads/forum(?:/|$) - [F,L,NC]
+
     # Запрет прямого запуска PHP/скриптов из пользовательских и runtime-папок.
     RewriteRule ^(uploads|assets/uploads|data)/.*\.(php|phtml|phar|php[0-9]?|cgi|pl|py|sh|bash|cmd|bat)$ - [F,L,NC]
 

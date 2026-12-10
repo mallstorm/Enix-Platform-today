@@ -164,71 +164,64 @@ class ForumTopicService
 
     public function publishDraftTopic(int $topicId, array $user): bool
     {
-        $topic = $this->getTopic($topicId);
-        if (!$topic || (string)($topic['status'] ?? '') !== 'draft' || (int)($topic['user_id'] ?? 0) !== (int)($user['id'] ?? 0)) {
-            return false;
-        }
-
-        $firstPost = !empty($topic['first_post_id']) ? $this->getPost((int)$topic['first_post_id']) : null;
-        if (!$firstPost || trim((string)($firstPost['content'] ?? '')) === '') {
-            return false;
-        }
-
-        $now = date('Y-m-d H:i:s');
-        $this->db->update('forum_topics', [
-            'status' => 'published',
-            'last_post_at' => $now,
-            'updated_at' => $now,
-        ], ['id' => $topicId]);
-        $this->db->update('forum_posts', [
-            'status' => 'published',
-            'updated_at' => $now,
-        ], ['topic_id' => $topicId, 'status' => 'draft']);
-        $this->statsService->syncTopic($topicId);
-        $this->upsertSearchIndex('topic', array_merge($topic, ['status' => 'published']), null);
-        $this->rebuildTopicPostIndex($topicId);
-        if (class_exists(\Enix\Services\Forum\ForumSubscriptionService::class)) {
-            (new \Enix\Services\Forum\ForumSubscriptionService($this->db, $this->config))->notifyNewTopic(array_merge($topic, [
-                'status' => 'published',
-            ]), $user);
-        }
-
-        return true;
+        return $this->submitDraft($topicId, $user, true);
     }
 
     public function publishDraftPost(int $postId, array $user): bool
     {
-        $post = $this->getPost($postId);
-        if (!$post || (string)($post['status'] ?? '') !== 'draft' || (int)($post['user_id'] ?? 0) !== (int)($user['id'] ?? 0)) {
+        return $this->submitDraft($postId, $user, false);
+    }
+
+    private function submitDraft(int $id, array $user, bool $isTopic): bool
+    {
+        try {
+            if (!$this->db->beginTransaction()) { return false; }
+            $topic = $isTopic ? $this->getTopic($id) : null;
+            $post = $this->getPost($isTopic ? (int)($topic['first_post_id'] ?? 0) : $id);
+            if (!$isTopic && $post) { $topic = $this->getTopic((int)$post['topic_id']); }
+            $section = $topic ? $this->db->findOne('forum_sections', ['id' => (int)$topic['section_id']]) : null;
+            $permissions = new ForumPermissionService($this->db, $this->config);
+            if (!$topic || !$post || !$section || (int)$post['user_id'] !== (int)($user['id'] ?? 0)
+                || ($post['status'] ?? '') !== 'draft' || trim((string)($post['content'] ?? '')) === ''
+                || ($isTopic && ((int)$topic['user_id'] !== (int)$user['id'] || $topic['status'] !== 'draft' || !$permissions->canCreateTopic($section, $user)))
+                || (!$isTopic && (!empty($topic['is_closed']) || !$permissions->canViewPublishedTopic($topic, $section, $user) || !$permissions->canReply($section, $user)))) {
+                $this->db->rollback();
+                return false;
+            }
+            $type = $isTopic ? 'topic' : 'post';
+            $text = ($isTopic ? (string)$topic['title'] . "\n" : '') . $post['content'];
+            $spam = $this->checkAntiSpam($type, $text, $section, $user, (int)$topic['id']);
+            if (($spam['action'] ?? '') === 'deny') {
+                // Preserve the rejection audit without changing the draft.
+                $this->db->commit();
+                return false;
+            }
+            $status = $this->requiresModeration($type, $user) || ($spam['action'] ?? '') === 'moderate' ? 'pending' : 'published';
+            $update = ['status' => $status, 'updated_at' => date('Y-m-d H:i:s')];
+            if (($isTopic && $this->db->update('forum_topics', $update, ['id' => $id, 'status' => 'draft']) !== 1)
+                || $this->db->update('forum_posts', $update, ['id' => (int)$post['id'], 'status' => 'draft']) !== 1) {
+                $this->db->rollback();
+                return false;
+            }
+            $topic = $isTopic ? array_replace($topic, $update) : $topic;
+            $this->statsService->syncTopic((int)$topic['id']);
+            if ($isTopic) { $this->upsertSearchIndex('topic', $topic, null); }
+            $this->upsertSearchIndex('post', array_replace($post, $update), $topic);
+            if ($status === 'pending') {
+                $moderation = new ForumModerationService($this->db);
+                $queued = $isTopic ? $moderation->enqueueTopic($id, 'draft_moderation') : $moderation->enqueuePost($id, 'draft_moderation');
+                if (!$queued) { $this->db->rollback(); return false; }
+            } else {
+                $subscriptions = new ForumSubscriptionService($this->db, $this->config);
+                if ($isTopic) { $subscriptions->notifyNewTopic($topic, $user); }
+                else { $subscriptions->notifyNewReply($topic, $id, $user); }
+            }
+            if (!$this->db->commit()) { $this->db->rollback(); return false; }
+            return true;
+        } catch (\Throwable $error) {
+            $this->db->rollback();
             return false;
         }
-
-        if (trim((string)($post['content'] ?? '')) === '') {
-            return false;
-        }
-
-        $topic = $this->getTopic((int)($post['topic_id'] ?? 0));
-        if (!$topic || (string)($topic['status'] ?? '') !== 'published') {
-            return false;
-        }
-
-        $now = date('Y-m-d H:i:s');
-        $updated = $this->db->update('forum_posts', [
-            'status' => 'published',
-            'updated_at' => $now,
-        ], ['id' => $postId]);
-
-        if ((int)$updated < 0) {
-            return false;
-        }
-
-        $this->statsService->syncTopic((int)$topic['id']);
-        $this->upsertSearchIndex('post', array_merge($post, ['status' => 'published']), $topic);
-        if (class_exists(\Enix\Services\Forum\ForumSubscriptionService::class)) {
-            (new \Enix\Services\Forum\ForumSubscriptionService($this->db, $this->config))->notifyNewReply($topic, $postId, $user);
-        }
-
-        return true;
     }
 
     public function listDraftReplies(array $user, int $limit = 100): array
@@ -395,6 +388,11 @@ class ForumTopicService
             return 0;
         }
 
+        $quotedPostId = (int)($payload['reply_to_id'] ?? 0);
+        if ($quotedPostId && !$this->db->findOne('forum_posts', [
+            'id' => $quotedPostId, 'topic_id' => (int)$topic['id'], 'status' => 'published',
+        ])) { return 0; }
+
         $spamDecision = $isDraft ? ['action' => 'allow'] : $this->checkAntiSpam('post', $content, ['id' => (int)($topic['section_id'] ?? 0)], $user, (int)($topic['id'] ?? 0));
         if (($spamDecision['action'] ?? 'allow') === 'deny') {
             return 0;
@@ -412,7 +410,7 @@ class ForumTopicService
                 'topic_id' => (int)$topic['id'],
                 'section_id' => (int)$topic['section_id'],
                 'user_id' => (int)$user['id'],
-                'reply_to_id' => !empty($payload['reply_to_id']) ? (int)$payload['reply_to_id'] : null,
+                'reply_to_id' => $quotedPostId ?: null,
                 'author_name' => (string)($user['name'] ?? $user['username'] ?? 'Пользователь'),
                 'content' => $content,
                 'status' => $status,

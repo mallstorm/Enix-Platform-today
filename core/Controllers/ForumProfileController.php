@@ -34,10 +34,8 @@ class ForumProfileController extends BaseController
             return;
         }
 
-        $stats = $this->buildStats($userId);
+        [$topics, $posts, $stats] = $this->visibleActivity($userId, $this->getCurrentUser());
         $rank = $this->resolveRank((int)$stats['posts_count']);
-        $topics = $this->recentTopics($userId, 10);
-        $posts = $this->recentPosts($userId, 10);
 
         $displayName = (string)($profile['name'] ?? $profile['username'] ?? 'Пользователь');
         $this->addBreadcrumb('Главная', forum_url());
@@ -62,23 +60,30 @@ class ForumProfileController extends BaseController
         ]);
     }
 
-    private function buildStats(int $userId): array
+    private function visibleActivity(int $userId, ?array $viewer): array
     {
-        return [
-            'topics_count' => (int)$this->db->count('forum_topics', ['user_id' => $userId, 'status' => 'published']),
-            'posts_count' => (int)$this->db->count('forum_posts', ['user_id' => $userId, 'status' => 'published']),
-            'last_post_at' => $this->lastPostAt($userId),
-        ];
-    }
-
-    private function lastPostAt(int $userId): string
-    {
-        $rows = $this->db->findAll('forum_posts', ['user_id' => $userId, 'status' => 'published'], [
-            'order' => 'created_at DESC, id DESC',
-            'limit' => 1,
-        ]);
-
-        return (string)($rows[0]['created_at'] ?? '');
+        $permissions = new \Enix\Services\Forum\ForumPermissionService($this->db, $this->app->getConfig());
+        $byTopic = [];
+        $resolve = function (int $id) use (&$byTopic, $permissions, $viewer): ?array {
+            if (!array_key_exists($id, $byTopic)) { $byTopic[$id] = $permissions->publishedTopic($id, $viewer); }
+            return $byTopic[$id];
+        };
+        $order = ['order' => 'created_at DESC, id DESC'];
+        $topics = []; $posts = []; $topicCount = 0; $postCount = 0;
+        foreach ($this->db->findAll('forum_topics', ['user_id' => $userId, 'status' => 'published'], $order) as $row) {
+            $topic = $resolve((int)$row['id']);
+            if (!$topic) { continue; }
+            ++$topicCount;
+            if (count($topics) < 10) { $topics[] = $topic; }
+        }
+        foreach ($this->db->findAll('forum_posts', ['user_id' => $userId, 'status' => 'published'], $order) as $row) {
+            $topic = $resolve((int)$row['topic_id']);
+            if (!$topic) { continue; }
+            ++$postCount;
+            if (count($posts) < 10) { $posts[] = $row + ['topic' => $topic]; }
+        }
+        return [$topics, $posts, ['topics_count' => $topicCount, 'posts_count' => $postCount,
+            'last_post_at' => (string)($posts[0]['created_at'] ?? '')]];
     }
 
     private function resolveRank(int $postsCount): ?array
@@ -96,39 +101,4 @@ class ForumProfileController extends BaseController
         return null;
     }
 
-    private function recentTopics(int $userId, int $limit): array
-    {
-        $topics = $this->db->findAll('forum_topics', ['user_id' => $userId, 'status' => 'published'], [
-            'order' => 'created_at DESC, id DESC',
-            'limit' => $limit,
-        ]);
-
-        foreach ($topics as &$topic) {
-            $section = $this->db->findOne('forum_sections', ['id' => (int)($topic['section_id'] ?? 0)]) ?: [];
-            $topic['section'] = $section;
-            $topic['section_slug'] = (string)($section['slug'] ?? '');
-        }
-        unset($topic);
-
-        return $topics;
-    }
-
-    private function recentPosts(int $userId, int $limit): array
-    {
-        $posts = $this->db->findAll('forum_posts', ['user_id' => $userId, 'status' => 'published'], [
-            'order' => 'created_at DESC, id DESC',
-            'limit' => $limit,
-        ]);
-
-        foreach ($posts as &$post) {
-            $topic = $this->db->findOne('forum_topics', ['id' => (int)($post['topic_id'] ?? 0)]) ?: [];
-            $section = $this->db->findOne('forum_sections', ['id' => (int)($post['section_id'] ?? 0)]) ?: [];
-            $topic['section'] = $section;
-            $topic['section_slug'] = (string)($section['slug'] ?? '');
-            $post['topic'] = $topic;
-        }
-        unset($post);
-
-        return $posts;
-    }
 }

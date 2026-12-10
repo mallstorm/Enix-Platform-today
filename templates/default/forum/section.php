@@ -10,6 +10,7 @@ $user = $user ?? null;
 
 <div class="forum-module-shell"><main class="forum-module-main">
 <section class="forum-page">
+    <nav class="forum-directory-back" aria-label="Навигация форума"><a href="<?= htmlspecialchars(forum_url()) ?>">← Все разделы</a></nav>
     <header class="forum-section-head">
         <div>
             <h1><?= htmlspecialchars((string)($forum_section['name'] ?? 'Раздел форума')) ?></h1>
@@ -17,6 +18,7 @@ $user = $user ?? null;
             <p><?= htmlspecialchars((string)$forum_section['description']) ?></p>
             <?php endif; ?>
         </div>
+        <div class="forum-section-actions">
         <?php if ($can_create_topic): ?>
         <a class="forum-primary-btn" href="<?= htmlspecialchars(forum_section_url($forum_section) . '/new-topic') ?>">Новая тема</a>
         <?php endif; ?>
@@ -34,9 +36,10 @@ $user = $user ?? null;
         </form>
         <form method="post" action="<?= htmlspecialchars(forum_section_url($forum_section) . '/mark-read') ?>" class="forum-inline-form">
             <?= csrf_field() ?>
-            <button type="submit" class="forum-secondary-btn">Прочитано</button>
+            <button type="submit" class="forum-secondary-btn">Отметить прочитанным</button>
         </form>
         <?php endif; ?>
+        </div>
     </header>
 
     <?php if (!empty($forum_section['rules_text'])): ?>
@@ -64,7 +67,7 @@ $user = $user ?? null;
             <div class="forum-topic-card__main">
                 <div class="forum-topic-card__flags">
                     <?php if (!empty($topic['is_unread'])): ?><span class="forum-badge forum-badge--new">Новое</span><?php endif; ?>
-                    <?php if (!empty($topic['is_pinned'])): ?><span class="forum-badge">Закреп</span><?php endif; ?>
+                    <?php if (!empty($topic['is_pinned'])): ?><span class="forum-badge">Закреплена</span><?php endif; ?>
                     <?php if (!empty($topic['is_closed'])): ?><span class="forum-badge forum-badge--muted">Закрыта</span><?php endif; ?>
                     <?php if (!empty($topic['prefix']['name'])): ?><span class="forum-badge forum-badge--accent"><?= htmlspecialchars((string)$topic['prefix']['name']) ?></span><?php endif; ?>
                 </div>
@@ -432,3 +435,10 @@ $user = $user ?? null;
 
 <?php include __DIR__ . '/_active_sidebar.php'; ?>
 </div>
+
+<style>
+.forum-directory-back{font-size:.9rem;margin-bottom:8px}
+.forum-section-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.forum-section-actions form{margin:0}
+@media(max-width:760px){.forum-section-actions{width:100%}.forum-section-actions :where(button,select,a){font-size:.85rem}}
+</style>

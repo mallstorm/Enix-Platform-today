@@ -43,6 +43,10 @@ server {
         return 404;
     }
 
+    location ~* ^/uploads/forum(?:/|$) {
+        return 404;
+    }
+
     # 2. Hidden files (allow ACME challenges only).
     location ~ /\.(?!well-known/) {
         return 404;

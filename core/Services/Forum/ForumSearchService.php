@@ -38,19 +38,28 @@ class ForumSearchService
             $type = 'all';
         }
 
-        $rows = $this->searchIndex($query, $sectionId, $authorId, $type, $dateFrom, $dateTo);
+        // Restrict candidates before LIMIT so closed sections do not crowd out visible results.
+        $allowedSections = [];
+        foreach ($this->db->findAll('forum_sections') as $section) {
+            $id = (int)($section['id'] ?? 0);
+            if ($id && (!$sectionId || $sectionId === $id) && $this->permissionService->canViewSection($section, $user)) {
+                $allowedSections[] = $id;
+            }
+        }
+        if (!$allowedSections) { return $this->emptyResult($page, $perPage, $minChars, $query); }
+        $rows = $this->searchIndex($query, $allowedSections, $authorId, $type, $dateFrom, $dateTo);
         if (!empty($rows)) {
             // Indexed search wins on large forums; legacy LIKE search remains as a fallback.
         } elseif ($this->canUseSqlSearch()) {
             $rows = [];
             if ($type === 'all' || $type === 'topics') {
-                $rows = array_merge($rows, $this->searchTopics($query, $sectionId, $authorId, $dateFrom, $dateTo));
+                $rows = array_merge($rows, $this->searchTopics($query, $allowedSections, $authorId, $dateFrom, $dateTo));
             }
             if ($type === 'all' || $type === 'posts') {
-                $rows = array_merge($rows, $this->searchPosts($query, $sectionId, $authorId, $dateFrom, $dateTo));
+                $rows = array_merge($rows, $this->searchPosts($query, $allowedSections, $authorId, $dateFrom, $dateTo));
             }
         } else {
-            $rows = $this->fallbackSearch($query, $sectionId, $authorId, $type, $dateFrom, $dateTo);
+            $rows = $this->fallbackSearch($query, $allowedSections, $authorId, $type, $dateFrom, $dateTo);
         }
 
         $rows = $this->filterVisibleRows($rows, $user);
@@ -76,7 +85,7 @@ class ForumSearchService
         ];
     }
 
-    private function searchTopics(string $query, int $sectionId, int $authorId, ?string $dateFrom, ?string $dateTo): array
+    private function searchTopics(string $query, array $allowedSections, int $authorId, ?string $dateFrom, ?string $dateTo): array
     {
         $sql = "SELECT t.id AS topic_id, t.id AS entity_id, 'topic' AS entity_type,
                        t.title, t.slug, t.section_id, t.user_id, t.created_at, t.last_post_at,
@@ -89,10 +98,8 @@ class ForumSearchService
                 WHERE t.status = 'published' AND t.title LIKE ?";
         $params = ['%' . $query . '%'];
 
-        if ($sectionId > 0) {
-            $sql .= ' AND t.section_id = ?';
-            $params[] = $sectionId;
-        }
+        $sql .= ' AND t.section_id IN (' . implode(',', array_fill(0, count($allowedSections), '?')) . ')';
+        $params = array_merge($params, $allowedSections);
         if ($authorId > 0) {
             $sql .= ' AND t.user_id = ?';
             $params[] = $authorId;
@@ -111,7 +118,7 @@ class ForumSearchService
         return $this->fetchAllRows($this->db->query($sql, $params));
     }
 
-    private function searchIndex(string $query, int $sectionId, int $authorId, string $type, ?string $dateFrom, ?string $dateTo): array
+    private function searchIndex(string $query, array $allowedSections, int $authorId, string $type, ?string $dateFrom, ?string $dateTo): array
     {
         if (!method_exists($this->db, 'query') || !$this->canUseSqlSearch()) {
             return [];
@@ -130,7 +137,7 @@ class ForumSearchService
 
         $placeholders = implode(',', array_fill(0, count($entityTypes), '?'));
         $sql = "SELECT i.topic_id, i.entity_id, i.entity_type,
-                       i.title, t.slug, i.section_id, i.user_id, i.created_at, t.last_post_at,
+                       t.title, t.slug, t.section_id, i.user_id, i.created_at, t.last_post_at,
                        t.replies_count, t.views,
                        CASE WHEN i.entity_type = 'post' THEN i.entity_id ELSE NULL END AS post_id,
                        i.content,
@@ -138,18 +145,18 @@ class ForumSearchService
                        u.username AS author_username, u.name AS author_name
                 FROM {forum_search_index} i
                 INNER JOIN {forum_topics} t ON t.id = i.topic_id
-                LEFT JOIN {forum_sections} s ON s.id = i.section_id
+                LEFT JOIN {forum_posts} p ON i.entity_type = 'post' AND p.id = i.entity_id AND p.topic_id = t.id
+                LEFT JOIN {forum_sections} s ON s.id = t.section_id
                 LEFT JOIN {users} u ON u.id = i.user_id
                 WHERE i.status = 'published'
                   AND t.status = 'published'
+                  AND (i.entity_type <> 'post' OR p.status = 'published')
                   AND i.entity_type IN ($placeholders)
                   AND MATCH(i.title, i.searchable_text) AGAINST (? IN BOOLEAN MODE)";
         $params = array_merge($entityTypes, [$this->booleanQuery($query)]);
 
-        if ($sectionId > 0) {
-            $sql .= ' AND i.section_id = ?';
-            $params[] = $sectionId;
-        }
+        $sql .= ' AND t.section_id IN (' . implode(',', array_fill(0, count($allowedSections), '?')) . ')';
+        $params = array_merge($params, $allowedSections);
         if ($authorId > 0) {
             $sql .= ' AND i.user_id = ?';
             $params[] = $authorId;
@@ -173,7 +180,7 @@ class ForumSearchService
         }
     }
 
-    private function fallbackSearch(string $query, int $sectionId, int $authorId, string $type, ?string $dateFrom, ?string $dateTo): array
+    private function fallbackSearch(string $query, array $allowedSections, int $authorId, string $type, ?string $dateFrom, ?string $dateTo): array
     {
         if (!method_exists($this->db, 'findAll')) {
             return [];
@@ -182,12 +189,12 @@ class ForumSearchService
         $rows = [];
         $sections = $this->indexById($this->db->findAll('forum_sections'));
         $users = $this->indexById($this->db->findAll('users'));
-        $topics = $this->db->findAll('forum_topics', ['status' => 'published'], ['order' => 'last_post_at DESC, id DESC']);
+        $topics = $this->db->findAll('forum_topics', ['status' => 'published', 'section_id' => $allowedSections], ['order' => 'last_post_at DESC, id DESC']);
         $topicsById = $this->indexById($topics);
 
         if ($type === 'all' || $type === 'topics') {
             foreach ($topics as $topic) {
-                if ($sectionId > 0 && (int)($topic['section_id'] ?? 0) !== $sectionId) {
+                if (!in_array((int)($topic['section_id'] ?? 0), $allowedSections, true)) {
                     continue;
                 }
                 if ($authorId > 0 && (int)($topic['user_id'] ?? 0) !== $authorId) {
@@ -213,7 +220,7 @@ class ForumSearchService
                 if (!$topic) {
                     continue;
                 }
-                if ($sectionId > 0 && (int)($post['section_id'] ?? 0) !== $sectionId) {
+                if (!in_array((int)($topic['section_id'] ?? 0), $allowedSections, true)) {
                     continue;
                 }
                 if ($authorId > 0 && (int)($post['user_id'] ?? 0) !== $authorId) {
@@ -235,7 +242,7 @@ class ForumSearchService
         return $rows;
     }
 
-    private function searchPosts(string $query, int $sectionId, int $authorId, ?string $dateFrom, ?string $dateTo): array
+    private function searchPosts(string $query, array $allowedSections, int $authorId, ?string $dateFrom, ?string $dateTo): array
     {
         $sql = "SELECT t.id AS topic_id, p.id AS entity_id, 'post' AS entity_type,
                        t.title, t.slug, t.section_id, p.user_id, p.created_at, t.last_post_at,
@@ -244,15 +251,13 @@ class ForumSearchService
                        u.username AS author_username, u.name AS author_name
                 FROM {forum_posts} p
                 INNER JOIN {forum_topics} t ON t.id = p.topic_id
-                LEFT JOIN {forum_sections} s ON s.id = p.section_id
+                LEFT JOIN {forum_sections} s ON s.id = t.section_id
                 LEFT JOIN {users} u ON u.id = p.user_id
                 WHERE p.status = 'published' AND t.status = 'published' AND p.content LIKE ?";
         $params = ['%' . $query . '%'];
 
-        if ($sectionId > 0) {
-            $sql .= ' AND p.section_id = ?';
-            $params[] = $sectionId;
-        }
+        $sql .= ' AND t.section_id IN (' . implode(',', array_fill(0, count($allowedSections), '?')) . ')';
+        $params = array_merge($params, $allowedSections);
         if ($authorId > 0) {
             $sql .= ' AND p.user_id = ?';
             $params[] = $authorId;
@@ -290,6 +295,8 @@ class ForumSearchService
                 continue;
             }
 
+            $currentTopic = $this->db->findOne('forum_topics', ['id' => (int)($row['topic_id'] ?? 0), 'status' => 'published']);
+            if (!$currentTopic || !$this->permissionService->canViewPublishedTopic($currentTopic, $sections[$sectionId], $user)) { continue; }
             $row['section'] = $sections[$sectionId];
             $row['topic'] = [
                 'id' => (int)($row['topic_id'] ?? 0),

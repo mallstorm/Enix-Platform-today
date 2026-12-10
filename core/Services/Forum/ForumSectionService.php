@@ -27,22 +27,23 @@ class ForumSectionService
             $visible[(int)$section['id']] = $section;
         }
 
-        foreach (array_keys($visible) as $id) {
-            $parentId = (int)($visible[$id]['parent_id'] ?? 0);
-            if ($parentId > 0 && isset($visible[$parentId])) {
-                $visible[$parentId]['children'][] = $visible[$id];
-            }
-        }
-
-        $tree = [];
-        foreach ($visible as $section) {
+        $childrenByParent = [];
+        foreach ($visible as $id => $section) {
             $parentId = (int)($section['parent_id'] ?? 0);
-            if ($parentId > 0 && isset($visible[$parentId])) {
-                continue;
-            }
-            $tree[] = $section;
+            if ($parentId && !isset($visible[$parentId])) { continue; }
+            $childrenByParent[$parentId][] = $id;
         }
-
+        $build = function (int $parent, array $seen = []) use (&$build, $visible, $childrenByParent): array {
+            $result = [];
+            foreach ($childrenByParent[$parent] ?? [] as $id) {
+                if (isset($seen[$id])) { continue; }
+                $node = $visible[$id];
+                $node['children'] = $build($id, $seen + [$id => true]);
+                $result[] = $node;
+            }
+            return $result;
+        };
+        $tree = $build(0);
         return $tree;
     }
 
@@ -54,13 +55,16 @@ class ForumSectionService
         $topic = $topicId > 0 ? $this->db->findOne('forum_topics', ['id' => $topicId]) : null;
         $post = $postId > 0 ? $this->db->findOne('forum_posts', ['id' => $postId]) : null;
 
-        if ($topic) {
+        if ($topic && ($topic['status'] ?? '') === 'published' && (int)$topic['section_id'] === (int)$section['id']) {
             $topic['section'] = $section;
             $topic['section_slug'] = (string)($section['slug'] ?? '');
             $section['last_topic'] = $topic;
         }
 
-        if ($post) {
+        $parentTopic = $post ? $this->db->findOne('forum_topics', [
+            'id' => (int)$post['topic_id'], 'section_id' => (int)$section['id'], 'status' => 'published',
+        ]) : null;
+        if ($post && ($post['status'] ?? '') === 'published' && $parentTopic) {
             $section['last_post'] = $post;
             $userId = (int)($post['user_id'] ?? 0);
             if ($userId > 0) {
@@ -96,7 +100,9 @@ class ForumSectionService
         $chain = [];
         $parentId = (int)($section['parent_id'] ?? 0);
 
-        while ($parentId > 0) {
+        $seen = [];
+        while ($parentId > 0 && !isset($seen[$parentId])) {
+            $seen[$parentId] = true;
             $parent = $this->getById($parentId);
             if (!$parent) {
                 break;

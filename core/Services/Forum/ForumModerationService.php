@@ -289,6 +289,11 @@ class ForumModerationService
 
     public function handleQueueItem(int $queueId, array $moderator, string $decision, string $note = ''): bool
     {
+        return $this->atomic(fn() => $this->handleQueueItemInTransaction($queueId, $moderator, $decision, $note), false);
+    }
+
+    private function handleQueueItemInTransaction(int $queueId, array $moderator, string $decision, string $note): bool
+    {
         if ($queueId <= 0 || empty($moderator['id'])) {
             return false;
         }
@@ -303,35 +308,35 @@ class ForumModerationService
             return false;
         }
 
-        if ((string)($queue['entity_type'] ?? '') === 'topic') {
-            $topic = $this->getTopic((int)($queue['entity_id'] ?? 0));
-            if ($topic) {
-                $this->db->update('forum_topics', [
-                    'status' => $decision === 'approved' ? 'published' : 'hidden',
-                    'updated_at' => date('Y-m-d H:i:s'),
-                ], ['id' => (int)$topic['id']]);
-                $this->statsService->syncTopic((int)$topic['id']);
-            }
-        } elseif ((string)($queue['entity_type'] ?? '') === 'post') {
-            $post = $this->getPost((int)($queue['entity_id'] ?? 0));
-            if ($post) {
-                $this->db->update('forum_posts', [
-                    'status' => $decision === 'approved' ? 'published' : 'hidden',
-                    'updated_at' => date('Y-m-d H:i:s'),
-                ], ['id' => (int)$post['id']]);
-                $this->statsService->syncTopic((int)($post['topic_id'] ?? 0));
-            }
-        }
-
         $updated = $this->db->update('forum_moderation_queue', [
             'status' => $decision,
             'handled_at' => date('Y-m-d H:i:s'),
             'handled_by' => (int)$moderator['id'],
-        ], ['id' => $queueId]);
+        ], ['id' => $queueId, 'status' => 'pending']);
+        if ($updated !== 1) { return false; }
 
-        if ($updated <= 0) {
-            return false;
-        }
+        $status = $decision === 'approved' ? 'published' : 'hidden';
+        $id = (int)($queue['entity_id'] ?? 0);
+        if (($queue['entity_type'] ?? '') === 'topic') {
+            $topic = $this->getTopic($id);
+            $previous = (string)($topic['status'] ?? '');
+            if (!in_array($previous, ['pending', 'published', 'hidden'], true)
+                || ($previous !== $status && $this->db->update('forum_topics', ['status' => $status, 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id, 'status' => $previous]) !== 1)) {
+                return false;
+            }
+            $this->updateSearchIndexStatus('topic', $id, $status);
+            $this->setInitialPostModeration($topic, $status);
+            $this->statsService->syncTopic($id);
+        } elseif (($queue['entity_type'] ?? '') === 'post') {
+            $post = $this->getPost($id);
+            $previous = (string)($post['status'] ?? '');
+            if (!in_array($previous, ['pending', 'published', 'hidden'], true)
+                || ($previous !== $status && $this->db->update('forum_posts', ['status' => $status, 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id, 'status' => $previous]) !== 1)) {
+                return false;
+            }
+            $this->updateSearchIndexStatus('post', $id, $status);
+            $this->statsService->syncTopic((int)$post['topic_id']);
+        } else { return false; }
 
         $this->logAction($moderator, 'queue_' . $decision, [
             'section_id' => (int)($queue['section_id'] ?? 0) ?: null,
@@ -346,6 +351,17 @@ class ForumModerationService
         ]);
 
         return true;
+    }
+
+    private function setInitialPostModeration(array $topic, string $status): void
+    {
+        $topicId = (int)$topic['id'];
+        $first = $this->db->findAll('forum_posts', ['topic_id' => $topicId], ['order' => 'id ASC', 'limit' => 1])[0] ?? null;
+        if ($first && ($first['status'] ?? '') === 'pending') {
+            $id = (int)$first['id'];
+            $this->db->update('forum_posts', ['status' => $status, 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id, 'status' => 'pending']);
+            $this->updateSearchIndexStatus('post', $id, $status);
+        }
     }
 
     public function moderateTopic(int $topicId, array $moderator, string $actionKey, string $note = ''): bool
@@ -392,6 +408,9 @@ class ForumModerationService
             return false;
         }
 
+        if (($topic['status'] ?? '') === 'pending' && ($update['status'] ?? '') === 'published') {
+            $this->setInitialPostModeration($topic, 'published');
+        }
         $this->statsService->syncTopic($topicId);
         if (isset($update['status'])) {
             $this->updateSearchIndexStatus('topic', $topicId, (string)$update['status']);
@@ -451,7 +470,29 @@ class ForumModerationService
         return true;
     }
 
+    private function atomic(callable $work, bool|int $failure): bool|int
+    {
+        try {
+            if (!$this->db->beginTransaction()) { return $failure; }
+            $result = $work();
+            if ($result === $failure || !$this->db->commit()) {
+                $this->db->rollback();
+                return $failure;
+            }
+            return $result;
+        } catch (\Throwable $error) {
+            $this->db->rollback();
+            error_log('Enix forum moderation: operation rolled back (' . get_class($error) . ').');
+            return $failure;
+        }
+    }
+
     public function moveTopic(int $topicId, int $targetSectionId, array $moderator, string $note = ''): bool
+    {
+        return $this->atomic(fn() => $this->moveTopicInTransaction($topicId, $targetSectionId, $moderator, $note), false);
+    }
+
+    private function moveTopicInTransaction(int $topicId, int $targetSectionId, array $moderator, string $note = ''): bool
     {
         $topic = $this->getTopic($topicId);
         $section = $targetSectionId > 0 ? $this->db->findOne('forum_sections', ['id' => $targetSectionId]) : null;
@@ -473,6 +514,9 @@ class ForumModerationService
         $this->db->update('forum_attachments', ['section_id' => $targetSectionId], ['topic_id' => $topicId]);
         $this->db->update('forum_moderation_queue', ['section_id' => $targetSectionId], ['topic_id' => $topicId]);
         $this->db->update('forum_reports', ['section_id' => $targetSectionId], ['topic_id' => $topicId]);
+        $this->db->update('forum_post_reactions', ['section_id' => $targetSectionId], ['topic_id' => $topicId]);
+        $this->db->update('forum_notifications', ['section_id' => $targetSectionId], ['topic_id' => $topicId]);
+        $this->db->update('forum_search_index', ['section_id' => $targetSectionId], ['topic_id' => $topicId]);
 
         $this->statsService->syncTopic($topicId);
         if ($oldSectionId > 0) {
@@ -494,6 +538,11 @@ class ForumModerationService
     }
 
     public function mergeTopics(int $sourceTopicId, int $targetTopicId, array $moderator, string $note = ''): bool
+    {
+        return $this->atomic(fn() => $this->mergeTopicsInTransaction($sourceTopicId, $targetTopicId, $moderator, $note), false);
+    }
+
+    private function mergeTopicsInTransaction(int $sourceTopicId, int $targetTopicId, array $moderator, string $note = ''): bool
     {
         $source = $this->getTopic($sourceTopicId);
         $target = $this->getTopic($targetTopicId);
@@ -539,7 +588,15 @@ class ForumModerationService
                 $this->db->update('forum_topic_subscriptions', ['topic_id' => $targetTopicId], ['id' => (int)$subscription['id']]);
             }
         }
-        $this->db->update('forum_notifications', ['topic_id' => $targetTopicId], ['topic_id' => $sourceTopicId]);
+        $this->db->delete('forum_notifications', ['topic_id' => $sourceTopicId, 'entity_type' => 'topic']);
+        $this->db->update('forum_notifications', ['topic_id' => $targetTopicId, 'section_id' => $targetSectionId, 'url' => null], ['topic_id' => $sourceTopicId]);
+        $this->db->delete('forum_search_index', ['topic_id' => $sourceTopicId, 'entity_type' => 'topic']);
+        foreach ($this->db->findAll('forum_search_index', ['topic_id' => $sourceTopicId]) as $indexed) {
+            $this->db->update('forum_search_index', [
+                'topic_id' => $targetTopicId, 'section_id' => $targetSectionId, 'title' => $target['title'],
+                'searchable_text' => trim($target['title'] . ' ' . strip_tags((string)($indexed['content'] ?? ''))),
+            ], ['id' => (int)$indexed['id']]);
+        }
 
         $this->db->update('forum_topics', [
             'status' => 'deleted',
@@ -567,10 +624,18 @@ class ForumModerationService
 
     public function splitPostToTopic(int $postId, int $targetSectionId, string $title, array $moderator, string $note = ''): int
     {
+        return $this->atomic(fn() => $this->splitPostToTopicInTransaction($postId, $targetSectionId, $title, $moderator, $note), 0);
+    }
+
+    private function splitPostToTopicInTransaction(int $postId, int $targetSectionId, string $title, array $moderator, string $note = ''): int
+    {
         $post = $this->getPost($postId);
         $section = $targetSectionId > 0 ? $this->db->findOne('forum_sections', ['id' => $targetSectionId]) : null;
-        $title = trim($title);
-        if (!$post || !$section || $title === '' || empty($moderator['id'])) {
+        $title = mb_substr(trim($title), 0, 255, 'UTF-8');
+        $source = $post ? $this->getTopic((int)$post['topic_id']) : null;
+        if (!$post || !$source || !$section || $title === '' || empty($moderator['id'])
+            || ($post['status'] ?? '') !== 'published' || ($source['status'] ?? '') !== 'published'
+            || (int)($source['first_post_id'] ?? 0) === $postId) {
             return 0;
         }
 
@@ -612,6 +677,21 @@ class ForumModerationService
             'topic_id' => $topicId,
             'section_id' => $targetSectionId,
         ], ['post_id' => $postId]);
+
+        $this->db->update('forum_posts', ['reply_to_id' => null], ['topic_id' => $oldTopicId, 'reply_to_id' => $postId]);
+        $this->db->update('forum_posts', ['reply_to_id' => null], ['id' => $postId]);
+        $this->db->update('forum_search_index', [
+            'topic_id' => $topicId, 'section_id' => $targetSectionId, 'title' => $title,
+            'searchable_text' => trim($title . ' ' . strip_tags((string)($post['content'] ?? ''))),
+        ], ['entity_type' => 'post', 'entity_id' => $postId]);
+        $this->db->insert('forum_search_index', [
+            'entity_type' => 'topic', 'entity_id' => $topicId, 'topic_id' => $topicId, 'section_id' => $targetSectionId,
+            'user_id' => (int)($post['user_id'] ?? 0) ?: null, 'title' => $title, 'content' => $title,
+            'searchable_text' => $title, 'status' => 'published', 'created_at' => $now, 'updated_at' => $now,
+        ]);
+        $this->db->update('forum_notifications', ['topic_id' => $topicId, 'section_id' => $targetSectionId, 'url' => null], ['entity_type' => 'post', 'entity_id' => $postId]);
+        $this->db->update('forum_moderation_queue', ['topic_id' => $topicId, 'section_id' => $targetSectionId], ['entity_type' => 'post', 'entity_id' => $postId]);
+        $this->db->update('forum_reports', ['topic_id' => $topicId, 'section_id' => $targetSectionId], ['entity_type' => 'post', 'entity_id' => $postId]);
 
         if ($oldTopicId > 0) {
             $this->statsService->syncTopic($oldTopicId);
@@ -1185,15 +1265,8 @@ class ForumModerationService
 
     private function deleteAttachmentFile(array $attachment): void
     {
-        $path = trim(str_replace(['..', '\\'], ['', '/'], (string)($attachment['stored_path'] ?? '')));
-        if ($path === '') {
-            return;
-        }
-
-        $absolute = rtrim((string)(defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 3)), '/\\') . '/' . ltrim($path, '/');
-        if (is_file($absolute)) {
-            @unlink($absolute);
-        }
+        $absolute = (new ForumAttachmentService($this->db))->absolutePath($attachment);
+        if ($absolute !== '' && is_file($absolute)) { @unlink($absolute); }
     }
 
     private function listRecentEntities(string $entityType, int $limit): array
