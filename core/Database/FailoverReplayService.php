@@ -40,13 +40,12 @@ class FailoverReplayService
         $summary = [
             'applied' => 0, 'conflicts' => 0, 'deferred' => 0, 'errors' => 0, 'passes' => 0,
             'auto_resolved' => 0, 'auto_kept_sqlite' => 0, 'auto_kept_mysql' => 0, 'auto_quarantined' => 0,
-            'auto_idempotent_schema' => 0,
+            'auto_idempotent_schema' => 0, 'auto_duplicate_limiter' => 0,
         ];
 
-        // A previous replay version could quarantine harmless repeated DDL as
-        // manual conflicts. Resolve those blocked events before building the
-        // normal replay batch, even when requires_manual_resolution was set.
-        $this->resolveBlockedIdempotentSchemaEvents(max(500, min(5000, $batchSize * 4)), $summary);
+        // Re-prove narrowly supported duplicates previously blocked for manual review.
+        // Other conflicts remain subject to the existing replay policy.
+        $this->resolveBlockedIdempotentEvents(max(500, min(5000, $batchSize * 4)), $summary);
 
         $includeConflicts = $this->conflictPolicy !== 'manual';
         $remaining = $this->outbox->replayable($batchSize, $includeConflicts);
@@ -105,7 +104,8 @@ class FailoverReplayService
                     }
                     $progress++;
                 } catch (\Throwable $e) {
-                    if ($this->acknowledgeIdempotentSchemaAlreadyPresent($event, $e->getMessage(), $summary)) {
+                    if ($this->acknowledgeIdenticalLimiterAttempt($event, $e->getMessage(), $summary)
+                        || $this->acknowledgeIdempotentSchemaAlreadyPresent($event, $e->getMessage(), $summary)) {
                         $progress++;
                         continue;
                     }
@@ -548,16 +548,108 @@ class FailoverReplayService
     }
 
     /**
-     * Close DDL events whose requested schema is already present in MySQL.
-     * These are not data conflicts and must never keep recovery on SQLite.
+     * Only close blocked events whose existing MySQL effect can be proved.
      */
-    private function resolveBlockedIdempotentSchemaEvents(int $limit, array &$summary): void
+    private function resolveBlockedIdempotentEvents(int $limit, array &$summary): void
     {
         foreach ($this->outbox->eventsWithStatus(['conflict'], max(1, $limit)) as $event) {
             $context = is_array($event['_outbox_context'] ?? null) ? $event['_outbox_context'] : [];
             $reason = (string)($context['reason'] ?? $context['error'] ?? '');
-            $this->acknowledgeIdempotentSchemaAlreadyPresent($event, $reason, $summary);
+            if (!$this->acknowledgeIdenticalLimiterAttempt($event, $reason, $summary)) {
+                $this->acknowledgeIdempotentSchemaAlreadyPresent($event, $reason, $summary);
+            }
         }
+    }
+
+    /**
+     * The existing limiter schema allows one row per action, identifier and second.
+     * Only acknowledge a known duplicate after proving that the entire attempted
+     * row is already there. Keep other tables, rows and SQL errors blocking.
+     */
+    private function acknowledgeIdenticalLimiterAttempt(array $event, string $reason, array &$summary): bool
+    {
+        if (($event['table'] ?? '') !== 'rate_limiting_log'
+            || !preg_match("/Duplicate entry .+ for key ['`\"](?:[A-Za-z0-9_.]+\\.)?unique_action_identifier['`\"]/i", $reason)
+            || !$this->outbox->isIntact($event)
+        ) {
+            return false;
+        }
+        $eventId = (string)($event['event_id'] ?? '');
+        $data = $this->limiterAttemptData($event);
+        if ($eventId === '' || $data === null) {
+            return false;
+        }
+        try {
+            $row = $this->mysql->findOne('rate_limiting_log', array_intersect_key($data, array_flip(['action', 'identifier', 'created_at'])));
+            if ($row === null || (int)($row['attempts'] ?? 0) !== 1) {
+                return false;
+            }
+            foreach ($data as $column => $value) {
+                if (!isset($row[$column]) || (string)$row[$column] !== $value) {
+                    return false;
+                }
+            }
+            if (!$this->wasApplied($eventId)) {
+                $this->recordApplied($event);
+            }
+            $this->markConflictResolved($eventId);
+            $this->outbox->mark($eventId, 'applied', 'identical_rate_limit_attempt_already_present', [
+                'auto_resolved' => true, 'resolved_at' => date('c'),
+            ]);
+        } catch (\Throwable $e) {
+            return false;
+        }
+        $summary['applied']++;
+        $summary['auto_resolved']++;
+        $summary['auto_duplicate_limiter']++;
+        return true;
+    }
+
+    private function limiterAttemptData(array $event): ?array
+    {
+        $columns = ['action', 'identifier', 'ip_address', 'created_at'];
+        $context = $event['_outbox_context'] ?? [];
+        if (isset($context['final_data']) || isset($context['final_meta'])) {
+            return null; // Narrowly support immutable writes from RateLimitingService only.
+        }
+        if (($event['operation'] ?? '') === 'insert') {
+            $data = $event['data'] ?? [];
+            if (!is_array($data) || count($data) !== 4 || count(array_intersect_key($data, array_flip($columns))) !== 4) {
+                return null;
+            }
+        } elseif (($event['operation'] ?? '') === 'raw_sql') {
+            $sql = (string)($event['meta']['sql'] ?? '');
+            $params = $event['meta']['params'] ?? [];
+            $table = preg_quote($this->mysql->getTablePrefix() . 'rate_limiting_log', '~');
+            $head = '~^INSERT\s+INTO\s+(?:`?' . $table . '`?|\{rate_limiting_log\})\s*'
+                . '\(\s*`?action`?\s*,\s*`?identifier`?\s*,\s*`?ip_address`?\s*,\s*`?created_at`?\s*\)\s+VALUES\s*';
+            if (is_array($params) && array_is_list($params) && count($params) === 4
+                && preg_match($head . '\(\s*\?\s*,\s*\?\s*,\s*\?\s*,\s*\?\s*\)\s*;?\s*$~iD', $sql)
+            ) {
+                $data = array_combine($columns, $params);
+            } elseif ($params === [] && preg_match($head . $this->limiterLiteralValuesPattern(), $sql, $m)) {
+                // Escaped legacy literals stay blocked rather than guessing at SQL modes.
+                $data = array_combine($columns, array_slice($m, 1));
+            } else {
+                return null;
+            }
+        } else {
+            return null;
+        }
+
+        foreach ($data as $value) {
+            if (!is_string($value)) {
+                return null;
+            }
+        }
+        return $data;
+    }
+
+    private function limiterLiteralValuesPattern(): string
+    {
+        return <<<'REGEX'
+\(\s*'([^'\\]*)'\s*,\s*'([^'\\]*)'\s*,\s*'([^'\\]*)'\s*,\s*'([^'\\]*)'\s*\)\s*;?\s*$~iD
+REGEX;
     }
 
     private function acknowledgeIdempotentSchemaAlreadyPresent(array $event, string $reason, array &$summary): bool

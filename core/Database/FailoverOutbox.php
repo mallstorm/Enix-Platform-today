@@ -1033,6 +1033,14 @@ class FailoverOutbox
         return $this->eventLineCache;
     }
 
+    /** Verify the immutable payload of a status-decorated event before retrying it. */
+    public function isIntact(array $event): bool
+    {
+        unset($event['_outbox_status'], $event['_outbox_context']);
+        $checksum = $event['checksum'] ?? null;
+        return is_string($checksum) && hash_equals($checksum, $this->checksum($event));
+    }
+
     private function checksum(array $event): string
     {
         unset($event['checksum']);
