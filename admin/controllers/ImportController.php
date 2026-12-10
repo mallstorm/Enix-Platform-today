@@ -442,7 +442,7 @@ class ImportController {
 
         $items = [];
         $header = null;
-        while (($row = fgetcsv($fh, 0, $delimiter)) !== false) {
+        while (($row = fgetcsv($fh, 0, $delimiter, '"', '\\')) !== false) {
             if ($row === [null] || $row === false) {
                 continue;
             }
@@ -546,7 +546,7 @@ class ImportController {
                 $existingId = (int)$exists['id'];
             }
 
-            if ($existingId > 0) {
+            if ($existingId !== 0) {
                 if ($duplicateMode !== 'update') {
                     return 'skipped';
                 }
@@ -558,7 +558,7 @@ class ImportController {
                 return $ok ? 'updated' : 'skipped';
             }
 
-            $stmt = $this->db->prepare("INSERT INTO {$this->prefix}posts (category_id, user_id, title, slug, short_content, full_content, status, allow_comments, is_fixed, is_featured, meta_title, meta_description, meta_keywords, published_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0, 0, ?, ?, ?, ?, NOW())");
+            $stmt = $this->db->prepare("INSERT INTO {$this->prefix}posts (category_id, user_id, title, slug, short_content, full_content, status, content_type, show_on_home, allow_comments, is_fixed, is_featured, meta_title, meta_description, meta_keywords, published_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'post', 1, 1, 0, 0, ?, ?, ?, ?, NOW())");
             $stmt->bind_param('iisssssssss', $categoryId, $userId, $title, $slug, $short, $full, $status, $metaTitle, $metaDescription, $metaKeywords, $publishedAt);
             $ok = $stmt->execute();
             $stmt->close();
@@ -614,6 +614,8 @@ class ImportController {
             'meta_description' => $metaDescription,
             'meta_keywords' => $metaKeywords,
             'status' => $status,
+            'content_type' => 'post',
+            'show_on_home' => 1,
             'allow_comments' => 1,
             'is_fixed' => 0,
             'is_featured' => 0,

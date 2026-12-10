@@ -1094,8 +1094,8 @@
         },
         {
             "path": "admin/controllers/ImportController.php",
-            "sha256": "c5a9e4e928fe8a7e798dcdde09d5ddb30dca4a8c2b1c4f05ea816def881cba88",
-            "size": 27961
+            "sha256": "4be29c11cb0012d67bbf6756bce7f406d86da83e10e23977caf1b5981465332f",
+            "size": 28084
         },
         {
             "path": "admin/controllers/IntegrationsController.php",
@@ -3169,13 +3169,13 @@
         },
         {
             "path": "core/Database/FailoverOutbox.php",
-            "sha256": "122d01d32ad7524b1c3c5ddd90a265e7e6750bf09fd3d9fb0d8905a80a0e9f9d",
-            "size": 47295
+            "sha256": "89ba5b8078d3d7cad08835800ea792e0229f0d6b9c840d74ec261dc22b8c2688",
+            "size": 47649
         },
         {
             "path": "core/Database/FailoverReplayService.php",
-            "sha256": "08446e643379e83ea7b80143d2c1eddc9f754e9057fdd22a675cc7a84949d66b",
-            "size": 46230
+            "sha256": "b8c6347352d167acff5750fa83b7d5e81ba7e92c25a6240b4a51f5d982004c24",
+            "size": 50294
         },
         {
             "path": "core/Database/FailoverStateStore.php",
@@ -4289,7 +4289,7 @@
         },
         {
             "path": "data/security/antivirus_baseline.json",
-            "sha256": "d5e9ad8bba70c05304a155fdda3a62062eb60cb8e7bb2ebb8512a219d32acd31",
+            "sha256": "8ed795aa35afb991cba48b5d8ea2a8648a8ad62f50f80dbf0bab773aa89fb33d",
             "size": 353221
         },
         {
@@ -4369,7 +4369,7 @@
         },
         {
             "path": "enix-release.json",
-            "sha256": "763ebe2a8df6e49913ad7cdd205c29814b4d80ea2bfefb0dbd9473be0d144ea5",
+            "sha256": "b188365be988af4f452f0443b7407df5f5ef5d65e9d4604507c8ffd5c50dd058",
             "size": 226944
         },
         {
