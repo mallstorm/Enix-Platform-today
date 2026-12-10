@@ -1,4 +1,5 @@
 <?php
+$fulfillments = is_array($marketplace_fulfillments ?? null) ? $marketplace_fulfillments : [];
 $orders = is_array($marketplace_orders ?? null) ? $marketplace_orders : [];
 $licenses = is_array($marketplace_licenses ?? null) ? $marketplace_licenses : [];
 $favorites = is_array($marketplace_favorites ?? null) ? $marketplace_favorites : [];
@@ -61,6 +62,7 @@ $statusClass = static function (string $status): string {
                 <?php
                     $product = $productMap[(int)($order['product_id'] ?? 0)] ?? [];
                     $status = (string)($order['status'] ?? 'pending_payment');
+                    $fulfillment = $fulfillments[(int)($order['id'] ?? 0)] ?? [];
                 ?>
                 <article class="market-order-card">
                     <div>
@@ -71,6 +73,7 @@ $statusClass = static function (string $status): string {
                         <b><?= $money($order) ?></b>
                         <em class="<?= $statusClass($status) ?>"><?= $statusLabel($status) ?></em>
                     </div>
+                    <?php if ($fulfillment): require dirname(__DIR__, 2) . '/default/marketplace/_fulfillment_display.php'; endif; ?>
                     <?php if (!empty($product['product_url'])): ?><a href="<?= htmlspecialchars((string)$product['product_url']) ?>">Открыть карточку</a><?php endif; ?>
                 </article>
                 <?php endforeach; ?>

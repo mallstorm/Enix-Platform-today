@@ -3,60 +3,9 @@ $settings = is_array($marketplace_settings ?? null) ? $marketplace_settings : []
 $products = is_array($marketplace_cart_products ?? null) ? $marketplace_cart_products : [];
 $flash = is_array($flash ?? null) ? $flash : [];
 $currency = (string)($marketplace_preferred_currency ?? $settings['currency'] ?? 'RUB');
-$total = 0.0;
-foreach ($products as $product) {
-    $total += max(0, (float)($product['price'] ?? 0));
-}
+require dirname(__DIR__, 2) . '/default/marketplace/_cart_content.php';
 ?>
 
-<section class="market-cart">
-    <?php foreach ($flash as $item): ?>
-    <div class="market-alert market-alert--<?= htmlspecialchars((string)($item['type'] ?? 'info')) ?>"><?= htmlspecialchars((string)($item['message'] ?? '')) ?></div>
-    <?php endforeach; ?>
-
-    <header class="market-cart-head">
-        <div>
-            <h1>Корзина Marketplace</h1>
-            <p>Проверьте товары перед оформлением заказа.</p>
-        </div>
-        <a href="<?= htmlspecialchars(url('marketplace')) ?>">В каталог</a>
-    </header>
-
-    <?php if (empty($products)): ?>
-    <div class="market-empty">
-        <strong>Корзина пуста</strong>
-        <p>Добавьте товары из карточек Marketplace, чтобы оформить заказ.</p>
-        <a href="<?= htmlspecialchars(url('marketplace')) ?>">Смотреть товары</a>
-    </div>
-    <?php else: ?>
-    <div class="market-cart-grid">
-        <main class="market-cart-list">
-            <?php foreach ($products as $product): ?>
-            <article>
-                <div>
-                    <strong><?= htmlspecialchars((string)($product['title'] ?? 'Товар')) ?></strong>
-                    <span><?= htmlspecialchars((string)($product['category'] ?? '')) ?> · <?= htmlspecialchars((string)($product['version'] ?? '2.1.0')) ?></span>
-                </div>
-                <b><?= number_format((float)($product['price'] ?? 0), 2, '.', ' ') ?> <?= htmlspecialchars((string)$currency) ?></b>
-                <form method="post" action="<?= htmlspecialchars(url('marketplace/cart/' . (int)($product['id'] ?? 0) . '/remove')) ?>">
-                    <input type="hidden" name="_token" value="<?= htmlspecialchars((string)($csrf_token ?? '')) ?>">
-                    <button type="submit">Убрать</button>
-                </form>
-            </article>
-            <?php endforeach; ?>
-        </main>
-        <aside class="market-cart-summary">
-            <h2>Итого</h2>
-            <strong><?= number_format($total, 2, '.', ' ') ?> <?= htmlspecialchars($currency) ?></strong>
-            <?php if (!empty($user)): ?>
-            <a href="<?= htmlspecialchars(url('marketplace/checkout')) ?>">Оформить заказ</a>
-            <?php else: ?>
-            <a href="<?= htmlspecialchars(url('login')) ?>">Войти для покупки</a>
-            <?php endif; ?>
-        </aside>
-    </div>
-    <?php endif; ?>
-</section>
 
 <style>
 .market-cart { display:grid; gap:16px; color:#182936; }

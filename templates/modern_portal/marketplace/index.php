@@ -1,4 +1,5 @@
 <?php
+$csrf_token = $csrf_token ?? "";
 $settings = $marketplace_settings ?? [];
 $products = is_array($marketplace_products ?? null) ? $marketplace_products : [];
 $categories = is_array($marketplace_categories ?? null) ? $marketplace_categories : [];
@@ -31,9 +32,10 @@ $image = static function (array $product) use ($config): string {
     return rtrim((string)($config['site_url'] ?? ''), '/') . '/' . ltrim($src, '/');
 };
 
-$renderProduct = static function (array $product, string $mode = 'card') use ($money, $image, $favoriteIds): void {
+$renderProduct = static function (array $product, string $mode = 'card') use ($money, $image, $favoriteIds, $csrf_token): void {
     $url = (string)($product['product_url'] ?? url('marketplace/product/' . (int)($product['id'] ?? 0)));
     $img = $image($product);
+    $physical = ($product['product_type'] ?? 'digital') === 'physical';
     $discount = (int)($product['discount_percent'] ?? 0);
     $isFavorite = in_array((int)($product['id'] ?? 0), $favoriteIds, true);
     ?>
@@ -49,18 +51,19 @@ $renderProduct = static function (array $product, string $mode = 'card') use ($m
         <div class="market-product__body">
             <div class="market-product__meta">
                 <span><?= htmlspecialchars((string)($product['category'] ?? 'Без категории')) ?></span>
-                <span><?= htmlspecialchars((string)($product['version'] ?? '2.1.0')) ?></span>
+                <span><?= $physical ? 'Физический товар' : htmlspecialchars((string)($product['version'] ?? '2.1.0')) ?></span>
                 <?php if ($isFavorite): ?><span>В избранном</span><?php endif; ?>
             </div>
             <h3><a href="<?= htmlspecialchars($url) ?>"><?= htmlspecialchars((string)($product['title'] ?? 'Товар')) ?></a></h3>
             <p><?= htmlspecialchars((string)($product['short_description'] ?? '')) ?></p>
             <div class="market-product__stats">
                 <span><?= number_format((int)($product['sales_count'] ?? 0), 0, '.', ' ') ?> продаж</span>
-                <span><?= number_format((int)($product['downloads_count'] ?? 0), 0, '.', ' ') ?> скачиваний</span>
+                <?php if (!$physical): ?><span><?= number_format((int)($product['downloads_count'] ?? 0), 0, '.', ' ') ?> скачиваний</span><?php endif; ?>
                 <span><?= number_format((float)($product['rating_avg'] ?? 0), 1, '.', ' ') ?> / 5</span>
             </div>
             <div class="market-product__foot">
                 <strong><?= $money($product) ?></strong>
+                <?php require dirname(__DIR__, 2) . '/default/marketplace/_cart_add.php'; ?>
                 <a href="<?= htmlspecialchars($url) ?>">Открыть</a>
             </div>
         </div>
@@ -76,7 +79,7 @@ $renderProduct = static function (array $product, string $mode = 'card') use ($m
     <header class="marketplace-head">
         <div class="marketplace-head__copy">
             <h1><?= htmlspecialchars((string)($settings['catalog_title'] ?? 'Marketplace')) ?></h1>
-            <p><?= htmlspecialchars((string)($settings['catalog_subtitle'] ?? 'Каталог цифровых товаров')) ?></p>
+            <p><?= htmlspecialchars((string)($settings['catalog_subtitle'] ?? 'Физические и цифровые товары')) ?></p>
             <div class="marketplace-head__stats">
                 <span><?= count($products) ?> товаров</span>
                 <span><?= count($categories) ?> категорий</span>
@@ -91,6 +94,7 @@ $renderProduct = static function (array $product, string $mode = 'card') use ($m
             <?php endforeach; ?>
         </div>
         <?php endif; ?>
+        <a class="market-account-link" href="<?= htmlspecialchars(url('marketplace/cart')) ?>">Корзина</a>
         <?php if (!empty($user)): ?>
         <a class="market-account-link" href="<?= htmlspecialchars(url('marketplace/account')) ?>">Мои покупки</a>
         <?php endif; ?>
@@ -283,7 +287,7 @@ $renderProduct = static function (array $product, string $mode = 'card') use ($m
     .marketplace-head__side,.marketplace-payments { justify-content:flex-start; justify-items:start; }
     .marketplace-toolbar { grid-template-columns:1fr; }
 }
-</style>
+.market-product__foot{flex-wrap:wrap}</style>
 <?php
 $__mp_module_skin = __DIR__ . '/../_module_skin.php';
 if (!is_file($__mp_module_skin)) {

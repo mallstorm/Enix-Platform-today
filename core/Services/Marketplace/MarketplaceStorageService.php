@@ -791,6 +791,9 @@ class MarketplaceStorageService
             return [];
         }
 
+        $physical=new PhysicalMarketplaceService($this->db);
+        if ($physical->catalog(array_map(static fn($product)=>(int)$product['id'],$products))) { return []; }
+
         $firstProduct = $products[0];
         $currency = strtoupper(trim($preferredCurrency !== '' ? $preferredCurrency : (string)($firstProduct['currency'] ?? 'RUB')));
         if ($currency === '') {
@@ -858,6 +861,7 @@ class MarketplaceStorageService
         if ($productId <= 0 || $userId <= 0) {
             return false;
         }
+        if ((new PhysicalMarketplaceService($this->db))->product($productId)) { return false; }
         $this->ensureSchema();
         $orders = $this->db->findAll('marketplace_orders', ['user_id' => $userId], ['order' => 'id DESC', 'limit' => 100]);
         foreach ($orders as $order) {
@@ -964,6 +968,11 @@ class MarketplaceStorageService
 
     public function updateOrderStatus(int $orderId, string $status): bool
     {
+        $physical=new PhysicalMarketplaceService($this->db);
+        if ($physical->order($orderId)) {
+            try { return $physical->adminStatus($orderId,$status); }
+            catch (\Throwable $e) { return false; }
+        }
         $allowed = ['new', 'pending_payment', 'paid', 'completed', 'cancelled', 'failed', 'refunded', 'expired', 'manual_access'];
         if (!in_array($status, $allowed, true)) {
             return false;
@@ -998,6 +1007,7 @@ class MarketplaceStorageService
 
     public function completeOrder(int $orderId, string $source = 'payment', string $finalStatus = 'paid'): bool
     {
+        if ((new PhysicalMarketplaceService($this->db))->order($orderId)) { return false; }
         $this->ensureSchema();
         $order = $this->findOrder($orderId);
         if (!$order) {
@@ -1054,6 +1064,7 @@ class MarketplaceStorageService
             return ['ok' => false, 'status' => $status, 'message' => $message];
         };
 
+        if (empty($order['download_token']) || (new PhysicalMarketplaceService($this->db))->order($orderId)) { return $deny('denied','Физический заказ не выдаёт файлы.'); }
         if ($orderId <= 0 || $fileId <= 0 || $userId <= 0) {
             return $deny('denied', 'Некорректный запрос скачивания.');
         }
@@ -1150,6 +1161,8 @@ class MarketplaceStorageService
 
     public function regenerateOrderDownloadToken(int $orderId, int $lifetimeDays = 30): bool
     {
+        if ((new PhysicalMarketplaceService($this->db))->order($orderId)) { return false; }
+
         $order = $this->findOrder($orderId);
         if (!$order) {
             return false;

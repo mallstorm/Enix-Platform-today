@@ -757,6 +757,7 @@ core/Services/InstallSelfTestService.php
 core/Services/M3uPortalService.php
 core/Services/MailService.php
 core/Services/Marketplace/MarketplaceStorageService.php
+core/Services/Marketplace/PhysicalMarketplaceService.php
 core/Services/MediaCenterService.php
 core/Services/MedicalClinicService.php
 core/Services/ProductVerticalCatalogService.php
@@ -823,6 +824,7 @@ cron/ai-content-center-worker.php
 cron/email-queue-worker.php
 cron/failover-worker.php
 cron/m3u-maintenance.php
+cron/marketplace-expire-reservations.php
 cron/rss_inbound_run.php
 cron/trading-maintenance.php
 cron/user-maintenance.php
@@ -848,6 +850,7 @@ data/migrations/001_ai_editorial_channels.sql
 data/migrations/002_ai_editorial_research.sql
 data/migrations/003_ai_editorial_automation.sql
 data/migrations/004_ai_editorial_agents.sql
+data/migrations/005_marketplace_physical_goods.sql
 data/migrations/README_RU.md
 data/migrations/post_baseline.json
 data/quarantine/.htaccess
@@ -868,6 +871,7 @@ docs/CRON_GUIDE_RU.md
 docs/DEPLOYMENT_RU.md
 docs/INTERRUPTED_OPERATIONS_RU.md
 docs/LAYOUT_CONSTRUCTOR_RU.md
+docs/MARKETPLACE_PHYSICAL_RU.md
 docs/VERTICAL_FACES_RU.md
 enix-release.json
 extensions/.htaccess
@@ -1229,10 +1233,17 @@ templates/default/hotel/room.php
 templates/default/layout.php
 templates/default/login.php
 templates/default/maintenance.php
+templates/default/marketplace/_cart_add.php
+templates/default/marketplace/_cart_content.php
+templates/default/marketplace/_fulfillment_display.php
+templates/default/marketplace/_physical_fields.php
+templates/default/marketplace/_physical_specs.php
+templates/default/marketplace/_seller_fulfillment.php
 templates/default/marketplace/account.php
 templates/default/marketplace/cart.php
 templates/default/marketplace/checkout.php
 templates/default/marketplace/index.php
+templates/default/marketplace/physical_checkout.php
 templates/default/marketplace/seller.php
 templates/default/marketplace/seller_storefront.php
 templates/default/marketplace/view.php

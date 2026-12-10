@@ -30,9 +30,15 @@
             "file": "data/migrations/004_ai_editorial_agents.sql",
             "type": "sql",
             "sha256": "7f51c824fad43a3d04e917c12c8df6d8e78f98a2fcc4f85050a769c55184c78f"
+        },
+        {
+            "sequence": 5,
+            "file": "data/migrations/005_marketplace_physical_goods.sql",
+            "type": "sql",
+            "sha256": "74364bb11e09b378dfe7adf7766adcd9ebcd4427cdc11bdbe0f4ba52a6f417ea"
         }
     ],
-    "latest_sequence": 4,
-    "merged_migrations_count": 4,
+    "latest_sequence": 5,
+    "merged_migrations_count": 5,
     "note_ru": "Единственная полная схема schema.sql. После baseline 2.3.53 новые изменения объявлены в post_baseline.json; ledger содержит только фактически выполненные миграции."
 }

@@ -3,6 +3,8 @@
 namespace Enix\Controllers;
 
 use Enix\Services\Marketplace\MarketplaceStorageService;
+use Enix\Services\Marketplace\PhysicalMarketplaceService;
+use DomainException;
 use Enix\Services\MailService;
 
 class MarketplaceController extends BaseController
@@ -10,6 +12,7 @@ class MarketplaceController extends BaseController
     private string $settingsFile = DATA_DIR . '/marketplace_settings.php';
     private string $productsFile = DATA_DIR . '/marketplace_products.php';
     private ?MarketplaceStorageService $marketplaceStorage = null;
+    private ?PhysicalMarketplaceService $physicalService = null;
 
     public function indexAction(): void
     {
@@ -210,6 +213,10 @@ class MarketplaceController extends BaseController
             return;
         }
 
+        if (($product['product_type'] ?? '') === 'physical') {
+            $this->cartAddAction();
+            return;
+        }
         $settings = $this->loadSettings();
         $preferredCurrency = $this->resolvePreferredCurrency($settings);
         $order = $this->marketplaceStorage()->createOrder($product, $this->getCurrentUser() ?: [], trim((string)($_POST['payment_method'] ?? 'manual')), $preferredCurrency, $this->buildPaymentContext($_POST));
@@ -236,6 +243,7 @@ class MarketplaceController extends BaseController
         $cartProducts = [];
         foreach ($products as $product) {
             if (isset($cart[(int)$product['id']]) && ($product['status'] ?? '') === 'published') {
+                $product['cart_quantity'] = ($product['product_type'] ?? '') === 'physical' ? (int)$cart[(int)$product['id']] : 1;
                 $cartProducts[] = $product;
             }
         }
@@ -275,14 +283,29 @@ class MarketplaceController extends BaseController
             return;
         }
         $product = $this->findPublishedProduct((int)$this->param('id', 0));
+        if (($product['product_type'] ?? '')==='physical') {
+            $this->physical()->expire(20);
+            $product=$this->findPublishedProduct((int)$this->param('id',0));
+        }
         if (!$product) {
             http_response_code(404);
             $this->render('404');
             return;
         }
-        $_SESSION['marketplace_cart'] = $this->marketplaceCart();
-        $_SESSION['marketplace_cart'][(int)$product['id']] = 1;
-        $this->flash('success', 'Товар добавлен в корзину.');
+        $cart=$this->marketplaceCart();
+        $id=(int)$product['id'];
+        try {
+            if (($product['product_type'] ?? '') === 'physical') {
+                $qty=PhysicalMarketplaceService::quantity($_POST['quantity'] ?? 1);
+                $qty=PhysicalMarketplaceService::quantity($qty + (!empty($_POST['_cart_set'])?0:($cart[$id] ?? 0)));
+                if ($qty>(int)$product['stock_quantity']) { throw new DomainException('На складе недостаточно товара.'); }
+                $cart[$id]=$qty;
+            } else {
+                $cart[$id]=1;
+            }
+            $_SESSION['marketplace_cart']=$cart;
+            $this->flash('success', 'Корзина обновлена.');
+        } catch (DomainException $e) { $this->flash('error',$e->getMessage()); }
         $this->redirect(url('marketplace/cart'));
     }
 
@@ -307,7 +330,18 @@ class MarketplaceController extends BaseController
             $this->render('404');
             return;
         }
-        $this->requireAuth();
+        if (!$this->getCurrentUser()) {
+            $return='/marketplace/checkout';
+            $kind=$_GET['kind'] ?? '';
+            if ($kind==='physical') {
+                $return.='?kind=physical&seller='.max(0,(int)($_GET['seller'] ?? 0));
+                if ((int)($_GET['only'] ?? 0)>0) { $return.='&only='.(int)$_GET['only']; }
+            }
+            elseif ($kind==='digital') { $return.='?kind=digital'; }
+            elseif ((int)$this->param('id',0)>0) { $return.='/'.(int)$this->param('id',0); }
+            $this->redirect(url('login?redirect='.rawurlencode($return)));
+            return;
+        }
 
         $settings = $this->loadSettings();
         $products = $this->normalizeProducts($this->loadProducts(), $settings);
@@ -319,9 +353,31 @@ class MarketplaceController extends BaseController
         $cartProducts = [];
         foreach ($products as $product) {
             if (isset($cart[(int)$product['id']]) && ($product['status'] ?? '') === 'published') {
+                $product['cart_quantity'] = ($product['product_type'] ?? '') === 'physical' ? (int)$cart[(int)$product['id']] : 1;
                 $cartProducts[] = $product;
             }
         }
+
+        $kind=$_GET['kind'] ?? '';
+        if (!in_array($kind,['','physical','digital'],true)) { $this->redirect(url('marketplace/cart')); return; }
+        $physical=array_values(array_filter($cartProducts,static fn($p)=>($p['product_type'] ?? '')==='physical'));
+        $digital=array_values(array_filter($cartProducts,static fn($p)=>($p['product_type'] ?? '')!=='physical'));
+        if ($kind==='physical' || ($kind==='' && $physical && !$digital)) {
+            $sellers=array_values(array_unique(array_map(static fn($p)=>(int)$p['author_id'],$physical)));
+            if (!isset($_GET['seller']) && count($sellers)!==1) {
+                $this->flash('error','Выберите продавца в корзине.'); $this->redirect(url('marketplace/cart')); return;
+            }
+            $seller=isset($_GET['seller'])?max(0,(int)$_GET['seller']):(int)$sellers[0];
+            $only=max(0,(int)($_GET['only'] ?? $this->param('id',0)));
+            $chosen=array_values(array_filter($physical,static fn($p)=>(int)$p['author_id']===$seller && (!$only || (int)$p['id']===$only)));
+            $this->physicalCheckout($chosen,$seller,$settings,$only);
+            return;
+        }
+        if ($kind==='' && $physical) {
+            $this->flash('error','Цифровые товары и товары с доставкой оформляются отдельно.');
+            $this->redirect(url('marketplace/cart')); return;
+        }
+        $cartProducts=$digital;
 
         if (empty($cartProducts)) {
             $this->flash('error', 'Корзина пуста.');
@@ -350,7 +406,9 @@ class MarketplaceController extends BaseController
             $order = $this->marketplaceStorage()->createOrderFromProducts($cartProducts, $this->getCurrentUser() ?: [], $paymentMethod, $preferredCurrency, $paymentContext);
             if (!empty($order)) {
                 $this->notifyMarketplaceOrder($order, $cartProducts);
-                $_SESSION['marketplace_cart'] = [];
+                $remaining=$this->marketplaceCart();
+                foreach ($cartProducts as $picked) { unset($remaining[(int)$picked['id']]); }
+                $_SESSION['marketplace_cart']=$remaining;
                 $paymentUrl = $this->paymentUrl($paymentMethod, $order, $cartProducts, $settings);
                 if ($paymentUrl !== '' && !in_array((string)($order['status'] ?? ''), ['paid', 'completed'], true)) {
                     $this->redirect($paymentUrl);
@@ -383,6 +441,55 @@ class MarketplaceController extends BaseController
         ]);
     }
 
+    private function physicalCheckout(array $products,int $seller,array $settings,int $only=0): void
+    {
+        $cart=[];
+        foreach ($products as $product) { $cart[(int)$product['id']]=(int)$product['cart_quantity']; }
+        $svc=$this->physical();
+        try {
+            $svc->requireWritable();
+            $svc->expire(25);
+            $q=$svc->quote($cart,$seller);
+        } catch (\Throwable $e) {
+            $this->flash('error',$e instanceof DomainException?$e->getMessage():'Не удалось проверить физический заказ.');
+            $this->redirect(url('marketplace/cart')); return;
+        }
+        $payments=array_values(array_filter($this->getEnabledPayments($settings,$q['currency']),static fn($row)=>in_array($row['code'],[
+            'manual_card',
+        ],true)));
+        $path='marketplace/checkout?kind=physical&seller='.$seller.($only?'&only='.$only:'');
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET')==='POST') {
+            try {
+                if (!$this->verifyMarketplaceCsrf()) { throw new DomainException('Сессия устарела. Повторите оформление.'); }
+                $pay=(string)($_POST['payment_method'] ?? '');
+                if ($pay!=='pay_on_pickup' && !$this->paymentMethodAvailable($pay,$payments)) { throw new DomainException('Этот способ оплаты недоступен.'); }
+                $order=$svc->create($cart,$seller,$this->getCurrentUser() ?: [],$_POST);
+                $remaining=$this->marketplaceCart();
+                foreach ($cart as $id=>$qty) { unset($remaining[$id]); }
+                $_SESSION['marketplace_cart']=$remaining;
+                $this->flash('success',$pay==='pay_on_pickup'?'Заказ принят. Оплата при самовывозе.':'Заказ принят и ожидает подтверждения оплаты.');
+                $this->redirect(url('marketplace/account'));
+                return;
+            } catch (\Throwable $e) {
+                $this->flash('error',$e instanceof DomainException?$e->getMessage():'Не удалось сохранить физический заказ.');
+                $this->redirect(url($path)); return;
+            }
+        }
+        $this->setMeta(['title'=>'Получение и оплата заказа','robots'=>'noindex,nofollow','canonical'=>url($path)]);
+        $this->addMarketplaceBreadcrumbs();
+        $this->addBreadcrumb('Получение и оплата','');
+        $quoteUnit=[];
+        foreach ($q['lines'] as $line) { $quoteUnit[(int)$line['product']['id']]=$line['unit']/100; }
+        foreach ($products as &$product) { $product['price']=$quoteUnit[(int)$product['id']]; }
+        unset($product,$q['lines']);
+        $this->render('marketplace/physical_checkout',[
+            'marketplace_settings'=>$settings,'marketplace_cart_products'=>$products,'marketplace_physical_quote'=>$q,
+            'marketplace_payments'=>$payments,'marketplace_preferred_currency'=>$q['currency'],
+            'marketplace_physical_checkout_url'=>url($path),'flash'=>$this->getFlash(),'current_page'=>'marketplace',
+            'hide_sidebar'=>true,'layout_context'=>'marketplace',
+        ]);
+    }
+
     public function paymentCallbackAction(): void
     {
         if (!$this->isMarketplaceEnabled()) {
@@ -397,7 +504,9 @@ class MarketplaceController extends BaseController
 
         $storage = $this->marketplaceStorage();
         $order = $orderId > 0 ? $storage->findOrder($orderId) : null;
-        $signatureValid = $orderId > 0 && $this->verifyPaymentCallback($gateway, $payload);
+        $physical = $order ? $this->physical()->order($orderId) : null;
+        $methodMatches = !$physical;
+        $signatureValid = $orderId > 0 && $methodMatches && $this->verifyPaymentCallback($gateway, $payload);
         $validation = $order ? $this->validatePaymentPayload($order, $payload) : ['ok' => false, 'error' => 'order_not_found'];
 
         if ($orderId <= 0 || !$order || !$signatureValid || empty($validation['ok'])) {
@@ -587,9 +696,24 @@ class MarketplaceController extends BaseController
 
         $this->addMarketplaceBreadcrumbs();
         $this->addBreadcrumb('Мои покупки', '');
+        $orders=$this->marketplaceStorage()->userOrders((int)$this->getCurrentUser()['id']);
+        $fulfillments=[];
+        foreach ($orders as $order) {
+            $f=$this->physical()->order((int)$order['id']);
+            if ($f) {
+                $info=$this->physical()->details($f);
+                if ($order['payment_method']==='manual_card' && $order['status']==='pending_payment') {
+                    $info['manual_payment_details']=(string)($settings['payments']['manual_card']['details'] ?? '');
+                    $info['manual_payment_comment']=(string)($settings['payments']['manual_card']['comment_hint'] ?? '');
+                }
+                $fulfillments[(int)$order['id']]=$info;
+            }
+        }
+        header('Cache-Control: private, no-store');
         $this->render('marketplace/account', [
             'marketplace_settings' => $settings,
-            'marketplace_orders' => $this->marketplaceStorage()->userOrders((int)$this->getCurrentUser()['id']),
+            'marketplace_orders' => $orders,
+            'marketplace_fulfillments' => $fulfillments,
             'marketplace_licenses' => $this->marketplaceStorage()->licensesForUser((int)$this->getCurrentUser()['id']),
             'marketplace_favorites' => array_values(array_filter($products, static fn(array $product): bool => in_array((int)$product['id'], $favoriteIds, true))),
             'marketplace_product_map' => $productMap,
@@ -654,6 +778,7 @@ class MarketplaceController extends BaseController
         $selectedOrderEvents = [];
         $selectedOrderDownloads = [];
         $selectedOrderPayments = [];
+        $selectedFulfillment=null; $fulfillmentActions=[];
         if ($tab === 'order_detail') {
             $orderId = (int)$this->param('order_id', (int)($_GET['id'] ?? 0));
             $selectedOrder = $this->sellerOrderById($orders, $orderId);
@@ -661,6 +786,16 @@ class MarketplaceController extends BaseController
                 $this->flash('error', 'Заказ не найден или не относится к вашим товарам.');
                 $this->redirect(url('marketplace/seller/orders'));
                 return;
+            }
+            $f=$this->physical()->order((int)$selectedOrder['id']);
+            if ($f && (int)$f['seller_id']!==$userId) {
+                $this->flash('error','Этот физический заказ относится к другому продавцу.');
+                $this->redirect(url('marketplace/seller/orders')); return;
+            }
+            if ($f) {
+                header('Cache-Control: private, no-store');
+                $selectedFulfillment=$this->physical()->details($f,true);
+                $fulfillmentActions=$this->physical()->writable()?$this->physical()->actions($f,$selectedOrder):[];
             }
             $selectedOrderItems = $this->sellerOrderItems((int)$selectedOrder['id']);
             $selectedOrderEvents = $this->sellerOrderEvents((int)$selectedOrder['id']);
@@ -725,6 +860,8 @@ class MarketplaceController extends BaseController
             'marketplace_seller_upload_limits' => $this->sellerUploadLimits($settings),
             'marketplace_seller_selected_product_id' => (int)($_GET['product_id'] ?? ($productIds[0] ?? 0)),
             'marketplace_seller_selected_order' => $selectedOrder,
+            'marketplace_selected_fulfillment' => $selectedFulfillment,
+            'marketplace_fulfillment_actions' => $fulfillmentActions,
             'marketplace_seller_selected_order_items' => $selectedOrderItems,
             'marketplace_seller_selected_order_events' => $selectedOrderEvents,
             'marketplace_seller_selected_order_downloads' => $selectedOrderDownloads,
@@ -782,6 +919,13 @@ class MarketplaceController extends BaseController
         }
 
         $action = trim((string)($_POST['_seller_action'] ?? 'save_product'));
+        if ($action === 'update_fulfillment') {
+            $id=(int)($_POST['order_id'] ?? 0);
+            try { $ok=$this->physical()->changeStatus($id,(string)($_POST['fulfillment_status'] ?? ''),(int)$user['id'],(string)($_POST['tracking_code'] ?? '')); }
+            catch (\Throwable $e) { $ok=false; }
+            $this->flash($ok?'success':'error',$ok?'Состояние получения заказа обновлено.':'Не удалось изменить состояние получения.');
+            $this->redirect(url('marketplace/seller/orders/'.$id)); return;
+        }
         if ($action === 'save_seller_profile') {
             $this->saveSellerProfile($user);
             return;
@@ -924,7 +1068,27 @@ class MarketplaceController extends BaseController
             }
         }
 
-        $savedId = $this->marketplaceStorage()->saveProduct($data, $settings);
+        $storage=$this->marketplaceStorage();
+        try {
+            $isPhysicalEdit=array_key_exists('product_type',$_POST) || ($productId>0 && $this->physical()->product($productId));
+            if ($isPhysicalEdit) {
+                $config=$this->physical()->productConfig($_POST);
+                $storage->ensureSchema();
+                if (!$this->db->beginTransaction()) { throw new \RuntimeException('Не удалось открыть транзакцию.'); }
+                try {
+                    $savedId=$storage->saveProduct($data,$settings);
+                    if ($savedId>0) {
+                        $expected=filter_var($_POST['expected_stock'] ?? null,FILTER_VALIDATE_INT,
+                            ['options'=>['min_range'=>0,'max_range'=>1000000]]);
+                        $this->physical()->saveProductConfig($savedId,$config,$expected===false?null:$expected);
+                    }
+                    if ($savedId<=0 || !$this->db->commit()) { throw new \RuntimeException('Не удалось сохранить карточку.'); }
+                } catch (\Throwable $e) { $this->db->rollback(); throw $e; }
+            } else { $savedId=$storage->saveProduct($data,$settings); }
+        } catch (\Throwable $e) {
+            $this->flash('error',$e instanceof DomainException?$e->getMessage():'Не удалось сохранить товар.');
+            $this->redirect(url($productId>0?'marketplace/seller/products/edit/'.$productId:'marketplace/seller/products/create')); return;
+        }
         if ($savedId > 0) {
             $message = $submitMode === 'draft' ? 'Черновик товара сохранён.' : 'Товар отправлен в Marketplace.';
             $this->flash('success', $message);
@@ -1666,6 +1830,10 @@ class MarketplaceController extends BaseController
             return;
         }
 
+        if ($this->physical()->order($orderId)) {
+            $this->flash('error','Физический заказ не выдаёт файлы.');
+            $this->redirect(url('marketplace/seller/orders/'.$orderId)); return;
+        }
         $mode = trim((string)($_POST['access_mode'] ?? 'regenerate_token'));
         if ($mode === 'manual_access') {
             $ok = false;
@@ -2380,6 +2548,7 @@ class MarketplaceController extends BaseController
     {
         $normalized = [];
         $storage = $this->marketplaceStorage();
+        $fulfillment=$this->physical()->catalog(array_map(static fn($row)=>(int)($row['id'] ?? 0),array_filter($products,'is_array')));
         foreach ($products as $row) {
             if (!is_array($row)) {
                 continue;
@@ -2426,6 +2595,12 @@ class MarketplaceController extends BaseController
             $row['created_at'] = $createdAt;
             $row['updated_at'] = (string)($row['updated_at'] ?? $createdAt);
             $row['product_url'] = $this->productUrl($row);
+            $sku=$fulfillment[$id] ?? null;
+            $row['product_type']=$sku?'physical':'digital';
+            if ($sku) {
+                unset($sku['id'],$sku['product_id']);
+                $row=array_replace($row,$sku);
+            }
             $normalized[] = $row;
         }
 
@@ -2874,6 +3049,11 @@ class MarketplaceController extends BaseController
         return $this->marketplaceStorage;
     }
 
+    private function physical(): PhysicalMarketplaceService
+    {
+        return $this->physicalService ??= new PhysicalMarketplaceService($this->db);
+    }
+
     private function marketplaceCart(): array
     {
         $cart = $_SESSION['marketplace_cart'] ?? [];
@@ -2884,7 +3064,7 @@ class MarketplaceController extends BaseController
         foreach ($cart as $id => $qty) {
             $productId = (int)$id;
             if ($productId > 0) {
-                $normalized[$productId] = max(1, (int)$qty);
+                $normalized[$productId] = max(1, min(99, (int)$qty));
             }
         }
         return $normalized;

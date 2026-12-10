@@ -13,6 +13,7 @@ $isFavorite = !empty($marketplace_is_favorite);
 $hasAccess = !empty($marketplace_user_has_access);
 $userOrders = is_array($marketplace_user_orders ?? null) ? $marketplace_user_orders : [];
 $productId = (int)($product['id'] ?? 0);
+$physical = ($product['product_type'] ?? 'digital') === 'physical';
 $downloadOrder = null;
 foreach ($userOrders as $orderRow) {
     if ((int)($orderRow['product_id'] ?? 0) === $productId && in_array((string)($orderRow['status'] ?? ''), ['paid', 'completed'], true)) {
@@ -51,17 +52,13 @@ $priceLabel = $price <= 0 ? 'Бесплатно' : number_format($price, 2, '.',
 
             <div class="market-buy">
                 <strong><?= $priceLabel ?></strong>
-                <?php if (!empty($user)): ?>
                 <div class="market-buy-actions">
+                    <?php if (!$physical && !empty($user)): ?>
                     <a href="<?= htmlspecialchars(url('marketplace/checkout/' . $productId)) ?>"><?= $hasAccess ? 'Повторить заказ' : 'Купить' ?></a>
-                    <form method="post" action="<?= htmlspecialchars(url('marketplace/product/' . $productId . '/cart')) ?>">
-                        <input type="hidden" name="_token" value="<?= htmlspecialchars((string)($csrf_token ?? '')) ?>">
-                        <button type="submit">В корзину</button>
-                    </form>
+                    <?php endif; ?>
+                    <?php require dirname(__DIR__, 2) . '/default/marketplace/_cart_add.php'; ?>
+                    <a href="<?= htmlspecialchars(url('marketplace/cart')) ?>">Открыть корзину</a>
                 </div>
-                <?php else: ?>
-                <a class="market-login" href="<?= htmlspecialchars(url('login')) ?>">Войти для покупки</a>
-                <?php endif; ?>
             </div>
 
             <?php if (!empty($user) && !empty($settings['favorites_enabled'])): ?>
@@ -93,6 +90,9 @@ $priceLabel = $price <= 0 ? 'Бесплатно' : number_format($price, 2, '.',
             </section>
             <?php endif; ?>
 
+            <?php if ($physical): ?>
+            <?php require dirname(__DIR__, 2) . '/default/marketplace/_physical_specs.php'; ?>
+            <?php else: ?>
             <dl class="market-specs">
                 <div><dt>Версия</dt><dd><?= htmlspecialchars((string)($product['version'] ?? '2.1.0')) ?></dd></div>
                 <div><dt>Совместимость</dt><dd><?= htmlspecialchars((string)($product['compatibility'] ?? 'Enix Platform')) ?></dd></div>
@@ -101,8 +101,9 @@ $priceLabel = $price <= 0 ? 'Бесплатно' : number_format($price, 2, '.',
                 <div><dt>Продажи</dt><dd><?= (int)($product['sales_count'] ?? 0) ?></dd></div>
                 <div><dt>Скачивания</dt><dd><?= (int)($product['downloads_count'] ?? 0) ?></dd></div>
             </dl>
+            <?php endif; ?>
 
-            <?php if (!empty($payments)): ?>
+            <?php if (!$physical && !empty($payments)): ?>
             <div class="market-pay-list">
                 <?php foreach ($payments as $payment): ?>
                 <span><?= htmlspecialchars((string)($payment['title'] ?? 'Payment')) ?></span>
@@ -119,21 +120,21 @@ $priceLabel = $price <= 0 ? 'Бесплатно' : number_format($price, 2, '.',
                 <div class="market-description"><?= nl2br(htmlspecialchars((string)($product['description'] ?? ''))) ?></div>
             </section>
 
-            <?php if (!empty($product['changelog'])): ?>
+            <?php if (!$physical && !empty($product['changelog'])): ?>
             <section>
                 <h2>Changelog</h2>
                 <div class="market-description"><?= nl2br(htmlspecialchars((string)$product['changelog'])) ?></div>
             </section>
             <?php endif; ?>
 
-            <?php if (!empty($product['download_url'])): ?>
+            <?php if (!$physical && !empty($product['download_url'])): ?>
             <section>
                 <h2>Выдача</h2>
                 <div class="market-download">После покупки товар будет доступен по настроенной ссылке выдачи.</div>
             </section>
             <?php endif; ?>
 
-            <?php if (!empty($files)): ?>
+            <?php if (!$physical && !empty($files)): ?>
             <section>
                 <h2>Файлы и версии</h2>
                 <div class="market-file-list">
@@ -161,7 +162,7 @@ $priceLabel = $price <= 0 ? 'Бесплатно' : number_format($price, 2, '.',
             </section>
             <?php endif; ?>
 
-            <?php if (!empty($versions)): ?>
+            <?php if (!$physical && !empty($versions)): ?>
             <section>
                 <h2>История версий</h2>
                 <div class="market-version-list">
@@ -310,7 +311,7 @@ $priceLabel = $price <= 0 ? 'Бесплатно' : number_format($price, 2, '.',
     .market-view__shell,.market-view__content { grid-template-columns:1fr; }
     .market-specs { grid-template-columns:1fr; }
 }
-</style>
+.market-buy-actions{flex-wrap:wrap}</style>
 <?php
 $__mp_module_skin = __DIR__ . '/../_module_skin.php';
 if (!is_file($__mp_module_skin)) {

@@ -148,7 +148,8 @@ t(!preg_match('/\b(DROP|ALTER|DELETE|TRUNCATE)\b/i',$mig),'migration 004 is addi
 $manifest=json_decode(file_get_contents($root.'/extensions/vendor/enix_ai_content_center/enix-extension.json'),true);
 t(in_array('ai_content_editorial_spend',$manifest['tables'],true) && version_compare($manifest['version'],'3.0.0','>='),'extension manifest declares the ledger table and version 3.x');
 $decl=json_decode(file_get_contents($root.'/data/migrations/post_baseline.json'),true);
-t(end($decl['migrations'])['file']==='004_ai_editorial_agents.sql' && hash_file('sha256',$root.'/data/migrations/004_ai_editorial_agents.sql')===end($decl['migrations'])['sha256'],'post_baseline.json declares migration 004 with a matching checksum');
+$checksums=array_column($decl['migrations'],'sha256','file');
+t(hash_file('sha256',$root.'/data/migrations/004_ai_editorial_agents.sql')===($checksums['004_ai_editorial_agents.sql'] ?? null),'post_baseline.json declares migration 004 with a matching checksum');
 // ---------- 10b. Worker end to end (mock provider): per-agent model, ledger, failure, re-run ----------
 [$db,$repo]=fresh();
 $tmp=sys_get_temp_dir().'/acc_v3_'.bin2hex(random_bytes(4));mkdir($tmp.'/data/keys',0700,true);mkdir($tmp.'/data/extensions/enix_ai_content_center',0750,true);

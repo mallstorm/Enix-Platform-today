@@ -20,6 +20,11 @@
             "file": "004_ai_editorial_agents.sql",
             "introduced_in": "2.3.56",
             "sha256": "7f51c824fad43a3d04e917c12c8df6d8e78f98a2fcc4f85050a769c55184c78f"
+        },
+        {
+            "file": "005_marketplace_physical_goods.sql",
+            "introduced_in": "2.3.56",
+            "sha256": "74364bb11e09b378dfe7adf7766adcd9ebcd4427cdc11bdbe0f4ba52a6f417ea"
         }
     ]
 }

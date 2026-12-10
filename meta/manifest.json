@@ -4,7 +4,7 @@
     "build": "2.3.56-business-pack-rc1",
     "generated_at": "2026-11-21T18:30:00Z",
     "clean_release": true,
-    "file_count": 1887,
+    "file_count": 1898,
     "self_excluded": "meta/manifest.json",
     "files": [
         {
@@ -2949,8 +2949,8 @@
         },
         {
             "path": "core/Controllers/MarketplaceController.php",
-            "sha256": "1cf5235ecfff2a1160007bf241b01886d1d404e725a72be9268db373a9032edf",
-            "size": 145951
+            "sha256": "497b2b204616cbc4b199c535bdaa3794789da0f7a9c52c9ac0110e9d79483726",
+            "size": 157329
         },
         {
             "path": "core/Controllers/MedicalClinicController.php",
@@ -3184,8 +3184,8 @@
         },
         {
             "path": "core/Database/FailoverTableScope.php",
-            "sha256": "c95a118aa4aca2f54eb3569404448672ec95b55a5849cb4a933fcd91242b5bdc",
-            "size": 5922
+            "sha256": "77a4a50a62604acaef668578997461d521a92d052c7455e461832fd3a1983216",
+            "size": 6049
         },
         {
             "path": "core/Database/FailoverVault.php",
@@ -3504,8 +3504,8 @@
         },
         {
             "path": "core/Modules/ModuleContractRegistry.php",
-            "sha256": "95ec1b577c3ddc74858cb888dd4662a3c629ac2de5affbc485f26b3ec3e53e93",
-            "size": 14421
+            "sha256": "53204e2c2d73bf7b69eac94537b49b4b57cb590b756586075b557024ff0dfefe",
+            "size": 14524
         },
         {
             "path": "core/Modules/SiteModeIsolation.php",
@@ -3799,8 +3799,13 @@
         },
         {
             "path": "core/Services/Marketplace/MarketplaceStorageService.php",
-            "sha256": "aae9d22cef465cd255d3ba76bb2066ef7656af6e0e8868709008d8398e0c4c2f",
-            "size": 68574
+            "sha256": "088891f78cf9797f66fd2a095e0b3414ec8727c752837ce881a57aad8adca481",
+            "size": 69462
+        },
+        {
+            "path": "core/Services/Marketplace/PhysicalMarketplaceService.php",
+            "sha256": "abe3a6f14bed471be64cbe9e5864f4824281d346837876a0fbfa750410aaa0c3",
+            "size": 21575
         },
         {
             "path": "core/Services/MediaCenterService.php",
@@ -4133,6 +4138,11 @@
             "size": 1481
         },
         {
+            "path": "cron/marketplace-expire-reservations.php",
+            "sha256": "3e2639b76fb74df71940bae692117acf99fb2c02334c54c247bf6833172e3813",
+            "size": 762
+        },
+        {
             "path": "cron/rss_inbound_run.php",
             "sha256": "28f351499c342e30c691de51de0b3f57b2a97cf5d79059045cf8b85e16af8acd",
             "size": 1761
@@ -4258,14 +4268,19 @@
             "size": 1256
         },
         {
+            "path": "data/migrations/005_marketplace_physical_goods.sql",
+            "sha256": "74364bb11e09b378dfe7adf7766adcd9ebcd4427cdc11bdbe0f4ba52a6f417ea",
+            "size": 2110
+        },
+        {
             "path": "data/migrations/README_RU.md",
             "sha256": "b432fc9cd521fef432f75cf2bfad21d715e6b7a521d76295d6d2e9b7f708b9ad",
             "size": 1538
         },
         {
             "path": "data/migrations/post_baseline.json",
-            "sha256": "e39a267bb81971a0317a9022d1fe2b68be6f954c921dd31ffaac1b6d8b1e4eea",
-            "size": 871
+            "sha256": "fa2a44a11b5d483fd4f94b60c0f0a742e59512786d89e4a5d4b31b6dc69329b4",
+            "size": 1078
         },
         {
             "path": "data/quarantine/.htaccess",
@@ -4289,8 +4304,8 @@
         },
         {
             "path": "data/security/antivirus_baseline.json",
-            "sha256": "8ed795aa35afb991cba48b5d8ea2a8648a8ad62f50f80dbf0bab773aa89fb33d",
-            "size": 353221
+            "sha256": "fe0cdd45a10d19a568de918a199524777ad8fbbe03732489a3715dd29b51dade",
+            "size": 355444
         },
         {
             "path": "data/sqlite/.htaccess",
@@ -4363,14 +4378,19 @@
             "size": 10781
         },
         {
+            "path": "docs/MARKETPLACE_PHYSICAL_RU.md",
+            "sha256": "0a6f126c2160576a66ab5e5c3d6e3fb6ea0ba76e6053977284e2e3a579839de4",
+            "size": 3547
+        },
+        {
             "path": "docs/VERTICAL_FACES_RU.md",
             "sha256": "d31adc25320129f5fb288adc886e815575efc9f38a0eee2760446689455adda4",
             "size": 5392
         },
         {
             "path": "enix-release.json",
-            "sha256": "b188365be988af4f452f0443b7407df5f5ef5d65e9d4604507c8ffd5c50dd058",
-            "size": 226944
+            "sha256": "0455c30028b0eec75329ac8587e3abd6fcd93fb070678d1aabcaee9275fa698e",
+            "size": 228348
         },
         {
             "path": "extensions/.htaccess",
@@ -4654,8 +4674,8 @@
         },
         {
             "path": "filelist.txt",
-            "sha256": "c8f911464bce1c2de3aa61c685bb4764c1841828b0ab7cbff8ae311b79ce5f52",
-            "size": 75721
+            "sha256": "99b52868af4399b1f5021444ae31fc334f4708b56a49a8756ec60fd870ed7587",
+            "size": 76256
         },
         {
             "path": "health-cron.php",
@@ -4684,8 +4704,8 @@
         },
         {
             "path": "install/schema.sql",
-            "sha256": "6334d460d69e8f9f5bafbaf2651661c128a4e392b94075642261bf8cdc2af3f3",
-            "size": 383992
+            "sha256": "f4308acac9523df0f1e5c64951f4793eec82b97bedcc0741be3a99c5514d5e8b",
+            "size": 386250
         },
         {
             "path": "install/seed-footer-sections.sql",
@@ -4699,8 +4719,8 @@
         },
         {
             "path": "meta/schema.json",
-            "sha256": "b66e86c1325f212a95e26c79b107d2d2cd00fde67230dced51b7f925e27853cd",
-            "size": 1576
+            "sha256": "04adc50e886f7f759ddb59c07abb02c1e3fa12ed6753766f88b4d7df7da0910b",
+            "size": 1814
         },
         {
             "path": "robots.txt",
@@ -5569,13 +5589,13 @@
         },
         {
             "path": "templates/bytrade/marketplace/account.php",
-            "sha256": "2edca94ec80f030fae934a496003b09149720f42e591d0856910f34df158b9b5",
-            "size": 10176
+            "sha256": "b51dd2d9148b56f2660c5197bf5a66598a12020e520c4be413f77ca1c5dbb14f",
+            "size": 10486
         },
         {
             "path": "templates/bytrade/marketplace/cart.php",
-            "sha256": "c932906f8ae8abf8cdc0d9e63cd1dc013a101a58002a746aee7a809d6cc68916",
-            "size": 4942
+            "sha256": "78023d1591a5e3095d4e1f8e413c3b52d94f7a0db65b445ed4e3003f0d5330d5",
+            "size": 2415
         },
         {
             "path": "templates/bytrade/marketplace/checkout.php",
@@ -5584,23 +5604,23 @@
         },
         {
             "path": "templates/bytrade/marketplace/index.php",
-            "sha256": "5d679871da9c19335faafc3fcac79133da2901f26dfed66e96b21588447793c9",
-            "size": 18361
+            "sha256": "041b509626837e8d95aa5f12f6601ffdabb26f0bae394b70cf4b4f005da18ee6",
+            "size": 18818
         },
         {
             "path": "templates/bytrade/marketplace/seller.php",
-            "sha256": "8eeb3c5a957a18e543a4d5889857938bca6e6f3eedb289275907844342604df4",
-            "size": 72422
+            "sha256": "01dd6e0bb03757984a7cdab72334cbbf0c3686bff016204e76055fa94ccf9f97",
+            "size": 73167
         },
         {
             "path": "templates/bytrade/marketplace/seller_storefront.php",
-            "sha256": "f2c8dc661d029472f19314030914baa66f6d74af8c4f397a54f03f9c767c62a3",
-            "size": 6795
+            "sha256": "8574501afc70bfcc42a099d8eb9df9da800a88f18b7f2fb4d072e466e534dad3",
+            "size": 6911
         },
         {
             "path": "templates/bytrade/marketplace/view.php",
-            "sha256": "e9ca7e7af03e2dcf621493279cea1e3f7d0b2648655ae156c9b5c31b7413908e",
-            "size": 19546
+            "sha256": "8f21878022aa064e200abc22472512a6261cd9609a43e219795c1baf5178aa27",
+            "size": 19637
         },
         {
             "path": "templates/bytrade/page.php",
@@ -6168,14 +6188,44 @@
             "size": 3414
         },
         {
+            "path": "templates/default/marketplace/_cart_add.php",
+            "sha256": "fcc6a51cdd36f6c5643fab5f7cf07d1ca94c2459f9674a9162d6ae434c554940",
+            "size": 706
+        },
+        {
+            "path": "templates/default/marketplace/_cart_content.php",
+            "sha256": "9984a2523fb021cfbf999b4d72a850755babec62b79b7620c694ff2496061e90",
+            "size": 5104
+        },
+        {
+            "path": "templates/default/marketplace/_fulfillment_display.php",
+            "sha256": "58584e39e0d34b09cb0a7990af721b342e8be276884cf0cd85a897eb50cb1fc4",
+            "size": 2705
+        },
+        {
+            "path": "templates/default/marketplace/_physical_fields.php",
+            "sha256": "ec79b9959b1fdec8ab3e79e8704e54c553aa7e1c9de22b3a5cd8dc1df1272af5",
+            "size": 3006
+        },
+        {
+            "path": "templates/default/marketplace/_physical_specs.php",
+            "sha256": "4ef0c23a426173a8eb1f561ba78b827cfd1bd1a8b7626138d01e909a78a11fd2",
+            "size": 1043
+        },
+        {
+            "path": "templates/default/marketplace/_seller_fulfillment.php",
+            "sha256": "6654b415fd43467af18bf4ec8ae6354b1cd04c6256461d65844e43ebbe952e4a",
+            "size": 2022
+        },
+        {
             "path": "templates/default/marketplace/account.php",
-            "sha256": "2edca94ec80f030fae934a496003b09149720f42e591d0856910f34df158b9b5",
-            "size": 10176
+            "sha256": "b51dd2d9148b56f2660c5197bf5a66598a12020e520c4be413f77ca1c5dbb14f",
+            "size": 10486
         },
         {
             "path": "templates/default/marketplace/cart.php",
-            "sha256": "c932906f8ae8abf8cdc0d9e63cd1dc013a101a58002a746aee7a809d6cc68916",
-            "size": 4942
+            "sha256": "78023d1591a5e3095d4e1f8e413c3b52d94f7a0db65b445ed4e3003f0d5330d5",
+            "size": 2415
         },
         {
             "path": "templates/default/marketplace/checkout.php",
@@ -6184,23 +6234,28 @@
         },
         {
             "path": "templates/default/marketplace/index.php",
-            "sha256": "5d679871da9c19335faafc3fcac79133da2901f26dfed66e96b21588447793c9",
-            "size": 18361
+            "sha256": "041b509626837e8d95aa5f12f6601ffdabb26f0bae394b70cf4b4f005da18ee6",
+            "size": 18818
+        },
+        {
+            "path": "templates/default/marketplace/physical_checkout.php",
+            "sha256": "a5d2067642452c26f7db6b0510e3c1ab67a1b0d68d29d2582fbcae7ac58ca873",
+            "size": 8719
         },
         {
             "path": "templates/default/marketplace/seller.php",
-            "sha256": "8eeb3c5a957a18e543a4d5889857938bca6e6f3eedb289275907844342604df4",
-            "size": 72422
+            "sha256": "01dd6e0bb03757984a7cdab72334cbbf0c3686bff016204e76055fa94ccf9f97",
+            "size": 73167
         },
         {
             "path": "templates/default/marketplace/seller_storefront.php",
-            "sha256": "f2c8dc661d029472f19314030914baa66f6d74af8c4f397a54f03f9c767c62a3",
-            "size": 6795
+            "sha256": "8574501afc70bfcc42a099d8eb9df9da800a88f18b7f2fb4d072e466e534dad3",
+            "size": 6911
         },
         {
             "path": "templates/default/marketplace/view.php",
-            "sha256": "e9ca7e7af03e2dcf621493279cea1e3f7d0b2648655ae156c9b5c31b7413908e",
-            "size": 19546
+            "sha256": "8f21878022aa064e200abc22472512a6261cd9609a43e219795c1baf5178aa27",
+            "size": 19637
         },
         {
             "path": "templates/default/page.php",
@@ -7379,13 +7434,13 @@
         },
         {
             "path": "templates/modern_portal/marketplace/account.php",
-            "sha256": "51b7a1677f61d6447e1b1a247d118ef86d78dbd601da422375dd23d0d25a2079",
-            "size": 10436
+            "sha256": "3f051608cf546019f511a0859e8ee1ac5d37636eea3f30c98a73040961011c75",
+            "size": 10746
         },
         {
             "path": "templates/modern_portal/marketplace/cart.php",
-            "sha256": "36b55704200fbb6a67de339a5e2dbfe2e99164117834a2266bc6f36b56875d4d",
-            "size": 5202
+            "sha256": "e260afc968477afb40d6072cb1d24000ca5a812a883102fb7867ce22f164bc28",
+            "size": 2675
         },
         {
             "path": "templates/modern_portal/marketplace/checkout.php",
@@ -7394,23 +7449,23 @@
         },
         {
             "path": "templates/modern_portal/marketplace/index.php",
-            "sha256": "ebe8d318d3cd2760fd16b52355a2f5af8680a4be8b11f6caf727001513613c92",
-            "size": 18621
+            "sha256": "1dd246ee29c52917648484d0e761d499afa2e35bc5b9fc960d7f90c9456e37f9",
+            "size": 19078
         },
         {
             "path": "templates/modern_portal/marketplace/seller.php",
-            "sha256": "f7e6c613e54486af6bc1ab405a3d69c40b64ba5149ae0b187d755b870cacd6b4",
-            "size": 72682
+            "sha256": "fc1f80033e6610804e4c59ab85239ed1c5cadd3eff980d6b4c10b1602522f53a",
+            "size": 73427
         },
         {
             "path": "templates/modern_portal/marketplace/seller_storefront.php",
-            "sha256": "9954ff02406049d47e50d9e4ce309f6b27fc70bc89f8482309c7d0a7dc3bf195",
-            "size": 7055
+            "sha256": "0f03b1c8ff2503c38537030a2a3b34554b8520f205da3e16cbd972014c8c46e2",
+            "size": 7171
         },
         {
             "path": "templates/modern_portal/marketplace/view.php",
-            "sha256": "67a859d19b3314f1178ce0da30340e60cb91b5d0bfae1c1cf4bc2474e82827eb",
-            "size": 19806
+            "sha256": "c0d8e8b50d9a263199485684bff55fb2c1a63145f876687ee4184c6a2613f4c0",
+            "size": 19897
         },
         {
             "path": "templates/modern_portal/page.php",
@@ -8099,13 +8154,13 @@
         },
         {
             "path": "templates/rukopis/marketplace/account.php",
-            "sha256": "2edca94ec80f030fae934a496003b09149720f42e591d0856910f34df158b9b5",
-            "size": 10176
+            "sha256": "b51dd2d9148b56f2660c5197bf5a66598a12020e520c4be413f77ca1c5dbb14f",
+            "size": 10486
         },
         {
             "path": "templates/rukopis/marketplace/cart.php",
-            "sha256": "c932906f8ae8abf8cdc0d9e63cd1dc013a101a58002a746aee7a809d6cc68916",
-            "size": 4942
+            "sha256": "78023d1591a5e3095d4e1f8e413c3b52d94f7a0db65b445ed4e3003f0d5330d5",
+            "size": 2415
         },
         {
             "path": "templates/rukopis/marketplace/checkout.php",
@@ -8114,23 +8169,23 @@
         },
         {
             "path": "templates/rukopis/marketplace/index.php",
-            "sha256": "5d679871da9c19335faafc3fcac79133da2901f26dfed66e96b21588447793c9",
-            "size": 18361
+            "sha256": "041b509626837e8d95aa5f12f6601ffdabb26f0bae394b70cf4b4f005da18ee6",
+            "size": 18818
         },
         {
             "path": "templates/rukopis/marketplace/seller.php",
-            "sha256": "8eeb3c5a957a18e543a4d5889857938bca6e6f3eedb289275907844342604df4",
-            "size": 72422
+            "sha256": "01dd6e0bb03757984a7cdab72334cbbf0c3686bff016204e76055fa94ccf9f97",
+            "size": 73167
         },
         {
             "path": "templates/rukopis/marketplace/seller_storefront.php",
-            "sha256": "f2c8dc661d029472f19314030914baa66f6d74af8c4f397a54f03f9c767c62a3",
-            "size": 6795
+            "sha256": "8574501afc70bfcc42a099d8eb9df9da800a88f18b7f2fb4d072e466e534dad3",
+            "size": 6911
         },
         {
             "path": "templates/rukopis/marketplace/view.php",
-            "sha256": "e9ca7e7af03e2dcf621493279cea1e3f7d0b2648655ae156c9b5c31b7413908e",
-            "size": 19546
+            "sha256": "8f21878022aa064e200abc22472512a6261cd9609a43e219795c1baf5178aa27",
+            "size": 19637
         },
         {
             "path": "templates/rukopis/page.php",
@@ -8724,13 +8779,13 @@
         },
         {
             "path": "templates/warm_stories/marketplace/account.php",
-            "sha256": "51b7a1677f61d6447e1b1a247d118ef86d78dbd601da422375dd23d0d25a2079",
-            "size": 10436
+            "sha256": "3f051608cf546019f511a0859e8ee1ac5d37636eea3f30c98a73040961011c75",
+            "size": 10746
         },
         {
             "path": "templates/warm_stories/marketplace/cart.php",
-            "sha256": "36b55704200fbb6a67de339a5e2dbfe2e99164117834a2266bc6f36b56875d4d",
-            "size": 5202
+            "sha256": "e260afc968477afb40d6072cb1d24000ca5a812a883102fb7867ce22f164bc28",
+            "size": 2675
         },
         {
             "path": "templates/warm_stories/marketplace/checkout.php",
@@ -8739,23 +8794,23 @@
         },
         {
             "path": "templates/warm_stories/marketplace/index.php",
-            "sha256": "ebe8d318d3cd2760fd16b52355a2f5af8680a4be8b11f6caf727001513613c92",
-            "size": 18621
+            "sha256": "1dd246ee29c52917648484d0e761d499afa2e35bc5b9fc960d7f90c9456e37f9",
+            "size": 19078
         },
         {
             "path": "templates/warm_stories/marketplace/seller.php",
-            "sha256": "f7e6c613e54486af6bc1ab405a3d69c40b64ba5149ae0b187d755b870cacd6b4",
-            "size": 72682
+            "sha256": "fc1f80033e6610804e4c59ab85239ed1c5cadd3eff980d6b4c10b1602522f53a",
+            "size": 73427
         },
         {
             "path": "templates/warm_stories/marketplace/seller_storefront.php",
-            "sha256": "9954ff02406049d47e50d9e4ce309f6b27fc70bc89f8482309c7d0a7dc3bf195",
-            "size": 7055
+            "sha256": "0f03b1c8ff2503c38537030a2a3b34554b8520f205da3e16cbd972014c8c46e2",
+            "size": 7171
         },
         {
             "path": "templates/warm_stories/marketplace/view.php",
-            "sha256": "67a859d19b3314f1178ce0da30340e60cb91b5d0bfae1c1cf4bc2474e82827eb",
-            "size": 19806
+            "sha256": "c0d8e8b50d9a263199485684bff55fb2c1a63145f876687ee4184c6a2613f4c0",
+            "size": 19897
         },
         {
             "path": "templates/warm_stories/page.php",
