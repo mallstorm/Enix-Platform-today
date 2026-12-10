@@ -24,7 +24,13 @@ $loaded = $state->load();
 assert(($loaded['mode'] ?? '') === 'sqlite');
 assert(($loaded['last_error'] ?? '') === 'test');
 $state->appendHistory('smoke', ['ok' => true]);
-assert(is_file($tmp . '/state/history.jsonl'));
+$history = $state->tailHistory(1);
+assert(($history[0]['event'] ?? '') === 'smoke');
+assert(($history[0]['context']['ok'] ?? false) === true);
+if (getenv('ENIX_FAILOVER_PLAINTEXT') !== '1') {
+    assert($state->getProtectionDiagnostics()['history']['encrypted_exists'] === true);
+    assert(!is_file($tmp . '/state/history.jsonl'));
+}
 
 $outbox = new FailoverOutbox($tmp . '/outbox');
 $event1 = $outbox->append('posts', 'insert', ['id' => -1, 'title' => 'Emergency post']);
