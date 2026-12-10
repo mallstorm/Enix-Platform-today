@@ -68,6 +68,35 @@ final class PhysicalMarketplaceService
         return $visible;
     }
 
+    public function sellerPayment(int $sellerId): string
+    {
+        try {
+            $row = $this->db->findOne('marketplace_fulfillment_sellers',['seller_id'=>$sellerId]);
+            return (string)($row['payment_details'] ?? '');
+        } catch (Throwable) { return ''; }
+    }
+
+    public function saveSellerPayment(int $sellerId,mixed $details): void
+    {
+        $this->requireWritable();
+        if ($sellerId<=0) { throw new DomainException('Сначала войдите в кабинет продавца.'); }
+        $details=self::text($details,1000);
+        $row=$this->db->findOne('marketplace_fulfillment_sellers',['seller_id'=>$sellerId]);
+        if ($details==='') { $this->db->delete('marketplace_fulfillment_sellers',['seller_id'=>$sellerId]); return; }
+        if ($row) { $this->db->update('marketplace_fulfillment_sellers',['payment_details'=>$details],['seller_id'=>$sellerId]); }
+        elseif ($this->db->insert('marketplace_fulfillment_sellers',['seller_id'=>$sellerId,'payment_details'=>$details])<=0) {
+            throw new RuntimeException('Не удалось сохранить способ оплаты.');
+        }
+    }
+
+    public function orderPaymentNote(int $orderId): ?string
+    {
+        try {
+            $note=$this->db->findOne('marketplace_fulfillment_payment_notes',['order_id'=>$orderId]);
+            return $note?(string)$note['payment_details']:null;
+        } catch (Throwable) { return null; }
+    }
+
     private static function text(mixed $value,int $max): string
     {
         return is_scalar($value) ? mb_substr(trim((string)$value),0,$max,'UTF-8') : '';
@@ -170,12 +199,12 @@ final class PhysicalMarketplaceService
             'pickup_address'=>$canPickup?$pickup:'','pickup_allowed'=>$canPickup,'delivery_allowed'=>$canDeliver,'lines'=>$lines];
     }
 
-    public function create(array $cart,int $sellerId,array $buyer,array $input): array
+    public function create(array $cart,int $sellerId,array $buyer,array $input,string $manualDetails=''): array
     {
         $this->requireWritable();
         if ((int)($buyer['id'] ?? 0)<=0 || ($buyer['status'] ?? '')!=='active') { throw new DomainException('Войдите на сайт для оформления заказа.'); }
         $this->expire();
-        return $this->transaction(function () use ($cart,$sellerId,$buyer,$input): array {
+        return $this->transaction(function () use ($cart,$sellerId,$buyer,$input,$manualDetails): array {
             $q=$this->quote($cart,$sellerId);
             $method=(string)($input['fulfillment_method'] ?? '');
             if (!in_array($method,['pickup','delivery'],true) || !$q[$method.'_allowed']) { throw new DomainException('Для этого заказа такой способ получения недоступен.'); }
@@ -218,6 +247,9 @@ final class PhysicalMarketplaceService
                     'physical_unit'=>(string)$line['sku']['physical_unit'],
                 ])<=0) { throw new RuntimeException('Не сохранена позиция заказа.'); }
             }
+            if ($payment==='manual_card' && $this->db->insert('marketplace_fulfillment_payment_notes',[
+                'order_id'=>$id,'payment_details'=>self::text($manualDetails,1000),
+            ])<=0) { throw new RuntimeException('Не удалось сохранить условия оплаты.'); }
             $this->event($id,$first,(int)$buyer['id'],'physical_order_created');
             return $this->db->findOne('marketplace_orders',['id'=>$id]) ?? throw new RuntimeException('Заказ не найден.');
         });
@@ -226,9 +258,9 @@ final class PhysicalMarketplaceService
     public function actions(array $physical,array $order): array
     {
         return match ($physical['fulfillment_status']) {
-            'awaiting_payment' => $order['payment_method']==='pay_on_pickup'?['ready_pickup','cancelled']:['cancelled'],
-            'processing' => [$physical['method']==='pickup'?'ready_pickup':'shipped'],
-            'ready_pickup' => $order['status']==='pending_payment'?['completed','cancelled']:['completed'],
+            'awaiting_payment' => $order['payment_method']==='pay_on_pickup'?['ready_pickup','cancelled']:['payment_confirmed','cancelled'],
+            'processing' => [$physical['method']==='pickup'?'ready_pickup':'shipped','refund_confirmed'],
+            'ready_pickup' => $order['status']==='pending_payment'?['completed','cancelled']:['completed','refund_confirmed'],
             'shipped' => ['completed'],
             default => [],
         };
@@ -236,7 +268,9 @@ final class PhysicalMarketplaceService
 
     public function changeStatus(int $orderId,string $status,int $sellerId,string $tracking=''): bool
     {
-        return $this->transition($orderId,$status,$sellerId,$tracking);
+        return $status==='refund_confirmed'
+            ? $this->transition($orderId,'cancelled',$sellerId,'','refunded')
+            : $this->transition($orderId,$status,$sellerId,$tracking);
     }
 
     public function adminStatus(int $orderId,string $status): bool
@@ -259,13 +293,13 @@ final class PhysicalMarketplaceService
             $payStatus=(string)$o['status']; $now=gmdate('Y-m-d H:i:s');
             if ($target==='payment_confirmed') {
                 if (in_array($payStatus,['paid','completed'],true)) { return true; }
-                if ($seller!==null || $payStatus!=='pending_payment' || !in_array($old,['awaiting_payment','ready_pickup'],true)
+                if (($seller!==null && $o['payment_method']!=='manual_card') || $payStatus!=='pending_payment' || !in_array($old,['awaiting_payment','ready_pickup'],true)
                     || (string)$f['reservation_expires_at']<=$now) { return false; }
                 $next=$old==='ready_pickup'?'ready_pickup':'processing'; $payStatus='paid';
             } elseif ($target==='cancelled') {
                 if ($old==='cancelled') { return true; }
                 $preparing=in_array($old,['awaiting_payment','processing','ready_pickup'],true);
-                if (!$preparing || ($payStatus!=='pending_payment' && !($seller===null && $payStatus==='paid' && $cancelledAs==='refunded'))) { return false; }
+                if (!$preparing || ($cancelledAs==='refunded' ? $payStatus!=='paid' : $payStatus!=='pending_payment')) { return false; }
                 $payStatus=$cancelledAs;
             } else {
                 if ($target===$old) { return true; }
@@ -281,7 +315,7 @@ final class PhysicalMarketplaceService
                 $paid=in_array($payStatus,['paid','completed'],true);
                 $orderUpdate=['status'=>$payStatus,'payment_status'=>$paid?'paid':$payStatus,'updated_at'=>$now];
                 if ($paid && empty($o['paid_at'])) { $orderUpdate['paid_at']=$now; }
-                if ($payStatus==='refunded') { $orderUpdate['refunded_at']=$now; $orderUpdate['refund_reason']='Подтверждённый администратором возврат'; }
+                if ($payStatus==='refunded') { $orderUpdate['refunded_at']=$now; $orderUpdate['refund_reason']='Ручное подтверждение возврата'; }
                 if ($this->db->update('marketplace_orders',$orderUpdate,['id'=>$id,'status'=>$o['status']])!==1) { throw new DomainException('Состояние оплаты уже изменилось.'); }
             }
             if ($payStatus==='completed' && $o['status']!=='completed') {

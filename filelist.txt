@@ -851,6 +851,7 @@ data/migrations/002_ai_editorial_research.sql
 data/migrations/003_ai_editorial_automation.sql
 data/migrations/004_ai_editorial_agents.sql
 data/migrations/005_marketplace_physical_goods.sql
+data/migrations/006_marketplace_seller_fulfillment.sql
 data/migrations/README_RU.md
 data/migrations/post_baseline.json
 data/quarantine/.htaccess
@@ -1239,6 +1240,7 @@ templates/default/marketplace/_fulfillment_display.php
 templates/default/marketplace/_physical_fields.php
 templates/default/marketplace/_physical_specs.php
 templates/default/marketplace/_seller_fulfillment.php
+templates/default/marketplace/_seller_physical_payment.php
 templates/default/marketplace/account.php
 templates/default/marketplace/cart.php
 templates/default/marketplace/checkout.php

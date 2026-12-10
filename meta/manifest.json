@@ -4,7 +4,7 @@
     "build": "2.3.56-business-pack-rc1",
     "generated_at": "2026-11-21T18:30:00Z",
     "clean_release": true,
-    "file_count": 1898,
+    "file_count": 1900,
     "self_excluded": "meta/manifest.json",
     "files": [
         {
@@ -2949,8 +2949,8 @@
         },
         {
             "path": "core/Controllers/MarketplaceController.php",
-            "sha256": "497b2b204616cbc4b199c535bdaa3794789da0f7a9c52c9ac0110e9d79483726",
-            "size": 157329
+            "sha256": "cb5be4e278f5e628810a078322742bb778099ba0a6b3214be851e726c5536910",
+            "size": 158429
         },
         {
             "path": "core/Controllers/MedicalClinicController.php",
@@ -3184,8 +3184,8 @@
         },
         {
             "path": "core/Database/FailoverTableScope.php",
-            "sha256": "77a4a50a62604acaef668578997461d521a92d052c7455e461832fd3a1983216",
-            "size": 6049
+            "sha256": "a27d9faca4c39bdaf14cdf6f9278c5fd3412630ec74d8d067424c75f54a6bf27",
+            "size": 6141
         },
         {
             "path": "core/Database/FailoverVault.php",
@@ -3504,8 +3504,8 @@
         },
         {
             "path": "core/Modules/ModuleContractRegistry.php",
-            "sha256": "53204e2c2d73bf7b69eac94537b49b4b57cb590b756586075b557024ff0dfefe",
-            "size": 14524
+            "sha256": "dc52407e97bc0d9511a5bb0286b2c8abef25379a477a3c340ebd333054f7e5dc",
+            "size": 14600
         },
         {
             "path": "core/Modules/SiteModeIsolation.php",
@@ -3804,8 +3804,8 @@
         },
         {
             "path": "core/Services/Marketplace/PhysicalMarketplaceService.php",
-            "sha256": "abe3a6f14bed471be64cbe9e5864f4824281d346837876a0fbfa750410aaa0c3",
-            "size": 21575
+            "sha256": "c0fd6a22cc38ee8d506e6d0cf1caadb73014b16f64fc8ebe6c1319fb4aeb5d0a",
+            "size": 23569
         },
         {
             "path": "core/Services/MediaCenterService.php",
@@ -4273,14 +4273,19 @@
             "size": 2110
         },
         {
+            "path": "data/migrations/006_marketplace_seller_fulfillment.sql",
+            "sha256": "7b93cd88ef5857e81fb559902a7414df5c94a15d4dec91224a7197624e63fb54",
+            "size": 617
+        },
+        {
             "path": "data/migrations/README_RU.md",
             "sha256": "b432fc9cd521fef432f75cf2bfad21d715e6b7a521d76295d6d2e9b7f708b9ad",
             "size": 1538
         },
         {
             "path": "data/migrations/post_baseline.json",
-            "sha256": "fa2a44a11b5d483fd4f94b60c0f0a742e59512786d89e4a5d4b31b6dc69329b4",
-            "size": 1078
+            "sha256": "6cbfd5e589a81eedc2dec36e43d1214feddee74f7d825ba7bc6057e67b60db63",
+            "size": 1289
         },
         {
             "path": "data/quarantine/.htaccess",
@@ -4304,8 +4309,8 @@
         },
         {
             "path": "data/security/antivirus_baseline.json",
-            "sha256": "fe0cdd45a10d19a568de918a199524777ad8fbbe03732489a3715dd29b51dade",
-            "size": 355444
+            "sha256": "8def7d0ba795305f3690608931f2ff44f1708990e50fd89929cb3d54d2def02e",
+            "size": 355901
         },
         {
             "path": "data/sqlite/.htaccess",
@@ -4379,8 +4384,8 @@
         },
         {
             "path": "docs/MARKETPLACE_PHYSICAL_RU.md",
-            "sha256": "0a6f126c2160576a66ab5e5c3d6e3fb6ea0ba76e6053977284e2e3a579839de4",
-            "size": 3547
+            "sha256": "de2f980b187c59983829e1b359f0b0835203d3eea5db6b9591255c418e9825c3",
+            "size": 3670
         },
         {
             "path": "docs/VERTICAL_FACES_RU.md",
@@ -4389,8 +4394,8 @@
         },
         {
             "path": "enix-release.json",
-            "sha256": "0455c30028b0eec75329ac8587e3abd6fcd93fb070678d1aabcaee9275fa698e",
-            "size": 228348
+            "sha256": "71bf0de40c65b79713a0722b637fd43ec2f5328601761f9d54883cd38d51572d",
+            "size": 228620
         },
         {
             "path": "extensions/.htaccess",
@@ -4674,8 +4679,8 @@
         },
         {
             "path": "filelist.txt",
-            "sha256": "99b52868af4399b1f5021444ae31fc334f4708b56a49a8756ec60fd870ed7587",
-            "size": 76256
+            "sha256": "8e8a305dd2201b1aa3c2c71c0ab942a1b7d2d8960be4ded46c434ac438db9625",
+            "size": 76370
         },
         {
             "path": "health-cron.php",
@@ -4704,8 +4709,8 @@
         },
         {
             "path": "install/schema.sql",
-            "sha256": "f4308acac9523df0f1e5c64951f4793eec82b97bedcc0741be3a99c5514d5e8b",
-            "size": 386250
+            "sha256": "30a88cf32f3909f1510afcb57791fba24e1a100213844126f2240dd3ac44e523",
+            "size": 386973
         },
         {
             "path": "install/seed-footer-sections.sql",
@@ -4719,8 +4724,8 @@
         },
         {
             "path": "meta/schema.json",
-            "sha256": "04adc50e886f7f759ddb59c07abb02c1e3fa12ed6753766f88b4d7df7da0910b",
-            "size": 1814
+            "sha256": "d682b26c2b1f75a071cd1134c2016a6c7f9756f290c89362766ee95244305bfa",
+            "size": 2056
         },
         {
             "path": "robots.txt",
@@ -5609,8 +5614,8 @@
         },
         {
             "path": "templates/bytrade/marketplace/seller.php",
-            "sha256": "01dd6e0bb03757984a7cdab72334cbbf0c3686bff016204e76055fa94ccf9f97",
-            "size": 73167
+            "sha256": "c4a69025cd05a9d36b71a67c28666008c12b939093ef7c38b7ca6c3a0c048108",
+            "size": 73262
         },
         {
             "path": "templates/bytrade/marketplace/seller_storefront.php",
@@ -6199,8 +6204,8 @@
         },
         {
             "path": "templates/default/marketplace/_fulfillment_display.php",
-            "sha256": "58584e39e0d34b09cb0a7990af721b342e8be276884cf0cd85a897eb50cb1fc4",
-            "size": 2705
+            "sha256": "2c96f9e19a400919084325bde45f26c82090b873b50d3fce5866d6f3d2037e73",
+            "size": 2876
         },
         {
             "path": "templates/default/marketplace/_physical_fields.php",
@@ -6214,8 +6219,13 @@
         },
         {
             "path": "templates/default/marketplace/_seller_fulfillment.php",
-            "sha256": "6654b415fd43467af18bf4ec8ae6354b1cd04c6256461d65844e43ebbe952e4a",
-            "size": 2022
+            "sha256": "df6da1458dfee65b26795f245a2b267abfae0983708bdb21bd99a4154476f1c8",
+            "size": 2223
+        },
+        {
+            "path": "templates/default/marketplace/_seller_physical_payment.php",
+            "sha256": "f51534884aab1d663c7fc459f8838bdadfaad375378b87dadda5a30a829b6909",
+            "size": 1349
         },
         {
             "path": "templates/default/marketplace/account.php",
@@ -6244,8 +6254,8 @@
         },
         {
             "path": "templates/default/marketplace/seller.php",
-            "sha256": "01dd6e0bb03757984a7cdab72334cbbf0c3686bff016204e76055fa94ccf9f97",
-            "size": 73167
+            "sha256": "c4a69025cd05a9d36b71a67c28666008c12b939093ef7c38b7ca6c3a0c048108",
+            "size": 73262
         },
         {
             "path": "templates/default/marketplace/seller_storefront.php",
@@ -7454,8 +7464,8 @@
         },
         {
             "path": "templates/modern_portal/marketplace/seller.php",
-            "sha256": "fc1f80033e6610804e4c59ab85239ed1c5cadd3eff980d6b4c10b1602522f53a",
-            "size": 73427
+            "sha256": "0e19c6bc38d9ac5b885547f5dcaa24382605ce967475d2d12c698a6756334045",
+            "size": 73522
         },
         {
             "path": "templates/modern_portal/marketplace/seller_storefront.php",
@@ -8174,8 +8184,8 @@
         },
         {
             "path": "templates/rukopis/marketplace/seller.php",
-            "sha256": "01dd6e0bb03757984a7cdab72334cbbf0c3686bff016204e76055fa94ccf9f97",
-            "size": 73167
+            "sha256": "c4a69025cd05a9d36b71a67c28666008c12b939093ef7c38b7ca6c3a0c048108",
+            "size": 73262
         },
         {
             "path": "templates/rukopis/marketplace/seller_storefront.php",
@@ -8799,8 +8809,8 @@
         },
         {
             "path": "templates/warm_stories/marketplace/seller.php",
-            "sha256": "fc1f80033e6610804e4c59ab85239ed1c5cadd3eff980d6b4c10b1602522f53a",
-            "size": 73427
+            "sha256": "0e19c6bc38d9ac5b885547f5dcaa24382605ce967475d2d12c698a6756334045",
+            "size": 73522
         },
         {
             "path": "templates/warm_stories/marketplace/seller_storefront.php",

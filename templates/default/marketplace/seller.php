@@ -555,6 +555,7 @@ $nav = [
     <?php endif; ?>
 
     <?php if ($tab === 'settings'): ?>
+    <?php require dirname(__DIR__,2) . '/default/marketplace/_seller_physical_payment.php'; ?>
     <section class="seller-card seller-form-card"><div class="seller-card-head"><div><h2>Профиль продавца</h2><p>Данные для публичной витрины автора Marketplace.</p></div></div>
         <form class="seller-product-form" method="post">
             <input type="hidden" name="_token" value="<?= htmlspecialchars((string)($csrf_token ?? '')) ?>">

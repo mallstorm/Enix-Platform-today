@@ -25,6 +25,11 @@
             "file": "005_marketplace_physical_goods.sql",
             "introduced_in": "2.3.56",
             "sha256": "74364bb11e09b378dfe7adf7766adcd9ebcd4427cdc11bdbe0f4ba52a6f417ea"
+        },
+        {
+            "file": "006_marketplace_seller_fulfillment.sql",
+            "introduced_in": "2.3.56",
+            "sha256": "7b93cd88ef5857e81fb559902a7414df5c94a15d4dec91224a7197624e63fb54"
         }
     ]
 }

@@ -454,16 +454,23 @@ class MarketplaceController extends BaseController
             $this->flash('error',$e instanceof DomainException?$e->getMessage():'Не удалось проверить физический заказ.');
             $this->redirect(url('marketplace/cart')); return;
         }
-        $payments=array_values(array_filter($this->getEnabledPayments($settings,$q['currency']),static fn($row)=>in_array($row['code'],[
-            'manual_card',
-        ],true)));
+        $manualDetails=$svc->sellerPayment($seller);
+        if ($manualDetails!=='') {
+            $payments=[['code'=>'manual_card','title'=>'Ручной перевод продавцу']];
+        } else {
+            $payments=array_values(array_filter($this->getEnabledPayments($settings,$q['currency']),static fn($row)=>$row['code']==='manual_card'));
+            $manualDetails=trim(implode("\n",array_filter([
+                (string)($settings['payments']['manual_card']['details'] ?? ''),
+                (string)($settings['payments']['manual_card']['comment_hint'] ?? ''),
+            ])));
+        }
         $path='marketplace/checkout?kind=physical&seller='.$seller.($only?'&only='.$only:'');
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET')==='POST') {
             try {
                 if (!$this->verifyMarketplaceCsrf()) { throw new DomainException('Сессия устарела. Повторите оформление.'); }
                 $pay=(string)($_POST['payment_method'] ?? '');
                 if ($pay!=='pay_on_pickup' && !$this->paymentMethodAvailable($pay,$payments)) { throw new DomainException('Этот способ оплаты недоступен.'); }
-                $order=$svc->create($cart,$seller,$this->getCurrentUser() ?: [],$_POST);
+                $order=$svc->create($cart,$seller,$this->getCurrentUser() ?: [],$_POST,$manualDetails);
                 $remaining=$this->marketplaceCart();
                 foreach ($cart as $id=>$qty) { unset($remaining[$id]); }
                 $_SESSION['marketplace_cart']=$remaining;
@@ -703,8 +710,8 @@ class MarketplaceController extends BaseController
             if ($f) {
                 $info=$this->physical()->details($f);
                 if ($order['payment_method']==='manual_card' && $order['status']==='pending_payment') {
-                    $info['manual_payment_details']=(string)($settings['payments']['manual_card']['details'] ?? '');
-                    $info['manual_payment_comment']=(string)($settings['payments']['manual_card']['comment_hint'] ?? '');
+                    $info['manual_payment_details']=$this->physical()->orderPaymentNote((int)$order['id'])
+                        ?? (string)($settings['payments']['manual_card']['details'] ?? '');
                 }
                 $fulfillments[(int)$order['id']]=$info;
             }
@@ -851,6 +858,7 @@ class MarketplaceController extends BaseController
             'marketplace_seller_coupons' => $coupons,
             'marketplace_seller_bundles' => $bundles,
             'marketplace_seller_profile' => $profile,
+            'marketplace_seller_physical_payment' => $this->physical()->sellerPayment($userId),
             'marketplace_seller_public_url' => $this->sellerPublicUrl($profile),
             'marketplace_seller_current_product' => $currentProduct,
             'marketplace_seller_files' => $this->sellerFilesByProducts($productIds),
@@ -919,6 +927,15 @@ class MarketplaceController extends BaseController
         }
 
         $action = trim((string)($_POST['_seller_action'] ?? 'save_product'));
+        if ($action === 'save_physical_payment_settings') {
+            try {
+                $this->physical()->saveSellerPayment((int)$user['id'],$_POST['physical_payment_details'] ?? '');
+                $this->flash('success','Настройки физического заказа сохранены.');
+            } catch (\Throwable $e) {
+                $this->flash('error',$e instanceof DomainException?$e->getMessage():'Не удалось сохранить способ оплаты.');
+            }
+            $this->redirect(url('marketplace/seller/settings')); return;
+        }
         if ($action === 'update_fulfillment') {
             $id=(int)($_POST['order_id'] ?? 0);
             try { $ok=$this->physical()->changeStatus($id,(string)($_POST['fulfillment_status'] ?? ''),(int)$user['id'],(string)($_POST['tracking_code'] ?? '')); }

@@ -2779,9 +2779,9 @@
             "mtime": 1796327435
         },
         "core/Controllers/MarketplaceController.php": {
-            "sha256": "497b2b204616cbc4b199c535bdaa3794789da0f7a9c52c9ac0110e9d79483726",
-            "size": 157329,
-            "mtime": 1796927345
+            "sha256": "cb5be4e278f5e628810a078322742bb778099ba0a6b3214be851e726c5536910",
+            "size": 158429,
+            "mtime": 1796927618
         },
         "core/Controllers/MedicalClinicController.php": {
             "sha256": "fb808f8faf72398099a1dbebebf503a07e584d413ed2ae6b6be7aa5fda68230c",
@@ -3014,9 +3014,9 @@
             "mtime": 1796327246
         },
         "core/Database/FailoverTableScope.php": {
-            "sha256": "77a4a50a62604acaef668578997461d521a92d052c7455e461832fd3a1983216",
-            "size": 6049,
-            "mtime": 1796927408
+            "sha256": "a27d9faca4c39bdaf14cdf6f9278c5fd3412630ec74d8d067424c75f54a6bf27",
+            "size": 6141,
+            "mtime": 1796927618
         },
         "core/Database/FailoverVault.php": {
             "sha256": "6631b3256705eebb8e4c1b8054a06e44b358fe55f59cdd1bd48da5f5f237cb9b",
@@ -3334,9 +3334,9 @@
             "mtime": 1796327465
         },
         "core/Modules/ModuleContractRegistry.php": {
-            "sha256": "53204e2c2d73bf7b69eac94537b49b4b57cb590b756586075b557024ff0dfefe",
-            "size": 14524,
-            "mtime": 1796927408
+            "sha256": "dc52407e97bc0d9511a5bb0286b2c8abef25379a477a3c340ebd333054f7e5dc",
+            "size": 14600,
+            "mtime": 1796927635
         },
         "core/Modules/SiteModeIsolation.php": {
             "sha256": "88c2734b542397b4fee72cb37f33e4277bfb215bb9ea80acac4906696700a3aa",
@@ -3634,9 +3634,9 @@
             "mtime": 1796927197
         },
         "core/Services/Marketplace/PhysicalMarketplaceService.php": {
-            "sha256": "abe3a6f14bed471be64cbe9e5864f4824281d346837876a0fbfa750410aaa0c3",
-            "size": 21575,
-            "mtime": 1796927345
+            "sha256": "c0fd6a22cc38ee8d506e6d0cf1caadb73014b16f64fc8ebe6c1319fb4aeb5d0a",
+            "size": 23569,
+            "mtime": 1796927635
         },
         "core/Services/MediaCenterService.php": {
             "sha256": "9961c4fdae47af380a9dcaab7d408234d90262e7b63064f9b641414e533d0de5",
@@ -4013,10 +4013,15 @@
             "size": 2110,
             "mtime": 1796927112
         },
+        "data/migrations/006_marketplace_seller_fulfillment.sql": {
+            "sha256": "7b93cd88ef5857e81fb559902a7414df5c94a15d4dec91224a7197624e63fb54",
+            "size": 617,
+            "mtime": 1796927618
+        },
         "data/migrations/post_baseline.json": {
-            "sha256": "fa2a44a11b5d483fd4f94b60c0f0a742e59512786d89e4a5d4b31b6dc69329b4",
-            "size": 1078,
-            "mtime": 1796927459
+            "sha256": "6cbfd5e589a81eedc2dec36e43d1214feddee74f7d825ba7bc6057e67b60db63",
+            "size": 1289,
+            "mtime": 1796927641
         },
         "install/index.php": {
             "sha256": "50da2ba97869d532f90ab294fbd4c320403e722ab7fae5ef335186b397c4b233",
@@ -4024,9 +4029,9 @@
             "mtime": 1796327435
         },
         "install/schema.sql": {
-            "sha256": "f4308acac9523df0f1e5c64951f4793eec82b97bedcc0741be3a99c5514d5e8b",
-            "size": 386250,
-            "mtime": 1796927459
+            "sha256": "30a88cf32f3909f1510afcb57791fba24e1a100213844126f2240dd3ac44e523",
+            "size": 386973,
+            "mtime": 1796927618
         },
         "install/seed-footer-sections.sql": {
             "sha256": "4f829db32b5c76dad75fc44edcd548b4995eaa404e1ebc938dc16ffcbb5ed308",
@@ -4879,9 +4884,9 @@
             "mtime": 1796927197
         },
         "templates/bytrade/marketplace/seller.php": {
-            "sha256": "01dd6e0bb03757984a7cdab72334cbbf0c3686bff016204e76055fa94ccf9f97",
-            "size": 73167,
-            "mtime": 1796927197
+            "sha256": "c4a69025cd05a9d36b71a67c28666008c12b939093ef7c38b7ca6c3a0c048108",
+            "size": 73262,
+            "mtime": 1796927618
         },
         "templates/bytrade/marketplace/seller_storefront.php": {
             "sha256": "8574501afc70bfcc42a099d8eb9df9da800a88f18b7f2fb4d072e466e534dad3",
@@ -5424,9 +5429,9 @@
             "mtime": 1796927308
         },
         "templates/default/marketplace/_fulfillment_display.php": {
-            "sha256": "58584e39e0d34b09cb0a7990af721b342e8be276884cf0cd85a897eb50cb1fc4",
-            "size": 2705,
-            "mtime": 1796927308
+            "sha256": "2c96f9e19a400919084325bde45f26c82090b873b50d3fce5866d6f3d2037e73",
+            "size": 2876,
+            "mtime": 1796927618
         },
         "templates/default/marketplace/_physical_fields.php": {
             "sha256": "ec79b9959b1fdec8ab3e79e8704e54c553aa7e1c9de22b3a5cd8dc1df1272af5",
@@ -5439,9 +5444,14 @@
             "mtime": 1796927197
         },
         "templates/default/marketplace/_seller_fulfillment.php": {
-            "sha256": "6654b415fd43467af18bf4ec8ae6354b1cd04c6256461d65844e43ebbe952e4a",
-            "size": 2022,
-            "mtime": 1796927197
+            "sha256": "df6da1458dfee65b26795f245a2b267abfae0983708bdb21bd99a4154476f1c8",
+            "size": 2223,
+            "mtime": 1796927618
+        },
+        "templates/default/marketplace/_seller_physical_payment.php": {
+            "sha256": "f51534884aab1d663c7fc459f8838bdadfaad375378b87dadda5a30a829b6909",
+            "size": 1349,
+            "mtime": 1796927618
         },
         "templates/default/marketplace/account.php": {
             "sha256": "b51dd2d9148b56f2660c5197bf5a66598a12020e520c4be413f77ca1c5dbb14f",
@@ -5469,9 +5479,9 @@
             "mtime": 1796927308
         },
         "templates/default/marketplace/seller.php": {
-            "sha256": "01dd6e0bb03757984a7cdab72334cbbf0c3686bff016204e76055fa94ccf9f97",
-            "size": 73167,
-            "mtime": 1796927197
+            "sha256": "c4a69025cd05a9d36b71a67c28666008c12b939093ef7c38b7ca6c3a0c048108",
+            "size": 73262,
+            "mtime": 1796927618
         },
         "templates/default/marketplace/seller_storefront.php": {
             "sha256": "8574501afc70bfcc42a099d8eb9df9da800a88f18b7f2fb4d072e466e534dad3",
@@ -6619,9 +6629,9 @@
             "mtime": 1796927197
         },
         "templates/modern_portal/marketplace/seller.php": {
-            "sha256": "fc1f80033e6610804e4c59ab85239ed1c5cadd3eff980d6b4c10b1602522f53a",
-            "size": 73427,
-            "mtime": 1796927197
+            "sha256": "0e19c6bc38d9ac5b885547f5dcaa24382605ce967475d2d12c698a6756334045",
+            "size": 73522,
+            "mtime": 1796927618
         },
         "templates/modern_portal/marketplace/seller_storefront.php": {
             "sha256": "0f03b1c8ff2503c38537030a2a3b34554b8520f205da3e16cbd972014c8c46e2",
@@ -7314,9 +7324,9 @@
             "mtime": 1796927197
         },
         "templates/rukopis/marketplace/seller.php": {
-            "sha256": "01dd6e0bb03757984a7cdab72334cbbf0c3686bff016204e76055fa94ccf9f97",
-            "size": 73167,
-            "mtime": 1796927197
+            "sha256": "c4a69025cd05a9d36b71a67c28666008c12b939093ef7c38b7ca6c3a0c048108",
+            "size": 73262,
+            "mtime": 1796927618
         },
         "templates/rukopis/marketplace/seller_storefront.php": {
             "sha256": "8574501afc70bfcc42a099d8eb9df9da800a88f18b7f2fb4d072e466e534dad3",
@@ -7914,9 +7924,9 @@
             "mtime": 1796927197
         },
         "templates/warm_stories/marketplace/seller.php": {
-            "sha256": "fc1f80033e6610804e4c59ab85239ed1c5cadd3eff980d6b4c10b1602522f53a",
-            "size": 73427,
-            "mtime": 1796927197
+            "sha256": "0e19c6bc38d9ac5b885547f5dcaa24382605ce967475d2d12c698a6756334045",
+            "size": 73522,
+            "mtime": 1796927618
         },
         "templates/warm_stories/marketplace/seller_storefront.php": {
             "sha256": "0f03b1c8ff2503c38537030a2a3b34554b8520f205da3e16cbd972014c8c46e2",

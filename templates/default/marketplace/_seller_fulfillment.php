@@ -13,7 +13,8 @@
         <input type="hidden" name="_token" value="<?= htmlspecialchars((string)($csrf_token ?? '')) ?>">
         <input type="hidden" name="_seller_action" value="update_fulfillment">
         <input type="hidden" name="order_id" value="<?= (int)$selectedOrder['id'] ?>">
-        <label>Новый статус<select name="fulfillment_status" required>
+        <p>Отмечайте поступление оплаты или возврат только после фактической проверки. Кнопка не переводит деньги.</p>
+        <label>Действие<select name="fulfillment_status" required>
             <option value="" selected>Выберите статус</option>
             <?php foreach ($actions as $status): ?><option value="<?= htmlspecialchars((string)$status) ?>"><?= htmlspecialchars($fulfillmentLabels[$status] ?? (string)$status) ?></option><?php endforeach; ?>
         </select></label>

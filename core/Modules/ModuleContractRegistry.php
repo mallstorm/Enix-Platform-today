@@ -172,7 +172,7 @@ final class ModuleContractRegistry
                 'type' => 'business_module',
                 'controller' => 'admin/controllers/ComponentsController.php',
                 'views' => ['admin/views/components/marketplace.php'],
-                'tables' => ['marketplace_products', 'marketplace_orders', 'marketplace_authors', 'marketplace_fulfillment_products', 'marketplace_fulfillment_orders', 'marketplace_fulfillment_lines'],
+                'tables' => ['marketplace_products', 'marketplace_orders', 'marketplace_authors', 'marketplace_fulfillment_products', 'marketplace_fulfillment_orders', 'marketplace_fulfillment_lines', 'marketplace_fulfillment_sellers', 'marketplace_fulfillment_payment_notes'],
                 'backup_policy' => 'include_schema_and_content_exclude_upload_runtime',
                 'health_checks' => ['tables', 'seller_center', 'orders'],
             ],

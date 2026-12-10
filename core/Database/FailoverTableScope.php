@@ -33,6 +33,8 @@ final class FailoverTableScope
         'marketplace_fulfillment_products',
         'marketplace_fulfillment_orders',
         'marketplace_fulfillment_lines',
+        'marketplace_fulfillment_sellers',
+        'marketplace_fulfillment_payment_notes',
         'marketplace_reviews',
         'marketplace_download_logs',
         'marketplace_product_licenses',

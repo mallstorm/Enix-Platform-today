@@ -1,6 +1,6 @@
 <?php
 $fulfillmentLabels = [
-    'awaiting_payment' => 'Ожидает оплаты', 'ready_pickup' => 'Готов к самовывозу', 'pending' => 'Ожидает обработки', 'new' => 'Новый', 'confirmed' => 'Подтверждён', 'processing' => 'В обработке',
+    'payment_confirmed' => 'Подтвердить поступление оплаты', 'refund_confirmed' => 'Подтвердить выполненный возврат', 'awaiting_payment' => 'Ожидает оплаты', 'ready_pickup' => 'Готов к самовывозу', 'pending' => 'Ожидает обработки', 'new' => 'Новый', 'confirmed' => 'Подтверждён', 'processing' => 'В обработке',
     'ready' => 'Готов к выдаче', 'ready_for_pickup' => 'Готов к самовывозу', 'shipped' => 'Отправлен',
     'delivered' => 'Доставлен', 'picked_up' => 'Получен', 'fulfilled' => 'Получен', 'completed' => 'Завершён', 'cancelled' => 'Отменён',
 ];

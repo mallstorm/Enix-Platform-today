@@ -15,7 +15,7 @@ function marketCheck(bool $ok,string $reason): void { if (!$ok) { throw new Runt
 try {
     $db->connect();
     foreach (['marketplace_products','marketplace_fulfillment_products','marketplace_fulfillment_orders','marketplace_fulfillment_lines',
-            'marketplace_orders','marketplace_order_items','marketplace_order_events','marketplace_product_licenses'] as $table) {
+            'marketplace_fulfillment_sellers','marketplace_fulfillment_payment_notes','marketplace_orders','marketplace_order_items','marketplace_order_events','marketplace_product_licenses'] as $table) {
         $db->replaceTable($table,[]);
     }
     $item=$db->insert('marketplace_products',['author_id'=>7,'title'=>'Упаковка тестового мела','currency'=>'RUB','price'=>120,'discount_percent'=>0,'status'=>'published','sales_count'=>0]);
@@ -35,11 +35,14 @@ try {
     marketCheck($physical->details($physical->order($id))['fulfillment_status']==='completed','Fulfillment status did not persist');
     marketCheck($db->count('marketplace_product_licenses')===0,'Physical pickup issued a license');
 
-    $delivery=$physical->create([$item=>3],7,$buyer,$info+['fulfillment_method'=>'delivery','payment_method'=>'manual_card']);
+    $physical->saveSellerPayment(7,'Тестовые реквизиты владельца');
+    $delivery=$physical->create([$item=>3],7,$buyer,$info+['fulfillment_method'=>'delivery','payment_method'=>'manual_card'],$physical->sellerPayment(7));
     $id=(int)$delivery['id'];
     marketCheck((float)$delivery['amount']===408.50 && (int)$physical->product($item)['stock_quantity']===1,'Wrong delivery total or reservation');
     $storage=new MarketplaceStorageService($db,ROOT_DIR);
-    marketCheck($storage->updateOrderStatus($id,'paid'),'Admin could not confirm manual payment');
+    $physical->saveSellerPayment(7,'Новые тестовые реквизиты');
+    marketCheck($physical->orderPaymentNote($id)==='Тестовые реквизиты владельца','Order payment notes were not preserved');
+    marketCheck($physical->changeStatus($id,'payment_confirmed',7),'Seller could not confirm manual payment');
     marketCheck($physical->changeStatus($id,'shipped',7,'QA-TRACK-123') && $physical->changeStatus($id,'completed',7),'Delivery state did not reach completion');
     $recipient=$physical->details($physical->order($id),true);
     marketCheck($recipient['tracking_code']==='QA-TRACK-123' && $recipient['delivery_address']==='Тестовый адрес 10' && $recipient['shipping_amount']==='48.50','Delivery snapshot is incomplete');
