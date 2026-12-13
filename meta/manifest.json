@@ -29,8 +29,8 @@
         },
         {
             "path": "README.md",
-            "sha256": "a77681d100c235319dd2464eb27d2105bb29775c4e866818bedb66de0e92c317",
-            "size": 8136
+            "sha256": "d7c87b6f625613548b5efed2ea4b39bece9406851ca64cd7c4f8e6d5c8c39b8d",
+            "size": 6716
         },
         {
             "path": "README_RU.md",
@@ -4369,7 +4369,7 @@
         },
         {
             "path": "enix-release.json",
-            "sha256": "b188365be988af4f452f0443b7407df5f5ef5d65e9d4604507c8ffd5c50dd058",
+            "sha256": "635e6be0d6ea4c74208279e92bf19c518575645e45c53902b0373e90ea53deb3",
             "size": 226944
         },
         {
